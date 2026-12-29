@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Close } from '@vicons/ionicons5';
 import {
   analizarUrl,
   codificarComponente,
@@ -9,7 +10,7 @@ import {
   quitarRastreo,
   type ParConsulta,
 } from '@pel/core';
-import { NAlert, NButton, NInput, useMessage } from 'naive-ui';
+import { NAlert, NButton, NInput, useMessage, NIcon } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
@@ -256,8 +257,9 @@ function decodificar(): void {
                   quaternary
                   :aria-label="rellenar(t.quitar, { clave: p.clave })"
                   @click="quitar(i)"
-                  >✕</NButton
-                >
+                  ><template #icon
+                    ><NIcon><Close /></NIcon></template
+                ></NButton>
               </td>
             </tr>
           </tbody>

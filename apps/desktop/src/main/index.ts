@@ -24,6 +24,7 @@ import {
   ejecutorPorDefecto,
   ErrorWolf,
   Nucleo,
+  productIdTienda,
   puertoLibreAhora,
   rutaBasePorDefecto,
   rutaCsc,
@@ -38,6 +39,7 @@ import {
   type ServicioWhatsApp,
   type TemaUi,
   temaEsOscuro,
+  ponerPreguntaPermiso,
 } from '@pel/core';
 import { Notificador } from './notificaciones';
 import { AvisosAgenda } from './avisosAgenda';
@@ -99,6 +101,7 @@ import { abrirGrabadora } from './grabadora';
 import {
   abrirFtpEnExplorador,
   abrirRecursoEnExplorador,
+  abrirRecursoSmbEnExplorador,
   abrirVariablesEntorno,
 } from './explorador';
 import { imprimirHtmlAPdf, imprimirHtmlAPdfConOpciones } from './conversorPdf';
@@ -108,6 +111,15 @@ import { instalarPermisosPrincipal } from './permisosPrincipal';
 import { prepararRevision } from './revisionElectron';
 import { prepararCapturaAuditoria } from './capturaAuditoriaElectron';
 import { prepararRecorridos } from './recorridosElectron';
+import { prepararWireguard } from './wireguardElectron';
+import { prepararOptimizar } from './optimizarElectron';
+import { prepararInicio } from './inicioElectron';
+import { prepararLimpieza } from './limpiezaElectron';
+import { prepararDesinstalarApps } from './desinstalarAppsElectron';
+import { prepararServidoresDns } from './servidoresDnsElectron';
+import { prepararTransferencias } from './transferenciasElectron';
+import { prepararRecursosRed } from './recursosRedElectron';
+import { prepararDatosReales } from './datosRealesElectron';
 import { crearVistaViva } from './vistaViva';
 import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
@@ -220,6 +232,17 @@ const sistema: SistemaPrincipal = {
     }
     await shell.openExternal(segura);
   },
+  async abrirTiendaApps(id) {
+    // El renderer solo manda el id. La URL la arma aquí el proceso principal a partir del Store id
+    // (literal fijo verificado de la lista cerrada), validado por su patrón; nunca se acepta una URL
+    // completa. Sin id verificado no hay enlace (la ventana muestra «búsquela en Microsoft Store»).
+    const pid = productIdTienda(id);
+    if (pid === null) return;
+    const url = `ms-windows-store://pdp/?productid=${pid}`;
+    // Barrera final: el esquema debe ser EXACTAMENTE el de la Store (no http, file, etc.).
+    if (!url.startsWith('ms-windows-store:')) return;
+    await shell.openExternal(url);
+  },
   abrirGrabadora: () => abrirGrabadora(process.platform, (uri) => shell.openExternal(uri)),
   abrirActivacionWindows: () =>
     abrirActivacionWindows(process.platform, (uri) => shell.openExternal(uri)),
@@ -233,6 +256,10 @@ const sistema: SistemaPrincipal = {
   // ruta revalidada (la última barrera); no pasa por `shell.openPath`.
   async abrirRecursoRed(ruta) {
     abrirRecursoEnExplorador(ruta);
+  },
+  // «Conectar con Windows» del panel SMB (camino 3): abre el recurso para que el sistema autentique.
+  async abrirRecursoSmb(ruta) {
+    abrirRecursoSmbEnExplorador(ruta);
   },
   async abrirVariablesEntorno() {
     abrirVariablesEntorno();
@@ -896,6 +923,7 @@ if (errorCarpetaDatos !== null) {
       contenedores: n.contenedores,
       secretos,
       rutaEnv: n.rutas.pgadminEnv(),
+      servidores: () => n.servidoresPostgres(),
       puertoLibre: async (preferido) => {
         for (let p = preferido; p < preferido + 50 && p <= 65535; p++) {
           if (await puertoLibreAhora(p)) return p;
@@ -1011,6 +1039,9 @@ if (errorCarpetaDatos !== null) {
       .catch((e: unknown) => console.error('Telegram:', e instanceof Error ? e.name : e));
     // Una acción destructiva pedida por un cliente MCP trae la ventana al frente.
     n.eventos.on('mcp:confirmar', () => mostrarVentana());
+    // Antes de la ventana de seguridad del sistema, la de WolfCore Dev dice qué se va a hacer.
+    ponerPreguntaPermiso((motivo) => n.permisos.preguntar(motivo));
+    n.eventos.on('permiso:pedido', () => mostrarVentana());
     // Captura de pantalla (D35): el atajo global solo se registra si el usuario lo activó; si otro
     // programa lo usa no se pisa (aviso nativo) y se libera al cerrar.
     const servicioCaptura = new ServicioCaptura({
@@ -1191,6 +1222,42 @@ if (errorCarpetaDatos !== null) {
     prepararCapturaAuditoria(n); // captura de evidencia de «Auditar seguridad» (R20)
     // navegador, almacén y confirmación nativa de «Probar con IA» (R26)
     prepararRecorridos(n, secretos, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararWireguard(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararOptimizar(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararInicio(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararLimpieza(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararDesinstalarApps(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararServidoresDns(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararTransferencias(n, {
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararRecursosRed({
+      textos: () => textosMain(idioma),
+      ventana: () => ventana,
+    });
+    prepararDatosReales({
       textos: () => textosMain(idioma),
       ventana: () => ventana,
     });

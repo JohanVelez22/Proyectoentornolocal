@@ -96,6 +96,10 @@ export const ruExtra: TextosParciales = {
     uacHuerfano:
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
+      'acme.fallo': 'Не удалось выполнить запрос к Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt пока не видит TXT-запись «_acme-challenge». Убедитесь, что вы создали её в DNS своего домена, и повторите попытку через несколько минут.',
+      'acme.pedido_caducado': 'Срок запроса к Let’s Encrypt истёк. Начните заново.',
       ...terminalRemotaRu.codigos,
       ...agendaRu.codigos,
       ...p7Ru.codigos,
@@ -614,6 +618,9 @@ export const ruExtra: TextosParciales = {
       'red.ocupado': 'Другая операция «Моей сети» уже выполняется: дождитесь её завершения.',
       'red.equipo_no_valido': 'Принимаются только частные IPv4-адреса локальной сети.',
       'red.equipo_desconocido': 'Этого устройства нет в списке: прочитайте сеть заново.',
+      'red.mac_invalida': 'MAC-адрес недействителен.',
+      'red.alias_invalido': 'Это имя устройства недопустимо.',
+      'red.conocidos_llenos': 'Сохранено слишком много устройств.',
       'red.recurso_no_valido': 'Этого ресурса нет в списке устройства.',
       'red.carpeta_no_valida': 'Эту общую папку отсюда удалить нельзя.',
       'red.lectura_fallo': 'Не удалось прочитать сеть этого компьютера.',
@@ -737,6 +744,8 @@ export const ruExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Не удалось открыть режим чтения: пользователь только для чтения недоступен.',
       'bd.pgadmin_no_disponible': 'pgAdmin нельзя открыть отсюда.',
+      'bd.pgadmin_no_reparado':
+        'Не удалось починить pgAdmin. Если он открыт, закройте его и повторите попытку.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin потерян. Нажмите «Сбросить pgAdmin», чтобы начать заново.',
       'bd.pgadmin_restablecer_innecesario': 'Сбросить pgAdmin можно только при утере пароля.',
@@ -763,6 +772,11 @@ export const ruExtra: TextosParciales = {
         'Выполните анализ снова перед очисткой: анализ устарел или отсутствует.',
       'disco.ocupada': 'Анализ или очистка уже выполняются.',
       'disco.sin_registro': 'Не удалось создать журнал очистки; ничего не удалено.',
+      'apps.sin_confirmar': 'Подтвердите удаление в диалоговом окне, прежде чем продолжить.',
+      'apps.id_invalido': 'Этого приложения нет в списке тех, которые можно удалить.',
+      'dns.sin_confirmar': 'Подтвердите смену DNS в окне, прежде чем продолжить.',
+      'dns.id_invalido': 'Это сетевое подключение недействительно.',
+      'dns.proveedor_invalido': 'Этот поставщик DNS недоступен.',
       'editor.sin_confirmar': 'Подтвердите сохранение, прежде чем продолжить.',
       'editor.confirmacion_reforzada':
         'Похоже, этот файл содержит секреты или принадлежит сайту с реальными данными: для сохранения подтвердите дополнительной проверкой.',
@@ -3117,6 +3131,10 @@ export const ruExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Туннели',
       guiaGit: 'Git',
+      optimizarWindows: 'Настройки',
+      inicioWindows: 'Программы автозагрузки',
+      appsWindows: 'Приложения Windows',
+      servidoresDns: 'DNS-серверы',
     },
     grabar: {
       ayuda:
@@ -3465,6 +3483,8 @@ export const ruExtra: TextosParciales = {
           soloArp: 'Есть в таблице ARP',
           esteEquipo: 'Этот компьютер',
           puerta: 'Шлюз',
+          desconocido: 'Неизвестно',
+          suyo: 'Ваше',
           ayudaSoloArp:
             'Этот компьютер недавно обращался к нему, но он не ответил на ping: возможно, он выключен или не отвечает.',
         },
@@ -3504,6 +3524,29 @@ export const ruExtra: TextosParciales = {
         },
         ping: 'Пинг',
         verCarpetas: 'Показать папки',
+        ayudaDesconocido: 'Вы не отметили его как своё: это может быть чужак в вашей сети.',
+        esMio: 'Это моё',
+        quitarConocido: 'Убрать из моих устройств',
+        alias: 'Псевдоним',
+        aliasTitulo: 'Дайте устройству имя',
+        aliasAyuda:
+          'Имя, чтобы узнавать его в списке (напр. «Телефон Аны» или «Телевизор в гостиной»). Его видите только вы на этом компьютере.',
+        bloquear: 'Заблокировать в роутере',
+        guiaBloqueo: {
+          titulo: 'Заблокировать это устройство в роутере',
+          intro:
+            'Надёжный способ выставить чужака — через панель вашего роутера, которая принадлежит вам: так он остаётся вне сети по-настоящему, а не только пока ваш компьютер включён. WolfCore Dev не разрывает соединение других устройств (это было бы атакой); настоящую блокировку делает роутер.',
+          pasos: [
+            'Скопируйте MAC-адрес устройства кнопкой ниже.',
+            'Откройте панель роутера. Обычно она запрашивает имя пользователя и пароль, указанные на наклейке самого роутера.',
+            'Найдите «Контроль доступа», «Фильтрацию MAC» или список подключённых устройств.',
+            'Добавьте этот MAC в список блокировки или смените пароль Wi-Fi (WPA2/WPA3), чтобы неизвестные устройства больше не подключались.',
+          ],
+          abrir: 'Открыть роутер',
+          copiarMac: 'Копировать MAC',
+          sinRouter: 'Роутера этой сети нет в списке. Прочитайте сеть ещё раз.',
+          cerrar: 'Понятно',
+        },
         confirmar: {
           nombres:
             'Чтобы узнать имена, запрос имени (DNS, NetBIOS и mDNS) отправляется только найденным компьютерам. Не более 16 одновременно и не более 40 адресов в секунду.',
@@ -4091,6 +4134,11 @@ export const ruExtra: TextosParciales = {
       disco_desgaste: 'Износ {desgaste} % (порог: {umbral} %).',
       disco_temperatura: 'Температура {temperatura} °C (предел: {limite} °C).',
       disco_corregidos: 'Число исправленных ошибок чтения выросло (всего {cantidad}).',
+      disco_repuesto:
+        'Доступный резерв NVMe снизился до {repuesto} % (тревога производителя — при {umbralRepuesto} %).',
+      disco_medio: 'Диск NVMe зарегистрировал ошибок носителя и целостности данных: {medio}.',
+      disco_nvme:
+        'Диск NVMe выдал собственное критическое предупреждение (малый резерв, температура, сниженная надёжность или только чтение).',
       texto: '{texto}',
       puerto_dueno: 'Порт {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Порт {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -4945,6 +4993,10 @@ export const ruExtra: TextosParciales = {
         ayuda:
           'Необязательно. Windows создаёт его заново, но для этого WolfCore Dev должен работать от имени администратора.',
       },
+      papelera: {
+        nombre: 'Корзина',
+        ayuda: 'Очищает Корзину на всех дисках. Это нельзя отменить.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4955,6 +5007,7 @@ export const ruExtra: TextosParciales = {
         'Переменная TEMP указывает на папку, которая не является временной папкой пользователя (Документы, весь диск, сетевой путь…): не очищается',
     },
     borradoDefinitivo: 'Удаляются безвозвратно (создаются заново сами)',
+    borradoPapeleraVaciar: 'Удаляются безвозвратно: восстановить нельзя',
     borradoPapelera: 'Перемещаются в системную корзину',
     archivos: (n: number) => plural(n, 'файл', 'файла', 'файлов'),
     carpetas: 'По папкам',
@@ -4968,6 +5021,7 @@ export const ruExtra: TextosParciales = {
     limpiar: 'Очистить выбранное',
     confirmarTitulo: 'Очистить эти категории?',
     confirmarTexto: (n: number) => `Будет очищено категорий: ${n}.`,
+    vaciarPapeleraAviso: 'Очистку Корзины нельзя отменить.',
     confirmarDefinitivo: 'TEMP и кэши удаляются безвозвратно (создаются заново сами).',
     confirmarPapelera: 'Журналы и загрузки WolfCore Dev попадают в корзину.',
     confirmarPrefetch:
@@ -5769,6 +5823,14 @@ export const ruExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} ответил на этом компьютере`,
     viaNube: (nombre: string) => `${nombre} ответил (вопрос покинул компьютер)`,
     nuevaConversacion: 'Новый разговор',
+    ocultar: {
+      boton: 'Скрыть помощника',
+      ayuda:
+        'Скрыть Zen-Pas. Он вернётся, когда вы нажмёте «Попросить помощи у Zen-Pas» или из Настроек.',
+      mostrar: 'Показывать помощника Zen-Pas',
+      descripcion:
+        'Плавающий волк, который объясняет приложение и его ошибки. Если не хотите его видеть, можете скрыть; он вернётся, когда вы попросите помощи у Zen-Pas или включите его здесь.',
+    },
     pensando: 'Думаю…',
     dondeSeProcesa: 'Где выполняется обработка',
     local: 'На этом компьютере (Ollama)',
@@ -7103,6 +7165,8 @@ export const ruExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'С чего начнём?',
+      texto:
+        'Выберите, как начать первый проект: с нуля, импортировать из другой программы или восстановить из профиля.',
       cero: 'С нуля',
       ceroTexto: 'Установим только то, что вы выберете.',
       importar: 'Перенести мои проекты',

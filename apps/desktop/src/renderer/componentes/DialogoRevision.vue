@@ -14,6 +14,7 @@ import {
   StopCircleOutline,
   TrashOutline,
   Warning,
+  WarningOutline,
 } from '@vicons/ionicons5';
 import { PAGINAS_REVISION } from '@pel/core';
 import {
@@ -38,7 +39,7 @@ import type {
   Sitio,
 } from '../../shared/api';
 import { api } from '../api';
-import { solicitudes } from '../composables/solicitudes';
+import { solucionarConIa } from '../composables/solucionar';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
@@ -54,6 +55,7 @@ import {
 } from '../utilidades/revision';
 import AperturaSitio from './AperturaSitio.vue';
 import BotonIcono from './BotonIcono.vue';
+import SolucionesAplicadas from './SolucionesAplicadas.vue';
 
 /**
  * «Revisar mi proyecto»: lo recorre como un visitante y dice, en palabras sencillas, qué falla,
@@ -66,6 +68,7 @@ const emit = defineEmits<{ cerrar: []; verRegistros: [sitio: Sitio] }>();
 const [DefCuerpo, UsaCuerpo] = crearPlantillaReutilizable();
 
 const t = textos.r19.revision;
+const ts = textos.r27.solucionar;
 const { ejecutar, ocupado } = useAccion();
 const router = inject(routerKey, null);
 const lobo = useLobo();
@@ -283,11 +286,25 @@ function corregirConIa(solo?: HallazgoRevision): void {
   const r = solo ? { ...resultado.value, hallazgos: [solo] } : resultado.value;
   const nombre = s.nombre || s.dominio;
   // Un encargo («corrija»), no la pregunta de Zen-Pas: con una pregunta la IA solo daría consejos.
-  const texto = preguntaConTodo(r, nombre, textos.r19.avance.corregir(nombre));
-  solicitudes.editarIa = { sitioId: s.id, texto };
-  solicitudes.herramienta = 'editarIa';
+  const deCodigo = r.hallazgos.filter((h) => !DEL_ENTORNO.includes(h.tipo));
+  // Uno solo va con todos sus casos y su explicación; varios, resumidos.
+  const texto = solo
+    ? [
+        ts.encargo(nombre),
+        `${tituloHallazgo(solo.tipo)}: ${ayudaHallazgo(solo.tipo)}`,
+        ...solo.casos.slice(0, 12).map((c) => `- ${textoCaso(c)}`),
+      ].join('\n')
+    : preguntaConTodo({ ...r, hallazgos: deCodigo }, nombre, ts.encargo(nombre));
   emit('cerrar');
-  void router?.push({ name: 'herramientas' });
+  solucionarConIa(router, {
+    sitioId: s.id,
+    texto,
+    origen: {
+      seccion: 'funcionamiento',
+      clave: deCodigo.map((h) => h.tipo).join(','),
+      titulo: deCodigo.map((h) => tituloHallazgo(h.tipo)).join(' · '),
+    },
+  });
 }
 /** No se corrigen en el código: son del entorno (servicios, certificado). */
 const DEL_ENTORNO: readonly HallazgoRevision['tipo'][] = ['no_abre', 'certificado'];
@@ -400,6 +417,7 @@ function instalarCertificado(): void {
             v-if="hayDeCodigo"
             type="success"
             ghost
+            :title="ts.queHara"
             data-testid="revision-editar-ia"
             @click="corregirConIa()"
           >
@@ -528,6 +546,7 @@ function instalarCertificado(): void {
             <div class="acciones">
               <NButton
                 v-if="h.total > CASOS_VISTOS && !desplegados.has(h.tipo)"
+                type="info"
                 size="small"
                 ghost
                 @click="alternar(h.tipo)"
@@ -576,13 +595,14 @@ function instalarCertificado(): void {
                 size="small"
                 type="success"
                 ghost
+                :title="ts.queHara"
                 data-corregir-ia
                 @click="corregirConIa(h)"
               >
                 <template #icon
                   ><NIcon><Sparkles /></NIcon
                 ></template>
-                {{ textos.r21.revisionArreglo.conIa }}
+                {{ ts.solucionar }}
               </NButton>
               <NButton
                 v-if="PARA_DOCTOR.includes(h.tipo)"
@@ -642,13 +662,24 @@ function instalarCertificado(): void {
                   ? ''
                   : `${(p.ms / 1000).toLocaleString(localeIntl, { maximumFractionDigits: 1 })} s`
               }}</span>
-              <span class="medida" :class="p.problemas ? 'mal' : 'ok'">{{
-                p.problemas ? `${p.problemas} ⚠` : t.sinProblemas
-              }}</span>
+              <span class="medida" :class="p.problemas ? 'mal' : 'ok'"
+                ><template v-if="p.problemas"
+                  ><NIcon class="wc-icono-texto" aria-hidden="true"><WarningOutline /></NIcon>
+                  {{ p.problemas }}</template
+                ><template v-else>{{ t.sinProblemas }}</template></span
+              >
             </li>
           </ul>
         </template>
       </div>
+      <SolucionesAplicadas
+        v-if="!corriendo && !arreglando"
+        :sitio-id="sitio.id"
+        seccion="funcionamiento"
+        :vigentes="(resultado?.hallazgos ?? []).map((h) => h.tipo)"
+        :revisado="resultado?.estado === 'lista' ? resultado.inicio : null"
+        @cerrar="emit('cerrar')"
+      />
     </div>
   </DefCuerpo>
   <NModal

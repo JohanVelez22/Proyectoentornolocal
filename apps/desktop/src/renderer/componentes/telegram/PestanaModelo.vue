@@ -84,9 +84,16 @@ async function cargarIa(): Promise<void> {
   }
 }
 
-onMounted(async () => {
-  telegram.iniciar();
+/** No se pudo leer el estado: se ofrece reintentar en vez de cargar para siempre. */
+const fallo = ref(false);
+async function cargarTodo(): Promise<void> {
+  fallo.value = false;
   await Promise.all([telegram.cargar().catch(() => undefined), cargarIa()]);
+  fallo.value = !e.value || !estadoIa.value;
+}
+onMounted(() => {
+  telegram.iniciar();
+  void cargarTodo();
 });
 
 function falloGuardar(x: unknown): void {
@@ -174,7 +181,12 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
         <h2 class="titulo"><TituloSeccion :icono="HardwareChipOutline" :texto="t.titulo" /></h2>
       </header>
       <p class="ayuda">{{ t.ayuda }}</p>
-      <NSkeleton v-if="!e || !estadoIa" text :repeat="3" />
+      <div v-if="(!e || !estadoIa) && fallo">
+        <NButton type="info" ghost data-reintentar @click="cargarTodo">{{
+          textos.acciones.reintentar
+        }}</NButton>
+      </div>
+      <NSkeleton v-else-if="!e || !estadoIa" text :repeat="3" />
       <template v-else>
         <p v-if="exacto" class="exacto" data-testid="telegram-modelo-exacto">
           <NIcon :size="16" aria-hidden="true">

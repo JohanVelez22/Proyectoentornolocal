@@ -203,6 +203,7 @@ const suena = (a: Alarma): string =>
               size="small"
               ghost
               :type="dias.includes(d) ? 'primary' : 'default'"
+              :class="{ 'wc-boton-herramienta': !dias.includes(d) }"
               :aria-pressed="dias.includes(d)"
               @click="alternarDia(d)"
               >{{ nombreDia(d) }}</NButton
@@ -213,6 +214,7 @@ const suena = (a: Alarma): string =>
               size="small"
               ghost
               :type="mismoConjunto([]) ? 'primary' : 'default'"
+              :class="{ 'wc-boton-herramienta': !mismoConjunto([]) }"
               @click="preset([])"
               >{{ t.unaVez }}</NButton
             >
@@ -220,6 +222,7 @@ const suena = (a: Alarma): string =>
               size="small"
               ghost
               :type="mismoConjunto([0, 1, 2, 3, 4, 5, 6]) ? 'primary' : 'default'"
+              :class="{ 'wc-boton-herramienta': !mismoConjunto([0, 1, 2, 3, 4, 5, 6]) }"
               @click="preset([0, 1, 2, 3, 4, 5, 6])"
               >{{ t.todosLosDias }}</NButton
             >
@@ -227,6 +230,7 @@ const suena = (a: Alarma): string =>
               size="small"
               ghost
               :type="mismoConjunto([1, 2, 3, 4, 5]) ? 'primary' : 'default'"
+              :class="{ 'wc-boton-herramienta': !mismoConjunto([1, 2, 3, 4, 5]) }"
               @click="preset([1, 2, 3, 4, 5])"
               >{{ t.entreSemana }}</NButton
             >

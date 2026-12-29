@@ -33,8 +33,6 @@ const EXCEPCIONES: Record<string, string> = {
     'Es el «No» de la confirmación: cancela, no quita nada; va en neutro como los demás.',
   'componentes/TarjetaAgente.vue :: {{ tp.quitarRegistro }}':
     'Quitar el registro huérfano de una instalación anterior solo limpia la configuración (no borra datos ni detiene nada): secundaria neutra, como pide la tabla de estados de P2.',
-  "componentes/AsistentePrimerosPasos.vue :: {{ b.tipo === 'servicio_apagado' ? t.final.encender : b.tipo === 'puerto' ? t.servidor.usarOtroPuerto : t.https.instalar }}":
-    'Botón único con tres acciones distintas según el aviso del paso final; su color es el de la acción principal del asistente.',
   'componentes/chat/DialogoSecretosChat.vue :: {{ t.quitarYEnviar }}':
     'Quita los secretos del mensaje y lo envía: la acción principal del diálogo es enviar, no borrar datos.',
   'componentes/DialogoSinHuella.vue :: {{ t.instalarIgual }}':

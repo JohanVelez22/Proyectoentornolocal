@@ -125,6 +125,29 @@ describe('Revisar archivo: la pantalla', () => {
     expect(porId(el, 'revisar-veredicto')).toBeNull();
   });
 
+  it('el resultado de un archivo nunca se enseña sobre otro elegido después', async () => {
+    const { el, api } = await montar();
+    let tarde!: (r: unknown) => void;
+    api.antivirus.mockImplementationOnce(() => new Promise((r) => (tarde = r)) as never);
+    porId(el, 'revisar-elegir')!.click();
+    await asentar();
+    api.elegir.mockResolvedValueOnce({
+      ok: true,
+      archivo: { ...ARCHIVO, id: '1b8f1d2e-3c4a-4b5c-8d6e-7f8091a2b3c4', nombre: 'otro.exe' },
+    });
+    api.antivirus.mockImplementationOnce(() => new Promise(() => undefined) as never);
+    porId(el, 'revisar-otro')!.click();
+    await asentar();
+    porId(el, 'revisar-elegir')!.click();
+    await asentar();
+    expect(el.textContent).toContain('otro.exe');
+    expect(api.cancelar).toHaveBeenCalled();
+    expect(api.antivirus).toHaveBeenCalledTimes(2);
+    tarde({ estado: 'limpio', motor: 'defender' });
+    await asentar();
+    expect(el.textContent).not.toContain(t.antivirus.limpio(t.motores.defender));
+  });
+
   it('elige, revisa con el antivirus y muestra el veredicto con las señales', async () => {
     const { el, api } = await montar();
     porId(el, 'revisar-elegir')!.click();

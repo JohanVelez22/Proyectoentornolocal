@@ -618,7 +618,9 @@ onBeforeUnmount(() => {
             <template #icon><NIcon :component="Stop" /></template>
             {{ g.detener }}
           </NButton>
-          <NButton ghost @click="pausar">{{ grabacion.pausada ? g.seguir : g.pausar }}</NButton>
+          <NButton type="warning" ghost @click="pausar">{{
+            grabacion.pausada ? g.seguir : g.pausar
+          }}</NButton>
           <span class="herr-mono tiempo" role="timer" data-testid="gv-tiempo">
             {{ formatoTiempo(grabacion.segundos) }} / {{ formatoTiempo(MAX_SEGUNDOS_VOZ) }}
           </span>

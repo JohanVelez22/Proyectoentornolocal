@@ -239,6 +239,48 @@ export const r21Ja: TextosR21 = {
     listo: '認証局は作成済みで、システムが信頼しています。',
     revisar: 'ドクターで確認',
   },
+  letsEncrypt: {
+    titulo: '自分のドメイン用の証明書（Let’s Encrypt）',
+    descripcion:
+      'インターネットのドメインをお持ちなら、ここで Let’s Encrypt の本物のワイルドカード証明書 *.yourdomain を取得できます。どのブラウザーでも有効で、手動の方法です（DNS事業者の鍵を渡しません）。',
+    queEs:
+      '上のローカル認証局はこのパソコンの .test ドメイン用です。本物のインターネットドメインには Let’s Encrypt のような公的認証局の証明書が必要です。',
+    comodinNota:
+      'ワイルドカード *.yourdomain（と yourdomain 自体）を要求するので、1つの証明書ですべてのサブドメインに使えます。',
+    pruebas: 'テスト環境（初回におすすめ）',
+    pruebasNota:
+      'Let’s Encrypt のテスト環境に制限はありませんが、ブラウザーはその証明書を信頼しません。練習に使い、本番の証明書では切ってください。',
+    dominio: 'あなたのドメイン',
+    pedir: '証明書を申請',
+    aceptoTerminos: 'Let’s Encrypt の規約に同意します',
+    verTerminos: '規約を読む',
+    paso1: '手順1：このレコードをドメインのDNSに作成します',
+    paso1Nota:
+      'ドメインを管理するパネルを開き、示されたTXTレコードを作成します。反映まで数分かかることがあります。',
+    nombre: '名前',
+    valor: '値',
+    paso2: '手順2：確認して発行',
+    paso2Nota:
+      'レコードがDNSに作成できたら、Let’s Encrypt が確認して証明書を発行するようクリックします。',
+    emitir: '確認して発行',
+    emitido: '証明書を発行し、このパソコンに保存しました。',
+    guardados: '保存した証明書',
+    sinGuardados: 'Let’s Encrypt の証明書はまだありません。',
+    caducado: '期限切れ',
+    renovarPronto: 'まもなく更新',
+    vencePronto: (dias: number) => `あと ${dias} 日で失効 — 今すぐ更新`,
+    borrarConfirma:
+      'この証明書の保存コピーを削除しますか？ ドメインや Let’s Encrypt には影響せず、このパソコンのコピーを消すだけです。',
+    claveNota: '証明書の秘密鍵はこのパソコンに保存され、外に出ることはありません。',
+    guiaTitulo: '仕組み',
+    guia1:
+      '自分のインターネットドメイン（例：mydomain.com）と、そのDNSを管理するパネルへのアクセスが必要です。',
+    guia2:
+      'WolfCore Dev が Let’s Encrypt に証明書を申請し、あなたがDNSに作成する「_acme-challenge」TXTレコードを表示します。こうして Let’s Encrypt はドメインがあなたのものか確認します。',
+    guia3:
+      '確認後、どのブラウザーでも有効なワイルドカード証明書 *.yourdomain を発行し、期限切れ前に更新を知らせます。',
+    caducaEn: (dias: number) => `あと ${dias} 日で期限切れ`,
+  },
   doctorAyuda: {
     antivirusAbrir: '除外を開く',
     antivirusNota:
@@ -552,6 +594,34 @@ export const r21Ja: TextosR21 = {
     'copias.nube_red':
       'クラウドに接続できませんでした。インターネット接続を確認して、もう一度お試しください。',
     'copias.nube_fallo': 'クラウドがエラーを返しました。数分後にもう一度お試しください。',
+    'copias.nube_sin_respuesta':
+      'ブラウザーでのサインインが 5 分以内に完了しませんでした。もう一度「接続」を押し、開いたページで許可してください。',
+    'ia.bloqueada':
+      'プロバイダーのコンテンツフィルターが回答をブロックしました。別の言い方にするか、ほかのモデルを使ってください。',
+    'escritorio.sin_cliente':
+      'このコンピューターにリモート デスクトップのプログラムがありません。Linux では FreeRDP か Remmina を、Mac では App Store から「Windows App」をインストールし、もう一度「接続」を押してください。',
+    'escritorio.no_abrio':
+      'リモート デスクトップがすぐに閉じました。ユーザーとパスワード、そのユーザーがリモート デスクトップでサインインできるかを確認してください。',
+    'sftp.nombre_invalido':
+      'その名前はサーバーで使えません。スラッシュを使わず、空にしないでください。',
+    'sftp.cancelado': '転送をキャンセルしました。',
+    'sftp.no_existe': 'サーバーにはもうありません。フォルダーを再読み込みしてください。',
+    'sftp.sin_permiso':
+      'サーバーでその操作をする権限がありません。自分のフォルダーで試すか、別のユーザーで接続してください。',
+    'sftp.disco_lleno': 'ディスクの空き容量がありません。空きを作ってからやり直してください。',
+    'sftp.fallo':
+      'サーバーが操作を完了できませんでした。フォルダーを再読み込みして、もう一度お試しください。',
+    'sftp.solo_archivos':
+      '転送できるのは個別のファイルだけです。フォルダーごと転送するには圧縮してください。',
+    'sftp.ya_existe': 'サーバーにはすでに「{nombre}」があります。別の名前を選んでください。',
+    'sftp.no_reemplazable':
+      '「{nombre}」はサーバー上のフォルダーなので、ファイルで置き換えられません。',
+    'sftp.carpeta_no_vacia': 'フォルダーが空ではありません。先に中身を削除してください。',
+    'sftp.no_disponible':
+      'このサーバーは SSH でのファイル表示を許可していません（SFTP が無効）。ターミナルは引き続き使えます。',
+    'sftp.ocupado': 'すでに転送中です。終わるまで待つか、キャンセルしてください。',
+    'proyectos.destino_no_elegido':
+      'プロジェクトフォルダー、または「フォルダーを選択」で選んだフォルダーの中にクローンしてください。',
     'copias.nube_cancelada': 'サインインをキャンセルしました。',
     'copias.nube_carpeta':
       'クラウドのフォルダー名が無効です。文字、数字、スペース、ピリオド、ハイフン、かっこを使ってください。',

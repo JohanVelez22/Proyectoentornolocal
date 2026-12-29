@@ -548,6 +548,9 @@ export const r19De: TextosR19 = {
     traerPrimero:
       'Nichts wurde hochgeladen: Das entfernte Repository enthält Commits, die Sie nicht haben. Holen Sie die Änderungen und laden Sie erneut hoch.',
     sinRemoto: 'Dieses Projekt ist noch nicht auf GitHub. Veröffentlichen Sie es über seine Karte.',
+    sinCommits:
+      'Es wurde nichts hochgeladen: Dieses Projekt hat noch keinen Commit. Machen Sie mindestens einen und laden Sie erneut hoch.',
+    nadaQueSubir: 'Es gibt nichts Neues zum Hochladen.',
     bloqueadoSubir:
       'Nichts wurde hochgeladen: Diese Dateien enthalten Schlüssel oder private Daten, die sichtbar würden.',
     bloqueadoPreparar:

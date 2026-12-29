@@ -403,6 +403,14 @@ describe('ServicioNginx', () => {
     expect(readFileSync(rutas.nginxConf(), 'utf8')).toBe('conf anterior');
   });
 
+  it('ya encendido no hace nada, aunque el puerto lo tenga su proceso hijo (Windows)', async () => {
+    sembrarNginx('1.28.0');
+    estados.set('nginx', 'encendido');
+    ocupados.set(80, { pid: 1234, nombre: 'nginx.exe' });
+    await crear().iniciar();
+    expect(iniciados).toHaveLength(0);
+  });
+
   it('con el puerto ocupado lanza ErrorPuertoOcupado con nombre y PID', async () => {
     sembrarNginx('1.28.0');
     ocupados.set(80, { pid: 1234, nombre: 'nginx.exe' });

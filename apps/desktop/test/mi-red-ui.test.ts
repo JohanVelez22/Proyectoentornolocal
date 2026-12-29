@@ -45,7 +45,16 @@ describe('Mi red: la interfaz', () => {
     expect(VUE).toMatch(/api\(\)\.miRed\.escanear\(true\)/);
     expect(VUE).toMatch(/api\(\)\.miRed\.medirVelocidad\(true\)/);
     expect(VUE).toMatch(/api\(\)\.miRed\.dejarDeCompartir\(c\.nombre, c\.ruta, true\)/);
-    expect(VUE).not.toMatch(/v-model:value/);
+    // El único campo de texto es el alias de un equipo: va a marcarConocido, que el núcleo valida en
+    // longitud y caracteres. No hay cajas para rangos, rutas ni comandos.
+    expect(VUE.match(/v-model:value="\w+"/g)).toEqual(['v-model:value="aliasBorrador"']);
+    expect(VUE).toMatch(/miRed\.marcarConocido\(mac, etiqueta \|\| undefined\)/);
+  });
+
+  it('las acciones por equipo bajan de línea cuando no caben, en vez de salirse del panel', () => {
+    // La celda de acciones envuelve (flex-wrap: wrap); no fuerza una sola fila que se recorte.
+    expect(VUE).toMatch(/\.acc \.herr-fila\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(VUE).not.toMatch(/\.acc \.herr-fila\s*\{[^}]*flex-wrap:\s*nowrap/);
   });
 
   it('dejar de compartir: la confirmación arranca en Cancelar y exige marcar que se entiende el UAC', () => {

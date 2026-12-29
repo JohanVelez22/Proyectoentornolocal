@@ -102,6 +102,12 @@ function pintarOpcion(o: SelectOption | SelectGroupOption): VNodeChild {
     }),
   ]);
 }
+/** El modelo elegido, con el menú cerrado: solo su texto (los iconos no caben en el campo). */
+function pintarElegido({ option }: { option: SelectOption }): VNodeChild {
+  const op = option as OpcionModelo;
+  const texto = op.texto ?? (option.label as string);
+  return h('span', { class: 'modelo-elegido', title: texto }, texto);
+}
 const locales = computed(() => props.estado?.locales ?? []);
 watch(
   () => (props.estado?.locales ?? []).map((l) => l.modelo).join('|'),
@@ -121,6 +127,9 @@ const textoUso = computed(() => {
   const quien = u.modelo ? `${u.nombre} · ${u.modelo}` : u.nombre;
   return t.usando.replace('{modelo}', quien).replace('{donde}', u.local ? t.local : t.nube);
 });
+
+/** Capacidades del modelo local que se va a usar: van debajo del campo, junto a «Usando…». */
+const marcaUso = computed(() => marcas.value[uso.value.usando?.modelo ?? ''] ?? null);
 
 /** No es un modelo: lleva a las guías para conseguir una clave gratis. */
 const GRATIS = 'gratis';
@@ -199,14 +208,20 @@ defineExpose({ opciones, elegir: alElegir });
       :consistent-menu-width="false"
       :filterable="false"
       :render-label="pintarOpcion"
+      :render-tag="pintarElegido"
       size="small"
       class="selector"
       data-testid="selector-modelo-select"
       @update:value="alElegir"
     />
-    <p v-if="textoUso" class="uso" role="status" data-testid="selector-modelo-uso">
-      {{ textoUso }}
-    </p>
+    <div v-if="textoUso" class="uso">
+      <p role="status" data-testid="selector-modelo-uso">{{ textoUso }}</p>
+      <CapacidadesModelo
+        v-if="uso.usando?.local && marcaUso?.capacidades.length"
+        :capacidades="marcaUso.capacidades"
+        :estimadas="marcaUso.estimadas"
+      />
+    </div>
     <div
       v-else-if="uso.problema"
       class="problema"
@@ -256,10 +271,21 @@ defineExpose({ opciones, elegir: alElegir });
 }
 /* D2b: el texto del modelo y, a su derecha, los iconos de capacidades (en el menú, sin «scoped»). */
 :global(.opcion-modelo) {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--wc-esp-2);
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
   min-width: 0;
+}
+:global(.opcion-modelo .capacidades-modelo) {
+  flex: none;
+  flex-wrap: nowrap;
+}
+:global(.modelo-elegido) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Solo dentro de la opción del menú: suelto, recortaba a una línea los textos `.opcion-texto` de
    otras pantallas (las opciones de «Primeros pasos» perdían el final con «…»). */
@@ -273,6 +299,17 @@ defineExpose({ opciones, elegir: alElegir });
   margin: 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.85;
+}
+.uso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+}
+.uso p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .problema {
   display: flex;

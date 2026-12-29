@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { bloquesDeRegistro, type EjecutarReg } from './editoresRegistroWin';
 import { esRutaDeUnidad, rutaSistema32 } from './raizSistema';
@@ -61,7 +61,31 @@ const MI_UNIDAD = [
   'マイドライブ',
   '我的云端硬盘',
   '내 드라이브',
+  "Drive'ım",
+  'Мій диск',
+  'Drive Saya',
+  'मेरी ड्राइव',
+  'O meu disco',
+  '我的雲端硬碟',
 ];
+
+/**
+ * «Mi unidad» dentro de lo que monta Drive para escritorio: por su nombre y, si está en un idioma
+ * que no se conoce, la única carpeta visible. En la raíz del montaje no se puede escribir.
+ */
+export async function miUnidadDe(
+  raiz: string,
+  listar: (ruta: string) => Promise<string[]>,
+): Promise<string | null> {
+  const hay = (await listar(raiz).catch(() => [])).filter((n) => !/^[.$]/.test(n));
+  const conocida = MI_UNIDAD.find((n) => hay.some((h) => h.normalize('NFC') === n));
+  if (conocida) return hay.find((h) => h.normalize('NFC') === conocida) ?? null;
+  return hay.length === 1 ? (hay[0] ?? null) : null;
+}
+
+/** Carpetas (no archivos) que hay en una ruta. */
+export const carpetasDe = async (ruta: string): Promise<string[]> =>
+  (await readdir(ruta, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
 
 /** Rutas de Dropbox de su `info.json` (cuenta personal y de empresa). */
 export function dropboxDeInfo(texto: string): string[] {
@@ -80,6 +104,7 @@ export interface DepsCarpetasNube {
   ejecutar: EjecutarReg;
   leer?: (ruta: string) => Promise<string>;
   esCarpeta?: (ruta: string) => Promise<boolean>;
+  listar?: (ruta: string) => Promise<string[]>;
 }
 
 const esCarpetaReal = (r: string): Promise<boolean> =>
@@ -117,8 +142,8 @@ export async function detectarCarpetasNubeWin(
     montajes.push(...montajesDrive(s));
   }
   for (const m of new Set(montajes)) {
-    for (const n of MI_UNIDAD)
-      candidatas.push({ servicio: 'google-drive', ruta: path.win32.join(m, n) });
+    const n = await miUnidadDe(m, d.listar ?? carpetasDe);
+    if (n) candidatas.push({ servicio: 'google-drive', ruta: path.win32.join(m, n) });
   }
 
   // Dropbox: su info.json (en LOCALAPPDATA o APPDATA).

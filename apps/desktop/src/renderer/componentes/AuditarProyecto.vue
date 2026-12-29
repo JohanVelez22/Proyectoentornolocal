@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import {
   CheckmarkCircle,
+  Construct,
   CopyOutline,
+  KeyOutline,
   ShieldCheckmarkOutline,
   StopCircleOutline,
   TrashOutline,
 } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NProgress, NSpin, NTag } from 'naive-ui';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
+import { routerKey } from 'vue-router';
 import type {
   NivelAuditoria,
   ProgresoAuditoriaSeguridad,
@@ -15,9 +18,12 @@ import type {
   Sitio,
 } from '../../shared/api';
 import { api } from '../api';
+import { solicitudes } from '../composables/solicitudes';
+import { archivoDe, esEnv, solucionarConIa, verSolucion } from '../composables/solucionar';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { crearPlantillaReutilizable } from '../utilidades/reutilizarPlantilla';
+import SolucionesAplicadas from './SolucionesAplicadas.vue';
 
 const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: [] }>();
@@ -150,6 +156,114 @@ async function copiar(): Promise<void> {
   });
 }
 
+/* ───── Solucionar ───── */
+const ts = textos.r27.solucionar;
+const router = inject(routerKey, null);
+type Hallazgo = ResultadoAuditoriaSeguridad['hallazgos'][number];
+type Propio = ResultadoAuditoriaSeguridad['personalizados'][number];
+/** Un hallazgo escrito como encargo: qué es, cómo se arregla y dónde está cada caso. */
+interface Encargo {
+  clave: string;
+  titulo: string;
+  lineas: string[];
+  archivos: string[];
+}
+function encargoDe(h: Hallazgo): Encargo {
+  const tipo = t.value.tipos[h.tipo];
+  // Un `.env` no se le enseña a ningún modelo: ese caso se cambia en «Variables .env».
+  const casos = h.casos.filter((c) => !esEnv(archivoDe(c.donde) ?? ''));
+  return {
+    clave: h.tipo,
+    titulo: tipo.titulo,
+    lineas: [
+      `${tipo.titulo}: ${tipo.texto}`,
+      ...casos.slice(0, 12).map((c) => `- ${c.donde}${c.detalle ? ` → ${c.detalle}` : ''}`),
+    ],
+    archivos: casos.flatMap((c) => archivoDe(c.donde) ?? []),
+  };
+}
+const encargoPropio = (p: Propio): Encargo => ({
+  clave: `propia:${p.nombre}`.replace(/,/g, ' ').slice(0, 200),
+  titulo: p.nombre,
+  lineas: [
+    `${p.nombre}: ${p.mensaje}`,
+    `- ${p.donde}${p.detalle ? ` → ${p.detalle}` : ''}`,
+    ...(p.arreglo ? [`${t.value.arregloLabel}: ${p.arreglo}`] : []),
+  ],
+  archivos: archivoDe(p.donde) ? [archivoDe(p.donde)!] : [],
+});
+/** Está (también) en un `.env`: se cambia ahí, a mano y sin enseñárselo a nadie. */
+const enEnv = (h: Hallazgo): boolean =>
+  h.tipo !== 'env_versionado' && h.casos.some((c) => esEnv(archivoDe(c.donde) ?? ''));
+const enCodigo = (h: Hallazgo): boolean =>
+  h.casos.some((c) => !esEnv(archivoDe(c.donde) ?? '')) || h.tipo === 'env_versionado';
+
+function pedir(lista: Encargo[]): void {
+  const s = props.sitio;
+  if (!s || !lista.length) return;
+  emit('cerrar');
+  solucionarConIa(router, {
+    sitioId: s.id,
+    texto: `${ts.encargo(s.nombre || s.dominio)}\n${lista.map((e) => e.lineas.join('\n')).join('\n\n')}`,
+    archivos: lista.flatMap((e) => e.archivos),
+    origen: {
+      seccion: 'seguridad',
+      clave: lista.map((e) => e.clave).join(','),
+      titulo: lista.map((e) => e.titulo).join(' · '),
+    },
+  });
+}
+async function solucionar(h: Hallazgo): Promise<void> {
+  const s = props.sitio;
+  if (!s) return;
+  if (h.tipo !== 'env_versionado') return pedir([encargoDe(h)]);
+  // Este arreglo es siempre el mismo: se propone sin IA, y también se ve antes de guardarlo.
+  const r = await ejecutar('solucionar', () =>
+    api().agente.ignorarEnv(
+      s.id,
+      { seccion: 'seguridad', clave: h.tipo, titulo: t.value.tipos[h.tipo].titulo },
+      ts.envNota,
+    ),
+  );
+  if (!r) return;
+  emit('cerrar');
+  verSolucion(router, s.id, r.id);
+}
+function abrirEnv(): void {
+  const s = props.sitio;
+  if (!s) return;
+  emit('cerrar');
+  solicitudes.proyecto = { id: s.id, accion: 'env' };
+  void router?.push({ name: 'proyectos' });
+}
+const paraTodo = computed<Encargo[]>(() => {
+  const r = resultado.value;
+  if (!r) return [];
+  return [
+    ...r.hallazgos.filter((h) => enCodigo(h) && h.tipo !== 'env_versionado').map(encargoDe),
+    ...(r.personalizados ?? []).map(encargoPropio),
+  ];
+});
+/** Estos se ven pidiendo páginas al sitio: sin esa prueba no se sabe si siguen ahí. */
+const DEL_SITIO: readonly Hallazgo['tipo'][] = [
+  'archivo_expuesto',
+  'xss_reflejado',
+  'sql_error',
+  'sin_cabeceras',
+  'cookie_insegura',
+  'listado_directorios',
+  'revela_version',
+];
+const comprobados = computed(() =>
+  resultado.value?.conSondas
+    ? undefined
+    : Object.keys(t.value.tipos).filter((x) => !(DEL_SITIO as readonly string[]).includes(x)),
+);
+const vigentes = computed(() => [
+  ...(resultado.value?.hallazgos ?? []).map((h) => h.tipo),
+  ...(resultado.value?.personalizados ?? []).map((p) => encargoPropio(p).clave),
+]);
+
 function cerrar(): void {
   if (corriendo.value) cancelar();
   pararEncuesta();
@@ -247,6 +361,29 @@ function cerrar(): void {
                 <span v-if="c.detalle" class="detalle herr-mono">{{ c.detalle }}</span>
               </li>
             </ul>
+            <div class="botonera arreglos">
+              <NButton
+                v-if="enCodigo(h)"
+                size="small"
+                type="success"
+                ghost
+                :title="ts.queHara"
+                :loading="ocupado('solucionar')"
+                data-solucionar
+                @click="solucionar(h)"
+              >
+                <template #icon
+                  ><NIcon><Construct /></NIcon
+                ></template>
+                {{ ts.solucionar }}
+              </NButton>
+              <NButton v-if="enEnv(h)" size="small" type="primary" ghost data-env @click="abrirEnv">
+                <template #icon
+                  ><NIcon><KeyOutline /></NIcon
+                ></template>
+                {{ ts.env }}
+              </NButton>
+            </div>
           </li>
         </ul>
 
@@ -276,6 +413,21 @@ function cerrar(): void {
               <p v-if="p.arreglo" class="texto arreglo-prop">
                 <strong>{{ t.arregloLabel }}:</strong> {{ p.arreglo }}
               </p>
+              <div class="botonera arreglos">
+                <NButton
+                  size="small"
+                  type="success"
+                  ghost
+                  :title="ts.queHara"
+                  data-solucionar
+                  @click="pedir([encargoPropio(p)])"
+                >
+                  <template #icon
+                    ><NIcon><Construct /></NIcon
+                  ></template>
+                  {{ ts.solucionar }}
+                </NButton>
+              </div>
             </li>
           </ul>
         </div>
@@ -298,7 +450,21 @@ function cerrar(): void {
         </div>
 
         <div class="botonera">
-          <NButton size="small" quaternary :loading="ocupado('copiar')" @click="copiar">
+          <NButton
+            v-if="paraTodo.length > 1"
+            size="small"
+            type="success"
+            ghost
+            :title="ts.queHara"
+            data-solucionar-todo
+            @click="pedir(paraTodo)"
+          >
+            <template #icon
+              ><NIcon><Construct /></NIcon
+            ></template>
+            {{ ts.todo(paraTodo.length) }}
+          </NButton>
+          <NButton size="small" type="info" ghost :loading="ocupado('copiar')" @click="copiar">
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>
@@ -306,6 +472,15 @@ function cerrar(): void {
           </NButton>
         </div>
       </template>
+      <SolucionesAplicadas
+        v-if="sitio && !corriendo"
+        :sitio-id="sitio.id"
+        seccion="seguridad"
+        :vigentes="vigentes"
+        :revisado="resultado?.estado === 'lista' ? resultado.inicio : null"
+        :comprobados="comprobados"
+        @cerrar="emit('cerrar')"
+      />
     </div>
   </DefCuerpo>
   <NModal
@@ -414,6 +589,9 @@ function cerrar(): void {
 }
 .texto {
   margin: var(--wc-esp-2) 0;
+}
+.arreglos {
+  margin-top: var(--wc-esp-3);
 }
 .casos {
   list-style: none;

@@ -572,6 +572,39 @@ describe('Agenda: Google Calendar de solo lectura', () => {
     expect(JSON.stringify(est)).not.toContain('a1b2c3d4e5f6');
   });
 
+  it('sin internet al arrancar reintenta al minuto, no a la media hora', async () => {
+    const sec = secretoFalso();
+    const buscar = vi.fn<FetchIcal>(async () => {
+      throw new Error('ENOTFOUND');
+    });
+    const a = crear({ fetch: buscar, secreto: () => sec });
+    await a.configurarGoogle(URL_GOOGLE);
+    const n = buscar.mock.calls.length;
+    ahora += 30_000;
+    await a.revisar();
+    expect(buscar).toHaveBeenCalledTimes(n);
+    ahora += 31_000;
+    buscar.mockImplementation(async () => respuestaOk(ICS_GOOGLE('Volvió', ahora + DIA)));
+    await a.revisar();
+    await vi.waitFor(async () =>
+      expect((await a.estado()).google).toMatchObject({ error: null, cantidad: 1 }),
+    );
+  });
+
+  it('un calendario de más de 2 MB se lee (es de los corrientes con años de uso)', async () => {
+    const sec = secretoFalso();
+    const grande = ICS_GOOGLE('Grande', ahora + DIA).replace(
+      'BEGIN:VEVENT',
+      `${`X-RELLENO:${'x'.repeat(1000)}\r\n`.repeat(3000)}BEGIN:VEVENT`,
+    );
+    const a = crear({ fetch: async () => respuestaOk(grande), secreto: () => sec });
+    expect(await a.configurarGoogle(URL_GOOGLE)).toMatchObject({
+      error: null,
+      cantidad: 1,
+      cortado: false,
+    });
+  });
+
   it('el registro de la consola nunca recibe la dirección', async () => {
     const espiar = [
       vi.spyOn(console, 'log'),

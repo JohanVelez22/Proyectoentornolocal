@@ -27,6 +27,7 @@ import AsistentePasos from '../comun/AsistentePasos.vue';
 import Callout from '../Callout.vue';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import RegistroPasos from './RegistroPasos.vue';
+import NotaPermiso from '../comun/NotaPermiso.vue';
 
 /**
  * Windows Sandbox desde Herramientas (P1, 11-dic): «probar algo en un Windows desechable».
@@ -421,6 +422,7 @@ function confirmar(): void {
           <template v-if="modo === 'carpeta'">
             <div class="herr-fila">
               <NButton
+                type="primary"
                 ghost
                 size="small"
                 :loading="ocupado('elegir')"
@@ -543,6 +545,7 @@ function confirmar(): void {
       <p>{{ t.dlgOrden }}</p>
       <code class="wsb-ruta wsb-orden" data-testid="sandbox-dlg-orden">{{ ORDEN_DISM }}</code>
       <p>{{ t.dlgEfecto }}</p>
+      <NotaPermiso class="wsb-nota-permiso" />
       <NCheckbox v-model:checked="entiendeActivar" data-testid="sandbox-entiendo">{{
         t.dlgEntiendo
       }}</NCheckbox>
@@ -726,6 +729,9 @@ function confirmar(): void {
   border-radius: var(--wc-radio-sm);
   background: rgba(var(--wc-tinte-rgb), 0.15);
   overflow-wrap: anywhere;
+}
+.wsb-nota-permiso {
+  margin: var(--wc-esp-3) 0;
 }
 .wsb-orden {
   display: block;

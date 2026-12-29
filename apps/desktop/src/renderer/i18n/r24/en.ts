@@ -7,9 +7,7 @@ export const r24En: TextosR24 = {
     reparar: 'Repair pgAdmin',
     repararTitulo: 'Repair pgAdmin',
     repararAviso:
-      'pgAdmin ships inside PostgreSQL. To repair it, PostgreSQL {version} must be reinstalled; it will be downloaded again (this may take a while). Your databases and data are left untouched.',
-    reinstalar: 'Reinstall PostgreSQL',
-    reinstalando: 'Reinstalling…',
+      'pgAdmin ships inside the official PostgreSQL {version} package. It is downloaded again (about 330 MB) and verified, and only the pgAdmin folder is replaced. PostgreSQL can stay on; your databases and data are left untouched.',
     reparadoOk: 'pgAdmin was repaired.',
     hintTitulo: 'pgAdmin',
     hintTexto:

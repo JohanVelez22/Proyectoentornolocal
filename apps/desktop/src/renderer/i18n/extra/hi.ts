@@ -87,6 +87,10 @@ export const hiExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt के साथ अनुरोध पूरा नहीं हो सका।',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt को अभी «_acme-challenge» TXT रिकॉर्ड नहीं दिख रहा। सुनिश्चित करें कि आपने इसे अपने डोमेन के DNS में बनाया है और कुछ मिनटों बाद फिर से प्रयास करें।',
+      'acme.pedido_caducado': 'Let’s Encrypt का अनुरोध समाप्त हो गया। फिर से शुरू करें।',
       ...terminalRemotaHi.codigos,
       ...agendaHi.codigos,
       ...p7Hi.codigos,
@@ -553,6 +557,9 @@ export const hiExtra: TextosParciales = {
       'red.ocupado': 'मेरा नेटवर्क का कोई अन्य कार्य पहले से चल रहा है: उसके समाप्त होने तक प्रतीक्षा करें।',
       'red.equipo_no_valido': 'केवल स्थानीय नेटवर्क के निजी IPv4 पते स्वीकार किए जाते हैं।',
       'red.equipo_desconocido': 'वह डिवाइस सूची में नहीं है: नेटवर्क को दोबारा पढ़ें।',
+      'red.mac_invalida': 'वह MAC पता मान्य नहीं है।',
+      'red.alias_invalido': 'यह डिवाइस नाम मान्य नहीं है.',
+      'red.conocidos_llenos': 'बहुत सारे डिवाइस सहेजे गए हैं.',
       'red.recurso_no_valido': 'वह संसाधन डिवाइस की सूची में नहीं है।',
       'red.carpeta_no_valida': 'वह साझा फ़ोल्डर यहाँ से हटाया नहीं जा सकता।',
       'red.lectura_fallo': 'इस कंप्यूटर का नेटवर्क पढ़ा नहीं जा सका।',
@@ -664,6 +671,7 @@ export const hiExtra: TextosParciales = {
         'पठन मोड में केवल क्वेरी की अनुमति है (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE या VALUES)। डेटा बदलने के लिए लेखन मोड का उपयोग करें।',
       'bd.lector_no_disponible': 'पढ़ने का मोड नहीं खुल सका: केवल-पढ़ने वाला उपयोगकर्ता उपलब्ध नहीं है।',
       'bd.pgadmin_no_disponible': 'pgAdmin यहाँ से नहीं खोला जा सकता।',
+      'bd.pgadmin_no_reparado': 'pgAdmin ठीक नहीं हो सका। अगर वह खुला है तो उसे बंद करके फिर से कोशिश करें।',
       'bd.pgadmin_clave_perdida':
         'pgAdmin का पासवर्ड खो गया। फिर से शुरू करने के लिए «pgAdmin रीसेट करें» का उपयोग करें।',
       'bd.pgadmin_restablecer_innecesario':
@@ -689,6 +697,11 @@ export const hiExtra: TextosParciales = {
         'साफ़ करने से पहले फिर से विश्लेषण करें: विश्लेषण की अवधि समाप्त हो गई है या वह मौजूद नहीं है।',
       'disco.ocupada': 'एक विश्लेषण या सफ़ाई पहले से चल रही है।',
       'disco.sin_registro': 'सफ़ाई का लॉग नहीं बनाया जा सका; कुछ भी नहीं हटाया गया।',
+      'apps.sin_confirmar': 'जारी रखने से पहले संवाद में अनइंस्टॉल की पुष्टि करें।',
+      'apps.id_invalido': 'वह ऐप अनइंस्टॉल की जा सकने वाली ऐप्स की सूची में नहीं है।',
+      'dns.sin_confirmar': 'जारी रखने से पहले संवाद में DNS बदलाव की पुष्टि करें।',
+      'dns.id_invalido': 'वह नेटवर्क कनेक्शन मान्य नहीं है।',
+      'dns.proveedor_invalido': 'वह DNS प्रदाता उपलब्ध नहीं है।',
       'editor.sin_confirmar': 'आगे बढ़ने से पहले सहेजने की पुष्टि करें।',
       'editor.confirmacion_reforzada':
         'यह फ़ाइल गोपनीय जानकारी वाली लगती है या वास्तविक डेटा वाली साइट की है: इसे सहेजने के लिए अतिरिक्त जाँच के साथ पुष्टि करें।',
@@ -2951,6 +2964,10 @@ export const hiExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'टनल',
       guiaGit: 'Git',
+      optimizarWindows: 'सेटिंग्स',
+      inicioWindows: 'स्टार्टअप प्रोग्राम',
+      appsWindows: 'Windows ऐप्स',
+      servidoresDns: 'DNS सर्वर',
     },
     grabar: {
       ayuda:
@@ -3273,6 +3290,8 @@ export const hiExtra: TextosParciales = {
           soloArp: 'ARP तालिका में दिखा',
           esteEquipo: 'यह कंप्यूटर',
           puerta: 'गेटवे',
+          desconocido: 'अज्ञात',
+          suyo: 'आपका',
           ayudaSoloArp:
             'इस कंप्यूटर ने हाल ही में इससे बात की थी, पर इसने ping का उत्तर नहीं दिया: यह बंद हो सकता है या उत्तर न देता हो।',
         },
@@ -3312,6 +3331,29 @@ export const hiExtra: TextosParciales = {
         },
         ping: 'पिंग करें',
         verCarpetas: 'फ़ोल्डर देखें',
+        ayudaDesconocido: 'आपने इसे अपना चिह्नित नहीं किया: यह आपके नेटवर्क में घुसपैठिया हो सकता है।',
+        esMio: 'यह मेरा है',
+        quitarConocido: 'मेरे उपकरणों से हटाएँ',
+        alias: 'उपनाम',
+        aliasTitulo: 'इस डिवाइस को एक नाम दें',
+        aliasAyuda:
+          'सूची में इसे पहचानने के लिए एक नाम (उदा. «अना का फ़ोन» या «लिविंग रूम टीवी»). इसे केवल आप इस कंप्यूटर पर देखते हैं.',
+        bloquear: 'मेरे राउटर में ब्लॉक करें',
+        guiaBloqueo: {
+          titulo: 'इस उपकरण को अपने राउटर में ब्लॉक करें',
+          intro:
+            'किसी घुसपैठिए को बाहर रखने का भरोसेमंद तरीका आपके राउटर का पैनल है, जो आपका है: इससे वह सचमुच बाहर रहता है, सिर्फ़ तब तक नहीं जब तक आपका उपकरण चालू है। WolfCore Dev दूसरे उपकरणों का कनेक्शन नहीं काटता (वह एक हमला होगा); असली रोक राउटर करता है।',
+          pasos: [
+            'नीचे के बटन से उपकरण का MAC पता कॉपी करें।',
+            'अपने राउटर का पैनल खोलें। आमतौर पर यह उपयोगकर्ता नाम और पासवर्ड माँगता है, जो राउटर पर लगे स्टिकर पर होते हैं।',
+            '«एक्सेस कंट्रोल», «MAC फ़िल्टरिंग» या जुड़े उपकरणों की सूची ढूँढ़ें।',
+            'उस MAC को ब्लॉक सूची में जोड़ें, या अनजान उपकरण दोबारा न जुड़ें इसके लिए Wi-Fi का पासवर्ड (WPA2/WPA3) बदलें।',
+          ],
+          abrir: 'राउटर खोलें',
+          copiarMac: 'MAC कॉपी करें',
+          sinRouter: 'इस नेटवर्क का राउटर सूची में नहीं है। नेटवर्क फिर से पढ़ें।',
+          cerrar: 'समझ गया',
+        },
         confirmar: {
           nombres:
             'नाम पता करने के लिए नाम की पूछताछ (DNS, NetBIOS और mDNS) केवल मिले हुए कंप्यूटरों को भेजी जाती है। एक बार में 16 और अधिकतम 40 पते प्रति सेकंड।',
@@ -3874,6 +3916,11 @@ export const hiExtra: TextosParciales = {
       disco_desgaste: '{desgaste}% घिसावट (सीमा: {umbral}%)।',
       disco_temperatura: 'तापमान {temperatura} °C (सीमा: {limite} °C)।',
       disco_corregidos: 'सुधारी गई पढ़ने की त्रुटियाँ बढ़ी हैं (कुल {cantidad})।',
+      disco_repuesto:
+        'NVMe का उपलब्ध रिज़र्व घटकर {repuesto} % रह गया (निर्माता की चेतावनी {umbralRepuesto} % पर है)।',
+      disco_medio: 'NVMe ड्राइव में {medio} मीडिया और डेटा अखंडता त्रुटियाँ दर्ज हैं।',
+      disco_nvme:
+        'NVMe ड्राइव ने अपनी गंभीर चेतावनी दी है (कम रिज़र्व, तापमान, घटी विश्वसनीयता या केवल-पठन)।',
       texto: '{texto}',
       puerto_dueno: 'पोर्ट {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'पोर्ट {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -4692,6 +4739,10 @@ export const hiExtra: TextosParciales = {
         ayuda:
           'वैकल्पिक। Windows इसे फिर बना लेता है, पर इसके लिए WolfCore Dev का एडमिनिस्ट्रेटर के रूप में चलना ज़रूरी है।',
       },
+      papelera: {
+        nombre: 'रीसायकल बिन',
+        ayuda: 'सभी ड्राइव का रीसायकल बिन खाली करता है। इसे पूर्ववत नहीं किया जा सकता।',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4702,6 +4753,7 @@ export const hiExtra: TextosParciales = {
         'TEMP वेरिएबल ऐसे फ़ोल्डर की ओर इशारा करता है जो उपयोगकर्ता का अस्थायी फ़ोल्डर नहीं है (दस्तावेज़, पूरी ड्राइव, नेटवर्क पथ…): साफ़ नहीं किया गया',
     },
     borradoDefinitivo: 'स्थायी रूप से हटाया जाता है (वे अपने-आप फिर बन जाते हैं)',
+    borradoPapeleraVaciar: 'स्थायी रूप से हट जाते हैं: वापस नहीं मिलते',
     borradoPapelera: 'सिस्टम के रीसायकल बिन में भेजा जाता है',
     archivos: (n) => (n === 1 ? '1 फ़ाइल' : `${n} फ़ाइलें`),
     carpetas: 'फ़ोल्डर के अनुसार',
@@ -4715,6 +4767,7 @@ export const hiExtra: TextosParciales = {
     limpiar: 'चयनित साफ़ करें',
     confirmarTitulo: 'इन श्रेणियों को साफ़ करें?',
     confirmarTexto: (n) => `${n} श्रेणियाँ साफ़ की जाएँगी।`,
+    vaciarPapeleraAviso: 'रीसायकल बिन खाली करना पूर्ववत नहीं किया जा सकता।',
     confirmarDefinitivo: 'TEMP और कैश स्थायी रूप से हटाए जाते हैं (वे अपने-आप फिर बन जाते हैं)।',
     confirmarPapelera: 'WolfCore Dev के लॉग और डाउनलोड रीसायकल बिन में जाते हैं।',
     confirmarPrefetch:
@@ -5463,6 +5516,13 @@ export const hiExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} ने इसी कंप्यूटर पर उत्तर दिया`,
     viaNube: (nombre: string) => `${nombre} ने उत्तर दिया (प्रश्न कंप्यूटर से बाहर गया)`,
     nuevaConversacion: 'नई बातचीत',
+    ocultar: {
+      boton: 'सहायक छिपाएँ',
+      ayuda: 'Zen-Pas को छिपाएँ। «Zen-Pas से मदद माँगें» दबाने पर या सेटिंग्स से यह वापस आ जाता है।',
+      mostrar: 'Zen-Pas सहायक दिखाएँ',
+      descripcion:
+        'तैरता हुआ भेड़िया जो ऐप और उसकी गड़बड़ियाँ समझाता है। अगर आप इसे देखना नहीं चाहते तो छिपा सकते हैं; Zen-Pas से मदद माँगने पर या इसे यहाँ चालू करने पर यह लौट आता है।',
+    },
     pensando: 'सोच रहा है…',
     dondeSeProcesa: 'प्रोसेसिंग कहाँ होती है',
     local: 'इसी कंप्यूटर पर (Ollama)',
@@ -6763,6 +6823,8 @@ export const hiExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'आप कैसे शुरू करना चाहते हैं?',
+      texto:
+        'चुनें कि अपना पहला प्रोजेक्ट कैसे शुरू करें: शून्य से, किसी अन्य प्रोग्राम से आयात करके, या प्रोफ़ाइल बहाल करके।',
       cero: 'शुरुआत से शुरू करें',
       ceroTexto: 'हम केवल वही इंस्टॉल करते हैं जो आप चुनते हैं।',
       importar: 'मेरे प्रोजेक्ट लाएँ',

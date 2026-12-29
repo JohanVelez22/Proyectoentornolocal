@@ -23,6 +23,8 @@ import {
   type NivelRevision,
 } from '../../utilidades/dns';
 import { mensajeDeError } from '../../utilidades/errores';
+import { solicitudes } from '../../composables/solicitudes';
+import { enWindows } from '../../utilidades/grabadora';
 import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 
 /**
@@ -34,6 +36,14 @@ const t = textos.p8.dns;
 const copiar = useCopiar();
 
 const EJEMPLO = 'example.com';
+
+/** Solo en Windows: la pestaña «Servidores DNS» para cambiar el DNS del equipo vive ahí. */
+const mostrarCambiarDns = enWindows();
+
+/** Abre la pestaña «Servidores DNS» de Optimizar Windows (cambiar el DNS del equipo, no consultarlo). */
+function irAServidoresDns(): void {
+  solicitudes.herramienta = 'servidoresDns';
+}
 
 const dominio = ref('');
 const consultando = ref(false);
@@ -148,6 +158,18 @@ const todo = computed(() => (resultado.value ? textoZona(resultado.value) : ''))
       </NButton>
     </p>
     <p class="herr-tenue intro">{{ t.privacidad }}</p>
+
+    <p v-if="mostrarCambiarDns" class="cruce">
+      <NButton
+        text
+        type="primary"
+        size="small"
+        data-testid="dns-ir-servidores"
+        @click="irAServidoresDns"
+      >
+        {{ textos.r29.servidoresDns.accesoDesdeConsulta }}
+      </NButton>
+    </p>
 
     <p v-if="error" class="herr-error" role="alert" data-testid="dns-error">{{ error }}</p>
     <div v-if="error && fallo" class="error-salidas">

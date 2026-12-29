@@ -89,6 +89,10 @@ export const trExtra: TextosParciales = {
     uacHuerfano:
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt isteği tamamlanamadı.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt «_acme-challenge» TXT kaydını henüz görmüyor. Alan adınızın DNS’inde oluşturduğunuzdan emin olun ve birkaç dakika sonra tekrar deneyin.',
+      'acme.pedido_caducado': 'Let’s Encrypt isteğinin süresi doldu. Yeniden başlayın.',
       ...terminalRemotaTr.codigos,
       ...agendaTr.codigos,
       ...p7Tr.codigos,
@@ -594,6 +598,9 @@ export const trExtra: TextosParciales = {
       'red.ocupado': 'Ağım’ın başka bir işlemi zaten sürüyor: bitmesini bekleyin.',
       'red.equipo_no_valido': 'Yalnızca yerel ağın özel IPv4 adresleri kabul edilir.',
       'red.equipo_desconocido': 'Bu cihaz listede yok: ağı yeniden okuyun.',
+      'red.mac_invalida': 'MAC adresi geçersiz.',
+      'red.alias_invalido': 'Bu cihaz adı geçerli değil.',
+      'red.conocidos_llenos': 'Çok fazla kayıtlı cihaz var.',
       'red.recurso_no_valido': 'Bu kaynak, cihazın listesinde yok.',
       'red.carpeta_no_valida': 'Bu paylaşılan klasör buradan kaldırılamaz.',
       'red.lectura_fallo': 'Bu bilgisayarın ağı okunamadı.',
@@ -711,6 +718,7 @@ export const trExtra: TextosParciales = {
         'Okuma modunda yalnızca sorgulara izin verilir (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE veya VALUES). Verileri değiştirmek için yazma modunu kullanın.',
       'bd.lector_no_disponible': 'Okuma modu açılamıyor: salt okunur kullanıcı kullanılamıyor.',
       'bd.pgadmin_no_disponible': 'pgAdmin buradan açılamıyor.',
+      'bd.pgadmin_no_reparado': 'pgAdmin onarılamadı. Açıksa kapatıp yeniden deneyin.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin parolası kayboldu. Yeniden başlamak için «pgAdmin’i sıfırla» kullanın.',
       'bd.pgadmin_restablecer_innecesario': 'pgAdmin yalnızca parola kaybolduğunda sıfırlanabilir.',
@@ -736,6 +744,11 @@ export const trExtra: TextosParciales = {
         'Temizlemeden önce yeniden çözümleyin: çözümlemenin süresi dolmuş veya yok.',
       'disco.ocupada': 'Bir çözümleme veya temizlik zaten çalışıyor.',
       'disco.sin_registro': 'Temizlik günlüğü oluşturulamadı; hiçbir şey silinmedi.',
+      'apps.sin_confirmar': 'Devam etmeden önce iletişim kutusunda kaldırmayı onaylayın.',
+      'apps.id_invalido': 'Bu uygulama, kaldırılabilecek uygulamalar listesinde yok.',
+      'dns.sin_confirmar': 'Devam etmeden önce DNS değişikliğini pencerede onaylayın.',
+      'dns.id_invalido': 'Bu ağ bağlantısı geçerli değil.',
+      'dns.proveedor_invalido': 'Bu DNS sağlayıcısı kullanılamıyor.',
       'editor.sin_confirmar': 'Devam etmeden önce kaydetmeyi onaylayın.',
       'editor.confirmacion_reforzada':
         'Bu dosya gizli bilgiler içeriyor veya gerçek veri içeren bir siteye ait gibi görünüyor: kaydetmek için ek denetimle onaylayın.',
@@ -3084,6 +3097,10 @@ export const trExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tüneller',
       guiaGit: 'Git',
+      optimizarWindows: 'Ayarlar',
+      inicioWindows: 'Başlangıç programları',
+      appsWindows: 'Windows uygulamaları',
+      servidoresDns: 'DNS sunucuları',
     },
     grabar: {
       ayuda:
@@ -3418,6 +3435,8 @@ export const trExtra: TextosParciales = {
           soloArp: 'ARP tablosunda görüldü',
           esteEquipo: 'Bu bilgisayar',
           puerta: 'Ağ geçidi',
+          desconocido: 'Bilinmiyor',
+          suyo: 'Sizin',
           ayudaSoloArp:
             'Bu bilgisayar kısa süre önce onunla konuştu ama ping’e yanıt vermedi: kapalı olabilir veya yanıt vermiyor olabilir.',
         },
@@ -3458,6 +3477,30 @@ export const trExtra: TextosParciales = {
         },
         ping: 'Ping at',
         verCarpetas: 'Klasörleri gör',
+        ayudaDesconocido:
+          'Kendinize ait olarak işaretlemediniz: ağınızda bir davetsiz misafir olabilir.',
+        esMio: 'Benim',
+        quitarConocido: 'Cihazlarımdan çıkar',
+        alias: 'Takma ad',
+        aliasTitulo: 'Bu cihaza bir ad verin',
+        aliasAyuda:
+          'Listede tanımak için bir ad (örn. «Ana’nın telefonu» veya «Oturma odası TV’si»). Yalnızca siz görürsünüz, bu bilgisayarda.',
+        bloquear: 'Yönlendiricimde engelle',
+        guiaBloqueo: {
+          titulo: 'Bu cihazı yönlendiricinizde engelleyin',
+          intro:
+            'Bir davetsiz misafiri dışarıda tutmanın güvenilir yolu, size ait olan yönlendiricinizin panelidir: böylece yalnızca cihazınız açıkken değil, gerçekten dışarıda kalır. WolfCore Dev başka cihazların bağlantısını kesmez (bu bir saldırı olurdu); gerçek engellemeyi yönlendirici yapar.',
+          pasos: [
+            'Aşağıdaki düğmeyle cihazın MAC adresini kopyalayın.',
+            'Yönlendiricinizin panelini açın. Genellikle kullanıcı adı ve parola ister; bunlar yönlendiricinin üzerindeki etikettedir.',
+            '«Erişim denetimi», «MAC filtreleme» ya da bağlı cihazlar listesini bulun.',
+            'Bu MAC’i engelleme listesine ekleyin ya da bilinmeyen cihazlar artık girmesin diye Wi-Fi parolasını (WPA2/WPA3) değiştirin.',
+          ],
+          abrir: 'Yönlendiriciyi aç',
+          copiarMac: 'MAC’i kopyala',
+          sinRouter: 'Bu ağın yönlendiricisi listede yok. Ağı yeniden okuyun.',
+          cerrar: 'Anlaşıldı',
+        },
         confirmar: {
           nombres:
             'Adları öğrenmek için yalnızca bulunan bilgisayarlara ad sorgusu (DNS, NetBIOS ve mDNS) gönderilir. Aynı anda en fazla 16, saniyede en fazla 40 adres.',
@@ -4033,6 +4076,11 @@ export const trExtra: TextosParciales = {
       disco_desgaste: '%{desgaste} aşınma (eşik: %{umbral}).',
       disco_temperatura: 'Sıcaklık {temperatura} °C (sınır: {limite} °C).',
       disco_corregidos: 'Düzeltilen okuma hataları arttı (toplam {cantidad}).',
+      disco_repuesto:
+        "NVMe'nin kullanılabilir yedeği %{repuesto} değerine düştü (üretici alarmı %{umbralRepuesto}).",
+      disco_medio: 'NVMe sürücüsü {medio} ortam ve veri bütünlüğü hatası kaydetmiş.',
+      disco_nvme:
+        'NVMe sürücüsü kendi kritik uyarısını verdi (düşük yedek, sıcaklık, bozulmuş güvenilirlik veya salt okunur).',
       texto: '{texto}',
       puerto_dueno: 'Bağlantı noktası {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Bağlantı noktası {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -4879,6 +4927,10 @@ export const trExtra: TextosParciales = {
         ayuda:
           "İsteğe bağlı. Windows onu yeniden oluşturur, ancak WolfCore Dev'in yönetici olarak çalışmasını gerektirir.",
       },
+      papelera: {
+        nombre: 'Geri Dönüşüm Kutusu',
+        ayuda: 'Tüm sürücülerdeki Geri Dönüşüm Kutusu’nu boşaltır. Geri alınamaz.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4889,6 +4941,7 @@ export const trExtra: TextosParciales = {
         'TEMP değişkeni kullanıcının geçici klasörü olmayan bir klasöre işaret ediyor (Belgeler, bir sürücünün tamamı, bir ağ yolu…): temizlenmedi',
     },
     borradoDefinitivo: 'Kalıcı olarak silinir (kendiliğinden yeniden oluşurlar)',
+    borradoPapeleraVaciar: 'Kalıcı olarak silinir: geri getirilemez',
     borradoPapelera: 'Sistem geri dönüşüm kutusuna gönderilir',
     archivos: (n) => (n === 1 ? '1 dosya' : `${n} dosya`),
     carpetas: 'Klasöre göre',
@@ -4902,6 +4955,7 @@ export const trExtra: TextosParciales = {
     limpiar: 'Seçilenleri temizle',
     confirmarTitulo: 'Bu kategoriler temizlensin mi?',
     confirmarTexto: (n) => `${n} kategori temizlenecek.`,
+    vaciarPapeleraAviso: 'Geri Dönüşüm Kutusu’nu boşaltmak geri alınamaz.',
     confirmarDefinitivo:
       'TEMP ve önbellekler kalıcı olarak silinir (kendiliğinden yeniden oluşurlar).',
     confirmarPapelera: 'WolfCore Dev günlükleri ve indirmeleri geri dönüşüm kutusuna gider.',
@@ -5673,6 +5727,13 @@ export const trExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} bu bilgisayarda yanıtladı`,
     viaNube: (nombre: string) => `${nombre} yanıtladı (soru bilgisayardan çıktı)`,
     nuevaConversacion: 'Yeni sohbet',
+    ocultar: {
+      boton: 'Yardımcıyı gizle',
+      ayuda: 'Zen-Pas’ı gizle. «Zen-Pas’tan yardım iste»ye dokununca ya da Ayarlar’dan geri gelir.',
+      mostrar: 'Zen-Pas yardımcısını göster',
+      descripcion:
+        'Uygulamayı ve hatalarını açıklayan yüzen kurt. Görmek istemiyorsanız gizleyebilirsiniz; Zen-Pas’tan yardım istediğinizde ya da buradan açtığınızda geri gelir.',
+    },
     pensando: 'Düşünüyor…',
     dondeSeProcesa: 'Nerede işlenir',
     local: 'Bu bilgisayarda (Ollama)',
@@ -7002,6 +7063,8 @@ export const trExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Nasıl başlamak istersiniz?',
+      texto:
+        'İlk projenizi nasıl başlatacağınızı seçin: sıfırdan, başka bir programdan içe aktararak veya bir profili geri yükleyerek.',
       cero: 'Sıfırdan başla',
       ceroTexto: 'Yalnızca seçtiklerinizi kurarız.',
       importar: 'Projelerimi getir',

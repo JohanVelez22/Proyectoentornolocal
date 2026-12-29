@@ -135,6 +135,8 @@ export const githubPl = {
         plural(n, 'commit do pobrania', 'commity do pobrania', 'commitów do pobrania'),
       desaparecida: 'gałąź zdalna już nie istnieje',
       actual: 'bieżąca',
+      ramasRemotasTitulo: 'Gałęzie tylko w zdalnym',
+      soloRemota: 'tylko w zdalnym',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Brak zmian: wszystko jest zapisane.',
       zonas: {

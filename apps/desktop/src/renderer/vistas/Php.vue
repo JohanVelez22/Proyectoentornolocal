@@ -93,7 +93,7 @@ onMounted(() => {
 .php {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--wc-esp-3);
 }
 /*
  * En la cabecera común la descripción se estira en fila (flex: 1 1 320px); aquí la vista es una

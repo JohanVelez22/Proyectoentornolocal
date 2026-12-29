@@ -9,6 +9,9 @@ import { r23Nl } from './r23';
 import { r24Nl } from './r24';
 import { r25Nl } from './r25';
 import { r26Nl } from './r26';
+import { r27Nl } from './r27';
+import { r28Nl } from './r28';
+import { r29Nl } from './r29';
 import { p12Nl } from './p12/nl';
 
 const plural = (n: number, een: string, meerdere: string): string =>
@@ -20,6 +23,9 @@ export const nl: TextosParciales = {
   r24: r24Nl,
   r25: r25Nl,
   r26: r26Nl,
+  r27: r27Nl,
+  r28: r28Nl,
+  r29: r29Nl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -102,6 +108,7 @@ export const nl: TextosParciales = {
       'sintaxis.falta_llave': 'er ontbreekt een "}"',
     },
     codigos: {
+      ...r28Nl.codigos,
       'sitios.servidor_web_invalido': 'Kies Nginx of Apache.',
       'sitios.servidor_web_tipo':
         'Dit soort project kan niet door Apache worden geserveerd: alleen PHP en statische sites.',
@@ -128,6 +135,11 @@ export const nl: TextosParciales = {
         'De huidige branch volgt geen remote branch: er is niets om wijzigingen van op te halen.',
       'git.sin_rama':
         'De repository staat op een losse commit (zonder branch): er is niets gewijzigd.',
+      'git.traer_fallo': 'De wijzigingen konden niet worden opgehaald: {detalle}',
+      'git.traer_sin_red':
+        'De wijzigingen konden niet worden opgehaald: er lijkt geen verbinding te zijn. Controleer je internet en probeer opnieuw.',
+      'github.sin_sesion':
+        'Er is geen GitHub-sessie met toegang tot deze repository. Meld je aan bij GitHub en probeer opnieuw.',
       'git.no_repositorio': 'De map is geen git-repository.',
       'git.destino_no_vacio': 'De doelmap is niet leeg.',
       'git.destino_es_archivo': 'Het doel is een bestand, geen map.',
@@ -297,6 +309,8 @@ export const nl: TextosParciales = {
         'Expose is niet geïnstalleerd. Onder Windows werkt het alleen met expose.phar: plaats dit bestand in {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose wordt niet gebruikt voor sites met echte gegevens: de verzoekinspector is zichtbaar op het hele lokale netwerk. Gebruik een andere provider.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Het delen van {dominio} met uw tailnet vereist bevestiging in WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -368,6 +382,11 @@ export const nl: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} is al een domein van de site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bevestig de wijziging van het hosts-bestand voordat u de subdomeinen opslaat.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Sandbox is niet beschikbaar op deze computer.',
       'sandbox.cambio':
         'De configuratie of het project is gewijzigd sinds ze werden getoond. Klik opnieuw op ‘Openen in Windows Sandbox’.',
@@ -1940,6 +1959,7 @@ export const nl: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Bevat klantgegevens: wordt nooit gepubliceerd',
     interruptor: (dominio: string) => `Openbare tunnel voor ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Deel deze site met een tijdelijke openbare link.',
@@ -2148,6 +2168,7 @@ export const nl: TextosParciales = {
       instalar: 'Autoriteit installeren',
       reinstalar: 'Opnieuw installeren',
       quitar: 'Verwijderen',
+      aisladoNoDisponible: 'Niet beschikbaar in geïsoleerde modus',
       instaladaOk: 'HTTPS-autoriteit geïnstalleerd',
       quitadaOk: 'HTTPS-autoriteit verwijderd',
       cancelado: 'De bevestiging van Windows is geannuleerd. Er is niets gewijzigd.',
@@ -2252,6 +2273,25 @@ export const nl: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'De editor kon niet worden geopend',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domeinen',
+    mostrar: 'Domeinen tonen',
+    ocultar: 'Verbergen',
+    localTitulo: 'Lokaal domein',
+    localAyuda: (dominio: string) =>
+      `${dominio} verwijst naar 127.0.0.1 op deze computer (hosts-bestand). HTTPS via de lokale autoriteit; verlaat de computer niet.`,
+    copiar: 'Domein kopiëren',
+    realesAviso: 'Dit project bevat klantgegevens: het kan niet op internet worden gepubliceerd.',
+    irCertificados: 'HTTPS-certificaten',
+    irTuneles: 'Delen op internet',
+    guiaTitulo: 'Hoe werken domeinen?',
+    guiaLocal:
+      'Lokaal (.test): werkt alleen op deze computer, zonder instellen, met HTTPS van de lokale autoriteit.',
+    guiaSubdominios:
+      'Wildcard-subdomeinen *.domein voor API’s, dashboards of versies: stel ze hier in.',
+    guiaPublico:
+      'Je eigen publieke domein: om het met echte HTTPS op internet te zetten, geef je in Certificaten een Let’s Encrypt-certificaat uit (DNS-validatie) en publiceer je het met een benoemde tunnel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomeinen',
@@ -3167,6 +3207,8 @@ export const nl: TextosParciales = {
       dominio: 'Domein',
       puertoProxy: 'Lokale poort',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'De poort waarop uw app luistert (bijv. die van “npm run dev” of Vite: 8000, 5173…); de site stuurt verzoeken daarnaartoe.',
       receta: 'Stappen',
       recetaAyuda:
         'Worden op volgorde uitgevoerd. Schakel stappen uit die u niet wilt; optionele stappen kunnen worden verplaatst.',
@@ -3657,6 +3699,11 @@ export const nl: TextosParciales = {
         nombre: 'Certificaten',
         descripcion: 'Uitgeven met de CA van WolfCore Dev voor elke naam.',
       },
+      wireguard: r28Nl.ficha,
+      optimizarWindows: r29Nl.ficha,
+      inicioWindows: r29Nl.fichaInicio,
+      appsWindows: r29Nl.fichaApps,
+      servidoresDns: r29Nl.fichaServidoresDns,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, wachtwoorden en JWT.',

@@ -8,6 +8,7 @@ import type { Eventos, EventosNucleo } from '../eventos';
 import { ErrorDetenidoAlIniciar, type Supervisor } from '../procesos/supervisor';
 import type { Rutas } from '../rutas';
 import { sitioPublicable } from '../sitios/confianza';
+import { puedeExponerse } from '../sitios/exposicion';
 import type { GestorSitios } from '../sitios/sitios';
 import type { UrlBase } from '../sitios/urlbase';
 import { SitioSchema, type Config, type EstadoTunel, type Sitio } from '../tipos';
@@ -231,7 +232,20 @@ export class Tuneles {
     const cierre = this.cierres.get(sitioId);
     if (cierre) return cierre.then(() => this.abrir(sitioId, o));
     const actual = this.mapa.get(sitioId);
-    if (actual && actual.estado === 'activo') return Promise.resolve({ ...actual });
+    if (actual && actual.estado === 'activo') {
+      // Un túnel ya vivo no exime del bloqueo: si el sitio pasó a tener datos de clientes, se
+      // rechaza aquí también (no se puede «reusar» un túnel activo para colarlo).
+      return this.buscar(sitioId).then((s) => {
+        if (s && !puedeExponerse(s)) {
+          throw new ErrorWolf(
+            'tuneles.datos_reales',
+            `${s.dominio}: tiene datos de clientes; desactive «datos reales» en su tarjeta para poder exponerlo.`,
+            { dominio: s.dominio },
+          );
+        }
+        return { ...actual };
+      });
+    }
     const enCurso = this.abriendo.get(sitioId);
     if (enCurso) return enCurso;
     const p: Promise<EstadoTunel> = this.abrirInterno(sitioId, o).finally(() => {
@@ -594,6 +608,15 @@ export class Tuneles {
    * se abre (lo confirmado no es lo que se publicaría).
    */
   private exigirConfirmacion(sitio: Sitio, o: OpcionesAbrirTunel): void {
+    // Bloqueo DURO antes de todo: un sitio con datos de clientes nunca sale a internet, ni con
+    // confirmación. La única salida es que la persona desactive «datos reales» ella misma.
+    if (!puedeExponerse(sitio)) {
+      throw new ErrorWolf(
+        'tuneles.datos_reales',
+        `${sitio.dominio}: tiene datos de clientes; desactive «datos reales» en su tarjeta para poder exponerlo.`,
+        { dominio: sitio.dominio },
+      );
+    }
     // Antes que la confirmación: lo que no es de confianza no se publica ni con permiso.
     if (!sitioPublicable(sitio)) {
       throw new ErrorWolf(

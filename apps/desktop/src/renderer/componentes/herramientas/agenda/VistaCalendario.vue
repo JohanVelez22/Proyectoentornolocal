@@ -101,11 +101,23 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
   <div class="herr">
     <div class="barra">
       <div class="herr-fila">
-        <NButton ghost circle :aria-label="t.anterior" @click="mover(-1)">
+        <NButton
+          class="wc-boton-herramienta"
+          ghost
+          circle
+          :aria-label="t.anterior"
+          @click="mover(-1)"
+        >
           <template #icon><NIcon :component="ChevronBack" /></template>
         </NButton>
         <NButton type="info" ghost @click="foco = hoy">{{ t.hoy }}</NButton>
-        <NButton ghost circle :aria-label="t.siguiente" @click="mover(1)">
+        <NButton
+          class="wc-boton-herramienta"
+          ghost
+          circle
+          :aria-label="t.siguiente"
+          @click="mover(1)"
+        >
           <template #icon><NIcon :component="ChevronForward" /></template>
         </NButton>
       </div>

@@ -31,7 +31,6 @@ const { ejecutar, ocupado } = useAccion();
 
 const resumen = ref<ResumenCategoria[] | null>(null);
 const resultado = ref<ResultadoLimpiezaDisco | null>(null);
-const confirmando = ref(false);
 const marcas = reactive<Record<string, boolean>>({});
 
 const categorias = computed(() => resumen.value ?? []);
@@ -41,6 +40,8 @@ const total = computed(() => marcadas.value.reduce((suma, c) => suma + c.bytes, 
 const hayDefinitivo = computed(() => marcadas.value.some((c) => c.borrado === 'definitivo'));
 const hayPapelera = computed(() => marcadas.value.some((c) => c.borrado === 'papelera'));
 const hayPrefetch = computed(() => marcadas.value.some((c) => c.categoria === 'prefetch'));
+/** Entre lo marcado está vaciar la Papelera de reciclaje (no se puede deshacer). */
+const hayVaciarPapelera = computed(() => marcadas.value.some((c) => c.categoria === 'papelera'));
 const truncado = computed(() => categorias.value.some((c) => c.truncado));
 
 /** Avance de la limpieza en curso (evento `limpieza:progreso`) y lo que se esperaba procesar. */
@@ -93,7 +94,6 @@ onBeforeUnmount(() => {
 function reiniciar(): void {
   resumen.value = null;
   resultado.value = null;
-  confirmando.value = false;
   for (const k of Object.keys(marcas)) delete marcas[k];
 }
 
@@ -117,8 +117,8 @@ async function analizar(): Promise<void> {
 
 async function limpiar(): Promise<void> {
   const ids: CategoriaLimpieza[] = marcadas.value.map((c) => c.categoria);
-  confirmando.value = false;
   if (ids.length === 0) return;
+  // La confirmación en firme (con los nombres y el aviso) la pone un diálogo NATIVO desde main.
   esperado.value = totalDeMarcadas(marcadas.value);
   avance.value = null;
   const promesa = ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
@@ -140,13 +140,15 @@ async function limpiar(): Promise<void> {
 
 function mostrarFinal(r: ResultadoLimpiezaDisco | null): void {
   avance.value = null;
-  if (r) {
-    resultado.value = r;
-    resumen.value = null;
-  } else {
+  if (!r) {
     // Un análisis caducado o una categoría protegida: lo que se ve ya no vale.
     reiniciar();
+    return;
   }
+  // El usuario canceló el diálogo nativo: no se borró nada, se deja el análisis para reintentar.
+  if (r.denegado) return;
+  resultado.value = r;
+  resumen.value = null;
 }
 
 /** Al volver a la herramienta: la limpieza que sigue corriendo o el resultado que quedó sin ver. */
@@ -325,7 +327,13 @@ const motivos = computed(() =>
             </div>
             <p class="ayuda">{{ t.categorias[c.categoria].ayuda }}</p>
             <p class="ayuda">
-              {{ c.borrado === 'definitivo' ? t.borradoDefinitivo : t.borradoPapelera }}
+              {{
+                c.categoria === 'papelera'
+                  ? t.borradoPapeleraVaciar
+                  : c.borrado === 'definitivo'
+                    ? t.borradoDefinitivo
+                    : t.borradoPapelera
+              }}
             </p>
             <p v-if="c.ilegibles > 0" class="ayuda" data-testid="limpieza-ilegibles">
               {{ t.ilegibles(c.ilegibles) }}
@@ -356,51 +364,31 @@ const motivos = computed(() =>
           <p v-if="marcadas.length > 0 && total === 0" class="herr-tenue" data-nada-que-liberar>
             {{ t.nadaQueLiberar }}
           </p>
+          <!-- Avisos en línea antes de limpiar; la confirmación en firme la pide un diálogo nativo. -->
+          <template v-if="!limpiando && marcadas.length > 0 && total > 0">
+            <!-- La Papelera es «definitivo», así que cuando se marca siempre acompaña a este aviso. -->
+            <p
+              v-if="hayDefinitivo"
+              class="herr-tenue aviso-limpieza"
+              :data-papelera-aviso="hayVaciarPapelera ? '' : null"
+            >
+              {{ t.confirmarDefinitivo
+              }}<template v-if="hayVaciarPapelera"> {{ t.vaciarPapeleraAviso }}</template>
+            </p>
+            <p v-if="hayPapelera" class="herr-tenue aviso-limpieza">{{ t.confirmarPapelera }}</p>
+            <p v-if="hayPrefetch" class="herr-tenue aviso-limpieza">{{ t.confirmarPrefetch }}</p>
+          </template>
           <!-- Mientras limpia, el avance ocupa el sitio del botón: nada salta de lugar. -->
-          <div v-if="!confirmando && !limpiando" class="acciones">
+          <div v-if="!limpiando" class="acciones">
             <NButton
               type="warning"
               ghost
               size="small"
               :disabled="marcadas.length === 0 || total === 0"
-              @click="confirmando = true"
+              @click="limpiar"
             >
               {{ t.limpiar }}
             </NButton>
-          </div>
-          <div
-            v-else-if="confirmando"
-            class="confirmar"
-            role="alertdialog"
-            :aria-label="t.confirmarTitulo"
-          >
-            <strong>{{ t.confirmarTitulo }}</strong>
-            <p>{{ t.confirmarTexto(marcadas.length) }}</p>
-            <p v-if="hayDefinitivo">{{ t.confirmarDefinitivo }}</p>
-            <p v-if="hayPapelera">{{ t.confirmarPapelera }}</p>
-            <p v-if="hayPrefetch">{{ t.confirmarPrefetch }}</p>
-            <div class="acciones">
-              <NButton
-                type="warning"
-                size="small"
-                :loading="ocupado('disco-limpiar')"
-                @click="limpiar"
-              >
-                {{ t.confirmar }}
-              </NButton>
-              <NButton
-                v-if="ocupado('disco-limpiar')"
-                type="error"
-                size="small"
-                ghost
-                @click="cancelar"
-              >
-                {{ t.detener }}
-              </NButton>
-              <NButton v-else size="small" ghost @click="confirmando = false">
-                {{ t.cancelar }}
-              </NButton>
-            </div>
           </div>
           <!-- Avance real de la limpieza: archivos procesados sobre los del análisis. -->
           <AvanceLimpieza

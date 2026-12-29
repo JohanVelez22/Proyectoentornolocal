@@ -40,6 +40,11 @@ function codigoDeTexto(e: ErrorIpc): string | undefined {
   if (e.codigo === 'git.config_no_confiable' && e.datos?.['clave'] === 'submodule') {
     return 'git.submodulos_no_confiable';
   }
+  // El correo del PIN no salió: se dice por qué (clave rechazada, sin conexión…).
+  if (e.codigo === 'telegram.correo_envio' && typeof e.datos?.['motivo'] === 'string') {
+    const motivo = e.datos['motivo'];
+    if (Object.hasOwn(textos.errores.codigos, motivo)) return motivo;
+  }
   return e.codigo;
 }
 

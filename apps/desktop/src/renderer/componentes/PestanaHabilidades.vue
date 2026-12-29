@@ -170,7 +170,7 @@ function descubrir(): void {
             ></template>
             {{ t.importar }}
           </NButton>
-          <NButton ghost data-descubrir @click="descubrir">
+          <NButton type="primary" ghost data-descubrir @click="descubrir">
             <template #icon
               ><NIcon><LogoGithub /></NIcon
             ></template>

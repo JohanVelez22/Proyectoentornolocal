@@ -711,35 +711,19 @@ export class PruebasSitios {
     ) {
       throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
     }
-    const s = await this.sitio(sitioId);
-    if (!confiado(s)) throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
-    const det = (await this.detectar(s.carpeta)).find((e) => e.id === ejecutor);
-    if (!det)
-      throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
-    if (
-      !esComandoPruebas(comandoVisto) ||
-      JSON.stringify(comandoVisto) !== JSON.stringify(det.comando) ||
-      huellaVista !== det.huella
-    ) {
-      throw new ErrorWolf(
-        'pruebas.comando_cambio',
-        'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
-      );
-    }
-    const base = det.comando[0] === 'php' ? await basePruebasLaravel(s.carpeta) : 'propia';
-    if (base === 'bloqueada')
-      throw new ErrorWolf(
-        'pruebas.base_real',
-        'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
-      );
     if (this.enCurso.has(sitioId)) {
       throw new ErrorWolf('pruebas.en_curso', 'Las pruebas de este proyecto ya están en marcha.');
     }
+    // Se reserva el hueco y el AbortController ANTES de los `await` de arranque (leer el sitio,
+    // detectar el ejecutor, mirar la base de datos). Así una corrida que apenas empieza ya es
+    // visible y cancelable: `cancelar`/`cancelarTodas` la abortan y esperan su `fin` en vez de
+    // no verla todavía y darla por inexistente (si se registrara después de esos `await`, al
+    // cerrar la app una corrida recién lanzada se escaparía de la cancelación y seguiría viva).
     let terminar!: () => void;
     const corrida: Corrida = {
       control: new AbortController(),
-      ejecutor: det.id,
-      comando: [...det.comando],
+      ejecutor: ejecutor as EjecutorPruebas,
+      comando: [],
       inicio: this.ahora(),
       salida: [],
       fin: new Promise<void>((r) => {
@@ -748,6 +732,28 @@ export class PruebasSitios {
     };
     this.enCurso.set(sitioId, corrida);
     try {
+      const s = await this.sitio(sitioId);
+      if (!confiado(s)) throw new ErrorWolf('proyectos.no_confiado', MENSAJE_NO_CONFIADO);
+      const det = (await this.detectar(s.carpeta)).find((e) => e.id === ejecutor);
+      if (!det)
+        throw new ErrorWolf('pruebas.sin_ejecutor', 'No se encontró cómo ejecutar las pruebas.');
+      if (
+        !esComandoPruebas(comandoVisto) ||
+        JSON.stringify(comandoVisto) !== JSON.stringify(det.comando) ||
+        huellaVista !== det.huella
+      ) {
+        throw new ErrorWolf(
+          'pruebas.comando_cambio',
+          'El comando de las pruebas cambió desde que se mostró: revíselo otra vez.',
+        );
+      }
+      const base = det.comando[0] === 'php' ? await basePruebasLaravel(s.carpeta) : 'propia';
+      if (base === 'bloqueada')
+        throw new ErrorWolf(
+          'pruebas.base_real',
+          'Las pruebas usarían la base de datos de verdad y podrían vaciarla: no se ejecutaron.',
+        );
+      corrida.comando = [...det.comando];
       return await this.correr(s, det, corrida, base === 'memoria');
     } finally {
       this.enCurso.delete(sitioId);
@@ -784,19 +790,26 @@ export class PruebasSitios {
     let mensaje: string | undefined;
     let faltaPrograma: string | undefined;
     try {
-      const r = await this.d.lanzar(s, [...det.comando], {
-        senal: corrida.control.signal,
-        ...(enMemoria ? { env: { ...ENTORNO_MEMORIA } } : {}),
-        alLinea: (bruta) => {
-          const linea = ocultar(sanear(bruta.replace(ANSI, '')), secretos);
-          corrida.salida.push(linea);
-          if (corrida.salida.length > MAX_LINEAS_VIVO) corrida.salida.shift();
-          pendientes.push(linea);
-          temporizador ??= setTimeout(enviar, this.d.intervaloLineasMs ?? 50);
-        },
-      });
-      codigo = r.codigo;
-      estado = corrida.control.signal.aborted ? 'cancelada' : r.codigo === 0 ? 'ok' : 'fallo';
+      // Si la cancelación llegó DURANTE el arranque (antes de este punto), no se lanza nada: Node
+      // podría crear el proceso hijo y matarlo justo después. Con la señal ya abortada, la corrida
+      // queda como 'cancelada' sin tocar el sistema.
+      if (corrida.control.signal.aborted) {
+        estado = 'cancelada';
+      } else {
+        const r = await this.d.lanzar(s, [...det.comando], {
+          senal: corrida.control.signal,
+          ...(enMemoria ? { env: { ...ENTORNO_MEMORIA } } : {}),
+          alLinea: (bruta) => {
+            const linea = ocultar(sanear(bruta.replace(ANSI, '')), secretos);
+            corrida.salida.push(linea);
+            if (corrida.salida.length > MAX_LINEAS_VIVO) corrida.salida.shift();
+            pendientes.push(linea);
+            temporizador ??= setTimeout(enviar, this.d.intervaloLineasMs ?? 50);
+          },
+        });
+        codigo = r.codigo;
+        estado = corrida.control.signal.aborted ? 'cancelada' : r.codigo === 0 ? 'ok' : 'fallo';
+      }
     } catch (e) {
       estado = corrida.control.signal.aborted ? 'cancelada' : 'error';
       if (estado === 'error') {

@@ -206,7 +206,13 @@ onMounted(() => void cargar());
           {{ x.conservado }}
         </p>
         <div v-if="x.respaldo" class="herr-fila">
-          <NButton size="small" ghost data-testid="disco-respaldo" @click="irARespaldos">
+          <NButton
+            type="primary"
+            size="small"
+            ghost
+            data-testid="disco-respaldo"
+            @click="irARespaldos"
+          >
             {{ textoRespaldo }}
           </NButton>
         </div>

@@ -47,6 +47,7 @@ watch(
         <span v-if="!completo" class="pie-nota">{{ t.ahoraNoDetalle }}</span>
         <NButton
           :type="completo ? 'primary' : 'default'"
+          :class="{ 'wc-boton-herramienta': !completo }"
           :ghost="!completo"
           data-testid="preparar-ia-cerrar"
           @click="cerrar"

@@ -135,6 +135,8 @@ export const githubUk = {
         plural(n, 'коміт до отримання', 'коміти до отримання', 'комітів до отримання'),
       desaparecida: 'віддаленої гілки більше немає',
       actual: 'поточна',
+      ramasRemotasTitulo: 'Гілки лише у віддаленому',
+      soloRemota: 'лише у віддаленому',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Змін немає: усе збережено.',
       zonas: {

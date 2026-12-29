@@ -50,6 +50,7 @@ function montar(o: {
     contenedores: contenedores as never,
     secretos: secretos as never,
     rutaEnv: '/datos/run/pgadmin.env',
+    sistema: 'linux',
     puertoLibre: async () => 5050,
     escribirEnv: async (ruta, contenido) => {
       envEscrito.push({ ruta, contenido });
@@ -113,7 +114,10 @@ describe('PgAdminContenedor (proceso principal)', () => {
     expect(secretos.guardar).toHaveBeenCalledTimes(1);
     expect(envEscrito).toHaveLength(1);
     expect(envEscrito[0]!.contenido).toContain('PGADMIN_DEFAULT_PASSWORD=CLAVE-GENERADA');
-    expect(arrancado).toEqual([{ puerto: 5050, rutaEnv: '/datos/run/pgadmin.env' }]);
+    expect(arrancado).toEqual([
+      // Linux: con la red del equipo llega al PostgreSQL de 127.0.0.1.
+      { puerto: 5050, rutaEnv: '/datos/run/pgadmin.env', redDelEquipo: true },
+    ]);
     // El fichero con la clave se borra tras arrancar.
     expect(envBorrado).toEqual(['/datos/run/pgadmin.env']);
   });

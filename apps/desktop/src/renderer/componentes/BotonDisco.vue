@@ -44,7 +44,7 @@ const router = useRouter();
 const metricas = useMetricas();
 const { ejecutar, ocupado } = useAccion();
 
-type Fase = 'buscando' | 'lista' | 'confirmando' | 'limpiando' | 'hecho';
+type Fase = 'buscando' | 'lista' | 'limpiando' | 'hecho';
 
 const abierto = ref(false);
 const fase = ref<Fase>('buscando');
@@ -79,6 +79,8 @@ const totalMarcado = computed(() => marcadas.value.reduce((s, c) => s + c.bytes,
 const sinNada = computed(() => explicarSinNada(resumen.value));
 const hayDefinitivo = computed(() => marcadas.value.some((c) => c.borrado === 'definitivo'));
 const hayPapelera = computed(() => marcadas.value.some((c) => c.borrado === 'papelera'));
+/** Entre lo marcado está vaciar la Papelera de reciclaje (no se puede deshacer). */
+const hayVaciarPapelera = computed(() => marcadas.value.some((c) => c.categoria === 'papelera'));
 const veredicto = computed(() => (resultado.value ? veredictoLimpieza(resultado.value) : null));
 const libreAhora = computed(() => entradas.value[0]?.libre ?? null);
 const trabajando = computed(() => ocupado('disco-limpiar'));
@@ -194,7 +196,8 @@ async function pedirConfirmacion(): Promise<void> {
     await analizar({ forzar: true });
     return;
   }
-  fase.value = 'confirmando';
+  // La confirmación en firme la pide un diálogo NATIVO del sistema (fail-closed en el núcleo).
+  await limpiar();
 }
 
 async function limpiar(): Promise<void> {
@@ -203,10 +206,16 @@ async function limpiar(): Promise<void> {
     fase.value = 'lista';
     return;
   }
+  // La confirmación en firme (con los nombres y el aviso) la pone un diálogo NATIVO desde main.
   esperado.value = totalDeMarcadas(marcadas.value);
   avance.value = null;
   fase.value = 'limpiando';
   const r = await ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
+  if (r && r.denegado) {
+    // El usuario canceló el diálogo nativo: se mantiene el análisis para reintentar.
+    fase.value = 'lista';
+    return;
+  }
   // Tras limpiar (o si falló) lo que se veía ya no vale: la próxima vez se busca de nuevo.
   horaAnalisis.value = null;
   if (!r) {
@@ -292,7 +301,7 @@ const enlaces = [
             ref="disparador"
             size="small"
             ghost
-            class="boton-disco wc-boton-herramienta"
+            class="boton-disco wc-boton-herramienta wc-boton-cabecera"
             :loading="trabajando"
             :aria-label="textos.barra.discoEtiqueta"
             aria-haspopup="dialog"
@@ -366,7 +375,7 @@ const enlaces = [
       </div>
 
       <!-- Lista de categorías, estilo limpiador clásico -->
-      <template v-else-if="fase === 'lista' || fase === 'confirmando'">
+      <template v-else-if="fase === 'lista'">
         <p v-if="incompleto" class="nota" role="status" data-incompleto>
           {{ tr.incompleto }}
         </p>
@@ -380,7 +389,7 @@ const enlaces = [
             >
               <NCheckbox
                 :checked="marcas[c.categoria] === true"
-                :disabled="c.bloqueada !== null || c.bytes === 0 || fase === 'confirmando'"
+                :disabled="c.bloqueada !== null || c.bytes === 0"
                 :data-categoria="c.categoria"
                 @update:checked="(v: boolean) => (marcas[c.categoria] = v)"
               >
@@ -398,7 +407,15 @@ const enlaces = [
               }}</span>
             </li>
           </ul>
-          <div v-if="fase === 'lista'" class="acciones">
+          <!-- Avisos antes de limpiar; la confirmación en firme la pide un diálogo nativo. -->
+          <template v-if="marcadas.length > 0 && totalMarcado > 0">
+            <p v-if="hayDefinitivo" class="nota">{{ t.confirmarDefinitivo }}</p>
+            <p v-if="hayPapelera" class="nota">{{ t.confirmarPapelera }}</p>
+            <p v-if="hayVaciarPapelera" class="nota" data-papelera-aviso>
+              {{ t.vaciarPapeleraAviso }}
+            </p>
+          </template>
+          <div class="acciones">
             <NButton
               type="primary"
               size="small"
@@ -411,17 +428,6 @@ const enlaces = [
             <NButton size="small" type="info" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
-          </div>
-          <div v-else class="confirmar" role="alertdialog" :aria-label="t.confirmarTitulo">
-            <strong>{{ t.confirmarTitulo }}</strong>
-            <p v-if="hayDefinitivo">{{ t.confirmarDefinitivo }}</p>
-            <p v-if="hayPapelera">{{ t.confirmarPapelera }}</p>
-            <div class="acciones">
-              <NButton type="primary" size="small" data-confirmar @click="limpiar">{{
-                t.confirmar
-              }}</NButton>
-              <NButton size="small" ghost @click="fase = 'lista'">{{ t.cancelar }}</NButton>
-            </div>
           </div>
         </template>
         <template v-else>
@@ -495,14 +501,6 @@ const enlaces = [
 
 <style scoped>
 /* Mismo tamaño y mismo aro que el botón de memoria: van juntos en la cabecera. */
-.boton-disco {
-  width: 30px;
-  padding: 0;
-}
-.boton-disco:focus-visible {
-  outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: -1px;
-}
 .disco-panel {
   box-sizing: border-box;
   display: flex;

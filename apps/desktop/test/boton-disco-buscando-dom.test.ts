@@ -196,9 +196,8 @@ describe('Disco de la cabecera: buscar qué limpiar sin quedarse colgado', () =>
     await abrir(el);
     resolverAnalisis!([{ ...cat('temp', 4096), archivos: 10 }]);
     await esperar();
+    // Un solo clic: la confirmación en firme la pide un diálogo nativo (aquí el IPC está simulado).
     panel()!.querySelector<HTMLButtonElement>('[data-limpiar]')!.click();
-    await esperar();
-    panel()!.querySelector<HTMLButtonElement>('[data-confirmar]')!.click();
     await esperar();
     const ver = (id: string): string | undefined =>
       panel()!.querySelector(`[data-testid="${id}"]`)?.textContent?.trim();

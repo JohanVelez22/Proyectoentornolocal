@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Copy, Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
 import { PLAN_VELOCIDAD } from '@pel/core';
-import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NInput, NModal, NTag } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import MedidorArco from './MedidorArco.vue';
 import TarjetaConexion from './TarjetaConexion.vue';
@@ -9,6 +9,7 @@ import { PASOS_MS } from '../../utilidades/medidor';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
   CarpetaCompartida,
+  EquipoRed,
   LecturaRed,
   ProgresoEscaneoRed,
   ResultadoCarpetasDeEquipo,
@@ -19,6 +20,7 @@ import { useAccion } from '../../composables/useAccion';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import EstadoVacio from '../EstadoVacio.vue';
+import NotaPermiso from '../comun/NotaPermiso.vue';
 
 /**
  * Mi red (D53): carpetas que este equipo comparte, equipos de la red local y una prueba de
@@ -73,6 +75,55 @@ const visibles = computed(() =>
 );
 const hayAdministrativas = computed(() => (carpetas.value ?? []).some((c) => c.administrativa));
 const equipos = computed(() => lectura.value?.equipos ?? []);
+
+/**
+ * Posible intruso: tiene MAC (se puede identificar), no es este equipo ni el router, y la persona
+ * no lo ha marcado como suyo. «Suyo» es lo contrario: un equipo con MAC que ya marcó como conocido.
+ */
+const esIntruso = (e: EquipoRed): boolean => !!e.mac && !e.esteEquipo && !e.puerta && !e.conocido;
+const esMioMarcado = (e: EquipoRed): boolean => e.conocido && !e.esteEquipo && !e.puerta;
+/** El router de la red activa, para abrir su panel desde la guía de bloqueo. */
+const router = computed(() => equipos.value.find((x) => x.puerta) ?? null);
+/** Equipo cuya guía «Bloquear en mi router» está abierta. */
+const bloqueando = ref<EquipoRed | null>(null);
+
+async function marcarMio(e: EquipoRed): Promise<void> {
+  const mac = e.mac;
+  if (!mac) return;
+  await ejecutar(`conocido-${mac}`, () => api().miRed.marcarConocido(mac));
+  await leerRed();
+}
+async function quitarMio(e: EquipoRed): Promise<void> {
+  const mac = e.mac;
+  if (!mac) return;
+  await ejecutar(`conocido-${mac}`, () => api().miRed.olvidarConocido(mac));
+  await leerRed();
+}
+/** Equipo cuyo diálogo de alias está abierto, y el nombre que se está escribiendo. */
+const aliasDe = ref<EquipoRed | null>(null);
+const aliasBorrador = ref('');
+/** Abre el diálogo para ponerle (o cambiarle) un nombre a un equipo ya marcado como suyo. */
+function abrirAlias(e: EquipoRed): void {
+  aliasDe.value = e;
+  aliasBorrador.value = e.etiqueta ?? '';
+}
+/**
+ * Guarda el alias: vuelve a marcar el equipo como conocido con la etiqueta (el núcleo la recorta a
+ * 80 y, vacía, la borra). La ventana nunca guarda la lista: solo manda la MAC y el nombre.
+ */
+async function guardarAlias(): Promise<void> {
+  const e = aliasDe.value;
+  const mac = e?.mac;
+  if (!e || !mac) return;
+  const etiqueta = aliasBorrador.value.trim();
+  aliasDe.value = null;
+  await ejecutar(`conocido-${mac}`, () => api().miRed.marcarConocido(mac, etiqueta || undefined));
+  await leerRed();
+}
+async function abrirRouter(): Promise<void> {
+  // El núcleo arma la dirección del router y la abre: la ventana nunca maneja una URL externa.
+  if (router.value) await ejecutar('abrir-router', () => api().miRed.abrirRouter());
+}
 const adaptadorActivo = computed(() => lectura.value?.adaptadores.find((a) => a.predeterminado));
 const escaneo = computed(() => lectura.value?.escaneo ?? null);
 
@@ -393,7 +444,7 @@ const perfilTexto = (p: string | null): string =>
         :texto="t.equipos.vacioTexto"
       />
       <div v-else class="tabla-marco">
-        <table class="wc-tabla tabla" data-testid="mi-red-tabla-equipos">
+        <table class="wc-tabla tabla equipos" data-testid="mi-red-tabla-equipos">
           <thead>
             <tr>
               <th>{{ t.equipos.col.ip }}</th>
@@ -438,6 +489,24 @@ const perfilTexto = (p: string | null): string =>
                     :title="t.equipos.estado.ayudaSoloArp"
                     >{{ t.equipos.estado.soloArp }}</NTag
                   >
+                  <NTag
+                    v-if="esIntruso(e)"
+                    size="small"
+                    type="error"
+                    :bordered="false"
+                    :title="t.equipos.ayudaDesconocido"
+                    data-testid="mi-red-desconocido"
+                    >{{ t.equipos.estado.desconocido }}</NTag
+                  >
+                  <NTag
+                    v-else-if="esMioMarcado(e)"
+                    size="small"
+                    type="success"
+                    :bordered="false"
+                    data-testid="mi-red-suyo"
+                    >{{ t.equipos.estado.suyo
+                    }}<template v-if="e.etiqueta"> · {{ e.etiqueta }}</template></NTag
+                  >
                 </div>
                 <span
                   v-if="pings[e.ip]"
@@ -481,6 +550,44 @@ const perfilTexto = (p: string | null): string =>
                     data-testid="mi-red-ver-carpetas"
                     @click="verCarpetas(e.ip)"
                     >{{ t.equipos.verCarpetas }}</NButton
+                  >
+                  <NButton
+                    v-if="esIntruso(e)"
+                    size="small"
+                    type="success"
+                    ghost
+                    :loading="ocupado(`conocido-${e.mac}`)"
+                    data-testid="mi-red-es-mio"
+                    @click="marcarMio(e)"
+                    >{{ t.equipos.esMio }}</NButton
+                  >
+                  <NButton
+                    v-if="esIntruso(e)"
+                    size="small"
+                    type="warning"
+                    ghost
+                    data-testid="mi-red-bloquear"
+                    @click="bloqueando = e"
+                    >{{ t.equipos.bloquear }}</NButton
+                  >
+                  <NButton
+                    v-if="esMioMarcado(e)"
+                    size="small"
+                    type="primary"
+                    ghost
+                    data-testid="mi-red-alias"
+                    @click="abrirAlias(e)"
+                    >{{ t.equipos.alias }}</NButton
+                  >
+                  <NButton
+                    v-if="esMioMarcado(e)"
+                    size="small"
+                    type="error"
+                    ghost
+                    :loading="ocupado(`conocido-${e.mac}`)"
+                    data-testid="mi-red-quitar-conocido"
+                    @click="quitarMio(e)"
+                    >{{ t.equipos.quitarConocido }}</NButton
                   >
                 </div>
               </td>
@@ -617,7 +724,7 @@ const perfilTexto = (p: string | null): string =>
         <p class="pregunta">{{ t.carpetas.confirmar.pregunta(quitando.nombre) }}</p>
         <code class="ruta-exacta">{{ quitando.ruta }}</code>
         <p>{{ t.carpetas.confirmar.efecto }}</p>
-        <NAlert type="warning" class="aviso">{{ t.carpetas.confirmar.uac }}</NAlert>
+        <NotaPermiso class="aviso" />
         <NCheckbox v-model:checked="entiendeUac" data-testid="mi-red-entiendo">{{
           t.carpetas.confirmar.entiendo
         }}</NCheckbox>
@@ -638,6 +745,93 @@ const perfilTexto = (p: string | null): string =>
             @click="quitar"
             >{{ t.carpetas.confirmar.boton }}</NButton
           >
+        </div>
+      </template>
+    </NModal>
+
+    <!-- Bloquear un equipo en el router: guía (no corta la conexión de nadie) -->
+    <NModal
+      :show="bloqueando !== null"
+      preset="card"
+      :title="t.equipos.guiaBloqueo.titulo"
+      style="max-width: 540px"
+      :auto-focus="false"
+      @update:show="(v: boolean) => !v && (bloqueando = null)"
+    >
+      <template v-if="bloqueando">
+        <p>{{ t.equipos.guiaBloqueo.intro }}</p>
+        <ol class="guia-bloqueo">
+          <li v-for="(paso, i) in t.equipos.guiaBloqueo.pasos" :key="i">{{ paso }}</li>
+        </ol>
+        <p v-if="bloqueando.mac" class="mac-bloqueo mono">{{ bloqueando.mac }}</p>
+        <p v-if="!router" class="herr-tenue">{{ t.equipos.guiaBloqueo.sinRouter }}</p>
+      </template>
+      <template #footer>
+        <div class="botones">
+          <NButton
+            v-if="bloqueando?.mac"
+            size="small"
+            type="info"
+            ghost
+            data-testid="mi-red-copiar-mac"
+            @click="copiar(bloqueando?.mac ?? '')"
+            >{{ t.equipos.guiaBloqueo.copiarMac }}</NButton
+          >
+          <NButton
+            size="small"
+            type="primary"
+            ghost
+            :disabled="!router"
+            :loading="ocupado('abrir-router')"
+            data-testid="mi-red-abrir-router"
+            @click="abrirRouter"
+            >{{ t.equipos.guiaBloqueo.abrir }}</NButton
+          >
+          <NButton
+            size="small"
+            ghost
+            data-testid="mi-red-bloqueo-cerrar"
+            @click="bloqueando = null"
+            >{{ t.equipos.guiaBloqueo.cerrar }}</NButton
+          >
+        </div>
+      </template>
+    </NModal>
+
+    <!-- Alias: ponerle un nombre reconocible a un equipo ya marcado como suyo. -->
+    <NModal
+      :show="aliasDe !== null"
+      preset="card"
+      :title="t.equipos.aliasTitulo"
+      style="max-width: 460px"
+      :auto-focus="false"
+      @update:show="(v: boolean) => !v && (aliasDe = null)"
+    >
+      <template v-if="aliasDe">
+        <p class="herr-tenue alias-ayuda">{{ t.equipos.aliasAyuda }}</p>
+        <NInput
+          v-model:value="aliasBorrador"
+          :maxlength="40"
+          clearable
+          :placeholder="t.equipos.alias"
+          data-testid="mi-red-alias-campo"
+          @keyup.enter="guardarAlias"
+        />
+      </template>
+      <template #footer>
+        <div class="botones">
+          <NButton
+            size="small"
+            type="primary"
+            ghost
+            :loading="aliasDe?.mac ? ocupado(`conocido-${aliasDe.mac}`) : false"
+            data-testid="mi-red-alias-guardar"
+            @click="guardarAlias"
+            >{{ textos.acciones.guardar }}</NButton
+          >
+          <NButton size="small" ghost data-testid="mi-red-alias-cancelar" @click="aliasDe = null">{{
+            textos.acciones.cancelar
+          }}</NButton>
         </div>
       </template>
     </NModal>
@@ -744,7 +938,7 @@ const perfilTexto = (p: string | null): string =>
 .tabla th,
 .tabla td {
   text-align: left;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
   vertical-align: middle;
 }
@@ -753,17 +947,27 @@ const perfilTexto = (p: string | null): string =>
 }
 .tabla .acc {
   text-align: right;
-  white-space: nowrap;
 }
 .tabla .tenue {
   opacity: 0.7;
 }
-/* IP y MAC no se parten en dos líneas; las acciones van en una sola fila. */
+/* IP y MAC no se parten en dos líneas. */
 .tabla td.mono {
   white-space: nowrap;
 }
+/* Nombre y Fabricante conservan un ancho mínimo para no partirse letra a letra cuando los
+   botones de acción ocupan mucho; si aun así no cabe todo, `.tabla-marco` permite desplazar. */
+.tabla.equipos th:nth-child(2),
+.tabla.equipos td:nth-child(2),
+.tabla.equipos th:nth-child(4),
+.tabla.equipos td:nth-child(4) {
+  min-width: 108px;
+}
+/* Los botones de acción bajan de línea cuando no caben (panel estrecho, idiomas con etiquetas
+   largas como alemán o ruso), alineados a la derecha, en vez de salirse del panel o recortarse. */
 .tabla .acc .herr-fila {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 .tabla .propio {
   background: rgba(var(--wc-tinte-rgb), 0.08);
@@ -850,5 +1054,25 @@ const perfilTexto = (p: string | null): string =>
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+.alias-ayuda {
+  margin: 0 0 var(--wc-esp-3) 0;
+}
+.guia-bloqueo {
+  margin: 12px 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.guia-bloqueo li {
+  line-height: 1.5;
+}
+.mac-bloqueo {
+  margin: 0 0 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--acento) 8%, var(--wc-superficie-hundida));
+  width: fit-content;
 }
 </style>

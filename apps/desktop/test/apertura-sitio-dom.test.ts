@@ -45,7 +45,7 @@ async function montar(
   const pagina = { template: '<i/>', render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['inicio', 'proyectos', 'servicios'].map((name) => ({
+    routes: ['inicio', 'proyectos', 'servicios', 'herramientas'].map((name) => ({
       path: name === 'inicio' ? '/' : `/${name}`,
       name,
       component: pagina,
@@ -139,6 +139,73 @@ describe('¿Abre el sitio?', () => {
     await vi.waitFor(() => expect(q('[data-proyecto-listo]')).not.toBeNull());
     expect(iniciar).toHaveBeenCalledWith('s1', 'servidor');
     expect(comprobarSitio).toHaveBeenCalledTimes(2);
+  });
+
+  it('un puerto de otro programa: dice qué hará, lo hace y vuelve a comprobar', async () => {
+    const bloqueo = { tipo: 'puerto', puerto: 80, programa: 'otro.exe' };
+    const revisar = vi.fn(async () => [
+      {
+        id: 'puertos:80',
+        reparacion: { id: 'cambiar-puerto', codigo: 'doctor.reparaciones.cambiar_puerto' },
+      },
+    ]);
+    const repararPuerto = vi.fn(async () => ({ ok: true }));
+    const reparar = vi.fn(async () => ({
+      pasos: [],
+      comprobacion: { url: 'https://tienda.test/', bloqueos: [] },
+    }));
+    await montar(
+      AperturaSitio,
+      { sitioId: 's1' },
+      {
+        primerosPasos: { comprobarSitio: conBloqueos([bloqueo]), reparar },
+        doctor: { revisar, reparar: repararPuerto },
+      },
+    );
+    await pulsar('[data-arreglar]');
+    await pulsar('.n-dialog__action .n-button--warning-type');
+    await vi.waitFor(() => expect(q('[data-proyecto-listo]')).not.toBeNull());
+    expect(repararPuerto).toHaveBeenCalledWith('puertos:80', true);
+  });
+
+  it('si el Doctor ya no ve a nadie en el puerto, se repara sin preguntar nada', async () => {
+    const reparar = vi.fn(async () => ({
+      pasos: [],
+      comprobacion: { url: 'https://tienda.test/', bloqueos: [] },
+    }));
+    await montar(
+      AperturaSitio,
+      { sitioId: 's1' },
+      {
+        primerosPasos: {
+          comprobarSitio: conBloqueos([{ tipo: 'puerto', puerto: 80, programa: 'x' }]),
+          reparar,
+        },
+        doctor: { revisar: vi.fn(async () => []) },
+      },
+    );
+    await pulsar('[data-reparar]');
+    await vi.waitFor(() => expect(q('[data-proyecto-listo]')).not.toBeNull());
+    expect(reparar).toHaveBeenCalledWith('s1');
+  });
+
+  it('un error del código del proyecto se lleva a «Editar con IA» con lo que se vio', async () => {
+    await montar(
+      AperturaSitio,
+      { sitioId: 's1' },
+      {
+        primerosPasos: {
+          comprobarSitio: conBloqueos([
+            { tipo: 'respuesta', causa: 'error_proyecto', estado: 500 },
+          ]),
+        },
+      },
+    );
+    await pulsar('[data-corregir-ia]');
+    expect(solicitudes.editarIa).toMatchObject({ sitioId: 's1' });
+    expect(solicitudes.editarIa?.texto).toContain('500');
+    solicitudes.editarIa = null;
+    solicitudes.herramienta = null;
   });
 
   it('preguntar a Zen-Pas deja escrito el problema, sin enviarlo', async () => {

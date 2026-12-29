@@ -10,8 +10,8 @@ import {
   trabajarConAsistente,
   type IdAsistenteAgente,
 } from './asistentes';
-import { listarProyecto, rutaAgente } from './proyecto';
-import type { CambioAgente, SesionesAgente, SesionPublicaAgente } from './sesiones';
+import { leerArchivo, listarProyecto, rutaAgente } from './proyecto';
+import type { CambioAgente, OrigenArreglo, SesionesAgente, SesionPublicaAgente } from './sesiones';
 
 /** Con qué se trabaja: un modelo (los mismos del Chat) o un asistente de suscripción ya instalado. */
 export type MotorAgente = SeleccionChat | { tipo: 'asistente'; id: IdAsistenteAgente };
@@ -26,6 +26,8 @@ export interface PeticionAgente {
   motor: MotorAgente;
   adjuntos?: string[];
   idioma: string;
+  /** El hallazgo que se quiere arreglar, si viene de «Revisar proyecto». */
+  origen?: OrigenArreglo;
 }
 export type EventoAgente =
   | { tipo: 'paso'; peticion: string; paso: PasoAgente }
@@ -133,6 +135,38 @@ export class ServicioAgente {
   async archivos(sitioId: string): Promise<string[]> {
     const { carpeta } = await this.d.sitio(sitioId);
     return (await listarProyecto(carpeta)).archivos.map((a) => a.ruta);
+  }
+
+  /**
+   * Propone, sin ningún modelo, dejar el `.env` fuera del repositorio. Como todo lo demás, se ve en
+   * «Cambios» y solo se escribe si la persona lo acepta.
+   */
+  async ignorarEnv(
+    sitioId: string,
+    origen: OrigenArreglo,
+    nota: string,
+  ): Promise<SesionPublicaAgente> {
+    if (this.ocupados.has(sitioId))
+      throw new ErrorWolf('agente.ocupado', 'Ya hay un cambio en curso en este proyecto.');
+    const sitio = await this.d.sitio(sitioId);
+    const s = this.sesiones.crear(sitioId, sitio.carpeta);
+    const antes = (await leerArchivo(sitio.carpeta, '.gitignore'))?.texto ?? '';
+    const ya = antes.split('\n').some((l) => /^\/?\.env\s*$/.test(l));
+    const despues = ya
+      ? antes
+      : `${antes === '' || antes.endsWith('\n') ? antes : `${antes}\n`}.env\n`;
+    const hay = !ya && (await this.sesiones.proponer(s, '.gitignore', despues));
+    await this.sesiones.cerrarTurno(s, {
+      peticion: origen.titulo,
+      respuesta: nota,
+      motor: 'WolfCore Dev',
+      fecha: (this.d.ahora?.() ?? new Date()).toISOString(),
+      pasos: hay ? [{ que: antes === '' ? 'crear' : 'editar', detalle: '.gitignore' }] : [],
+      archivos: hay ? ['.gitignore'] : [],
+      aMedias: false,
+      origen,
+    });
+    return this.sesiones.publica(s);
   }
 
   /**
@@ -327,11 +361,11 @@ export class ServicioAgente {
             previos: this.sesiones.previos(s),
             adjuntos: (p.adjuntos ?? []).slice(0, MAX_ADJUNTOS_AGENTE).map(rutaAgente),
             propuesto,
-            conversar: (mensajes, sistema, alTrozo) =>
+            conversar: (mensajes, sistema, alTrozo, senal) =>
               motor.conversar(mensajes, {
                 sistema,
                 alTexto: alTrozo,
-                ...(o.senal ? { senal: o.senal } : {}),
+                ...(senal ? { senal } : {}),
               }),
             alPaso,
             alTexto,
@@ -378,6 +412,7 @@ export class ServicioAgente {
         archivos,
         aMedias,
         ...(plan.length > 0 ? { plan } : {}),
+        ...(p.origen ? { origen: p.origen } : {}),
       });
       return await this.sesiones.publica(s);
     } finally {

@@ -22,6 +22,7 @@ function titulo(s: SnippetNginx): string {
     <NButton
       v-for="s in snippets"
       :key="s.id"
+      type="success"
       size="tiny"
       ghost
       :disabled="deshabilitado"

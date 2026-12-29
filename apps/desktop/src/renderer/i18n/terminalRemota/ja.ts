@@ -2,9 +2,9 @@ import type { TextosTerminalRemota } from './es';
 
 export const terminalRemotaJa: TextosTerminalRemota = {
   lista: {
-    nombre: 'リモート ターミナル（SSH と Telnet）',
+    nombre: 'リモート接続（SSH、デスクトップ、ファイル）',
     descripcion:
-      'PuTTY のように SSH（または Telnet）でサーバーに接続します。複数のタブ、検証済みのフィンガープリント、.cast の録画とプレーヤー。',
+      'IP、ユーザー、パスワードでサーバーや VPS に接続します。SSH ターミナル、サーバーのファイル、Windows のデスクトップに対応し、サーバーをグループ別に保存できます。',
   },
   codigos: {
     'terminal.host_invalido': 'サーバーが有効な名前または IP アドレスではありません。',
@@ -81,7 +81,6 @@ export const terminalRemotaJa: TextosTerminalRemota = {
     contrasena: 'パスワード',
     contrasenaAyuda: 'この接続にのみ使用され、「記憶する」をオンにしない限り保存されません。',
     recordar: 'このコンピューターにパスワードを記憶する（暗号化）',
-    recordarSoloGuardado: 'パスワードを記憶するには、先にサーバーを保存してください。',
     contrasenaGuardada: 'このサーバーのパスワードが記憶されています。',
     olvidarContrasena: 'パスワードを削除',
     contrasenaOlvidada: 'パスワードを削除しました',

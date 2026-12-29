@@ -16,6 +16,7 @@ import {
   scriptTareaHosts,
 } from '../src/plataforma/permisoHosts';
 import { scriptPurgarListaEspera, scriptVaciarWorkingSets } from '../src/plataforma/memoriaWin';
+import { scriptReiniciarExplorador } from '../src/plataforma/optimizarRegistroWin';
 import { FIRMAS, lineasPInvoke } from '../src/plataforma/pinvokeWin';
 import { scriptQuitarCarpeta } from '../src/plataforma/redWin';
 import { pasosHomeAPro, scriptPuntoRestauracion } from '../src/plataforma/edicionProWin';
@@ -25,6 +26,11 @@ import { scriptFinalizarElevado } from '../src/plataforma/inspeccionProcesosWin'
 import { pasosInstalarWsl, SCRIPT_REQUISITOS_WSL } from '../src/plataforma/wslGuiadoWin';
 import { cuerpoSaludDiscosAdmin } from '../src/plataforma/saludDiscosWin';
 import { scriptEscribirPathSistema } from '../src/plataforma/pathSistemaWin';
+import {
+  scriptActivarTunel,
+  scriptDesactivarTunel,
+  scriptInstalarWireguard,
+} from '../src/plataforma/wireguardWin';
 import { PlataformaWindows } from '../src/plataforma/win';
 import { carpetaTemporal } from './temporales';
 import {
@@ -98,6 +104,17 @@ async function cuerposElevados(): Promise<Record<string, string>> {
       ruta: 'C:\\Datos\\bin\\php\\8.4\\php-cgi.exe',
       creadoExacto: '134403994551408927',
     }),
+    'activar túnel de WireGuard': scriptActivarTunel(
+      'C:\\Datos\\WolfCoreDev\\wireguard\\casa.conf',
+      1_800_000_000_000,
+    ),
+    'desactivar túnel de WireGuard': scriptDesactivarTunel('casa', 1_800_000_000_000),
+    'instalar WireGuard verificado': scriptInstalarWireguard(
+      'C:\\Datos\\WolfCoreDev\\wireguard\\instalador\\wireguard-amd64-1.1.1.msi',
+      '7bfed60ad61b785c914b38b61555a975488e1d3ec472dbfb2fcdf498fca75242',
+      'C:\\Datos\\WolfCoreDev\\wireguard\\instalador\\instalar.log',
+      1_800_000_000_000,
+    ),
   };
   // Los comandos elevados que viven dentro de `win.ts`: se capturan con un ejecutor falso.
   const capturados: string[] = [];
@@ -119,6 +136,7 @@ async function cuerposElevados(): Promise<Record<string, string>> {
     ruta: 'C:\\Datos\\bin\\php\\8.4\\php-cgi.exe',
     creadoExacto: '134403994551408927',
   });
+  await p.aplicarDns([{ indice: 5, ips: ['1.1.1.1', '2606:4700:4700::1111'] }]);
   capturados.forEach((c, i) => {
     cuerpos[`comando elevado de win.ts #${i + 1}`] = c;
   });
@@ -170,6 +188,10 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['instalarMsiElevado (PowerShell 7 sin winget)', 'MSI de PowerShell 7'],
       ['pathSistema (escribir el PATH del sistema)', 'PATH del sistema'],
       ['finalizarProcesoElevado (P6b)', 'finalizar un proceso de WolfCore Dev (P6b)'],
+      ['aplicarDns (servidores DNS, G)', 'comando elevado de win.ts #5'],
+      ['wireguardActivar', 'activar túnel de WireGuard'],
+      ['wireguardDesactivar', 'desactivar túnel de WireGuard'],
+      ['wireguardInstalar', 'instalar WireGuard verificado'],
     ];
     expect(llamadas).toHaveLength(cubiertas.length);
     const cuerpos = await cuerposElevados();
@@ -186,6 +208,27 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       scriptVaciarWorkingSets([{ pid: 100, inicio: '133000000000000000' }]),
     ]);
     analisis.forEach((a, i) => expect(a.errores, nombres[i] ?? 'vaciado').toEqual([]));
+  });
+
+  it('ningún script elevado usa ArgumentList (solo existe en PowerShell 7, no en el 5.1 que eleva)', async () => {
+    const cuerpos = await cuerposElevados();
+    for (const [nombre, cuerpo] of Object.entries(cuerpos)) {
+      // `ProcessStartInfo.ArgumentList` es $null en Windows PowerShell 5.1: usar `Arguments`.
+      expect(cuerpo, nombre).not.toContain('ArgumentList');
+    }
+  });
+
+  it('ningún script mata procesos por nombre (regla del proyecto: solo por PID)', async () => {
+    const cuerpos = await cuerposElevados();
+    const scripts: Record<string, string> = {
+      ...cuerpos,
+      reiniciarExplorador: scriptReiniciarExplorador(),
+    };
+    for (const [nombre, cuerpo] of Object.entries(scripts)) {
+      // Matar por nombre tumbaría otros procesos (otras ventanas, otras sesiones): solo por PID.
+      expect(cuerpo, `${nombre}: Stop-Process -Name`).not.toMatch(/Stop-Process\s+-Name/);
+      expect(cuerpo.toLowerCase(), `${nombre}: taskkill /IM`).not.toMatch(/taskkill\s+\/im/);
+    }
   });
 
   it('las firmas P/Invoke son DLL del sistema por nombre, sin estructuras ni SetLastError', () => {

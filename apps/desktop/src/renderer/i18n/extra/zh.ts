@@ -85,6 +85,10 @@ export const zhExtra: TextosParciales = {
   errores: {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
+      'acme.fallo': '无法完成向 Let’s Encrypt 的请求。',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt 尚未看到「_acme-challenge」TXT 记录。请确认您已在域名的 DNS 中创建该记录，几分钟后重试。',
+      'acme.pedido_caducado': '向 Let’s Encrypt 的请求已过期。请重新开始。',
       ...terminalRemotaZh.codigos,
       ...agendaZh.codigos,
       ...p7Zh.codigos,
@@ -502,6 +506,9 @@ export const zhExtra: TextosParciales = {
       'red.ocupado': '“我的网络”已有另一项操作正在进行：请等待其完成。',
       'red.equipo_no_valido': '仅接受本地网络的专用 IPv4 地址。',
       'red.equipo_desconocido': '该设备不在列表中：请重新读取网络。',
+      'red.mac_invalida': 'MAC 地址无效。',
+      'red.alias_invalido': '该设备名称无效。',
+      'red.conocidos_llenos': '保存的设备过多。',
       'red.recurso_no_valido': '该资源不在设备的列表中。',
       'red.carpeta_no_valida': '无法在此处删除该共享文件夹。',
       'red.lectura_fallo': '无法读取本机的网络。',
@@ -598,6 +605,7 @@ export const zhExtra: TextosParciales = {
         '只读模式只允许查询（SELECT、WITH、SHOW、DESCRIBE、EXPLAIN、TABLE 或 VALUES）。要修改数据，请使用写入模式。',
       'bd.lector_no_disponible': '无法打开只读模式：只读用户不可用。',
       'bd.pgadmin_no_disponible': '无法从这里打开 pgAdmin。',
+      'bd.pgadmin_no_reparado': '无法修复 pgAdmin。如果它正在运行，请关闭后重试。',
       'bd.pgadmin_clave_perdida': 'pgAdmin 的密码已丢失。请使用「重置 pgAdmin」重新开始。',
       'bd.pgadmin_restablecer_innecesario': '只有在丢失密码时才能重置 pgAdmin。',
       'herramienta.dbeaver_no_disponible': '无法从这里打开 DBeaver。',
@@ -619,6 +627,11 @@ export const zhExtra: TextosParciales = {
       'disco.sin_analisis': '清理前请重新分析：分析已过期或不存在。',
       'disco.ocupada': '已有分析或清理正在运行。',
       'disco.sin_registro': '无法创建清理日志：未删除任何内容。',
+      'apps.sin_confirmar': '请在对话框中确认卸载后再继续。',
+      'apps.id_invalido': '该应用不在可卸载的应用列表中。',
+      'dns.sin_confirmar': '继续前请在对话框中确认更改 DNS。',
+      'dns.id_invalido': '该网络连接无效。',
+      'dns.proveedor_invalido': '该 DNS 服务商不可用。',
       'editor.sin_confirmar': '请先确认保存，然后再继续。',
       'editor.confirmacion_reforzada':
         '该文件似乎包含机密，或属于含真实数据的站点：请通过额外确认才能保存。',
@@ -2798,6 +2811,10 @@ export const zhExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: '隧道',
       guiaGit: 'Git',
+      optimizarWindows: '设置',
+      inicioWindows: '启动项',
+      appsWindows: 'Windows 应用',
+      servidoresDns: 'DNS 服务器',
     },
     grabar: {
       ayuda:
@@ -3110,6 +3127,8 @@ export const zhExtra: TextosParciales = {
           soloArp: '在 ARP 表中',
           esteEquipo: '此电脑',
           puerta: '网关',
+          desconocido: '未知',
+          suyo: '您的设备',
           ayudaSoloArp: '此电脑最近与它通信过，但它没有响应 ping：可能已关机或不响应。',
         },
         titulo: '本地网络中的设备',
@@ -3147,6 +3166,29 @@ export const zhExtra: TextosParciales = {
         },
         ping: '执行 Ping',
         verCarpetas: '查看文件夹',
+        ayudaDesconocido: '您没有把它标记为自己的设备：可能是网络中的入侵者。',
+        esMio: '是我的',
+        quitarConocido: '从我的设备中移除',
+        alias: '别名',
+        aliasTitulo: '给此设备起个名字',
+        aliasAyuda:
+          '用于在列表中识别它的名称（例如「安娜的手机」或「客厅电视」）。仅您本人在本电脑上可见。',
+        bloquear: '在路由器中拦截',
+        guiaBloqueo: {
+          titulo: '在您的路由器中拦截此设备',
+          intro:
+            '把入侵者挡在外面的可靠办法是进入属于您自己的路由器管理界面：这样它才真正被挡住，而不只是在您的电脑开机时。WolfCore Dev 不会切断其他设备的连接（那会是一种攻击）；真正的拦截由路由器完成。',
+          pasos: [
+            '用下方按钮复制该设备的 MAC 地址。',
+            '打开路由器管理界面。通常会要求输入用户名和密码，它们印在路由器本体的贴纸上。',
+            '找到“访问控制”“MAC 过滤”或已连接设备列表。',
+            '把该 MAC 加入拦截列表，或更改 Wi-Fi 密码（WPA2/WPA3），让陌生设备无法再接入。',
+          ],
+          abrir: '打开路由器',
+          copiarMac: '复制 MAC',
+          sinRouter: '列表中没有此网络的路由器。请重新读取网络。',
+          cerrar: '明白了',
+        },
         confirmar: {
           nombres:
             '为了获取名称，只会向已找到的电脑发送名称查询（DNS、NetBIOS 和 mDNS）。一次最多 16 个，每秒最多 40 个地址。',
@@ -3695,6 +3737,9 @@ export const zhExtra: TextosParciales = {
       disco_desgaste: '磨损达 {desgaste}%（阈值：{umbral}%）。',
       disco_temperatura: '温度为 {temperatura} °C（上限：{limite} °C）。',
       disco_corregidos: '已纠正的读取错误有所增加（共 {cantidad} 个）。',
+      disco_repuesto: 'NVMe 可用备用空间降至 {repuesto} %（厂商警报阈值为 {umbralRepuesto} %）。',
+      disco_medio: '该 NVMe 磁盘记录了 {medio} 个介质和数据完整性错误。',
+      disco_nvme: '该 NVMe 磁盘触发了自身的严重警告（备用空间不足、温度、可靠性下降或只读）。',
       texto: '{texto}',
       puerto_dueno: '端口 {puerto}：{proceso}（PID {pid}）',
       puerto_dueno_exe: '端口 {puerto}：{proceso}（PID {pid}）— {ejecutable}',
@@ -4484,6 +4529,10 @@ export const zhExtra: TextosParciales = {
         nombre: 'Windows Prefetch',
         ayuda: '可选。Windows 会重新生成它，但需要 WolfCore Dev 以管理员身份运行。',
       },
+      papelera: {
+        nombre: '回收站',
+        ayuda: '清空所有驱动器的回收站。无法撤销。',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4494,6 +4543,7 @@ export const zhExtra: TextosParciales = {
         'TEMP 变量指向的文件夹不是用户临时文件夹（文档、整个驱动器、网络路径等）：不会清理',
     },
     borradoDefinitivo: '永久删除（它们会自行重新生成）',
+    borradoPapeleraVaciar: '永久删除：无法恢复',
     borradoPapelera: '移入系统回收站',
     archivos: (n) => `${n} 个文件`,
     carpetas: '按文件夹',
@@ -4507,6 +4557,7 @@ export const zhExtra: TextosParciales = {
     limpiar: '清理所选项',
     confirmarTitulo: '要清理这些类别吗？',
     confirmarTexto: (n) => `将清理 ${n} 个类别。`,
+    vaciarPapeleraAviso: '清空回收站无法撤销。',
     confirmarDefinitivo: 'TEMP 和缓存将被永久删除（它们会自行重新生成）。',
     confirmarPapelera: 'WolfCore Dev 的日志和下载文件将移入回收站。',
     confirmarPrefetch: 'Prefetch：Windows 会重新生成它，但程序的最初几次启动可能会稍慢。',
@@ -5221,6 +5272,13 @@ export const zhExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} 在这台电脑上作答`,
     viaNube: (nombre: string) => `${nombre} 已作答（问题已离开这台电脑）`,
     nuevaConversacion: '新对话',
+    ocultar: {
+      boton: '隐藏助手',
+      ayuda: '隐藏 Zen-Pas。点按“向 Zen-Pas 求助”或在设置中可让它重新出现。',
+      mostrar: '显示助手 Zen-Pas',
+      descripcion:
+        '解释应用及其错误的悬浮狼。如果不想看到它，可以隐藏；当您向 Zen-Pas 求助或在此开启时，它会回来。',
+    },
     pensando: '思考中…',
     dondeSeProcesa: '在哪里处理',
     local: '在这台电脑上（Ollama）',
@@ -6478,6 +6536,7 @@ export const zhExtra: TextosParciales = {
     },
     empezar: {
       titulo: '您想怎样开始？',
+      texto: '选择如何启动您的第一个项目：从零开始、从其他程序导入，或恢复一个配置。',
       cero: '从零开始',
       ceroTexto: '只安装您选择的内容。',
       importar: '导入我的项目',

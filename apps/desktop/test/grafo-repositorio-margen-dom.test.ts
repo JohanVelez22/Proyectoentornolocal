@@ -50,6 +50,7 @@ async function montar() {
       commit('c1', []),
     ],
     ramas: [],
+    ramasRemotas: [],
     cabeza: 'c3',
     ramaActual: 'main',
     truncado: false,

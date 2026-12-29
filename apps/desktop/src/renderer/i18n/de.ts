@@ -10,6 +10,9 @@ import { r23De } from './r23';
 import { r24De } from './r24';
 import { r25De } from './r25';
 import { r26De } from './r26';
+import { r27De } from './r27';
+import { r28De } from './r28';
+import { r29De } from './r29';
 import { p12De } from './p12/de';
 
 const plural = (n: number, eins: string, mehrere: string): string =>
@@ -21,6 +24,9 @@ export const de: TextosParciales = {
   r24: r24De,
   r25: r25De,
   r26: r26De,
+  r27: r27De,
+  r28: r28De,
+  r29: r29De,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -103,6 +109,7 @@ export const de: TextosParciales = {
       'sintaxis.falta_llave': 'fehlende "}"',
     },
     codigos: {
+      ...r28De.codigos,
       'sitios.servidor_web_invalido': 'Wählen Sie Nginx oder Apache.',
       'sitios.servidor_web_tipo':
         'Diese Projektart kann nicht mit Apache ausgeliefert werden: nur PHP und statische Websites.',
@@ -130,6 +137,11 @@ export const de: TextosParciales = {
         'Der aktuelle Branch verfolgt keinen Remote-Branch: Es gibt keine Quelle zum Abrufen von Änderungen.',
       'git.sin_rama':
         'Das Repository befindet sich auf einem losgelösten Commit (kein Branch): Es wurde nichts geändert.',
+      'git.traer_fallo': 'Die Änderungen konnten nicht geholt werden: {detalle}',
+      'git.traer_sin_red':
+        'Die Änderungen konnten nicht geholt werden: anscheinend keine Verbindung. Prüfen Sie Ihr Internet und versuchen Sie es erneut.',
+      'github.sin_sesion':
+        'Keine GitHub-Sitzung mit Zugriff auf dieses Repository. Melden Sie sich bei GitHub an und versuchen Sie es erneut.',
       'git.no_repositorio': 'Der Ordner ist kein Git-Repository.',
       'git.destino_no_vacio': 'Der Zielordner ist nicht leer.',
       'git.destino_es_archivo': 'Das Ziel ist eine Datei, kein Ordner.',
@@ -309,6 +321,8 @@ export const de: TextosParciales = {
         'Expose ist nicht installiert. Unter Windows funktioniert es nur mit expose.phar: Legen Sie die Datei in {carpeta} ab.',
       'tuneles.expose_datos_reales':
         'Expose wird nicht für Websites mit echten Daten verwendet: Der Anfrage-Inspektor ist im gesamten lokalen Netzwerk sichtbar. Verwenden Sie einen anderen Anbieter.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Die Freigabe von {dominio} für Ihr Tailnet muss in WolfCore Dev bestätigt werden.',
       'tuneles.tailscale_estado_ilegible':
@@ -381,6 +395,11 @@ export const de: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} ist bereits eine Domain der Website {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows-Sandbox ist auf diesem Computer nicht verfügbar.',
       'sandbox.cambio':
         'Die Konfiguration oder das Projekt hat sich seit der Anzeige geändert. Klicken Sie erneut auf „In Windows-Sandbox öffnen“.',
@@ -1970,6 +1989,7 @@ export const de: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Enthält Kundendaten: wird nie veröffentlicht',
     interruptor: (dominio: string) => `Öffentlicher Tunnel für ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Teilen Sie diese Website über einen temporären öffentlichen Link.',
@@ -2179,6 +2199,7 @@ export const de: TextosParciales = {
       instalar: 'CA installieren',
       reinstalar: 'Neu installieren',
       quitar: 'Entfernen',
+      aisladoNoDisponible: 'Im isolierten Modus nicht verfügbar',
       instaladaOk: 'HTTPS-CA installiert',
       quitadaOk: 'HTTPS-CA entfernt',
       cancelado: 'Windows-Bestätigung abgebrochen. Es wurde nichts geändert.',
@@ -2282,6 +2303,26 @@ export const de: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Der Editor konnte nicht geöffnet werden',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domains',
+    mostrar: 'Domains anzeigen',
+    ocultar: 'Ausblenden',
+    localTitulo: 'Lokale Domain',
+    localAyuda: (dominio: string) =>
+      `${dominio} zeigt auf diesem Rechner auf 127.0.0.1 (hosts-Datei). HTTPS über die lokale Zertifizierungsstelle; verlässt den Rechner nicht.`,
+    copiar: 'Domain kopieren',
+    realesAviso:
+      'Dieses Projekt enthält Kundendaten: Es kann nicht im Internet veröffentlicht werden.',
+    irCertificados: 'HTTPS-Zertifikate',
+    irTuneles: 'Im Internet teilen',
+    guiaTitulo: 'Wie funktionieren Domains?',
+    guiaLocal:
+      'Lokal (.test): funktioniert nur auf diesem Rechner, ohne Einrichtung, mit HTTPS der lokalen Zertifizierungsstelle.',
+    guiaSubdominios:
+      'Wildcard-Subdomains *.domain für APIs, Dashboards oder Versionen: hier direkt einrichten.',
+    guiaPublico:
+      'Eigene öffentliche Domain: um sie mit echtem HTTPS ins Internet zu bringen, stellen Sie unter Zertifikate ein Let’s-Encrypt-Zertifikat aus (DNS-Prüfung) und veröffentlichen Sie sie über einen benannten Tunnel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomains',
@@ -3202,6 +3243,8 @@ export const de: TextosParciales = {
       dominio: 'Domain',
       puertoProxy: 'Lokaler Port',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Der Port, auf dem Ihre App lauscht (z. B. der von „npm run dev“ oder Vite: 8000, 5173…); die Website leitet Anfragen dorthin weiter.',
       receta: 'Schritte',
       recetaAyuda:
         'Werden der Reihe nach ausgeführt. Deaktivieren Sie unerwünschte; optionale lassen sich verschieben.',
@@ -3688,6 +3731,11 @@ export const de: TextosParciales = {
         nombre: 'Zertifikate',
         descripcion: 'Mit der WolfCore Dev-CA für beliebige Namen ausstellen.',
       },
+      wireguard: r28De.ficha,
+      optimizarWindows: r29De.ficha,
+      inicioWindows: r29De.fichaInicio,
+      appsWindows: r29De.fichaApps,
+      servidoresDns: r29De.fichaServidoresDns,
       cripto: {
         nombre: 'Krypto',
         descripcion: 'Hash, Base64, URL, UUID, Passwörter und JWT.',

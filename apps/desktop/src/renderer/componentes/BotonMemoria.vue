@@ -21,6 +21,7 @@ import { useEstimacionMemoria } from '../composables/useEstimacionMemoria';
 import { textos } from '../i18n';
 import { formatoBytes } from '../utilidades/metricas';
 import IconoMemoria from './iconos/IconoRam.vue';
+import NotaPermiso from './comun/NotaPermiso.vue';
 
 /**
  * Liberar memoria en tres niveles (D54b). Un botón en la cabecera abre un desplegable con
@@ -211,7 +212,7 @@ const aumento = (bytes: number | null): string =>
             ref="disparador"
             size="small"
             ghost
-            class="boton-memoria wc-boton-herramienta"
+            class="boton-memoria wc-boton-herramienta wc-boton-cabecera"
             :loading="trabajando"
             :aria-label="t.tituloEtiqueta"
             aria-haspopup="menu"
@@ -334,7 +335,7 @@ ${textos.barra.memoriaAyuda}`
     @update:show="(v: boolean) => (confirmando = v)"
   >
     <p class="texto">{{ t.profundoTexto }}</p>
-    <NAlert type="info" class="aviso">{{ t.confirmarUac }}</NAlert>
+    <NotaPermiso class="aviso" />
     <div class="botones">
       <NButton size="small" ghost @click="confirmando = false">{{ t.cancelar }}</NButton>
       <NButton size="small" type="primary" @click="liberar('profundo')">{{ t.continuar }}</NButton>
@@ -380,21 +381,13 @@ ${textos.barra.memoriaAyuda}`
       </NAlert>
       <p class="previa-nota">{{ t.notaResultado }}</p>
       <div class="botones">
-        <NButton size="small" type="primary" @click="resultado = null">{{ t.cerrar }}</NButton>
+        <NButton size="small" ghost @click="resultado = null">{{ t.cerrar }}</NButton>
       </div>
     </template>
   </NModal>
 </template>
 
 <style scoped>
-.boton-memoria {
-  width: 30px;
-  padding: 0;
-}
-.boton-memoria:focus-visible {
-  outline: 2px solid rgba(var(--acento-rgb), 0.6);
-  outline-offset: -1px;
-}
 .ayuda-boton {
   display: inline-block;
   max-width: 320px;

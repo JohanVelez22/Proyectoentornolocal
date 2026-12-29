@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { IDS_TEMAS } from '@pel/core';
 import { describe, expect, it } from 'vitest';
@@ -39,7 +39,11 @@ describe('botones de salida con su propio color', () => {
     const [hs, ss] = aHsl(salida);
     expect(ss).toBeGreaterThan(0.2); // no es gris
     const [ha, sa] = aHsl(r.primario);
-    if (sa > 0.15) expect(distancia(hs, ha)).toBeGreaterThanOrEqual(30);
+    // «Cerrar» se lee como salir: naranja, o rojo coral si el tema ya es naranja.
+    expect(Math.min(distancia(hs, 20), distancia(hs, 28), distancia(hs, 352))).toBeLessThanOrEqual(
+      6,
+    );
+    if (sa > 0.15) expect(distancia(hs, ha)).toBeGreaterThanOrEqual(15);
   });
 
   it('el tema de Naive los incluye en Button', () => {
@@ -49,7 +53,29 @@ describe('botones de salida con su propio color', () => {
   });
 });
 
-/** Accesos de cada proyecto, memoria y disco: nunca turquesa ni rosa (25-dic, pedido del usuario). */
+/** Accesos de cada proyecto, memoria y disco: nunca el color de salida (25-dic, pedido del usuario). */
+describe('botones sin relleno con tipo (Detener, Registros…)', () => {
+  it.each(IDS_TEMAS)('%s: color vivo del tipo, legible, nunca el tinte del relleno', (id) => {
+    const r = resolverTema(id, null);
+    const v = variablesDe(r);
+    const b = temaDe(id, null).Button as Record<string, string>;
+    expect(b['colorQuaternary']).toBe('var(--wc-sin-relleno)');
+    const base = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#171a2a' : '#fcfcfd';
+    for (const t of ['Primary', 'Info', 'Success', 'Warning', 'Error']) {
+      const c = v[`--wc-vivo-${t.toLowerCase()}`]!;
+      expect(c).not.toBe(b[`color${t}`]);
+      expect(contraste(c, base)).toBeGreaterThanOrEqual(4.4);
+    }
+  });
+
+  it('la barra superior usa el mismo cuadro con borde en sus cuatro accesos', () => {
+    for (const n of ['BotonMemoria', 'BotonDisco', 'CampanaAvisos', 'SelectorTema']) {
+      const ruta = path.join(__dirname, '..', 'src', 'renderer', 'componentes', `${n}.vue`);
+      expect(readFileSync(ruta, 'utf8')).toContain('wc-boton-herramienta wc-boton-cabecera');
+    }
+  });
+});
+
 describe('botones de solo icono, neutros', () => {
   it.each(IDS_TEMAS)('%s: color del texto del tema, legible y no el de salida', (id) => {
     const r = resolverTema(id, null);
@@ -68,4 +94,31 @@ describe('botones de solo icono, neutros', () => {
       expect(readFileSync(ruta, 'utf8')).toContain('wc-boton-herramienta');
     },
   );
+});
+
+/**
+ * El naranja de salida es solo para salir. Un botón sin `type` que no sea Cancelar, Cerrar, Volver…
+ * lleva el color de su función, o `wc-boton-herramienta` si es un ajuste, un número o un icono.
+ */
+describe('el color de salida solo lo llevan los botones de salida', () => {
+  const RAIZ = path.join(__dirname, '..', 'src', 'renderer');
+  const vistas = (readdirSync(RAIZ, { recursive: true }) as string[]).filter((f) =>
+    f.endsWith('.vue'),
+  );
+  const SALIDA =
+    /cancelar|cerrar|volver|descartar|omitir|saltar|salir|noConfiar|confirmarNo|quitarNo|\bno\b|ahoraNo|luego|despu[eé]s|anterior|ninguno|rechazar|ignorar|esperar|atras|mastarde/i;
+  it('ningún otro botón en contorno queda sin color', () => {
+    const malos: string[] = [];
+    for (const f of vistas) {
+      const s = readFileSync(path.join(RAIZ, f), 'utf8');
+      for (const m of s.matchAll(/<NButton\b((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/NButton\s*>/g)) {
+        const [, a = '', dentro = ''] = m;
+        if (!/\bghost\b/.test(a) || /wc-boton-herramienta|quaternary/.test(a)) continue;
+        const apagable = /\? ('primary' : 'default'|'default' : 'primary')/.test(a);
+        if (!apagable && (/\btype=/.test(a) || SALIDA.test(dentro + a))) continue;
+        malos.push(`${f.replace(/\\/g, '/')}:${s.slice(0, m.index).split('\n').length}`);
+      }
+    }
+    expect(malos).toEqual([]);
+  });
 });

@@ -9,6 +9,9 @@ import { r23Ru } from './r23';
 import { r24Ru } from './r24';
 import { r25Ru } from './r25';
 import { r26Ru } from './r26';
+import { r27Ru } from './r27';
+import { r28Ru } from './r28';
+import { r29Ru } from './r29';
 import { p12Ru } from './p12/ru';
 
 const prRu = new Intl.PluralRules('ru');
@@ -23,6 +26,9 @@ export const ru: TextosParciales = {
   r24: r24Ru,
   r25: r25Ru,
   r26: r26Ru,
+  r27: r27Ru,
+  r28: r28Ru,
+  r29: r29Ru,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -105,6 +111,7 @@ export const ru: TextosParciales = {
       'sintaxis.falta_llave': 'отсутствует «}»',
     },
     codigos: {
+      ...r28Ru.codigos,
       'sitios.servidor_web_invalido': 'Выберите Nginx или Apache.',
       'sitios.servidor_web_tipo':
         'Этот тип проекта нельзя обслуживать через Apache: только PHP и статические сайты.',
@@ -130,6 +137,11 @@ export const ru: TextosParciales = {
         'Текущая ветка не отслеживает удалённую ветку: неоткуда загрузить изменения.',
       'git.sin_rama':
         'Репозиторий находится на отсоединённом коммите (без ветки): ничего не изменено.',
+      'git.traer_fallo': 'Не удалось получить изменения: {detalle}',
+      'git.traer_sin_red':
+        'Не удалось получить изменения: похоже, нет подключения. Проверьте интернет и повторите попытку.',
+      'github.sin_sesion':
+        'Нет сеанса GitHub с доступом к этому репозиторию. Войдите в GitHub и повторите попытку.',
       'git.no_repositorio': 'Эта папка не является репозиторием git.',
       'git.destino_no_vacio': 'Целевая папка не пуста.',
       'git.destino_es_archivo': 'Целевой путь указывает на файл, а не на папку.',
@@ -299,6 +311,8 @@ export const ru: TextosParciales = {
         'Expose не установлен. В Windows он работает только через expose.phar: поместите его в {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose нельзя использовать с сайтами с реальными данными: его инспектор запросов виден всей локальной сети. Выберите другого провайдера.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Открытие доступа к {dominio} для вашей tailnet требует подтверждения в WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -367,6 +381,11 @@ export const ru: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} уже является доменом сайта {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Подтвердите изменение файла hosts перед сохранением поддоменов.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Песочница Windows недоступна на этом компьютере.',
       'sandbox.cambio':
         'Конфигурация или проект изменились после показа. Снова нажмите «Открыть в песочнице Windows».',
@@ -1898,6 +1917,7 @@ export const ru: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Содержит данные клиентов: никогда не публикуется',
     interruptor: (dominio: string) => `Публичный туннель для ${dominio}`,
     etiqueta: 'Туннель',
     apagadoAyuda: 'Поделитесь этим сайтом по временной публичной ссылке.',
@@ -2101,6 +2121,7 @@ export const ru: TextosParciales = {
       instalar: 'Установить CA',
       reinstalar: 'Переустановить',
       quitar: 'Удалить',
+      aisladoNoDisponible: 'Недоступно в изолированном режиме',
       instaladaOk: 'HTTPS CA установлен',
       quitadaOk: 'HTTPS CA удалён',
       cancelado: 'Подтверждение Windows отменено. Ничего не изменено.',
@@ -2202,6 +2223,25 @@ export const ru: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} не установлен: открыто в {usado}.'.replace('{pred}', pred).replace('{usado}', usado),
     error: 'Не удалось открыть редактор',
+  },
+  dominiosSitio: {
+    etiqueta: 'Домены',
+    mostrar: 'Показать домены',
+    ocultar: 'Скрыть',
+    localTitulo: 'Локальный домен',
+    localAyuda: (dominio: string) =>
+      `${dominio} указывает на 127.0.0.1 на этом компьютере (файл hosts). HTTPS через локальный центр сертификации; не покидает компьютер.`,
+    copiar: 'Скопировать домен',
+    realesAviso: 'В этом проекте есть данные клиентов: его нельзя опубликовать в интернете.',
+    irCertificados: 'Сертификаты HTTPS',
+    irTuneles: 'Поделиться в интернете',
+    guiaTitulo: 'Как работают домены?',
+    guiaLocal:
+      'Локально (.test): работает только на этом компьютере, без настройки, с HTTPS от локального центра.',
+    guiaSubdominios:
+      'Поддомены по маске *.домен для API, панелей или версий: настраиваются здесь же.',
+    guiaPublico:
+      'Собственный публичный домен: чтобы открыть его в интернет с настоящим HTTPS, выпустите сертификат Let’s Encrypt в разделе «Сертификаты» (проверка по DNS) и опубликуйте через именованный туннель.',
   },
   subdominiosSitio: {
     etiqueta: 'Поддомены',
@@ -3111,6 +3151,8 @@ export const ru: TextosParciales = {
       dominio: 'Домен',
       puertoProxy: 'Локальный порт',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Порт, который слушает ваше приложение (напр. порт «npm run dev» или Vite: 8000, 5173…); сайт перенаправляет запросы на него.',
       receta: 'Шаги',
       recetaAyuda: 'Выполняются по порядку. Отключите ненужные; необязательные можно переставлять.',
       subir: 'Выше',
@@ -3590,6 +3632,11 @@ export const ru: TextosParciales = {
         nombre: 'Сертификаты',
         descripcion: 'Выпуск через CA WolfCore Dev для любых имён.',
       },
+      wireguard: r28Ru.ficha,
+      optimizarWindows: r29Ru.ficha,
+      inicioWindows: r29Ru.fichaInicio,
+      appsWindows: r29Ru.fichaApps,
+      servidoresDns: r29Ru.fichaServidoresDns,
       cripto: {
         nombre: 'Крипто',
         descripcion: 'Хэш, Base64, URL, UUID, пароли и JWT.',

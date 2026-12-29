@@ -242,6 +242,7 @@ function abrirSitio(url: string): void {
         <NButton
           v-for="s in sitios"
           :key="s.url"
+          type="primary"
           ghost
           size="small"
           :data-testid="`prompt-sitio-${s.etiqueta}`"

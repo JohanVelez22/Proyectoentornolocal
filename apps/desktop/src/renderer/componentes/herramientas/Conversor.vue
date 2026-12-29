@@ -252,6 +252,7 @@ function quitarMotor(): void {
       <NButton
         :type="origen ? 'default' : 'primary'"
         :ghost="!!origen"
+        :class="{ 'wc-boton-herramienta': origen }"
         :loading="ocupado('elegir')"
         @click="elegir"
         >{{ t.elegir }}</NButton
@@ -346,7 +347,7 @@ function quitarMotor(): void {
 
     <section v-if="op" class="panel-op" :aria-label="TITULO_PDF[op]">
       <div class="herr-fila">
-        <NButton ghost :loading="ocupado('elegir')" @click="agregarPdf">
+        <NButton type="primary" ghost :loading="ocupado('elegir')" @click="agregarPdf">
           {{ op === 'unir' ? t.agregarPdf : tc.elegirPdf }}
         </NButton>
       </div>

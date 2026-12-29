@@ -22,7 +22,9 @@ export async function puertosDeServicios(d: DepsDoctor): Promise<PuertoServicio[
   for (const s of await d.servicios()) {
     if (s.version === null) continue;
     for (const p of s.puertos) agregar(s.id, p);
-    if (s.id === 'nginx') agregar('https', await d.puertoHttps());
+    // Sin autoridad creada Nginx no abre el puerto HTTPS: que lo use otro programa no es un problema.
+    if (s.id === 'nginx' && (d.confianza?.caCreada() ?? true))
+      agregar('https', await d.puertoHttps());
   }
   return res;
 }

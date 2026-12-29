@@ -16,8 +16,31 @@ import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { scriptInstalarMsi, validarMsi } from './msiElevadoWin';
+import {
+  interpretarEstadoTunel,
+  scriptActivarTunel,
+  scriptDesactivarTunel,
+  scriptEstadoTunel,
+  scriptInstalarWireguard,
+  scriptVerificarFirmaInstalador,
+  validarInstaladorWg,
+  validarNombreTunel as validarNombreTunelWin,
+  validarRutaConf,
+} from './wireguardWin';
 import { entornoWindowsPowerShell } from './entornoPowerShell';
 import { literalPowerShell } from './literalPowerShell';
+import {
+  interpretarTamanoPapelera,
+  interpretarVaciarPapelera,
+  SCRIPT_TAMANO_PAPELERA,
+  SCRIPT_VACIAR_PAPELERA,
+} from './papeleraWin';
+import {
+  interpretarDesinstalarAppx,
+  interpretarListaAppx,
+  SCRIPT_DESINSTALAR_APPX,
+  SCRIPT_LISTAR_APPX,
+} from './appxWin';
 import {
   DETALLE_SALIDA_FINALIZAR,
   interpretarInspeccion,
@@ -117,6 +140,7 @@ import {
   type PasoElevado,
   type ResultadoPasosElevados,
 } from './pasosElevadosWin';
+import { interpretarLecturaHklm, scriptLeerHklm, type OpHklm } from './registroHklmWin';
 import { pasosHomeAPro, scriptPuntoRestauracion, detalleSalidaPunto } from './edicionProWin';
 import {
   leerProteccionSistema,
@@ -268,7 +292,36 @@ import type {
   UnidadDisco,
   UsoProceso,
   ContadorDisco,
+  LecturaRegistro,
+  LecturaServicio,
+  TipoRegistro,
 } from './tipos';
+import {
+  analizarPlanesEnergia,
+  analizarRegQuery,
+  analizarServicios,
+  scriptReiniciarExplorador,
+  validarDatoReg,
+  validarRutaReg,
+} from './optimizarRegistroWin';
+import {
+  construirEntradasInicio,
+  esBinarioInicioValido,
+  interpretarListadoInicio,
+  scriptBorrarInicio,
+  scriptFijarInicio,
+  scriptLeerInicio,
+  scriptListarInicio,
+} from './inicioWin';
+import type {
+  AplicacionDns,
+  AppxInstalada,
+  EntradaInicio,
+  InterfazDns,
+  UbicacionInicio,
+} from './tipos';
+import { interpretarListarDns, scriptAplicarDns, SCRIPT_LISTAR_DNS } from './dnsWin';
+import { permisoAceptado, type MotivoPermiso } from './permisoAdmin';
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
   new Promise((resolve) => {
@@ -324,6 +377,17 @@ export function interpretarNetstat(salida: string, puerto: number): number | nul
     (x) => x.protocolo === 'TCP' && x.puerto === puerto && HOSTS_ESCUCHA.has(x.direccion),
   );
   return f ? f.pid : null;
+}
+
+/**
+ * Lee el valor 0..3 de la salida de `fsutil behavior query disablelastaccess`. Exige el `=` y que
+ * tras el dígito NO venga más hex, para no tomar el 0 de un valor hexadecimal como `0x80000002`
+ * (algunas compilaciones lo muestran así). `null` si no hay un 0..3 claro → el ajuste se trata como
+ * «no disponible» y no se aplica.
+ */
+export function interpretarUltimoAccesoNtfs(salida: string): string | null {
+  const m = salida.match(/disablelastaccess\s*=\s*([0-3])(?![0-9a-fx])/i);
+  return m ? m[1]! : null;
 }
 
 /* ───────────── Métricas (una sola consulta de PowerShell por muestra) ───────────── */
@@ -883,7 +947,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   pathSistema(): AccesoPathSistema {
     return new PathSistemaWindows({
       exec: this.ejecutar,
-      elevar: (script) => this.elevar(script, 120_000),
+      elevar: (script) => this.elevar(script, 120_000, 'variables'),
       entorno: this.entorno,
     });
   }
@@ -1091,13 +1155,11 @@ export class PlataformaWindows implements PlataformaCompleta {
         timeoutMs: 15000,
       },
     );
-    return r.codigo === 0 && r.stdout.trim() === '1';
+    // No poder mirar no es «no está»: el Doctor lo dice como revisión sin hacer, no como un fallo.
+    if (r.codigo !== 0) throw new Error('No se pudo leer si Visual C++ está instalado.');
+    return r.stdout.trim() === '1';
   }
 
-  /**
-   * Corre `interno` en una PowerShell elevada (UAC) y espera su código. Se corta al cerrar la app
-   * (`cancelarEscriturasAdmin`) o al vencer `tiempoLimiteMs`.
-   */
   /**
    * Corre `fn` cuando terminó la elevación anterior. Si mientras esperaba se cerró la app
    * (`cancelarEscriturasAdmin`), no abre ningún UAC.
@@ -1117,8 +1179,29 @@ export class PlataformaWindows implements PlataformaCompleta {
     return p;
   }
 
-  private elevar(interno: string, tiempoLimiteMs = 120_000): Promise<ResultadoEscritura> {
-    return this.enCola(() => this.elevarAhora(interno, tiempoLimiteMs));
+  /** `enCola`, con la ventana propia que anuncia el permiso antes de la del sistema. */
+  private enColaConPermiso(
+    motivo: MotivoPermiso,
+    fn: () => Promise<ResultadoEscritura>,
+  ): Promise<ResultadoEscritura> {
+    return this.enCola(async () => {
+      const generacion = this.generacion;
+      if (!(await permisoAceptado(motivo))) return { ok: false, motivo: 'cancelado' };
+      if (generacion !== this.generacion) return { ok: false, motivo: 'tiempo' };
+      return fn();
+    });
+  }
+
+  /**
+   * Corre `interno` en una PowerShell elevada (UAC) y espera su código. Se corta al cerrar la app
+   * (`cancelarEscriturasAdmin`) o al vencer `tiempoLimiteMs`.
+   */
+  private elevar(
+    interno: string,
+    tiempoLimiteMs = 120_000,
+    motivo: MotivoPermiso = 'general',
+  ): Promise<ResultadoEscritura> {
+    return this.enColaConPermiso(motivo, () => this.elevarAhora(interno, tiempoLimiteMs));
   }
 
   private async elevarAhora(interno: string, tiempoLimiteMs: number): Promise<ResultadoEscritura> {
@@ -1169,6 +1252,7 @@ export class PlataformaWindows implements PlataformaCompleta {
         'exit 0',
       ].join('\n'),
       180_000,
+      'servicio',
     );
   }
 
@@ -1180,6 +1264,8 @@ export class PlataformaWindows implements PlataformaCompleta {
         '[IO.File]::SetAttributes($d, ([IO.File]::GetAttributes($d) -band -bnot [IO.FileAttributes]::ReadOnly))',
         'exit 0',
       ].join('\n'),
+      120_000,
+      'hosts',
     );
   }
 
@@ -1189,12 +1275,16 @@ export class PlataformaWindows implements PlataformaCompleta {
    * qué se ejecutó. Si el proceso se corta a medias (plazo o cierre de la app), el registro dice
    * `desconocido` en vez de afirmar algo.
    */
-  private async elevarPasos(pasos: PasoElevado[], plazo: number): Promise<ResultadoPasosElevados> {
-    scriptPasos(pasos, null); // valida antes de pedir nada
+  private async elevarPasos(
+    pasos: PasoElevado[],
+    plazo: number,
+    regops: readonly OpHklm[] = [],
+  ): Promise<ResultadoPasosElevados> {
+    scriptPasos(pasos, null, regops); // valida antes de pedir nada
     let empezo = 0;
-    const r = await this.enCola(() => {
+    const r = await this.enColaConPermiso('sistema', () => {
       empezo = Date.now();
-      return this.elevarAhora(scriptPasos(pasos, empezo + 120_000), plazo);
+      return this.elevarAhora(scriptPasos(pasos, empezo + 120_000, regops), plazo);
     });
     const con = (resultado: ResultadoEscritura, e: EstadoPasos): ResultadoPasosElevados => ({
       resultado,
@@ -1228,8 +1318,10 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   /** Punto de restauración con `Checkpoint-Computer`, elevado (un UAC). */
-  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
-    const r = await this.enCola(() => this.elevarAhora(scriptPuntoRestauracion(), 5 * 60_000));
+  async crearPuntoRestauracion(descripcion?: string): Promise<ResultadoEscritura> {
+    const r = await this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(scriptPuntoRestauracion(descripcion), 5 * 60_000),
+    );
     if (r.ok || r.motivo !== 'error') return r;
     const codigo = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];
     const detalle = codigo === undefined ? null : detalleSalidaPunto(Number(codigo));
@@ -1266,9 +1358,69 @@ export class PlataformaWindows implements PlataformaCompleta {
    */
   async instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura> {
     validarMsi(ruta, sha256);
-    return this.enCola(() =>
+    return this.enColaConPermiso('sistema', () =>
       this.elevarAhora(scriptInstalarMsi(ruta, sha256, Date.now() + 120_000), 30 * 60_000),
     );
+  }
+
+  async wireguardActivar(conf: string): Promise<ResultadoEscritura> {
+    validarRutaConf(conf);
+    return this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(scriptActivarTunel(conf, Date.now() + 120_000), 30 * 60_000),
+    );
+  }
+
+  async wireguardDesactivar(nombre: string): Promise<ResultadoEscritura> {
+    validarNombreTunelWin(nombre);
+    return this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(scriptDesactivarTunel(nombre, Date.now() + 120_000), 30 * 60_000),
+    );
+  }
+
+  async wireguardEstado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptEstadoTunel(nombre)),
+        { timeoutMs: 15_000 },
+      );
+      if (r.codigo !== 0) return 'ausente';
+      return interpretarEstadoTunel(r.stdout);
+    } catch {
+      return 'ausente';
+    }
+  }
+
+  async wireguardInstalar(ruta: string, sha256: string, log: string): Promise<ResultadoEscritura> {
+    validarInstaladorWg(ruta, sha256, log);
+    return this.enColaConPermiso('sistema', () =>
+      this.elevarAhora(
+        scriptInstalarWireguard(ruta, sha256, log, Date.now() + 120_000),
+        30 * 60_000,
+      ),
+    );
+  }
+
+  async wireguardVerificarFirmaInstalador(ruta: string): Promise<boolean> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptVerificarFirmaInstalador(ruta)),
+        { timeoutMs: 30_000 },
+      );
+      return r.codigo === 0 && r.stdout.trim() === 'valida';
+    } catch {
+      return false;
+    }
+  }
+
+  async wireguardProgramaInstalado(): Promise<boolean> {
+    const exe = path.win32.join(
+      this.entorno.ProgramFiles || 'C:\\Program Files',
+      'WireGuard',
+      'wireguard.exe',
+    );
+    return this.existeRuta(exe);
   }
 
   async instalarVcRedist(): Promise<ResultadoEscritura> {
@@ -1280,7 +1432,8 @@ export class PlataformaWindows implements PlataformaCompleta {
     try {
       // El instalador de Microsoft pide su propio permiso de administrador.
       const r = await this.ejecutar(winget, [...ARGS_WINGET_VCREDIST], { timeoutMs: 15 * 60_000 });
-      if (r.codigo === 0 || (await this.vcRedistInstalado())) return { ok: true };
+      if (r.codigo === 0 || (await this.vcRedistInstalado().catch(() => false)))
+        return { ok: true };
       return { ok: false, motivo: 'error', detalle: `winget terminó con el código ${r.codigo}` };
     } catch (e) {
       return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
@@ -1484,7 +1637,7 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   /** Vacía la lista de espera y la caché de archivos con UAC (cola de elevaciones, plazo, sin salida). */
   async purgarListaEspera(): Promise<ResultadoPurga> {
-    const r = await this.elevar(scriptPurgarListaEspera(), 150_000);
+    const r = await this.elevar(scriptPurgarListaEspera(), 150_000, 'memoria');
     if (r.ok || r.motivo !== 'error') return r;
     const salida = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];
     if (salida === String(SALIDA_PURGA.privilegio)) {
@@ -1876,7 +2029,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     try {
       const datos = Buffer.from(cuerpoSaludDiscosAdmin(id), 'utf8');
       await this.escribirTemporal(cuerpoRuta, datos);
-      const r = await this.enCola(() =>
+      const r = await this.enColaConPermiso('general', () =>
         this.elevarAhora(scriptCargador(cuerpoRuta, sha256Hex(datos)), plazo),
       );
       if (!r.ok) {
@@ -1974,7 +2127,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     const plazo = 90_000;
     const margen = 15_000;
     let empezo = 0;
-    const r = await this.enCola(() => {
+    const r = await this.enColaConPermiso('general', () => {
       empezo = Date.now();
       return this.elevarAhora(scriptQuitarCarpeta(nombre, ruta, empezo + plazo - margen), plazo);
     });
@@ -2031,6 +2184,91 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   registrarPapelera(enviar: (ruta: string) => Promise<void>): void {
     this.enviarAPapelera = enviar;
+  }
+
+  async tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_TAMANO_PAPELERA),
+        // Si no contesta en 20 s, se devuelve `null` (desconocido): nunca se bloquea ni se asume 0.
+        { timeoutMs: 20_000 },
+      );
+      if (r.codigo !== 0) return null;
+      return interpretarTamanoPapelera(r.stdout);
+    } catch {
+      return null;
+    }
+  }
+
+  async vaciarPapelera(): Promise<boolean> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_VACIAR_PAPELERA),
+        { timeoutMs: 120_000 },
+      );
+      if (r.codigo !== 0) return false;
+      return interpretarVaciarPapelera(r.stdout);
+    } catch {
+      return false;
+    }
+  }
+
+  async listarAppx(): Promise<AppxInstalada[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_LISTAR_APPX),
+        { timeoutMs: 30_000 },
+      );
+      if (r.codigo !== 0) return [];
+      return interpretarListaAppx(r.stdout);
+    } catch {
+      return [];
+    }
+  }
+
+  async desinstalarAppx(nombreCompleto: string): Promise<boolean> {
+    if (nombreCompleto.trim() === '') return false;
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_DESINSTALAR_APPX),
+        // El nombre va por entorno en Base64 (UTF-16LE), NUNCA interpolado en el script.
+        { timeoutMs: 60_000, env: { WOLF_PKG: aBase64(nombreCompleto) } },
+      );
+      if (r.codigo !== 0) return false;
+      return interpretarDesinstalarAppx(r.stdout);
+    } catch {
+      return false;
+    }
+  }
+
+  async listarDns(): Promise<InterfazDns[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(SCRIPT_LISTAR_DNS),
+        { timeoutMs: 60_000 },
+      );
+      if (r.codigo !== 0) return [];
+      return interpretarListarDns(r.stdout) ?? [];
+    } catch {
+      return [];
+    }
+  }
+
+  async aplicarDns(items: readonly AplicacionDns[]): Promise<ResultadoEscritura> {
+    if (items.length === 0) return { ok: true };
+    const plazo = 120_000;
+    const margen = 15_000;
+    // El script literal (índices e IP ya validados) lleva su propio plazo UTC: un UAC aceptado
+    // tarde no toca nada. Un solo UAC para todo el lote.
+    return this.enColaConPermiso('sistema', () => {
+      const empezo = Date.now();
+      return this.elevarAhora(scriptAplicarDns(items, empezo + plazo - margen), plazo);
+    });
   }
 
   async aPapelera(ruta: string): Promise<boolean> {
@@ -2097,7 +2335,7 @@ export class PlataformaWindows implements PlataformaCompleta {
       `${PREFIJO_TEMPORAL_HOSTS}${process.pid}-${++this.contador}-${randomUUID().slice(0, 8)}.txt`,
     );
     try {
-      const r = await this.enCola(async () => {
+      const r = await this.enColaConPermiso('cortafuegos', async () => {
         const datos = Buffer.from(cuerpo(Date.now() + plazo - margen), 'utf8');
         await this.escribirTemporal(tmp, datos);
         return this.elevarAhora(scriptCargador(tmp, sha256Hex(datos)), plazo);
@@ -2237,7 +2475,11 @@ export class PlataformaWindows implements PlataformaCompleta {
     const sid = await this.sidUsuario();
     if (!sid) return { ok: false, motivo: 'error', detalle: 'no se pudo identificar al usuario' };
     this.permisoHostsPuesto = false;
-    const r = await this.elevar(scriptInstalarPermiso(sid, this.rutaPeticionHosts()));
+    const r = await this.elevar(
+      scriptInstalarPermiso(sid, this.rutaPeticionHosts()),
+      120_000,
+      'hosts',
+    );
     if (!r.ok) return r;
     return (await this.permisoHosts())
       ? r
@@ -2255,7 +2497,7 @@ export class PlataformaWindows implements PlataformaCompleta {
       ['/Delete', '/F', '/TN', rutaTareaHosts(sid, this.rutaPeticionHosts())],
       { timeoutMs: 15_000 },
     ).catch(() => null);
-    return r?.codigo === 0 ? { ok: true } : this.elevar(scriptQuitarPermiso(sid));
+    return r?.codigo === 0 ? { ok: true } : this.elevar(scriptQuitarPermiso(sid), 120_000, 'hosts');
   }
 
   /** Escribe hosts con la tarea, sin ventanas. `false`: no se pudo y toca pedir el permiso normal. */
@@ -2341,6 +2583,8 @@ export class PlataformaWindows implements PlataformaCompleta {
       // temporal que no se pudo borrar) no escribe nada.
       // El hosts del sistema lo ubica el script elevado con la API (no con %SystemRoot%).
       const esHostsSistema = destino.toLowerCase() === this.rutaHosts().toLowerCase();
+      if (!(await permisoAceptado('hosts'))) return { ok: false, motivo: 'cancelado' };
+      if (ctl.signal.aborted) return { ok: false, motivo: 'tiempo' };
       const interno = scriptCopiaHosts({
         temporal: tmp,
         destino: esHostsSistema ? null : destino,
@@ -2448,12 +2692,17 @@ export class PlataformaWindows implements PlataformaCompleta {
     );
     const pids = interpretarNetstatVarios(r.stdout, puertos);
     if (pids.size === 0) return res;
-    const t = await this.ejecutar(
-      rutaSistema32(this.entorno, 'tasklist.exe'),
-      ['/FO', 'CSV', '/NH'],
-      { timeoutMs: 15000 },
+    // Preguntar por uno o dos procesos tarda la mitad que pedir la lista entera.
+    const distintos = [...new Set(pids.values())];
+    const filtros = distintos.length <= 2 ? distintos.map((p) => ['/FI', `PID eq ${p}`]) : [[]];
+    const salidas = await Promise.all(
+      filtros.map((f) =>
+        this.ejecutar(rutaSistema32(this.entorno, 'tasklist.exe'), [...f, '/FO', 'CSV', '/NH'], {
+          timeoutMs: 15000,
+        }),
+      ),
     );
-    const nombres = interpretarTasklistTodos(t.stdout);
+    const nombres = interpretarTasklistTodos(salidas.map((t) => t.stdout).join('\n'));
     for (const [puerto, pid] of pids)
       res.set(puerto, { pid, nombre: nombres.get(pid) ?? 'desconocido' });
     return res;
@@ -2584,7 +2833,7 @@ export class PlataformaWindows implements PlataformaCompleta {
   async finalizarProcesoElevado(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado> {
     // Valida antes de pedir nada: un PID, una ruta o una hora raros no llegan a abrir el UAC.
     const interno = scriptFinalizarElevado(o);
-    const r = await this.elevar(interno);
+    const r = await this.elevar(interno, 120_000, 'proceso');
     if (r.ok) return 'finalizado';
     if (r.motivo === 'cancelado' || r.motivo === 'tiempo' || r.motivo === 'denegado')
       return r.motivo;
@@ -2679,5 +2928,261 @@ export class PlataformaWindows implements PlataformaCompleta {
       // se usa la ruta de siempre
     }
     return path.win32.join(process.env.USERPROFILE ?? homedir(), 'Documents');
+  }
+
+  // --- Optimizar Windows (ronda 1.0.2) ---
+  async optLeerRegistro(ruta: string, nombre: string): Promise<LecturaRegistro> {
+    validarRutaReg(ruta, nombre);
+    const reg = rutaSistema32(this.entorno, 'reg.exe');
+    try {
+      const r = await this.ejecutar(reg, ['query', ruta, '/v', nombre], { timeoutMs: 15_000 });
+      if (r.codigo !== 0) return { ausente: true };
+      return analizarRegQuery(r.stdout, nombre);
+    } catch {
+      return { ausente: true };
+    }
+  }
+
+  async optEscribirRegistro(
+    ruta: string,
+    nombre: string,
+    tipo: TipoRegistro,
+    dato: string,
+  ): Promise<ResultadoEscritura> {
+    validarRutaReg(ruta, nombre);
+    validarDatoReg(tipo, dato);
+    const reg = rutaSistema32(this.entorno, 'reg.exe');
+    try {
+      const r = await this.ejecutar(
+        reg,
+        ['add', ruta, '/v', nombre, '/t', tipo, '/d', dato, '/f'],
+        {
+          timeoutMs: 15_000,
+        },
+      );
+      return r.codigo === 0
+        ? { ok: true }
+        : {
+            ok: false,
+            motivo: 'error',
+            detalle: r.stderr.trim() || `reg add salió con ${r.codigo}`,
+          };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  async optBorrarRegistro(ruta: string, nombre: string): Promise<ResultadoEscritura> {
+    validarRutaReg(ruta, nombre);
+    const reg = rutaSistema32(this.entorno, 'reg.exe');
+    try {
+      // Si el valor ya no existe, `reg delete` sale con código ≠ 0; se considera hecho igualmente.
+      await this.ejecutar(reg, ['delete', ruta, '/v', nombre, '/f'], { timeoutMs: 15_000 });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  async optLeerServicios(nombres: readonly string[]): Promise<Record<string, LecturaServicio>> {
+    const seguros = nombres.filter((n) => /^[A-Za-z0-9._-]{1,64}$/.test(n));
+    if (seguros.length === 0) return analizarServicios('', nombres);
+    const lista = seguros.join(',');
+    const guion = `Get-Service -Name ${lista} -ErrorAction SilentlyContinue | ForEach-Object { '{0}|{1}' -f $_.Name, $_.StartType }`;
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        ['-NoProfile', '-Command', guion],
+        { timeoutMs: 20_000 },
+      );
+      return analizarServicios(r.stdout, nombres);
+    } catch {
+      return analizarServicios('', nombres);
+    }
+  }
+
+  async optPlanesEnergia(): Promise<{ activo: string; guids: string[] }> {
+    try {
+      const r = await this.ejecutar(rutaSistema32(this.entorno, 'powercfg.exe'), ['/list'], {
+        timeoutMs: 15_000,
+      });
+      return analizarPlanesEnergia(r.stdout);
+    } catch {
+      return { activo: '', guids: [] };
+    }
+  }
+
+  /**
+   * ¿El disco donde está Windows es SSD? Mapea la unidad de sistema (C:) a su partición, disco y
+   * disco físico, y lo trata como SSD solo si MediaType es SSD, o si es NVMe cuando MediaType viene
+   * «Unspecified» (controladores/VM/RAID que no lo informan). Cualquier otra cosa → `false`. Lectura
+   * pura, sin elevar. Ante cualquier fallo, `false` (conservador: no ofrecer SysMain por las dudas).
+   */
+  async optDiscoSistemaSsd(): Promise<boolean> {
+    const guion = [
+      "$ErrorActionPreference = 'Stop'",
+      'try {',
+      "  $sys = ($env:SystemDrive).TrimEnd(':')",
+      '  $pd = Get-Partition -DriveLetter $sys | Get-Disk | Get-PhysicalDisk | Select-Object -First 1',
+      "  $out = 'NO'",
+      '  if ($pd) {',
+      '    $mt = [string]$pd.MediaType; $bt = [string]$pd.BusType',
+      "    if ($mt -eq 'SSD') { $out = 'SSD' }",
+      "    elseif ($mt -eq 'Unspecified' -and $bt -eq 'NVMe') { $out = 'SSD' }",
+      '  }',
+      '  Write-Output $out',
+      "} catch { Write-Output 'NO' }",
+    ].join('\n');
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 20_000,
+      });
+      return r.stdout.trim() === 'SSD';
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Estado actual de un comando de sistema, SIN elevar (solo lectura). Hoy solo el marcado de
+   * último acceso NTFS: `fsutil behavior query disablelastaccess` → '0'..'3'. `null` si no se lee.
+   */
+  async optEstadoComando(comando: string): Promise<string | null> {
+    if (comando !== 'ntfs-ultimo-acceso') return null;
+    try {
+      const r = await this.ejecutar(
+        rutaSistema32(this.entorno, 'fsutil.exe'),
+        ['behavior', 'query', 'disablelastaccess'],
+        { timeoutMs: 15_000 },
+      );
+      return interpretarUltimoAccesoNtfs(r.stdout);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Lee un valor de DIRECTIVA de HKLM SIN elevar (las claves de la allowlist son world-readable), en
+   * la vista de 64 bits, igual que el escritor. `ausente` si no está o no se puede leer.
+   */
+  async optLeerRegistroHklm(clave: string, nombre: string): Promise<LecturaRegistro> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptLeerHklm(clave, nombre)),
+        { timeoutMs: 15_000 },
+      );
+      return interpretarLecturaHklm(r.stdout);
+    } catch {
+      return { ausente: true };
+    }
+  }
+
+  async optAplicarElevado(plan: {
+    pasos: PasoElevado[];
+    regops: OpHklm[];
+  }): Promise<ResultadoEscritura> {
+    const r = await this.elevarPasos(plan.pasos, 20 * 60_000, plan.regops);
+    return r.resultado;
+  }
+
+  async reiniciarExplorador(): Promise<ResultadoEscritura> {
+    try {
+      // Solo el shell de ESTA sesión, por PID (nunca por nombre); reinicio con ruta absoluta.
+      await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptReiniciarExplorador()),
+        { timeoutMs: 20_000 },
+      );
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  // --- Gestor de programas de inicio (Bloque D, HKCU) ---
+
+  /**
+   * Enumera las entradas de inicio de HKCU (Run, Run32 y carpeta Inicio del usuario) cruzándolas con
+   * StartupApproved. SOLO lee; el script es independiente del idioma (usa las APIs del registro y la
+   * carpeta «Startup» por su id, no por su nombre traducido). Ante cualquier fallo → `[]`.
+   */
+  async optListarInicio(): Promise<EntradaInicio[]> {
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptListarInicio()),
+        { timeoutMs: 25_000 },
+      );
+      return construirEntradasInicio(interpretarListadoInicio(r.stdout.trim()));
+    } catch {
+      return [];
+    }
+  }
+
+  /** Lee el binario de StartupApproved (.NET Registry; el nombre entra por base64), o `null`. */
+  async optLeerEstadoInicio(ubicacion: UbicacionInicio, nombre: string): Promise<string | null> {
+    let guion: string;
+    try {
+      guion = scriptLeerInicio(ubicacion, nombre);
+    } catch {
+      return null;
+    }
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 15_000,
+      });
+      const hex = r.stdout.trim().toLowerCase();
+      return esBinarioInicioValido(hex) ? hex : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Fija el binario de StartupApproved con .NET SetValue(Binary). El constructor es el backstop. */
+  async optFijarEstadoInicio(
+    ubicacion: UbicacionInicio,
+    nombre: string,
+    hex: string,
+  ): Promise<ResultadoEscritura> {
+    let guion: string;
+    try {
+      guion = scriptFijarInicio(ubicacion, nombre, hex);
+    } catch {
+      return { ok: false, motivo: 'error', detalle: 'operación de inicio no válida' };
+    }
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 15_000,
+      });
+      return r.codigo === 0
+        ? { ok: true }
+        : { ok: false, motivo: 'error', detalle: r.stderr.trim() || `salió con ${r.codigo}` };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
+  /** Borra el valor de StartupApproved con .NET DeleteValue. Nunca toca Run ni el `.lnk`. */
+  async optBorrarEstadoInicio(
+    ubicacion: UbicacionInicio,
+    nombre: string,
+  ): Promise<ResultadoEscritura> {
+    let guion: string;
+    try {
+      guion = scriptBorrarInicio(ubicacion, nombre);
+    } catch {
+      return { ok: false, motivo: 'error', detalle: 'operación de inicio no válida' };
+    }
+    try {
+      const r = await this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(guion), {
+        timeoutMs: 15_000,
+      });
+      return r.codigo === 0
+        ? { ok: true }
+        : { ok: false, motivo: 'error', detalle: r.stderr.trim() || `salió con ${r.codigo}` };
+    } catch (e) {
+      return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
+    }
   }
 }

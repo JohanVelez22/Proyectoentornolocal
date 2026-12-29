@@ -62,6 +62,7 @@ function repositorio(zona: 'preparado' | 'sinPreparar', git: Record<string, unkn
           },
         ],
         ramas: [{ nombre: 'main', actual: true, upstream: 'origin/main', adelante: 1, atras: 0 }],
+        ramasRemotas: [],
         cabeza: 'c1',
         ramaActual: 'main',
         truncado: false,

@@ -44,6 +44,7 @@ import {
   Search,
   ScanCircle,
   ShieldCheckmark,
+  ShieldHalf,
   SwapVertical,
   Time,
   PieChart,
@@ -113,6 +114,17 @@ const componentes: Record<Clave, Component> = {
   puertos: defineAsyncComponent(() => import('../componentes/herramientas/Puertos.vue')),
   bom: defineAsyncComponent(() => import('../componentes/herramientas/Bom.vue')),
   certificados: defineAsyncComponent(() => import('../componentes/herramientas/Certificados.vue')),
+  wireguard: defineAsyncComponent(() => import('../componentes/herramientas/WireGuard.vue')),
+  optimizarWindows: defineAsyncComponent(
+    () => import('../componentes/herramientas/OptimizarWindows.vue'),
+  ),
+  inicioWindows: defineAsyncComponent(
+    () => import('../componentes/herramientas/InicioWindows.vue'),
+  ),
+  appsWindows: defineAsyncComponent(() => import('../componentes/herramientas/AppsWindows.vue')),
+  servidoresDns: defineAsyncComponent(
+    () => import('../componentes/herramientas/ServidoresDns.vue'),
+  ),
   cripto: defineAsyncComponent(() => import('../componentes/herramientas/Cripto.vue')),
   markdown: defineAsyncComponent(() => import('../componentes/herramientas/Markdown.vue')),
   entorno: defineAsyncComponent(() => import('../componentes/herramientas/Entorno.vue')),
@@ -221,6 +233,7 @@ const iconos: Record<string, Component> = {
   puertos: SwapVertical,
   bom: Brush,
   certificados: ShieldCheckmark,
+  wireguard: ShieldHalf,
   cripto: Key,
   clavesSsh: FingerPrint,
   crearScripts: CodeWorking,

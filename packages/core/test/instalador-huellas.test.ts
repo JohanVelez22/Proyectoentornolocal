@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogo, type VersionDisponible } from '../src/catalogo/catalogo';
@@ -48,6 +48,18 @@ function instalador(rutasHttp: Record<string, Ruta>) {
 const instalado = () => path.join(rutas.bin('cloudflared', '2026.11.2'), 'cloudflared.exe');
 
 describe('Instalador: huellas', () => {
+  it('un programa alterado se repone al instalarlo otra vez', async () => {
+    const { inst, ff } = instalador({ [URL_CF]: EXE });
+    const v = vCf({ huella: { algoritmo: 'sha256', valor: h('sha256') } });
+    await inst.instalar(v);
+    await inst.instalar(v);
+    expect(ff.pedidas).toHaveLength(1);
+    await writeFile(instalado(), 'cambiado');
+    await inst.instalar(v);
+    expect(await readFile(instalado())).toEqual(EXE);
+    expect(await inst.integridadEjecutable('cloudflared', '2026.11.2')).toBe('ok');
+  });
+
   it('SHA-512 correcto instala; incorrecto no deja nada', async () => {
     const bien = instalador({ [URL_CF]: EXE });
     await bien.inst.instalar(vCf({ huella: { algoritmo: 'sha512', valor: h('sha512') } }));

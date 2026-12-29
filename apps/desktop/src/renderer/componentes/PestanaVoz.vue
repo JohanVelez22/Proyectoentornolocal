@@ -524,7 +524,7 @@ function probar(): void {
             />
           </label>
           <div class="campo boton-prueba">
-            <NButton size="small" ghost data-testid="voz-probar" @click="probar">
+            <NButton type="info" size="small" ghost data-testid="voz-probar" @click="probar">
               {{ probando ? tm.parar : t.probar }}
             </NButton>
           </div>

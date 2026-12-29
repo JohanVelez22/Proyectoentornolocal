@@ -20,7 +20,12 @@ import type {
   CastLeido,
   ConsolaDisponible,
   Grabacion,
+  CarpetaRemota,
+  CarpetaLocal,
+  ResultadoCopiaArchivos,
   HostGuardado,
+  PantallaEscritorio,
+  ResultadoEscritorio,
   HuellaConocida,
   OpcionesConexionTerminal,
   ResultadoSubidaAsciinema,
@@ -28,6 +33,12 @@ import type {
   RevisionCast,
   SesionPutty,
   VisibilidadAsciinema,
+  CertificadoVista,
+  PreparacionVista,
+  ResumenTunel,
+  DetalleTunel,
+  RevisionImportado,
+  DatosCrearTunel,
 } from '@pel/core';
 import type {
   OpcionesExportarProyecto,
@@ -173,6 +184,7 @@ import type {
   PeticionAgente,
   PeticionExplicacion,
   PeticionTraducir,
+  OrigenArreglo,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -374,6 +386,7 @@ import type {
   FilasExplorador,
   ResultadoConsultaExplorador,
   ResultadoEscrituraExplorador,
+  ResultadoEscritura,
   ProgresoAuditoria,
   VistaPreviaRestablecer,
   ResultadoRestablecer,
@@ -389,6 +402,7 @@ import type {
   ResumenReceta,
   RuntimesProyecto,
   SolicitudConfirmacion,
+  PeticionPermiso,
   SugerenciaProyecto,
   TipoRuntime,
   AjustesServicios,
@@ -596,6 +610,10 @@ import type {
   ResumenCategoria,
   ResultadoLimpiezaDisco,
   ResultadoCategoriaLimpieza,
+  AppOfrecida,
+  ResultadoDesinstalar,
+  ListadoDns,
+  ResultadoDnsSistema,
   OpcionesAbrirArchivo,
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
@@ -640,6 +658,7 @@ import type {
   HuellaArchivo,
   RedLocal,
   LecturaRed,
+  EquipoRed,
   ConexionRed,
   DireccionConPrefijo,
   InterfazConexion,
@@ -730,14 +749,26 @@ import type {
   ResultadoLobo,
   FuenteLobo,
   RutaLobo,
+  FilaVistaPrevia,
+  ResultadoOptimizacion,
+  EntradaInicio,
+  ResultadoInicio,
+  AccionInicio,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
+export type { FilaVistaPrevia, ResultadoOptimizacion };
+export type { EntradaInicio, ResultadoInicio, AccionInicio };
 export interface RectanguloVista {
   x: number;
   y: number;
   ancho: number;
   alto: number;
 }
+
+/** Resultado de activar/desactivar un túnel de WireGuard (misma forma que la capa Plataforma). */
+export type ResultadoActivacionWireguard =
+  | { ok: true }
+  | { ok: false; motivo?: 'cancelado' | 'denegado' | 'error' | 'tiempo'; detalle?: string };
 export type { EstadoDictado, ConfigDictado, EstadoLecturaNube, ConfigLecturaNube };
 export type { EstadoVocesNube, ProveedorVozNube, VozNube, VozWindows, ResultadoVozWindows };
 export type {
@@ -779,6 +810,7 @@ export type {
 
 export type {
   LecturaRed,
+  EquipoRed,
   ConexionRed,
   DireccionConPrefijo,
   InterfazConexion,
@@ -908,6 +940,7 @@ export type {
   PeticionAgente,
   PeticionExplicacion,
   PeticionTraducir,
+  OrigenArreglo,
   ResumenSesionAgente,
   SesionPublicaAgente,
   TurnoAgente,
@@ -1081,6 +1114,7 @@ export type {
   ResumenReceta,
   RuntimesProyecto,
   SolicitudConfirmacion,
+  PeticionPermiso,
   SugerenciaProyecto,
   TipoRuntime,
   AjustesServicios,
@@ -1246,6 +1280,10 @@ export type {
   ResumenCategoria,
   ResultadoLimpiezaDisco,
   ResultadoCategoriaLimpieza,
+  AppOfrecida,
+  ResultadoDesinstalar,
+  ListadoDns,
+  ResultadoDnsSistema,
   ArchivoEditor,
   RiesgoEditor,
   HuellaArchivo,
@@ -1534,6 +1572,11 @@ export interface ApiSistema {
    * (IP privada y nombre de recurso) y solo se llama por el clic de la persona.
    */
   abrirRecursoRed?(ruta: string): Promise<void>;
+  /**
+   * «Conectar con Windows» del panel SMB (camino 3): abre el recurso UNC (`\\host\recurso`, hostname
+   * o IP) en el Explorador para que el SISTEMA pida las credenciales. Revalida la ruta con `partirUnc`.
+   */
+  abrirRecursoSmb?(ruta: string): Promise<void>;
   copiar(texto: string): Promise<void>;
   version(): Promise<string>;
   /**
@@ -1869,6 +1912,8 @@ export interface ApiEntorno {
     sesion(id: string): Promise<SesionPublicaAgente>;
     borrarSesion(id: string): Promise<void>;
     proponer(peticion: PeticionAgente): Promise<SesionPublicaAgente>;
+    /** Propone (sin IA y sin escribir nada) añadir el `.env` a `.gitignore`. */
+    ignorarEnv(sitioId: string, origen: OrigenArreglo, nota: string): Promise<SesionPublicaAgente>;
     detener(peticionId: string): Promise<void>;
     /** Escribe en el proyecto (aceptar, deshacer) solo si el archivo sigue como se mostró. */
     decidir(
@@ -2441,7 +2486,7 @@ export interface ApiEntorno {
     ): Promise<ResultadoEscrituraExplorador>;
     /**
      * pgAdmin 4 (feature A, 1.0.1). Estado para decidir qué ofrecer: `listo`/`sistema` → «Abrir
-     * pgAdmin»; `reparar` (Windows, falta el `.asar`) → «Reparar pgAdmin» (reinstala PostgreSQL,
+     * pgAdmin»; `reparar` (Windows, falta alguna pieza) → «Reparar pgAdmin» (repone su carpeta,
      * `version` es la instalada); `no_disponible` (Linux/macOS sin `pgadmin4`) → remite a pgadmin.org.
      */
     pgAdminEstado(motor: ObjetivoSqlIpc): Promise<{
@@ -2449,7 +2494,10 @@ export interface ApiEntorno {
       version: string | null;
     }>;
     /** Abre pgAdmin (sin argumentos; la contraseña nunca pasa por la línea de órdenes). */
-    pgAdminAbrir(motor: ObjetivoSqlIpc): Promise<void>;
+    /** Antes registra los PostgreSQL encendidos; `configuradas` false = no pudo y se abrió igual. */
+    pgAdminAbrir(motor: ObjetivoSqlIpc): Promise<{ configuradas: boolean }>;
+    /** Vuelve a poner la carpeta de pgAdmin (Windows) y comprueba que quedó lista; si no, lanza. */
+    pgAdminReparar(motor: ObjetivoSqlIpc): Promise<void>;
     /**
      * pgAdmin en un CONTENEDOR (Linux/macOS, 1.0.1), para cuando no está el del sistema pero hay
      * Docker o Podman. Estado para la tarjeta: motor disponible (o null), si corre y su URL de
@@ -2683,8 +2731,11 @@ export interface ApiEntorno {
     }>;
     /** Instala (o repara reinstalando) el paquete portátil oficial, con su SHA-256. */
     instalar(): Promise<void>;
-    /** Abre DBeaver sin pasar la contraseña por la línea de órdenes. */
-    abrir(): Promise<void>;
+    /**
+     * Deja las bases encendidas ya configuradas y abre DBeaver (la contraseña nunca va en la orden).
+     * `conexiones`: cuántas quedaron; null si no se pudieron preparar (se abre igual).
+     */
+    abrir(): Promise<{ conexiones: number | null }>;
   };
   accesoBd: {
     /**
@@ -4377,14 +4428,58 @@ export interface ApiEntorno {
      */
     analizar(categorias?: CategoriaLimpieza[], breve?: boolean): Promise<ResumenCategoria[]>;
     /**
-     * Limpia las categorías elegidas, ya analizadas. `confirmado` debe ser `true`. Solo toca rutas
-     * seguras conocidas; nunca sigue enlaces ni toca datos, respaldos ni proyectos.
+     * Limpia las categorías elegidas, ya analizadas. `confirmado` debe ser `true`, pero el borrado
+     * real lo autoriza un diálogo NATIVO del sistema (fail-closed). Solo toca rutas seguras
+     * conocidas; nunca sigue enlaces ni toca datos, respaldos ni proyectos. Los nombres que ve el
+     * usuario en ese diálogo los pone el proceso principal (por id), nunca el renderer.
      */
     limpiar(categorias: CategoriaLimpieza[], confirmado: true): Promise<ResultadoLimpiezaDisco>;
     /** Corta el análisis o la limpieza en curso. */
     cancelar(): Promise<void>;
     /** Abre la carpeta con los registros de lo borrado. */
     abrirRegistros(): Promise<void>;
+  };
+  appsWindows: {
+    /**
+     * Apps de la Microsoft Store instaladas para el usuario actual que se pueden ofrecer (solo lee):
+     * lista cerrada, sin marcos, componentes del sistema ni nada protegido. Cada una trae su enlace
+     * de reinstalación, o `null` si no hay uno verificado. En el entorno aislado lista igual.
+     */
+    listar(): Promise<AppOfrecida[]>;
+    /**
+     * Desinstala las apps elegidas (por id, máx. 50) para el usuario actual. `confirmado` debe ser
+     * `true`, pero el borrado lo autoriza un diálogo NATIVO (fail-closed), con los nombres puestos por
+     * el proceso principal. NO se puede deshacer: se reinstalan desde Microsoft Store. En el entorno
+     * aislado no desinstala nada.
+     */
+    desinstalar(ids: string[], confirmado: true): Promise<ResultadoDesinstalar>;
+    /**
+     * Abre la ficha de una app en Microsoft Store para reinstalarla. El renderer solo manda el id; la
+     * URL la arma el proceso principal. Sin enlace verificado no hace nada.
+     */
+    abrirTienda(id: string): Promise<void>;
+  };
+  dnsSistema: {
+    /**
+     * Proveedores DNS fijos (Cloudflare, Google, Quad9 y «automático/DHCP») e interfaces de red
+     * físicas y activas, con su DNS actual (solo lee). El renderer nunca manda una IP: solo un id de
+     * proveedor y los GUID de las interfaces. En el entorno aislado lista igual.
+     */
+    listar(): Promise<ListadoDns>;
+    /**
+     * Fija un proveedor DNS en las interfaces elegidas (por GUID, máx. 16). `confirmado` debe ser
+     * `true`, pero el cambio lo autoriza un diálogo NATIVO (fail-closed) y eleva (un UAC). Antes de
+     * tocar nada guarda el estado previo. En el entorno aislado no cambia nada.
+     */
+    aplicar(
+      proveedor: string,
+      interfaces: string[],
+      confirmado: true,
+    ): Promise<ResultadoDnsSistema>;
+    /** Restaura el DNS previo guardado (lo que había antes del último cambio); eleva (un UAC). */
+    deshacer(): Promise<ResultadoDnsSistema>;
+    /** `true` si hay un estado previo de DNS que se puede deshacer. */
+    hayEstado(): Promise<boolean>;
   };
   editorCodigo: {
     /** Diálogo nativo para elegir el archivo del editor: solo esa ruta se puede abrir y guardar. */
@@ -4567,6 +4662,57 @@ export interface ApiEntorno {
         recordar?: boolean;
       },
     ): Promise<{ id: string }>;
+    /**
+     * Abre el Escritorio remoto del sistema (RDP). `usarGuardada` y `recordar` exigen el servidor
+     * guardado `hostId` con los mismos datos.
+     */
+    abrirEscritorio(
+      o: {
+        host: string;
+        puerto: number;
+        usuario: string | null;
+        pantalla: PantallaEscritorio;
+        administrar: boolean;
+        hostId: string | null;
+      },
+      secretos: { contrasena: string | null; usarGuardada: boolean; recordar: boolean },
+    ): Promise<ResultadoEscritorio>;
+    /** Archivos del servidor por la sesión SSH abierta (null: la carpeta personal). */
+    archivos(id: string, ruta: string | null): Promise<CarpetaRemota>;
+    crearCarpeta(id: string, carpeta: string, nombre: string): Promise<void>;
+    renombrarArchivo(id: string, ruta: string, nombre: string): Promise<void>;
+    /** Un archivo, un enlace o una carpeta vacía. Solo con `true`. */
+    borrarArchivo(id: string, ruta: string, confirmado: true): Promise<void>;
+    /** «Guardar como» y descarga; null si se cancela el diálogo. */
+    bajarArchivo(id: string, ruta: string): Promise<{ ruta: string } | null>;
+    /** Diálogo para elegir los archivos que se suben ([] si se cancela). */
+    elegirSubida(): Promise<string[]>;
+    /** Sube uno de los elegidos; si ya existe, `sftp.ya_existe` salvo con `reemplazar`. */
+    subirArchivo(
+      id: string,
+      local: string,
+      carpeta: string,
+      reemplazar: boolean,
+    ): Promise<{ nombre: string }>;
+    cancelarTransferencia(id: string): Promise<void>;
+    /**
+     * Copia directa entre paneles (estilo WinSCP): sube los `nombres` de la carpeta local a la
+     * remota. El proceso principal confirma el lote con un diálogo nativo (falla cerrado) y avisa
+     * de lo que se sobrescribiría; los nombres se validan contra la raíz de cada panel.
+     */
+    copiarARemoto(
+      id: string,
+      carpetaLocal: string,
+      nombres: string[],
+      carpetaRemota: string,
+    ): Promise<ResultadoCopiaArchivos>;
+    /** Igual, del panel remoto al local; la bajada nunca pisa un archivo (lo guarda como «(1)»). */
+    copiarALocal(
+      id: string,
+      carpetaRemota: string,
+      nombres: string[],
+      carpetaLocal: string,
+    ): Promise<ResultadoCopiaArchivos>;
     hayContrasena(hostId: string): Promise<boolean>;
     olvidarContrasena(hostId: string): Promise<void>;
     escribir(id: string, datos: string): Promise<void>;
@@ -4769,6 +4915,12 @@ export interface ApiEntorno {
     carpetasDeEquipo(ip: string): Promise<ResultadoCarpetasDeEquipo>;
     /** Abre un recurso listado por `carpetasDeEquipo`, solo por el clic de la persona. */
     abrirRecurso(ip: string, recurso: string): Promise<void>;
+    /** Marca un equipo como propio (por su MAC) para que deje de salir como posible intruso. */
+    marcarConocido(mac: string, etiqueta?: string): Promise<void>;
+    /** Quita un equipo de la lista de conocidos (vuelve a salir como posible intruso). */
+    olvidarConocido(mac: string): Promise<void>;
+    /** Abre el panel del router (la puerta de enlace de la red activa) en el navegador. */
+    abrirRouter(): Promise<void>;
     /**
      * Prueba de velocidad con speed.cloudflare.com (unos 25 MB de bajada y 10 MB de subida).
      * `confirmado` solo vale `true` tras el aviso de datos; cancelable; no envía datos personales.
@@ -4779,6 +4931,131 @@ export interface ApiEntorno {
       ResultadoVelocidad & { plan: { bajadaMb: number; subidaMb: number; totalMb: number } }
     >;
     cancelarVelocidad(): Promise<boolean>;
+  };
+  /**
+   * Let's Encrypt (ACME DNS-01 comodín): certificados reales para un dominio propio, por el camino
+   * manual. La clave privada nunca sale del equipo.
+   */
+  acme: {
+    /**
+     * Paso 1: crea el pedido y devuelve los registros TXT `_acme-challenge` que la persona debe
+     * crear en el DNS de su dominio. `pruebas` usa el entorno de pruebas de Let's Encrypt
+     * (recomendado la primera vez; no valida en navegadores pero no tiene límites).
+     */
+    preparar(dominios: readonly string[], pruebas: boolean): Promise<PreparacionVista>;
+    /** Enlace a los términos de Let's Encrypt (para leerlos antes de aceptar), o null. */
+    terminos(pruebas: boolean): Promise<string | null>;
+    /** La preparación en curso (para recuperarla al volver a la ventana), o null si no hay. */
+    estado(): Promise<PreparacionVista | null>;
+    /** Paso 2: valida el TXT, emite el certificado y lo guarda. Devuelve el certificado guardado. */
+    finalizar(): Promise<CertificadoVista>;
+    /** Descarta la emisión en curso (no borra certificados ya guardados). */
+    cancelar(): Promise<void>;
+    /** Certificados guardados, los que caducan antes primero. */
+    listar(): Promise<CertificadoVista[]>;
+    /** Borra un certificado guardado por su identificador (el dominio base). */
+    borrar(id: string): Promise<void>;
+  };
+  /**
+   * WireGuard asistido: túneles VPN como servicio de Windows. La clave privada se genera en el
+   * proceso principal y NUNCA llega a la interfaz (solo la pública y la privada enmascarada). Al
+   * importar un `.conf`, las directivas de comando (PostUp/…) se muestran pero no se aplican.
+   */
+  wireguard: {
+    /** Túneles guardados (sin clave privada). */
+    listar(): Promise<ResumenTunel[]>;
+    /** Detalle de un túnel (privada enmascarada, pública derivada), o null si no existe. */
+    detalle(nombre: string): Promise<DetalleTunel | null>;
+    /** Estado del servicio del túnel. */
+    estado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'>;
+    /**
+     * Revisa un `.conf` importado SIN exponer la clave privada: errores, directivas de comando
+     * halladas (para avisar de que no se aplicarán) y un resumen de lo que se importaría.
+     */
+    revisarImportado(texto: string): Promise<RevisionImportado>;
+    /**
+     * Crea un túnel nuevo: la clave privada se genera en el proceso principal y se guarda en el
+     * `.conf` protegido; vuelve el detalle (pública + privada enmascarada), nunca la privada.
+     */
+    crear(datos: DatosCrearTunel): Promise<DetalleTunel | null>;
+    /** Importa un `.conf` (se guarda regenerado y limpio, sin directivas de comando). */
+    importar(nombre: string, texto: string): Promise<DetalleTunel | null>;
+    /** Activa el túnel (servicio de Windows; pide administrador). */
+    activar(nombre: string): Promise<ResultadoActivacionWireguard>;
+    /** Desactiva (quita) el túnel por su nombre. */
+    desactivar(nombre: string): Promise<ResultadoActivacionWireguard>;
+    /** Borra el túnel guardado. */
+    borrar(nombre: string): Promise<void>;
+    /** Instala el programa WireGuard (versión fijada, verificado por huella y firma); pide administrador. */
+    instalar(): Promise<ResultadoActivacionWireguard>;
+    /** `true` si el programa WireGuard ya está instalado en el equipo. */
+    programaInstalado(): Promise<boolean>;
+  };
+  optimizar: {
+    /** Vista previa: estado actual de cada ajuste (ya aplicado, no disponible…). Solo lectura. */
+    vistaPrevia(): Promise<FilaVistaPrevia[]>;
+    /** IDs del último estado guardado (lo que «Deshacer» restauraría), para listarlos y confirmar. */
+    pendiente(): Promise<string[]>;
+    /**
+     * Aplica los ajustes elegidos por ID. Guarda el estado previo y pide confirmación nativa.
+     * `crearPunto` (por defecto false) crea antes un punto de restauración de Windows en su propio
+     * permiso de administrador; si no se puede crear, no se aplica nada.
+     */
+    aplicar(ids: string[], crearPunto?: boolean): Promise<ResultadoOptimizacion>;
+    /** Deshace el último «Aplicar», restaurando el estado previo guardado. */
+    deshacer(): Promise<ResultadoOptimizacion>;
+    /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
+    reiniciarExplorador(): Promise<ResultadoEscritura>;
+  };
+  /**
+   * Gestor de programas de inicio (HKCU): enumerar, deshabilitar/habilitar y deshacer. Reversible y
+   * versionado; nunca borra comandos de Run ni los `.lnk`, solo marca StartupApproved. Las entradas
+   * de seguridad son solo-lectura y los controladores OEM se muestran con aviso.
+   */
+  inicio: {
+    /** Enumera las entradas de inicio vivas (Run, Run32 y carpeta Inicio del usuario). Solo lectura. */
+    listar(): Promise<EntradaInicio[]>;
+    /**
+     * Deshabilita o habilita las entradas elegidas por ID. Reenumera y resuelve cada ID→nombre; las
+     * que ya no existen, ya están en ese estado o son de seguridad se omiten (nunca error silencioso).
+     */
+    aplicar(ids: string[], accion: AccionInicio): Promise<ResultadoInicio>;
+    /** Deshace el último «aplicar», restaurando el binario previo exacto de cada entrada. */
+    deshacer(): Promise<ResultadoInicio>;
+    /** IDs del último estado guardado (lo que «Deshacer» restauraría), para listarlos y confirmar. */
+    pendiente(): Promise<string[]>;
+  };
+  archivosLocales: {
+    /** Unidades del equipo (letras en Windows), para la vista de unidades del panel local. */
+    unidades(): Promise<UnidadDisco[]>;
+    /** Lista una carpeta local (o la del usuario si `ruta` es null). Carpetas primero, con tope. */
+    listar(ruta: string | null): Promise<CarpetaLocal>;
+    /** Crea una carpeta nueva dentro de otra. */
+    crearCarpeta(carpeta: string, nombre: string): Promise<void>;
+    /** Renombra un archivo o carpeta dentro de su misma carpeta. */
+    renombrar(ruta: string, nombre: string): Promise<void>;
+    /** Envía a la papelera del sistema (nunca borrado duro); exige confirmación. */
+    borrar(ruta: string, confirmado: boolean): Promise<void>;
+  };
+  archivosRed: {
+    /**
+     * Añade una raíz `\\host\recurso` a la lista blanca tras la confirmación NATIVA del sistema
+     * («Conectar a \\host\recurso»). Devuelve la raíz canónica si se acepta, o null si se cancela.
+     * Hasta que una raíz se añade, el resto de operaciones fallan con red.no_agregado sin tocar la red.
+     */
+    agregar(ruta: string): Promise<string | null>;
+    /** Quita una raíz de la lista blanca (no toca la red). */
+    quitar(ruta: string): Promise<void>;
+    /** Las raíces añadidas en esta sesión, para mostrarlas en el panel. */
+    agregados(): Promise<string[]>;
+    /** Lista una carpeta de un recurso de red por su ruta UNC (`\\host\recurso\sub…`). */
+    listar(ruta: string): Promise<CarpetaLocal>;
+    /** Crea una carpeta dentro de un recurso de red. */
+    crearCarpeta(carpeta: string, nombre: string): Promise<void>;
+    /** Renombra un archivo o carpeta dentro de su misma carpeta del recurso. */
+    renombrar(ruta: string, nombre: string): Promise<void>;
+    /** «Conectar con Windows»: abre el recurso en el Explorador para que el sistema autentique. */
+    conectar(ruta: string): Promise<void>;
   };
   compartir: {
     /**
@@ -4964,6 +5241,12 @@ export interface ApiEntorno {
       idBusqueda: string,
       idResultado: number,
     ): Promise<{ ruta: string; esCarpeta: boolean }>;
+  };
+  /** La ventana propia que explica el permiso de administrador antes que la del sistema. */
+  permiso: {
+    pendientes(): Promise<PeticionPermiso[]>;
+    /** false si esa pregunta ya no espera respuesta (venció o se contestó). */
+    responder(id: string, aceptado: boolean): Promise<boolean>;
   };
   mcp: {
     estado(): Promise<EstadoMcp>;
@@ -5368,6 +5651,7 @@ export const RUTAS_IPC = [
   'agente.sesion',
   'agente.borrarSesion',
   'agente.proponer',
+  'agente.ignorarEnv',
   'agente.detener',
   'agente.decidir',
   'agente.decidirTodo',
@@ -5500,6 +5784,7 @@ export const RUTAS_IPC = [
   'bd.exploradorEscritura',
   'bd.pgAdminEstado',
   'bd.pgAdminAbrir',
+  'bd.pgAdminReparar',
   'bd.pgAdminContenedorEstado',
   'bd.pgAdminContenedorAbrir',
   'bd.pgAdminContenedorDetener',
@@ -6046,6 +6331,13 @@ export const RUTAS_IPC = [
   'limpiezaDisco.limpiar',
   'limpiezaDisco.cancelar',
   'limpiezaDisco.abrirRegistros',
+  'appsWindows.listar',
+  'appsWindows.desinstalar',
+  'appsWindows.abrirTienda',
+  'dnsSistema.listar',
+  'dnsSistema.aplicar',
+  'dnsSistema.deshacer',
+  'dnsSistema.hayEstado',
   'editorCodigo.elegir',
   'editorCodigo.abrir',
   'editorCodigo.guardar',
@@ -6086,6 +6378,17 @@ export const RUTAS_IPC = [
   'miRed.carpetas',
   'miRed.dejarDeCompartir',
   'terminalRemota.hosts',
+  'terminalRemota.abrirEscritorio',
+  'terminalRemota.archivos',
+  'terminalRemota.crearCarpeta',
+  'terminalRemota.renombrarArchivo',
+  'terminalRemota.borrarArchivo',
+  'terminalRemota.bajarArchivo',
+  'terminalRemota.elegirSubida',
+  'terminalRemota.subirArchivo',
+  'terminalRemota.cancelarTransferencia',
+  'terminalRemota.copiarARemoto',
+  'terminalRemota.copiarALocal',
   'terminalRemota.guardarHost',
   'terminalRemota.borrarHost',
   'terminalRemota.sesionesPutty',
@@ -6177,9 +6480,51 @@ export const RUTAS_IPC = [
   'miRed.cancelarEscaneo',
   'miRed.ping',
   'miRed.carpetasDeEquipo',
+  'miRed.marcarConocido',
+  'miRed.olvidarConocido',
+  'miRed.abrirRouter',
   'miRed.abrirRecurso',
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',
+  'acme.preparar',
+  'acme.terminos',
+  'acme.estado',
+  'acme.finalizar',
+  'acme.cancelar',
+  'acme.listar',
+  'acme.borrar',
+  'wireguard.listar',
+  'wireguard.detalle',
+  'wireguard.estado',
+  'wireguard.revisarImportado',
+  'wireguard.crear',
+  'wireguard.importar',
+  'wireguard.activar',
+  'wireguard.desactivar',
+  'wireguard.borrar',
+  'wireguard.instalar',
+  'wireguard.programaInstalado',
+  'optimizar.vistaPrevia',
+  'optimizar.pendiente',
+  'optimizar.aplicar',
+  'optimizar.deshacer',
+  'optimizar.reiniciarExplorador',
+  'inicio.listar',
+  'inicio.aplicar',
+  'inicio.deshacer',
+  'inicio.pendiente',
+  'archivosLocales.unidades',
+  'archivosLocales.listar',
+  'archivosLocales.crearCarpeta',
+  'archivosLocales.renombrar',
+  'archivosLocales.borrar',
+  'archivosRed.agregar',
+  'archivosRed.quitar',
+  'archivosRed.agregados',
+  'archivosRed.listar',
+  'archivosRed.crearCarpeta',
+  'archivosRed.renombrar',
+  'archivosRed.conectar',
   'clavesSsh.estado',
   'clavesSsh.crear',
   'crearScripts.estado',
@@ -6256,6 +6601,8 @@ export const RUTAS_IPC = [
   'buscar.copiarRuta',
   'buscar.abrirTerminal',
   'buscar.prepararArchivador',
+  'permiso.pendientes',
+  'permiso.responder',
   'mcp.estado',
   'mcp.iniciar',
   'mcp.detener',
@@ -6456,6 +6803,8 @@ export const EVENTOS_IPC = [
   'proyectos:sugerencias',
   'metricas:muestra',
   'registro:lineas',
+  'permiso:pedido',
+  'permiso:cerrado',
   'mcp:confirmar',
   'mcp:confirmacion-cerrada',
   'dump:nuevo',
@@ -6484,6 +6833,7 @@ export const EVENTOS_IPC = [
   'grabacion:estado',
   'terminal:datos',
   'terminal:estado',
+  'terminal:transferencia',
   'agenda:aviso',
   'agenda:cambio',
   'reloj:aviso',

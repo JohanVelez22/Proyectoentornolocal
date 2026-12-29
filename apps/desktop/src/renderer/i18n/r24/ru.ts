@@ -7,9 +7,7 @@ export const r24Ru: TextosR24 = {
     reparar: 'Починить pgAdmin',
     repararTitulo: 'Починить pgAdmin',
     repararAviso:
-      'pgAdmin поставляется вместе с PostgreSQL. Чтобы его починить, нужно переустановить PostgreSQL {version}; он будет скачан заново (это может занять время). Ваши базы и данные не затрагиваются.',
-    reinstalar: 'Переустановить PostgreSQL',
-    reinstalando: 'Переустановка…',
+      'pgAdmin входит в официальный пакет PostgreSQL {version}. Он будет скачан заново (около 330 МБ) и проверен, заменяется только папка pgAdmin. PostgreSQL можно не выключать; ваши базы и данные не затрагиваются.',
     reparadoOk: 'pgAdmin починен.',
     hintTitulo: 'pgAdmin',
     hintTexto:

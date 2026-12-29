@@ -9,6 +9,9 @@ import { r23Tr } from './r23';
 import { r24Tr } from './r24';
 import { r25Tr } from './r25';
 import { r26Tr } from './r26';
+import { r27Tr } from './r27';
+import { r28Tr } from './r28';
+import { r29Tr } from './r29';
 import { p12Tr } from './p12/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
@@ -20,6 +23,9 @@ export const tr: TextosParciales = {
   r24: r24Tr,
   r25: r25Tr,
   r26: r26Tr,
+  r27: r27Tr,
+  r28: r28Tr,
+  r29: r29Tr,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -101,6 +107,7 @@ export const tr: TextosParciales = {
       'sintaxis.falta_llave': 'eksik «}»',
     },
     codigos: {
+      ...r28Tr.codigos,
       'sitios.servidor_web_invalido': 'Nginx veya Apache seçin.',
       'sitios.servidor_web_tipo':
         'Bu proje türü Apache ile sunulamaz: yalnızca PHP ve statik siteler.',
@@ -126,6 +133,11 @@ export const tr: TextosParciales = {
       'git.sin_upstream':
         'Geçerli dal herhangi bir uzak dalı izlemiyor: değişiklik çekilecek yer yok.',
       'git.sin_rama': 'Depo bağımsız bir commit üzerinde (dal yok): hiçbir şeye dokunulmadı.',
+      'git.traer_fallo': 'Değişiklikler getirilemedi: {detalle}',
+      'git.traer_sin_red':
+        'Değişiklikler getirilemedi: bağlantı yok gibi görünüyor. İnternetinizi kontrol edip yeniden deneyin.',
+      'github.sin_sesion':
+        "Bu depoya erişimi olan bir GitHub oturumu yok. GitHub'da oturum açıp yeniden deneyin.",
       'git.no_repositorio': 'Klasör bir git deposu değil.',
       'git.destino_no_vacio': 'Hedef klasör boş değil.',
       'git.destino_es_archivo': 'Hedef bir klasör değil, dosya.',
@@ -291,6 +303,8 @@ export const tr: TextosParciales = {
         'Expose yüklü değil. Windows üzerinde yalnızca expose.phar ile çalışır: {carpeta} içine koyun.',
       'tuneles.expose_datos_reales':
         'Expose gerçek verili sitelerle kullanılmaz: istek denetçisi tüm yerel ağda görünür. Başka bir sağlayıcı seçin.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio} sitesini tailnet ağınızla paylaşmak WolfCore Dev içinde onay gerektirir.',
       'tuneles.tailscale_estado_ilegible':
@@ -358,6 +372,11 @@ export const tr: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} zaten {sitio} sitesinin bir alan adı.',
       'sitios.subdominios_sin_confirmar':
         'Alt alan adlarını kaydetmeden önce hosts dosyası değişikliğini onaylayın.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Korumalı Alan bu bilgisayarda kullanılamıyor.',
       'sandbox.cambio':
         "Yapılandırma veya proje gösterildikten sonra değişti. “Windows Korumalı Alan'da aç” düğmesine yeniden basın.",
@@ -1869,6 +1888,7 @@ export const tr: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Müşteri verisi içerir: asla yayımlanmaz',
     interruptor: (dominio: string) => `${dominio} için genel tünel`,
     etiqueta: 'Tünel',
     apagadoAyuda: 'Bu siteyi geçici bir genel bağlantıyla paylaşın.',
@@ -2073,6 +2093,7 @@ export const tr: TextosParciales = {
       instalar: 'CA yükle',
       reinstalar: 'Yeniden yükle',
       quitar: 'Kaldır',
+      aisladoNoDisponible: 'Yalıtılmış modda kullanılamaz',
       instaladaOk: 'HTTPS CA yüklendi',
       quitadaOk: 'HTTPS CA kaldırıldı',
       cancelado: 'Windows onayı iptal edildi. Hiçbir şey değiştirilmedi.',
@@ -2174,6 +2195,25 @@ export const tr: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} yüklü değil: {usado} ile açıldı.'.replace('{pred}', pred).replace('{usado}', usado),
     error: 'Düzenleyici açılamadı',
+  },
+  dominiosSitio: {
+    etiqueta: 'Alan adları',
+    mostrar: 'Alan adlarını gör',
+    ocultar: 'Gizle',
+    localTitulo: 'Yerel alan adı',
+    localAyuda: (dominio: string) =>
+      `${dominio}, bu bilgisayarda 127.0.0.1 adresine çözümlenir (hosts dosyası). Yerel yetkiliyle HTTPS; bilgisayardan çıkmaz.`,
+    copiar: 'Alan adını kopyala',
+    realesAviso: 'Bu projede müşteri verisi var: internette yayımlanamaz.',
+    irCertificados: 'HTTPS sertifikaları',
+    irTuneles: 'İnternette paylaş',
+    guiaTitulo: 'Alan adları nasıl çalışır?',
+    guiaLocal:
+      'Yerel (.test): hiçbir ayar olmadan yalnızca bu bilgisayarda çalışır, yerel yetkilinin HTTPS’iyle.',
+    guiaSubdominios:
+      'API’ler, panolar veya sürümler için joker alt alan adları *.alanadı: tam burada ayarlayın.',
+    guiaPublico:
+      'Kendi genel alan adınız: gerçek HTTPS ile internete açmak için Sertifikalar’dan bir Let’s Encrypt sertifikası alın (DNS doğrulaması) ve adlandırılmış bir tünelle yayımlayın.',
   },
   subdominiosSitio: {
     etiqueta: 'Alt alan adları',
@@ -3071,6 +3111,8 @@ export const tr: TextosParciales = {
       dominio: 'Alan adı',
       puertoProxy: 'Yerel bağlantı noktası',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Uygulamanızın dinlediği bağlantı noktası (örn. «npm run dev» veya Vite’ın bağlantı noktası: 8000, 5173…); site istekleri oraya iletir.',
       receta: 'Adımlar',
       recetaAyuda:
         'Sırayla çalıştırılır. İstemediklerinizi kapatın; isteğe bağlı olanları taşıyabilirsiniz.',
@@ -3542,6 +3584,11 @@ export const tr: TextosParciales = {
         nombre: 'Sertifikalar',
         descripcion: 'Herhangi bir ad için WolfCore Dev CA ile sertifika verin.',
       },
+      wireguard: r28Tr.ficha,
+      optimizarWindows: r29Tr.ficha,
+      inicioWindows: r29Tr.fichaInicio,
+      appsWindows: r29Tr.fichaApps,
+      servidoresDns: r29Tr.fichaServidoresDns,
       cripto: {
         nombre: 'Kripto',
         descripcion: 'Hash, Base64, URL, UUID, parolalar ve JWT.',

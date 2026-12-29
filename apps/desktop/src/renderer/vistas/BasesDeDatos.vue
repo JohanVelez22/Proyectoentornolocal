@@ -273,7 +273,9 @@ async function cargarPgAdmin(): Promise<void> {
 function accionPgAdmin(): void {
   const e = pgAdmin.value?.estado;
   if (e === 'listo' || e === 'sistema') {
-    void ejecutar('pgadmin', () => api().bd.pgAdminAbrir('postgresql'));
+    void ejecutar('pgadmin', () => api().bd.pgAdminAbrir('postgresql')).then((r) => {
+      if (r && !r.configuradas) message.warning(td.value.clientesManual);
+    });
   } else {
     modoPgAdmin.value =
       e === 'reparar' ? 'reparar' : pgAdminPorContenedor() ? 'contenedor' : 'hint';
@@ -511,7 +513,12 @@ function accionTarjeta(id: string): void {
     const e = dbeaver.value;
     if (!e) return;
     if (e.estado === 'listo' || e.estado === 'sistema') {
-      void ejecutar('dbeaver-abrir', () => api().dbeaver.abrir());
+      void ejecutar('dbeaver-abrir', () => api().dbeaver.abrir()).then((r) => {
+        if (!r) return;
+        if (r.conexiones === null) message.warning(td.value.clientesManual);
+        else if (r.conexiones === 0) message.info(td.value.dbeaverSinBases);
+        else message.success(td.value.dbeaverListo);
+      });
     } else if (e.estado === 'instalar' || e.estado === 'reparar') {
       void ejecutar('dbeaver-instalar', () => api().dbeaver.instalar()).then(
         () => void recargarHerramientasDatos(),
@@ -1265,6 +1272,7 @@ const textoSinMotor = computed(() =>
           <NButton
             v-for="n in basesConInstantaneas"
             :key="n"
+            type="primary"
             size="small"
             ghost
             :disabled="ocupadaBd"
@@ -1518,8 +1526,19 @@ const textoSinMotor = computed(() =>
 }
 .rejilla-datos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+  /* Bloques de 4 en una fila (evita que una 4.ª tarjeta quede suelta); baja a 2 y a 1 al estrechar. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wc-esp-3);
+}
+@media (max-width: 1080px) {
+  .rejilla-datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .rejilla-datos {
+    grid-template-columns: 1fr;
+  }
 }
 .bloque-plegable {
   margin-top: var(--wc-esp-4);

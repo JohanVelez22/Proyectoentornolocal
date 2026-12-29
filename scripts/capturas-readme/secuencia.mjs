@@ -410,8 +410,11 @@ export const CAPTURAS = [
         (e.matches('button') ? e : (e.querySelector('button') ?? e)).click();
       });
       await pag.waitForTimeout(1200);
-      await pag.locator('[data-testid=revisar-auditar]').first().click();
+      // Elegir un proyecto abre el diálogo; la auditoría va en la pestaña «Seguridad» (NTabs perezoso).
+      await pag.locator('[data-testid=revisar-abrir]').first().click();
       await pag.waitForTimeout(600);
+      await pag.locator('.n-tabs-tab', { hasText: 'Seguridad' }).click();
+      await pag.waitForTimeout(400);
       await pag.locator('[data-testid=auditar-iniciar]').click();
       await pag.waitForSelector('[data-testid=auditar-hallazgo-0]');
       await pag.waitForTimeout(1000);

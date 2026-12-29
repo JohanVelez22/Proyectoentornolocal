@@ -23,17 +23,23 @@ const fecha = (iso: string): string => iso.slice(0, 10);
 
 <template>
   <section class="plantillas" :aria-label="t.titulo">
-    <div class="cabeza">
-      <h4 class="titulo">{{ t.titulo }}</h4>
-      <NButton size="tiny" type="success" ghost @click="emit('desdeCarpeta')">
+    <h4 class="titulo">{{ t.titulo }}</h4>
+    <p class="ayuda">{{ t.ayuda }}</p>
+    <div v-if="!plantillas.length" class="vacia-caja">
+      <p class="vacia">{{ t.vacia }}</p>
+      <NButton
+        size="small"
+        type="success"
+        ghost
+        data-testid="plantillas-desde-carpeta"
+        @click="emit('desdeCarpeta')"
+      >
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>
         {{ t.desdeCarpeta }}
       </NButton>
     </div>
-    <p class="ayuda">{{ t.ayuda }}</p>
-    <p v-if="!plantillas.length" class="vacia">{{ t.vacia }}</p>
     <div v-else class="rejilla" role="radiogroup" :aria-label="t.titulo">
       <div v-for="p in plantillas" :key="p.id" class="fila">
         <button
@@ -63,6 +69,15 @@ const fecha = (iso: string): string => iso.slice(0, 10);
           @click="emit('borrar', p)"
         />
       </div>
+      <button
+        type="button"
+        class="anadir"
+        data-testid="plantillas-desde-carpeta"
+        @click="emit('desdeCarpeta')"
+      >
+        <NIcon><FolderOpen /></NIcon>
+        <span>{{ t.desdeCarpeta }}</span>
+      </button>
     </div>
   </section>
 </template>
@@ -70,13 +85,6 @@ const fecha = (iso: string): string => iso.slice(0, 10);
 <style scoped>
 .plantillas {
   margin-top: 18px;
-}
-.cabeza {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2);
 }
 .titulo {
   margin: 0 0 2px;
@@ -87,6 +95,47 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   margin: 0 0 8px;
   font-size: 12px;
   opacity: 0.76;
+}
+/* Estado vacío: el texto y la acción «Crear desde una carpeta» juntos, en una caja punteada. */
+.vacia-caja {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px dashed rgba(var(--wc-tinte-rgb), 0.4);
+  border-radius: 10px;
+  background: rgba(var(--wc-tinte-rgb), 0.03);
+}
+.vacia-caja .vacia {
+  margin: 0;
+}
+/* Con plantillas, «Crear desde una carpeta» es una casilla punteada más de la rejilla. */
+.anadir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--texto-ok, #16a34a);
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--texto-ok, #16a34a) 55%, var(--wc-borde));
+  background: color-mix(in srgb, var(--texto-ok, #16a34a) 6%, transparent);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.anadir:hover {
+  border-color: var(--texto-ok, #16a34a);
+  background: color-mix(in srgb, var(--texto-ok, #16a34a) 12%, transparent);
+}
+.anadir:focus-visible {
+  outline: 2px solid var(--texto-ok, #16a34a);
+  outline-offset: -1px;
 }
 .rejilla {
   display: grid;

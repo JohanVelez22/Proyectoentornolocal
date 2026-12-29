@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   detectarCarpetasNubeWin,
+  miUnidadDe,
   dropboxDeInfo,
   montajesDrive,
   onedriveDeRegistro,
@@ -65,6 +66,7 @@ describe('carpetas de OneDrive, Google Drive y Dropbox', () => {
         throw new Error('no existe');
       },
       esCarpeta: async (r) => existen.has(r),
+      listar: async (r) => (r === 'G:\\' ? ['Mi unidad', 'Unidades compartidas'] : []),
     });
     expect(r).toEqual([
       { servicio: 'onedrive', ruta: 'C:\\Users\\ana\\OneDrive' },
@@ -73,6 +75,16 @@ describe('carpetas de OneDrive, Google Drive y Dropbox', () => {
     ]);
     // Solo consultas de lectura con reg.exe del sistema.
     for (const a of llamadas) expect(a[0]).toBe('query');
+  });
+
+  it('«Mi unidad» se reconoce en cualquier idioma y nunca se sugiere la raíz', async () => {
+    const con = (...n: string[]) => miUnidadDe('/x', async () => n);
+    expect(await con('.Trash', 'Unidades compartidas', 'Mi unidad')).toBe('Mi unidad');
+    expect(await con('Paylaşılan drive', "Drive'ım")).toBe("Drive'ım");
+    expect(await con('.shortcut', 'Hifadhi Yangu')).toBe('Hifadhi Yangu');
+    expect(await con('A', 'B')).toBeNull();
+    expect(await con()).toBeNull();
+    expect(await miUnidadDe('/x', () => Promise.reject(new Error('sin permiso')))).toBeNull();
   });
 
   it('atributos de archivos «solo en la nube» (OneDrive a petición)', () => {

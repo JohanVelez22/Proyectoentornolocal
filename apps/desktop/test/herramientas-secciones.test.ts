@@ -47,6 +47,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'puertos',
         'websocket',
         'certificados',
+        'wireguard',
         'htaccess',
         'compartir',
         'miRed',
@@ -86,6 +87,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'wsl',
         'windowsSandbox',
         'edicionWindows',
+        'optimizarWindows',
       ],
     });
   });

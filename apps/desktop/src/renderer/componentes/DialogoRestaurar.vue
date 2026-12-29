@@ -150,7 +150,13 @@ function cerrar(): void {
           <NIcon :size="18" class="archivo-icono"><DocumentAttach /></NIcon>
           <span v-if="archivo" class="archivo-nombre" :title="archivo">{{ nombreArchivo }}</span>
           <span v-else class="archivo-vacio">{{ t.sinArchivo }}</span>
-          <NButton ghost size="small" :loading="ocupado('elegir')" @click="elegirArchivo">
+          <NButton
+            type="primary"
+            ghost
+            size="small"
+            :loading="ocupado('elegir')"
+            @click="elegirArchivo"
+          >
             {{ archivo ? t.cambiar : t.elegir }}
           </NButton>
         </div>
@@ -244,7 +250,7 @@ function cerrar(): void {
           >
             {{ textos.acciones.reintentar }}
           </NButton>
-          <NButton size="small" type="primary" :disabled="corriendo" @click="cerrar">
+          <NButton size="small" ghost :disabled="corriendo" @click="cerrar">
             {{ textos.acciones.cerrar }}
           </NButton>
         </template>

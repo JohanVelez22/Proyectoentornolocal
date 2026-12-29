@@ -2,9 +2,9 @@ import type { TextosTerminalRemota } from './es';
 
 export const terminalRemotaZh: TextosTerminalRemota = {
   lista: {
-    nombre: '远程终端（SSH 和 Telnet）',
+    nombre: '远程连接（SSH、桌面和文件）',
     descripcion:
-      '像使用 PuTTY 一样通过 SSH（或 Telnet）连接服务器：多个标签页、经过验证的指纹、.cast 录制与播放器。',
+      '用 IP、用户名和密码连接服务器或 VPS：SSH 终端、服务器文件和 Windows 桌面，已保存的服务器可按分组管理。',
   },
   codigos: {
     'terminal.host_invalido': '服务器不是有效的名称或 IP 地址。',
@@ -73,7 +73,6 @@ export const terminalRemotaZh: TextosTerminalRemota = {
     contrasena: '密码',
     contrasenaAyuda: '仅用于本次连接，不会保存，除非勾选“记住”。',
     recordar: '在此计算机上记住密码（加密）',
-    recordarSoloGuardado: '要记住密码，请先保存服务器。',
     contrasenaGuardada: '已为此服务器记住密码。',
     olvidarContrasena: '忘记密码',
     contrasenaOlvidada: '密码已忘记',

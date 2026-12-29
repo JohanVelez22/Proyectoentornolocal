@@ -188,7 +188,7 @@ async function copiar(im: ImagenGenerada): Promise<void> {
   try {
     const blob = await (await fetch(url)).blob();
     await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
-    mensaje.success(t.copiar);
+    mensaje.success(textos.acciones.copiado);
   } catch {
     error.value = t.copiar;
   }

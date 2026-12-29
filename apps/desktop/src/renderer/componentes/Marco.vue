@@ -67,6 +67,7 @@ import BotonPlegarMenu from './BotonPlegarMenu.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
+import DialogoPermiso from './DialogoPermiso.vue';
 import AvisosAgenda from './AvisosAgenda.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
 import DialogoSalida from './DialogoSalida.vue';
@@ -686,6 +687,7 @@ onBeforeUnmount(() => {
     <!-- Confirmaciones del servidor MCP: una sola instancia para toda la ventana. -->
     <PanelAvisos v-model:visible="panelAvisos" @abrir="abrirAviso" />
     <ConfirmacionMcp />
+    <DialogoPermiso />
     <AvisosAgenda />
     <DialogoActualizacion />
     <DialogoReportar />
@@ -971,6 +973,22 @@ onBeforeUnmount(() => {
   justify-content: flex-end;
   gap: var(--wc-esp-2);
   -webkit-app-region: no-drag;
+}
+/*
+ * Iconos de la cabecera (atrás/adelante, memoria, disco, avisos y tema): sin marco, al estilo de los
+ * controles sobre el cristal de la barra. El relieve lo da un fondo suave al pasar el ratón o al
+ * enfocar, no un borde; así la fila queda limpia y homogénea, sin recuadros sueltos. El borde se
+ * deja transparente (no se quita) para que el icono no cambie de tamaño ni de posición. El resto de
+ * la app conserva su botón de herramienta con borde (clase `wc-boton-herramienta` en 30+ sitios).
+ */
+.cabecera :deep(.n-button.wc-boton-herramienta:not(.n-button--disabled)) {
+  --n-border: 1px solid transparent !important;
+  --n-border-hover: 1px solid transparent !important;
+  --n-border-pressed: 1px solid transparent !important;
+  --n-border-focus: 1px solid transparent !important;
+  --n-color-hover: rgba(var(--wc-tinte-rgb), 0.16) !important;
+  --n-color-pressed: rgba(var(--wc-tinte-rgb), 0.24) !important;
+  --n-color-focus: rgba(var(--wc-tinte-rgb), 0.16) !important;
 }
 .buscador-grupo {
   display: flex;

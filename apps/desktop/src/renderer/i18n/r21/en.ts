@@ -237,6 +237,48 @@ export const r21En: TextosR21 = {
     listo: 'The authority is created and the system trusts it.',
     revisar: 'Check with the Doctor',
   },
+  letsEncrypt: {
+    titulo: 'Certificate for your own domain (Let’s Encrypt)',
+    descripcion:
+      'If you have an internet domain, get a real wildcard certificate *.yourdomain from Let’s Encrypt here, valid in any browser, the manual way (without giving your DNS provider’s keys).',
+    queEs:
+      'The local authority above is for .test domains on this computer. A real internet domain needs a certificate from a public authority such as Let’s Encrypt.',
+    comodinNota:
+      'A wildcard *.yourdomain (and yourdomain itself) is requested, so one certificate covers all your subdomains.',
+    pruebas: 'Test environment (recommended the first time)',
+    pruebasNota:
+      'The Let’s Encrypt test environment has no limits, but browsers don’t trust its certificates. Use it to rehearse and turn it off for the real certificate.',
+    dominio: 'Your domain',
+    pedir: 'Request certificate',
+    aceptoTerminos: 'I accept the Let’s Encrypt terms',
+    verTerminos: 'Read the terms',
+    paso1: 'Step 1: create this record in your domain’s DNS',
+    paso1Nota:
+      'Open the panel where you manage your domain and create the TXT record below. It may take a few minutes to propagate.',
+    nombre: 'Name',
+    valor: 'Value',
+    paso2: 'Step 2: check and issue',
+    paso2Nota:
+      'Once the record is created in your DNS, click so Let’s Encrypt checks it and issues the certificate.',
+    emitir: 'Check and issue',
+    emitido: 'Certificate issued and saved on this computer.',
+    guardados: 'Saved certificates',
+    sinGuardados: 'No Let’s Encrypt certificates yet.',
+    caducado: 'Expired',
+    renovarPronto: 'Renew soon',
+    vencePronto: (dias: number) => `Expires in ${dias} ${dias === 1 ? 'day' : 'days'} — renew now`,
+    borrarConfirma:
+      'Delete the saved copy of this certificate? It doesn’t affect your domain or Let’s Encrypt; it only removes the copy on this computer.',
+    claveNota: 'The certificate’s private key is stored on this computer and never leaves it.',
+    guiaTitulo: 'How it works',
+    guia1:
+      'You need your own internet domain (for example mydomain.com) and access to the panel where its DNS is managed.',
+    guia2:
+      'WolfCore Dev asks Let’s Encrypt for the certificate and shows you a TXT record “_acme-challenge” that you create in your DNS; that is how Let’s Encrypt checks the domain is yours.',
+    guia3:
+      'Once checked, it issues a wildcard certificate *.yourdomain valid in any browser and warns you before it expires so you can renew it.',
+    caducaEn: (dias: number) => `Expires in ${dias} ${dias === 1 ? 'day' : 'days'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Open exclusions',
     antivirusNota:
@@ -554,6 +596,34 @@ export const r21En: TextosR21 = {
       'Your cloud has no room for the backup. Free up space or keep fewer backups.',
     'copias.nube_red': 'Could not reach the cloud. Check the internet connection and try again.',
     'copias.nube_fallo': 'The cloud replied with an error. Try again in a few minutes.',
+    'copias.nube_sin_respuesta':
+      'Sign-in was not finished in the browser within 5 minutes. Press Connect again and accept the permission on the page that opens.',
+    'ia.bloqueada':
+      'The provider blocked the answer with its content filters. Word the request differently or use another model.',
+    'escritorio.sin_cliente':
+      'There is no Remote Desktop program on this computer. On Linux install FreeRDP or Remmina; on Mac install “Windows App” from the App Store. Then press Connect again.',
+    'escritorio.no_abrio':
+      'Remote Desktop closed right away: check the user name and password, and that this user may sign in through Remote Desktop.',
+    'sftp.nombre_invalido':
+      'That name is not valid on the server: do not use slashes or leave it empty.',
+    'sftp.cancelado': 'The transfer was canceled.',
+    'sftp.no_existe': 'That is no longer on the server: read the folder again.',
+    'sftp.sin_permiso':
+      'Your user does not have permission for that on the server. Try your home folder or sign in as another user.',
+    'sftp.disco_lleno': 'There is no space left on the disk: free some space and try again.',
+    'sftp.fallo': 'The server could not complete the operation. Read the folder again and retry.',
+    'sftp.solo_archivos':
+      'Only single files can be uploaded and downloaded. Compress the folder to transfer all of it.',
+    'sftp.ya_existe':
+      'There is already something called “{nombre}” on the server: choose another name.',
+    'sftp.no_reemplazable':
+      '“{nombre}” is a folder on the server and cannot be replaced by a file.',
+    'sftp.carpeta_no_vacia': 'The folder is not empty: delete what is inside first.',
+    'sftp.no_disponible':
+      'This server does not let you see its files over SSH (SFTP is off). The terminal keeps working.',
+    'sftp.ocupado': 'A transfer is already in progress: wait for it to finish or cancel it.',
+    'proyectos.destino_no_elegido':
+      'Clone inside your projects folder or one you pick with “Choose folder”.',
     'copias.nube_cancelada': 'Sign-in was cancelled.',
     'copias.nube_carpeta':
       'The cloud folder name is not valid: use letters, numbers, spaces, dots, hyphens or parentheses.',

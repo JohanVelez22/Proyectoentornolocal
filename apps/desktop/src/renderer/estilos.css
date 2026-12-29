@@ -235,6 +235,12 @@
   --wc-hecho-borde: #99c7bb;
   --wc-sobre-hecho: #fcfcfd;
   --wc-hecho-dur: 220ms;
+  /* Botones sin relleno: el tono vivo de cada función. tema.ts los recalcula en cada tema. */
+  --wc-vivo-primary: #4f5bd5;
+  --wc-vivo-info: #0369a1;
+  --wc-vivo-success: #047857;
+  --wc-vivo-warning: #92400e;
+  --wc-vivo-error: #b91c1c;
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #11131f;
@@ -879,7 +885,7 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 
 /*
  * Botones de solo icono (accesos de cada proyecto, memoria, disco…): el color del texto del tema.
- * No son de salida, así que no llevan el turquesa o rosa de «Cancelar» (25-dic, pedido del usuario).
+ * No son de salida, así que no llevan el naranja de «Cancelar» (25-dic, pedido del usuario).
  * Naive pone estas variables en el estilo en línea; por eso `!important`.
  */
 .n-button.wc-boton-herramienta:not(.n-button--disabled) {
@@ -891,6 +897,39 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   --n-border-hover: 1px solid var(--wc-texto-secundario) !important;
   --n-border-pressed: 1px solid var(--wc-texto-secundario) !important;
   --n-border-focus: 1px solid var(--wc-texto-secundario) !important;
+}
+
+/* Los accesos de la barra superior (memoria, disco, avisos y tema): mismo cuadro, borde y foco. */
+.n-button.wc-boton-cabecera {
+  width: 30px;
+  padding: 0;
+}
+.n-button.wc-boton-cabecera:focus-visible {
+  outline: 2px solid rgba(var(--acento-rgb), 0.6);
+  outline-offset: -1px;
+}
+
+/* Botones sin relleno ni borde con tipo (Detener, Registros…): el color vivo del tipo (tema.ts). */
+.n-button.n-button--primary-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-primary);
+}
+.n-button.n-button--info-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-info);
+}
+.n-button.n-button--success-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-success);
+}
+.n-button.n-button--warning-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-warning);
+}
+.n-button.n-button--error-type[style*='--wc-sin-relleno']:not(.n-button--disabled) {
+  --tinta-viva: var(--wc-vivo-error);
+}
+.n-button:not(.n-button--default-type, .n-button--disabled)[style*='--wc-sin-relleno'] {
+  --n-text-color: var(--tinta-viva) !important;
+  --n-text-color-hover: var(--tinta-viva) !important;
+  --n-text-color-pressed: var(--tinta-viva) !important;
+  --n-text-color-focus: var(--tinta-viva) !important;
 }
 
 /*
@@ -1110,23 +1149,28 @@ html.cambiando-tema *::after {
  * contraste de 3:1 del control apagado (WCAG 1.4.11); encendido, acento pleno con un brillo arriba.
  */
 .n-switch.n-switch .n-switch__rail {
-  background-color: color-mix(in srgb, var(--acento) 14%, var(--wc-superficie-hundida));
+  background-color: color-mix(
+    in srgb,
+    var(--wc-marca, var(--acento)) 14%,
+    var(--wc-superficie-hundida)
+  );
   background-image: linear-gradient(
     180deg,
     color-mix(in srgb, var(--wc-texto-principal) 8%, transparent),
     transparent 60%
   );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 30%, var(--wc-borde-control));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--wc-marca, var(--acento)) 30%, var(--wc-borde-control));
   transition:
     background-color 220ms ease,
     box-shadow 220ms ease;
 }
 .n-switch.n-switch--active .n-switch__rail {
-  background-color: var(--acento);
+  background-color: var(--wc-marca, var(--acento));
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--acento) 80%, #000),
-    0 2px 8px -2px rgba(var(--acento-rgb), 0.55);
+    inset 0 0 0 1px color-mix(in srgb, var(--wc-marca, var(--acento)) 80%, #000),
+    0 2px 8px -2px rgba(var(--wc-marca-rgb, var(--acento-rgb)), 0.55);
 }
 .n-switch.n-switch .n-switch__button {
   background-image: linear-gradient(180deg, #fff, #eceef5);
@@ -1151,8 +1195,9 @@ html.cambiando-tema *::after {
 .n-tabs.n-tabs--segment-type .n-tabs-rail {
   padding: 2px;
   border-radius: calc(var(--wc-radio-sm) + 2px);
-  background: color-mix(in srgb, var(--acento) 6%, var(--wc-superficie-hundida));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 22%, var(--wc-borde-suave));
+  background: color-mix(in srgb, var(--wc-marca, var(--acento)) 6%, var(--wc-superficie-hundida));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--wc-marca, var(--acento)) 22%, var(--wc-borde-suave));
 }
 .n-tabs.n-tabs--segment-type .n-tabs-capsule {
   border-radius: 6px;
@@ -1261,9 +1306,9 @@ html.cambiando-tema *::after {
   width: fit-content;
   max-width: 100%;
   padding: 1px;
-  border: 1px solid color-mix(in srgb, var(--acento) 22%, var(--wc-borde-suave));
+  border: 1px solid color-mix(in srgb, var(--wc-marca, var(--acento)) 22%, var(--wc-borde-suave));
   border-radius: calc(var(--wc-radio-sm) + 2px);
-  background: color-mix(in srgb, var(--acento) 6%, var(--wc-superficie-hundida));
+  background: color-mix(in srgb, var(--wc-marca, var(--acento)) 6%, var(--wc-superficie-hundida));
   white-space: normal;
 }
 .n-radio-group--button-group > .n-radio-group__splitor {
@@ -1271,7 +1316,7 @@ html.cambiando-tema *::after {
 }
 .wc-segmentos > .wc-segmento,
 .n-radio-group--button-group > .n-radio-button.n-radio-button {
-  --tono-opcion: var(--acento);
+  --tono-opcion: var(--wc-marca, var(--acento));
   /* Naive centra el texto con un interlineado igual al alto, sin contar el borde: quedaba bajo. */
   display: inline-flex;
   align-items: center;
@@ -1556,6 +1601,17 @@ html.cambiando-tema *::after {
 .n-alert .n-alert-body__title {
   font-weight: 600;
 }
+/*
+ * Avisos de una sola fila con acciones a la derecha (la autoridad TLS y otros): Naive fija el icono
+ * arriba, y al ser la fila más alta que el texto por los botones, el icono quedaba por encima del
+ * texto (25-dic, pedido del usuario). Con `wc-aviso-fila` se centra en vertical, a la altura del texto.
+ */
+.wc-aviso-fila .n-alert__icon {
+  top: 50%;
+  bottom: auto;
+  margin-top: 0;
+  transform: translateY(-50%);
+}
 
 /*
  * Avisos dentro de una herramienta (QA 0.2.2, H-17): el cuerpo de los NAlert usa el mismo tamaño
@@ -1652,4 +1708,14 @@ html.cambiando-tema *::after {
 /* «Pedir ayuda a Zen-Pas» debajo del texto de un aviso de error (las herramientas sin ErrorConAyuda). */
 .wc-ayuda-error {
   margin-top: var(--wc-esp-2);
+}
+
+/* Emojis a color en los tres sistemas (solo para las capacidades de un modelo). */
+.wc-emoji {
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-style: normal;
+}
+/* Icono de línea dentro de un texto: alineado con las letras. */
+.wc-icono-texto {
+  vertical-align: -0.15em;
 }

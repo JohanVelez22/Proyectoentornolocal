@@ -493,6 +493,8 @@ export const r19Zh: TextosR19 = {
     alDia: '所有内容已推送。',
     traerPrimero: '未推送任何内容：远程仓库有您没有的提交。请先拉取更改，再重新推送。',
     sinRemoto: '此项目尚未在 GitHub 上。请从其卡片发布。',
+    sinCommits: '未上传任何内容：此项目还没有任何提交。请先至少提交一次，然后再上传。',
+    nadaQueSubir: '没有新的内容可上传。',
     bloqueadoSubir: '未推送任何内容：这些文件包含密钥或私人数据，推送后会被看到。',
     bloqueadoPreparar: '为安全起见已排除：它们似乎包含密钥或数据备份。',
     consejoClaves: '请将密钥放在 .env 文件中，并将其加入 .gitignore。如果密钥曾被推送，请更换。',

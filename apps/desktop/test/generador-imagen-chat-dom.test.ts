@@ -33,6 +33,8 @@ async function montar(opts: {
   conProyecto?: boolean;
   /** El aviso de la nube ya aceptado para el proyecto «demo» (para probar el camino directo). */
   nubeAceptada?: boolean;
+  /** El aviso del chat al que pertenece. */
+  clave?: string;
 }) {
   if (opts.nubeAceptada) localStorage.setItem('wc-imagen-nube-aceptada:demo', '1');
   const crear = vi.fn(
@@ -63,7 +65,9 @@ async function montar(opts: {
 
   const el = document.createElement('div');
   document.body.appendChild(el);
-  const app = createApp({ render: () => h(GeneradorImagenChat, { prompt: 'un zorro con gafas' }) });
+  const app = createApp({
+    render: () => h(GeneradorImagenChat, { prompt: 'un zorro con gafas', clave: opts.clave }),
+  });
   const pinia = createPinia();
   app.use(pinia);
   setActivePinia(pinia);
@@ -92,6 +96,14 @@ describe('Generador de imágenes del Chat', () => {
     expect(img).not.toBeNull();
     expect(img!.src).toContain('data:image/png;base64,');
     expect(q('gen-img-abrir')).not.toBeNull();
+  });
+
+  it('volver a la conversación enseña la misma imagen, sin pedir ni pagar otra', async () => {
+    const { crear } = await montar({ nubeAceptada: true, clave: 'aviso-1' });
+    expect(crear).toHaveBeenCalledOnce();
+    const otra = await montar({ nubeAceptada: true, clave: 'aviso-1' });
+    expect(otra.crear).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('[data-testid="gen-img-imagen"]')).toHaveLength(2);
   });
 
   it('sin proveedor con clave ofrece abrir la herramienta y no genera nada', async () => {

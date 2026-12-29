@@ -9,6 +9,9 @@ import { r23Uk } from './r23';
 import { r24Uk } from './r24';
 import { r25Uk } from './r25';
 import { r26Uk } from './r26';
+import { r27Uk } from './r27';
+import { r28Uk } from './r28';
+import { r29Uk } from './r29';
 import { p12Uk } from './p12/uk';
 
 const prUk = new Intl.PluralRules('uk');
@@ -23,6 +26,9 @@ export const uk: TextosParciales = {
   r24: r24Uk,
   r25: r25Uk,
   r26: r26Uk,
+  r27: r27Uk,
+  r28: r28Uk,
+  r29: r29Uk,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -104,6 +110,7 @@ export const uk: TextosParciales = {
       'sintaxis.falta_llave': 'бракує «}»',
     },
     codigos: {
+      ...r28Uk.codigos,
       'sitios.servidor_web_invalido': 'Виберіть Nginx або Apache.',
       'sitios.servidor_web_tipo':
         'Цей тип проєкту не можна обслуговувати через Apache: лише PHP і статичні сайти.',
@@ -128,6 +135,11 @@ export const uk: TextosParciales = {
       'git.sin_upstream':
         'Поточна гілка не відстежує жодну віддалену гілку: немає звідки отримати зміни.',
       'git.sin_rama': 'Репозиторій перебуває на окремому коміті (без гілки): нічого не змінено.',
+      'git.traer_fallo': 'Не вдалося отримати зміни: {detalle}',
+      'git.traer_sin_red':
+        'Не вдалося отримати зміни: схоже, немає зʼєднання. Перевірте інтернет і спробуйте ще раз.',
+      'github.sin_sesion':
+        'Немає сеансу GitHub з доступом до цього репозиторію. Увійдіть у GitHub і спробуйте ще раз.',
       'git.no_repositorio': 'Ця папка не є репозиторієм git.',
       'git.destino_no_vacio': 'Цільова папка не порожня.',
       'git.destino_es_archivo': 'Цільовий шлях є файлом, а не папкою.',
@@ -294,6 +306,8 @@ export const uk: TextosParciales = {
         'Expose не встановлено. У Windows він працює лише з expose.phar: помістіть його в {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose не використовується для сайтів із реальними даними: його інспектор запитів видно в усій локальній мережі. Використовуйте іншого провайдера.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Надання доступу до {dominio} у вашій tailnet вимагає підтвердження в WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -363,6 +377,11 @@ export const uk: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} уже є доменом сайту {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Підтвердьте зміну файлу hosts перед збереженням піддоменів.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Пісочниця Windows недоступна на цьому комп’ютері.',
       'sandbox.cambio':
         'Конфігурація або проєкт змінилися після показу. Знову натисніть «Відкрити в пісочниці Windows».',
@@ -1884,6 +1903,7 @@ export const uk: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Містить дані клієнтів: ніколи не публікується',
     interruptor: (dominio: string) => `Публічний тунель для ${dominio}`,
     etiqueta: 'Тунель',
     apagadoAyuda: 'Поділіться цим сайтом через тимчасове публічне посилання.',
@@ -2090,6 +2110,7 @@ export const uk: TextosParciales = {
       instalar: 'Встановити центр сертифікації',
       reinstalar: 'Перевстановити',
       quitar: 'Видалити',
+      aisladoNoDisponible: 'Недоступно в ізольованому режимі',
       instaladaOk: 'Центр сертифікації HTTPS встановлено',
       quitadaOk: 'Центр сертифікації HTTPS видалено',
       cancelado: 'Підтвердження Windows скасовано. Нічого не змінено.',
@@ -2192,6 +2213,25 @@ export const uk: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Не вдалося відкрити редактор',
+  },
+  dominiosSitio: {
+    etiqueta: 'Домени',
+    mostrar: 'Показати домени',
+    ocultar: 'Сховати',
+    localTitulo: 'Локальний домен',
+    localAyuda: (dominio: string) =>
+      `${dominio} вказує на 127.0.0.1 на цьому комп’ютері (файл hosts). HTTPS через локальний центр; не залишає комп’ютер.`,
+    copiar: 'Скопіювати домен',
+    realesAviso: 'У цьому проєкті є дані клієнтів: його не можна опублікувати в інтернеті.',
+    irCertificados: 'Сертифікати HTTPS',
+    irTuneles: 'Поділитися в інтернеті',
+    guiaTitulo: 'Як працюють домени?',
+    guiaLocal:
+      'Локально (.test): працює лише на цьому комп’ютері, без налаштувань, з HTTPS локального центру.',
+    guiaSubdominios:
+      'Шаблонні піддомени *.домен для API, панелей чи версій: налаштовуються тут само.',
+    guiaPublico:
+      'Власний публічний домен: щоб відкрити його в інтернет зі справжнім HTTPS, видайте сертифікат Let’s Encrypt у розділі «Сертифікати» (перевірка через DNS) і опублікуйте через іменований тунель.',
   },
   subdominiosSitio: {
     etiqueta: 'Піддомени',
@@ -3103,6 +3143,8 @@ export const uk: TextosParciales = {
       dominio: 'Домен',
       puertoProxy: 'Локальний порт',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Порт, який слухає ваш застосунок (напр. порт «npm run dev» або Vite: 8000, 5173…); сайт перенаправляє запити на нього.',
       receta: 'Кроки',
       recetaAyuda:
         'Виконуються по черзі. Вимкніть непотрібні; необов’язкові кроки можна переміщувати.',
@@ -3591,6 +3633,11 @@ export const uk: TextosParciales = {
         nombre: 'Сертифікати',
         descripcion: 'Випуск через CA WolfCore Dev для будь-якого імені.',
       },
+      wireguard: r28Uk.ficha,
+      optimizarWindows: r29Uk.ficha,
+      inicioWindows: r29Uk.fichaInicio,
+      appsWindows: r29Uk.fichaApps,
+      servidoresDns: r29Uk.fichaServidoresDns,
       cripto: {
         nombre: 'Криптографія',
         descripcion: 'Хеш, base64, URL, UUID, паролі та JWT.',

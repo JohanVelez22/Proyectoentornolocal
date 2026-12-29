@@ -9,6 +9,9 @@ import { r23Hi } from './r23';
 import { r24Hi } from './r24';
 import { r25Hi } from './r25';
 import { r26Hi } from './r26';
+import { r27Hi } from './r27';
+import { r28Hi } from './r28';
+import { r29Hi } from './r29';
 import { p12Hi } from './p12/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
@@ -19,6 +22,9 @@ export const hi: TextosParciales = {
   r24: r24Hi,
   r25: r25Hi,
   r26: r26Hi,
+  r27: r27Hi,
+  r28: r28Hi,
+  r29: r29Hi,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -100,6 +106,7 @@ export const hi: TextosParciales = {
       'sintaxis.falta_llave': '«}» गायब है',
     },
     codigos: {
+      ...r28Hi.codigos,
       'sitios.servidor_web_invalido': 'Nginx या Apache चुनें।',
       'sitios.servidor_web_tipo':
         'इस प्रकार का प्रोजेक्ट Apache से नहीं परोसा जा सकता: केवल PHP और स्टैटिक साइटें।',
@@ -123,6 +130,11 @@ export const hi: TextosParciales = {
       'git.sin_upstream':
         'वर्तमान शाखा किसी रिमोट शाखा को ट्रैक नहीं कर रही है: बदलाव खींचने का कोई स्रोत नहीं है।',
       'git.sin_rama': 'रिपॉज़िटरी अलग (detached) commit पर है: कुछ भी बदला नहीं गया।',
+      'git.traer_fallo': 'बदलाव नहीं लाए जा सके: {detalle}',
+      'git.traer_sin_red':
+        'बदलाव नहीं लाए जा सके: लगता है कोई कनेक्शन नहीं है। अपना इंटरनेट जाँचें और फिर कोशिश करें।',
+      'github.sin_sesion':
+        'इस रिपॉज़िटरी के लिए अनुमति वाला कोई GitHub सत्र नहीं है। GitHub में साइन इन करें और फिर कोशिश करें।',
       'git.no_repositorio': 'यह फ़ोल्डर कोई git रिपॉज़िटरी नहीं है।',
       'git.destino_no_vacio': 'गंतव्य फ़ोल्डर खाली नहीं है।',
       'git.destino_es_archivo': 'गंतव्य एक फ़ाइल है, फ़ोल्डर नहीं।',
@@ -279,6 +291,8 @@ export const hi: TextosParciales = {
         'Expose इंस्टॉल नहीं है। Windows पर यह केवल expose.phar के साथ काम करता है: इसे {carpeta} में रखें।',
       'tuneles.expose_datos_reales':
         'वास्तविक डेटा वाली साइटों के साथ Expose का उपयोग नहीं किया जाता: इसका रिक्वेस्ट इंस्पेक्टर पूरे स्थानीय नेटवर्क पर दिखाई देता है। कोई अन्य प्रदाता चुनें।',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio} को आपके tailnet के साथ साझा करने के लिए WolfCore Dev में पुष्टि आवश्यक है।',
       'tuneles.tailscale_estado_ilegible':
@@ -342,6 +356,11 @@ export const hi: TextosParciales = {
         '{dominio} इंटरनेट पर मौजूद है: इसका उपयोग करने के लिए पुष्टि करें कि यह साइट इस कंप्यूटर पर असली साइट को ढक देगी।',
       'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
       'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'इस कंप्यूटर पर Windows Sandbox उपलब्ध नहीं है।',
       'sandbox.cambio':
         'दिखाए जाने के बाद कॉन्फ़िगरेशन या प्रोजेक्ट बदल गया। «Windows Sandbox में खोलें» फिर से दबाएँ।',
@@ -1812,6 +1831,7 @@ export const hi: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'ग्राहक डेटा मौजूद: कभी प्रकाशित नहीं होता',
     interruptor: (dominio: string) => `${dominio} के लिए सार्वजनिक टनल`,
     etiqueta: 'टनल',
     apagadoAyuda: 'इस साइट को एक अस्थायी सार्वजनिक लिंक के साथ साझा करें।',
@@ -2014,6 +2034,7 @@ export const hi: TextosParciales = {
       instalar: 'प्राधिकरण इंस्टॉल करें',
       reinstalar: 'पुनः इंस्टॉल करें',
       quitar: 'हटाएँ',
+      aisladoNoDisponible: 'पृथक मोड में उपलब्ध नहीं',
       instaladaOk: 'HTTPS प्राधिकरण इंस्टॉल हो गया',
       quitadaOk: 'HTTPS प्राधिकरण हटा दिया गया',
       cancelado: 'Windows की पुष्टि रद्द कर दी गई। कोई बदलाव नहीं हुआ।',
@@ -2113,6 +2134,24 @@ export const hi: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'एडिटर नहीं खोला जा सका',
+  },
+  dominiosSitio: {
+    etiqueta: 'डोमेन',
+    mostrar: 'डोमेन देखें',
+    ocultar: 'छिपाएँ',
+    localTitulo: 'स्थानीय डोमेन',
+    localAyuda: (dominio: string) =>
+      `${dominio} इस कंप्यूटर पर 127.0.0.1 पर हल होता है (hosts फ़ाइल)। स्थानीय प्राधिकरण से HTTPS; यह कंप्यूटर से बाहर नहीं जाता।`,
+    copiar: 'डोमेन कॉपी करें',
+    realesAviso: 'इस प्रोजेक्ट में ग्राहक डेटा है: इसे इंटरनेट पर प्रकाशित नहीं किया जा सकता।',
+    irCertificados: 'HTTPS प्रमाणपत्र',
+    irTuneles: 'इंटरनेट पर साझा करें',
+    guiaTitulo: 'डोमेन कैसे काम करते हैं?',
+    guiaLocal:
+      'स्थानीय (.test): बिना कुछ कॉन्फ़िगर किए सिर्फ़ इसी कंप्यूटर पर चलता है, स्थानीय प्राधिकरण के HTTPS के साथ।',
+    guiaSubdominios: 'वाइल्डकार्ड सबडोमेन *.डोमेन — APIs, पैनल या संस्करणों के लिए: यहीं कॉन्फ़िगर करें।',
+    guiaPublico:
+      'अपना सार्वजनिक डोमेन: इसे असली HTTPS के साथ इंटरनेट पर खोलने के लिए, «प्रमाणपत्र» से Let’s Encrypt प्रमाणपत्र जारी करें (DNS सत्यापन) और नामित टनल से प्रकाशित करें।',
   },
   subdominiosSitio: {
     etiqueta: 'सबडोमेन',
@@ -3012,6 +3051,8 @@ export const hi: TextosParciales = {
       dominio: 'डोमेन',
       puertoProxy: 'लोकल पोर्ट',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'वह पोर्ट जिस पर आपका ऐप सुनता है (उदा. «npm run dev» या Vite का पोर्ट: 8000, 5173…); साइट अनुरोध उसी पर भेजती है.',
       receta: 'चरण',
       recetaAyuda:
         'ये क्रम में चलते हैं। जिन्हें आप नहीं चाहते उन्हें बंद कर दें; वैकल्पिक चरणों का क्रम बदला जा सकता है।',
@@ -3478,6 +3519,11 @@ export const hi: TextosParciales = {
         nombre: 'प्रमाणपत्र',
         descripcion: 'किसी भी नाम के लिए WolfCore Dev के CA से जारी करें।',
       },
+      wireguard: r28Hi.ficha,
+      optimizarWindows: r29Hi.ficha,
+      inicioWindows: r29Hi.fichaInicio,
+      appsWindows: r29Hi.fichaApps,
+      servidoresDns: r29Hi.fichaServidoresDns,
       cripto: {
         nombre: 'क्रिप्टो',
         descripcion: 'हैश, base64, URL, UUID, पासवर्ड और JWT।',

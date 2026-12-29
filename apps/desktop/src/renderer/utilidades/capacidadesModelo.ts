@@ -6,6 +6,21 @@ import { formatearNumero, textos } from '../i18n';
  * cuantización · contexto) y la ayuda de cada icono, que dice de dónde sale el dato.
  */
 
+/**
+ * Un solo juego para toda la app. Son los únicos emojis de la interfaz (lo demás lleva iconos de
+ * línea). El selector U+FE0F del ojo y las herramientas pide su versión a color: sin él, Windows
+ * los pinta en blanco y negro, distintos de los demás.
+ */
+export const EMOJI_CAPACIDAD: Record<CapacidadModelo, string> = {
+  vision: '👁\uFE0F',
+  audio: '🎧',
+  herramientas: '🛠\uFE0F',
+  codigo: '💻',
+  razonamiento: '🧠',
+  embeddings: '📐',
+  contextoLargo: '📚',
+};
+
 /** Tokens de contexto en corto: 8192 → «8K», 131072 → «128K», 1048576 → «1M». */
 export function formatoContexto(n: number): string {
   if (!Number.isFinite(n) || n <= 0) return '—';

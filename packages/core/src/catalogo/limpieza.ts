@@ -148,6 +148,21 @@ function sello(d: Date): string {
   return `${p(d.getUTCFullYear(), 4)}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}`;
 }
 
+/** Corre `fn` sobre la lista, de a cuatro a la vez, y conserva el orden. */
+async function deACuatro<T, R>(lista: readonly T[], fn: (x: T) => Promise<R>): Promise<R[]> {
+  const res = new Array<R>(lista.length);
+  let i = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, lista.length) }, async () => {
+      while (i < lista.length) {
+        const k = i++;
+        res[k] = await fn(lista[k]!);
+      }
+    }),
+  );
+  return res;
+}
+
 /** Bytes de un árbol sin seguir enlaces ni uniones (un enlace cuenta como 0). */
 export async function tamanoSinEnlaces(raiz: string): Promise<number> {
   let total = 0;
@@ -160,17 +175,24 @@ export async function tamanoSinEnlaces(raiz: string): Promise<number> {
     } catch {
       continue;
     }
+    const archivos: string[] = [];
     for (const e of entradas) {
       const ruta = path.join(dir, e.name);
       if (e.isSymbolicLink()) continue;
       if (e.isDirectory()) pendientes.push(ruta);
-      else if (e.isFile()) {
-        try {
-          total += (await lstat(ruta)).size;
-        } catch {
-          // desapareció mientras se contaba
-        }
-      }
+      else if (e.isFile()) archivos.push(ruta);
+    }
+    for (let i = 0; i < archivos.length; i += 64) {
+      const pesos = await Promise.all(
+        // Un archivo que desaparece mientras se cuenta pesa 0.
+        archivos.slice(i, i + 64).map((r) =>
+          lstat(r).then(
+            (x) => x.size,
+            () => 0,
+          ),
+        ),
+      );
+      for (const p of pesos) total += p;
     }
   }
   return total;
@@ -320,38 +342,44 @@ export class Limpieza {
   /** Todas las versiones instaladas, con su tamaño y por qué no se pueden marcar (si es el caso). */
   async versionesSinUso(): Promise<VersionSinUso[]> {
     const usos = await this.d.usos();
-    const salida: VersionSinUso[] = [];
-    for (const servicio of SERVICIOS_LIMPIABLES) {
-      let carpetas: string[];
-      try {
-        carpetas = [...new Set(await this.d.instaladas(servicio))].sort();
-      } catch {
-        continue;
-      }
-      for (const version of carpetas) {
-        if (!claveValida(version)) continue;
-        let motivo: MotivoBloqueo | null = bloqueoDe(usos, servicio, version) ?? null;
-        let bytes = 0;
-        let ajeno: string[] = [];
+    const listas = await Promise.all(
+      SERVICIOS_LIMPIABLES.map(async (servicio) => {
         try {
-          const ruta = await this.rutaSegura(servicio, version);
-          bytes = await tamanoSinEnlaces(ruta);
-          ajeno = await contenidoAjeno(ruta, servicio);
+          return [...new Set(await this.d.instaladas(servicio))]
+            .sort()
+            .filter(claveValida)
+            .map((version) => ({ servicio, version }));
         } catch {
-          motivo ??= 'duda';
+          return [];
         }
-        const enCatalogo = await this.d.enCatalogo?.(servicio, version).catch(() => null);
-        salida.push({
-          servicio,
-          version,
-          bytes,
-          motivoBloqueo: motivo,
-          contenidoAjeno: ajeno,
-          sinCatalogo: enCatalogo === false,
-        });
-      }
-    }
-    return salida;
+      }),
+    );
+    // De a cuatro: medir carpetas grandes una tras otra tardaba varios segundos.
+    return deACuatro(listas.flat(), async ({ servicio, version }): Promise<VersionSinUso> => {
+      let motivo: MotivoBloqueo | null = bloqueoDe(usos, servicio, version) ?? null;
+      let bytes = 0;
+      let ajeno: string[] = [];
+      const [enCatalogo] = await Promise.all([
+        this.d.enCatalogo?.(servicio, version).catch(() => null),
+        (async () => {
+          const ruta = await this.rutaSegura(servicio, version);
+          [bytes, ajeno] = await Promise.all([
+            tamanoSinEnlaces(ruta),
+            contenidoAjeno(ruta, servicio),
+          ]);
+        })().catch(() => {
+          motivo ??= 'duda';
+        }),
+      ]);
+      return {
+        servicio,
+        version,
+        bytes,
+        motivoBloqueo: motivo,
+        contenidoAjeno: ajeno,
+        sinCatalogo: enCatalogo === false,
+      };
+    });
   }
 
   /**

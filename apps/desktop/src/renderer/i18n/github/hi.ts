@@ -115,6 +115,8 @@ export const githubHi = {
       porTraer: (n: number) => `${n} कमिट लाने बाकी`,
       desaparecida: 'रिमोट ब्रांच अब मौजूद नहीं है',
       actual: 'वर्तमान',
+      ramasRemotasTitulo: 'केवल रिमोट पर मौजूद शाखाएँ',
+      soloRemota: 'केवल रिमोट पर',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'कोई बदलाव नहीं: सब कुछ सहेजा हुआ है।',
       zonas: {

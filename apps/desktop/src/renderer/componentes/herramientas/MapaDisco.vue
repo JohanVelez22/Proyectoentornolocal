@@ -176,6 +176,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 
     <nav class="migas" :aria-label="t.mapa.camino">
       <NButton
+        class="wc-boton-herramienta"
         size="small"
         ghost
         :disabled="camino.length < 2"

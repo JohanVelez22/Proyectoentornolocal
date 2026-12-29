@@ -236,6 +236,48 @@ export const r21Tr: TextosR21 = {
     listo: 'Yetkili oluşturuldu ve sistem ona güveniyor.',
     revisar: 'Doktorla denetle',
   },
+  letsEncrypt: {
+    titulo: 'Kendi alan adınız için sertifika (Let’s Encrypt)',
+    descripcion:
+      'Bir internet alan adınız varsa, buradan Let’s Encrypt’ten gerçek bir joker sertifika *.alanadiniz alın; her tarayıcıda geçerli, elle (DNS sağlayıcınızın anahtarlarını vermeden).',
+    queEs:
+      'Yukarıdaki yerel makam bu bilgisayardaki .test alan adları içindir. Gerçek bir internet alan adı, Let’s Encrypt gibi genel bir makamdan sertifika gerektirir.',
+    comodinNota:
+      'Bir joker *.alanadiniz (ve alanadiniz) istenir, böylece tek bir sertifika tüm alt alan adlarınızı kapsar.',
+    pruebas: 'Test ortamı (ilk seferde önerilir)',
+    pruebasNota:
+      'Let’s Encrypt test ortamının sınırı yoktur, ancak tarayıcılar sertifikalarına güvenmez. Prova için kullanın, kesin sertifika için kapatın.',
+    dominio: 'Alan adınız',
+    pedir: 'Sertifika iste',
+    aceptoTerminos: 'Let’s Encrypt koşullarını kabul ediyorum',
+    verTerminos: 'Koşulları oku',
+    paso1: '1. adım: bu kaydı alan adınızın DNS’inde oluşturun',
+    paso1Nota:
+      'Alan adınızı yönettiğiniz paneli açın ve belirtilen TXT kaydını oluşturun. Yayılması birkaç dakika sürebilir.',
+    nombre: 'Ad',
+    valor: 'Değer',
+    paso2: '2. adım: doğrulayın ve verin',
+    paso2Nota:
+      'Kayıt DNS’inizde oluşturulunca, Let’s Encrypt’in doğrulayıp sertifikayı vermesi için tıklayın.',
+    emitir: 'Doğrula ve ver',
+    emitido: 'Sertifika verildi ve bu bilgisayara kaydedildi.',
+    guardados: 'Kayıtlı sertifikalar',
+    sinGuardados: 'Henüz Let’s Encrypt sertifikası yok.',
+    caducado: 'Süresi doldu',
+    renovarPronto: 'Yakında yenileyin',
+    vencePronto: (dias: number) => `${dias} gün içinde doluyor — şimdi yenileyin`,
+    borrarConfirma:
+      'Bu sertifikanın kayıtlı kopyası silinsin mi? Alan adınızı veya Let’s Encrypt’i etkilemez; yalnızca bu bilgisayardaki kopyayı kaldırır.',
+    claveNota: 'Sertifikanın özel anahtarı bu bilgisayarda saklanır ve asla dışarı çıkmaz.',
+    guiaTitulo: 'Nasıl çalışır',
+    guia1:
+      'Kendi internet alan adınız (örneğin alanim.com) ve DNS’inin yönetildiği panele erişiminiz gerekir.',
+    guia2:
+      'WolfCore Dev sertifikayı Let’s Encrypt’ten ister ve DNS’inizde oluşturduğunuz bir «_acme-challenge» TXT kaydı gösterir; böylece Let’s Encrypt alan adının sizin olduğunu doğrular.',
+    guia3:
+      'Doğruladıktan sonra her tarayıcıda geçerli bir joker sertifika *.alanadiniz verir ve yenilemeniz için süresi dolmadan uyarır.',
+    caducaEn: (dias: number) => `${dias} gün sonra sona erer`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Dışlamaları aç',
     antivirusNota:
@@ -545,6 +587,32 @@ export const r21Tr: TextosR21 = {
       'Bulutunuzda yedek için yer yok. Yer açın veya daha az yedek saklayın.',
     'copias.nube_red': 'Buluta bağlanılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.',
     'copias.nube_fallo': 'Bulut bir hata döndürdü. Birkaç dakika sonra yeniden deneyin.',
+    'copias.nube_sin_respuesta':
+      'Tarayıcıda oturum açma 5 dakika içinde tamamlanmadı. Yeniden Bağlan’a basın ve açılan sayfada izni kabul edin.',
+    'ia.bloqueada':
+      'Sağlayıcı, içerik filtreleriyle yanıtı engelledi. İsteği farklı yazın veya başka bir model kullanın.',
+    'escritorio.sin_cliente':
+      "Bu bilgisayarda Uzak Masaüstü programı yok. Linux'ta FreeRDP veya Remmina'yı, Mac'te App Store'dan “Windows App”i kurun. Ardından yeniden Bağlan'a basın.",
+    'escritorio.no_abrio':
+      'Uzak Masaüstü hemen kapandı: kullanıcı adını ve parolayı, ayrıca bu kullanıcının Uzak Masaüstü ile girebildiğini denetleyin.',
+    'sftp.nombre_invalido':
+      'Bu ad sunucuda geçerli değil: eğik çizgi kullanmayın ve boş bırakmayın.',
+    'sftp.cancelado': 'Aktarım iptal edildi.',
+    'sftp.no_existe': 'Bu artık sunucuda yok: klasörü yeniden okuyun.',
+    'sftp.sin_permiso':
+      'Kullanıcınızın sunucuda buna izni yok. Kişisel klasörünüzde deneyin veya başka bir kullanıcıyla girin.',
+    'sftp.disco_lleno': 'Diskte yer kalmadı: yer açıp yeniden deneyin.',
+    'sftp.fallo': 'Sunucu işlemi tamamlayamadı. Klasörü yeniden okuyup tekrar deneyin.',
+    'sftp.solo_archivos':
+      'Yalnızca tek tek dosyalar aktarılabilir. Tümünü aktarmak için klasörü sıkıştırın.',
+    'sftp.ya_existe': 'Sunucuda “{nombre}” adında bir şey zaten var: başka bir ad seçin.',
+    'sftp.no_reemplazable': '“{nombre}” sunucuda bir klasör ve bir dosyayla değiştirilemez.',
+    'sftp.carpeta_no_vacia': 'Klasör boş değil: önce içindekileri silin.',
+    'sftp.no_disponible':
+      'Bu sunucu dosyalarını SSH üzerinden göstermiyor (SFTP kapalı). Terminal çalışmaya devam eder.',
+    'sftp.ocupado': 'Zaten süren bir aktarım var: bitmesini bekleyin veya iptal edin.',
+    'proyectos.destino_no_elegido':
+      'Proje klasörünüze veya “Klasör seç” ile seçtiğiniz bir klasöre klonlayın.',
     'copias.nube_cancelada': 'Oturum açma iptal edildi.',
     'copias.nube_carpeta':
       'Bulut klasörünün adı geçersiz: harf, rakam, boşluk, nokta, kısa çizgi veya parantez kullanın.',

@@ -85,6 +85,10 @@ export const koExtra: TextosParciales = {
   errores: {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt 요청을 완료할 수 없습니다.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt가 아직 「_acme-challenge」 TXT 레코드를 확인하지 못했습니다. 도메인의 DNS에 만들었는지 확인하고 몇 분 후에 다시 시도하세요.',
+      'acme.pedido_caducado': 'Let’s Encrypt 요청이 만료되었습니다. 다시 시작하세요.',
       ...terminalRemotaKo.codigos,
       ...agendaKo.codigos,
       ...p7Ko.codigos,
@@ -593,6 +597,9 @@ export const koExtra: TextosParciales = {
       'red.ocupado': '내 네트워크의 다른 작업이 이미 진행 중입니다. 끝날 때까지 기다려 주십시오.',
       'red.equipo_no_valido': '로컬 네트워크의 개인 IPv4 주소만 사용할 수 있습니다.',
       'red.equipo_desconocido': '해당 장치가 목록에 없습니다. 네트워크를 다시 읽어 주십시오.',
+      'red.mac_invalida': 'MAC 주소가 올바르지 않습니다.',
+      'red.alias_invalido': '그 기기 이름은 사용할 수 없습니다.',
+      'red.conocidos_llenos': '저장된 기기가 너무 많습니다.',
       'red.recurso_no_valido': '해당 리소스가 장치의 목록에 없습니다.',
       'red.carpeta_no_valida': '해당 공유 폴더는 여기에서 제거할 수 없습니다.',
       'red.lectura_fallo': '이 컴퓨터의 네트워크를 읽을 수 없습니다.',
@@ -712,6 +719,7 @@ export const koExtra: TextosParciales = {
       'bd.lector_no_disponible':
         '읽기 모드를 열 수 없습니다: 읽기 전용 사용자를 사용할 수 없습니다.',
       'bd.pgadmin_no_disponible': '여기서 pgAdmin을 열 수 없습니다.',
+      'bd.pgadmin_no_reparado': 'pgAdmin을 복구하지 못했습니다. 열려 있으면 닫고 다시 시도하세요.',
       'bd.pgadmin_clave_perdida':
         'pgAdmin 비밀번호를 잃었습니다. 「pgAdmin 재설정」으로 다시 시작하세요.',
       'bd.pgadmin_restablecer_innecesario':
@@ -737,6 +745,11 @@ export const koExtra: TextosParciales = {
       'disco.sin_analisis': '정리하기 전에 다시 분석하십시오. 분석이 만료되었거나 없습니다.',
       'disco.ocupada': '이미 분석 또는 정리가 실행 중입니다.',
       'disco.sin_registro': '정리 로그를 만들 수 없어 아무것도 삭제하지 않았습니다.',
+      'apps.sin_confirmar': '계속하기 전에 대화 상자에서 제거를 확인하세요.',
+      'apps.id_invalido': '해당 앱은 제거할 수 있는 앱 목록에 없습니다.',
+      'dns.sin_confirmar': '계속하기 전에 대화 상자에서 DNS 변경을 확인하세요.',
+      'dns.id_invalido': '해당 네트워크 연결이 올바르지 않습니다.',
+      'dns.proveedor_invalido': '해당 DNS 제공자를 사용할 수 없습니다.',
       'editor.sin_confirmar': '계속하기 전에 저장을 확인하십시오.',
       'editor.confirmacion_reforzada':
         '이 파일에는 비밀이 있거나 실제 데이터가 있는 사이트에 속하는 것으로 보입니다. 저장하려면 추가 확인을 진행하십시오.',
@@ -3035,6 +3048,10 @@ export const koExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: '터널',
       guiaGit: 'Git',
+      optimizarWindows: '설정',
+      inicioWindows: '시작 프로그램',
+      appsWindows: 'Windows 앱',
+      servidoresDns: 'DNS 서버',
     },
     grabar: {
       ayuda:
@@ -3360,6 +3377,8 @@ export const koExtra: TextosParciales = {
           soloArp: 'ARP 표에서 확인됨',
           esteEquipo: '이 컴퓨터',
           puerta: '게이트웨이',
+          desconocido: '알 수 없음',
+          suyo: '내 기기',
           ayudaSoloArp:
             '이 컴퓨터가 최근 이 장치와 통신했지만 ping에 응답하지 않았습니다. 꺼져 있거나 응답하지 않는 설정일 수 있습니다.',
         },
@@ -3400,6 +3419,29 @@ export const koExtra: TextosParciales = {
         },
         ping: 'ping 실행',
         verCarpetas: '폴더 보기',
+        ayudaDesconocido: '내 기기로 표시하지 않았습니다. 네트워크의 침입자일 수 있습니다.',
+        esMio: '내 기기예요',
+        quitarConocido: '내 기기에서 제거',
+        alias: '별칭',
+        aliasTitulo: '이 기기에 이름 지정',
+        aliasAyuda:
+          '목록에서 알아보기 위한 이름입니다(예: 「아나의 휴대폰」, 「거실 TV」). 이 컴퓨터에서 본인만 볼 수 있습니다.',
+        bloquear: '내 공유기에서 차단',
+        guiaBloqueo: {
+          titulo: '이 기기를 공유기에서 차단',
+          intro:
+            '침입자를 확실히 막는 방법은 본인 소유인 공유기 관리 페이지입니다. 그래야 기기가 켜져 있는 동안뿐 아니라 실제로 차단됩니다. WolfCore Dev는 다른 기기의 연결을 끊지 않습니다(그것은 공격입니다). 실제 차단은 공유기가 합니다.',
+          pasos: [
+            '아래 버튼으로 기기의 MAC 주소를 복사하세요.',
+            '공유기 관리 페이지를 여세요. 보통 사용자 이름과 비밀번호를 묻는데, 공유기에 붙은 스티커에 적혀 있습니다.',
+            '«액세스 제어», «MAC 필터링» 또는 연결된 기기 목록을 찾으세요.',
+            '그 MAC을 차단 목록에 추가하거나, 모르는 기기가 더는 들어오지 못하도록 Wi-Fi 비밀번호(WPA2/WPA3)를 바꾸세요.',
+          ],
+          abrir: '공유기 열기',
+          copiarMac: 'MAC 복사',
+          sinRouter: '이 네트워크의 공유기가 목록에 없습니다. 네트워크를 다시 읽으세요.',
+          cerrar: '확인',
+        },
         confirmar: {
           nombres:
             '이름을 알아내기 위해 찾은 컴퓨터에만 이름 조회(DNS, NetBIOS, mDNS)를 보냅니다. 한 번에 16개, 초당 최대 40개 주소입니다.',
@@ -3972,6 +4014,11 @@ export const koExtra: TextosParciales = {
       disco_desgaste: '마모도 {desgaste}%(기준: {umbral}%).',
       disco_temperatura: '온도 {temperatura} °C(한계: {limite} °C).',
       disco_corregidos: '수정된 읽기 오류가 늘었습니다(총 {cantidad}건).',
+      disco_repuesto:
+        'NVMe의 사용 가능한 예비 공간이 {repuesto} %로 줄었습니다(제조사 경고 기준 {umbralRepuesto} %).',
+      disco_medio: '이 NVMe 드라이브에 미디어 및 데이터 무결성 오류가 {medio}건 기록되어 있습니다.',
+      disco_nvme:
+        '이 NVMe 드라이브가 자체 심각 경고를 발생시켰습니다(예비 공간 부족, 온도, 신뢰성 저하 또는 읽기 전용).',
       texto: '{texto}',
       puerto_dueno: '포트 {puerto}: {proceso}(PID {pid})',
       puerto_dueno_exe: '포트 {puerto}: {proceso}(PID {pid}) — {ejecutable}',
@@ -4803,6 +4850,10 @@ export const koExtra: TextosParciales = {
         ayuda:
           '선택 사항입니다. Windows가 다시 생성하지만 WolfCore Dev를 관리자 권한으로 실행해야 합니다.',
       },
+      papelera: {
+        nombre: '휴지통',
+        ayuda: '모든 드라이브의 휴지통을 비웁니다. 되돌릴 수 없습니다.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4813,6 +4864,7 @@ export const koExtra: TextosParciales = {
         'TEMP 변수가 사용자 임시 폴더가 아닌 폴더(문서, 드라이브 전체, 네트워크 경로 등)를 가리키므로 정리하지 않습니다',
     },
     borradoDefinitivo: '영구 삭제됩니다(저절로 다시 생성됩니다)',
+    borradoPapeleraVaciar: '영구적으로 삭제되어 복구할 수 없습니다',
     borradoPapelera: '시스템 휴지통으로 이동합니다',
     archivos: (n) => `파일 ${n}개`,
     carpetas: '폴더별',
@@ -4826,6 +4878,7 @@ export const koExtra: TextosParciales = {
     limpiar: '선택 항목 정리',
     confirmarTitulo: '이 범주를 정리하시겠습니까?',
     confirmarTexto: (n) => `범주 ${n}개를 정리합니다.`,
+    vaciarPapeleraAviso: '휴지통 비우기는 되돌릴 수 없습니다.',
     confirmarDefinitivo: 'TEMP와 캐시는 영구 삭제됩니다(저절로 다시 생성됩니다).',
     confirmarPapelera: 'WolfCore Dev 로그와 다운로드는 휴지통으로 이동합니다.',
     confirmarPrefetch:
@@ -5588,6 +5641,13 @@ export const koExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo}이(가) 이 컴퓨터에서 답했습니다`,
     viaNube: (nombre: string) => `${nombre}이(가) 답했습니다(질문이 컴퓨터 밖으로 전송되었습니다)`,
     nuevaConversacion: '새 대화',
+    ocultar: {
+      boton: '도우미 숨기기',
+      ayuda: 'Zen-Pas를 숨깁니다. «Zen-Pas에게 도움 요청»을 누르거나 설정에서 다시 나타납니다.',
+      mostrar: 'Zen-Pas 도우미 표시',
+      descripcion:
+        '앱과 오류를 설명하는 떠다니는 늑대입니다. 보고 싶지 않으면 숨길 수 있으며, Zen-Pas에게 도움을 요청하거나 여기서 켜면 다시 나타납니다.',
+    },
     pensando: '생각 중…',
     dondeSeProcesa: '처리되는 위치',
     local: '이 컴퓨터(Ollama)',
@@ -6899,6 +6959,8 @@ export const koExtra: TextosParciales = {
     },
     empezar: {
       titulo: '어떻게 시작하시겠습니까?',
+      texto:
+        '첫 프로젝트를 시작하는 방법을 선택하세요: 처음부터, 다른 프로그램에서 가져오기 또는 프로필 복원.',
       cero: '처음부터 시작',
       ceroTexto: '선택한 것만 설치합니다.',
       importar: '내 프로젝트 가져오기',

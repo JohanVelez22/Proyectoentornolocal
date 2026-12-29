@@ -499,28 +499,44 @@ export class AsistenteLobo {
     } catch {
       return false;
     }
-    if (!l || l.motor !== 'ollama') return false;
-    const llave = `${l.puerto}/${l.modelo}`;
+    // Solo motores locales que sepamos precargar (Ollama y LM Studio), a 127.0.0.1.
+    if (!l || (l.motor !== 'ollama' && l.motor !== 'lmstudio')) return false;
+    const llave = `${l.motor}/${l.puerto}/${l.modelo}`;
     const ahora = this.ahora();
     if ((this.calentados.get(llave) ?? 0) > ahora) return false;
-    // Mientras dure el `keep_alive` no hace falta volver a pedirlo.
+    // Mientras dure la carga en memoria no hace falta volver a pedirlo.
     this.calentados.set(llave, ahora + CACHE_DETECCION_LOBO_MS * 5);
     const f: FetchIa = this.d.fetch ?? ((u, i) => fetch(u, i));
     const ctl = new AbortController();
     const plazo = setTimeout(() => ctl.abort(), PLAZO_LOBO_LOCAL_MS);
     try {
-      const r = await f(`http://127.0.0.1:${l.puerto}/api/generate`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          model: l.modelo,
-          keep_alive: KEEP_ALIVE_LOBO,
-          // La misma ventana que al preguntar: con otra, Ollama volvería a cargar el modelo.
-          options: { num_ctx: CONTEXTO_MINIMO_OLLAMA },
-        }),
-        redirect: 'manual',
-        signal: ctl.signal,
-      });
+      const r =
+        l.motor === 'ollama'
+          ? await f(`http://127.0.0.1:${l.puerto}/api/generate`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                model: l.modelo,
+                keep_alive: KEEP_ALIVE_LOBO,
+                // La misma ventana que al preguntar: con otra, Ollama volvería a cargar el modelo.
+                options: { num_ctx: CONTEXTO_MINIMO_OLLAMA },
+              }),
+              redirect: 'manual',
+              signal: ctl.signal,
+            })
+          : // LM Studio carga el modelo al primer uso (JIT): una petición mínima lo deja en memoria.
+            await f(`http://127.0.0.1:${l.puerto}/v1/chat/completions`, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                model: l.modelo,
+                messages: [{ role: 'user', content: 'ok' }],
+                max_tokens: 1,
+                stream: false,
+              }),
+              redirect: 'manual',
+              signal: ctl.signal,
+            });
       await r.body?.cancel().catch(() => undefined);
       return true;
     } catch {

@@ -17,6 +17,7 @@ import {
   NInputGroup,
   NInputNumber,
   NSkeleton,
+  NSwitch,
   useDialog,
   useMessage,
   useNotification,
@@ -25,6 +26,8 @@ import {
 } from 'naive-ui';
 import PermisoDominios from '../componentes/PermisoDominios.vue';
 import { useHosts } from '../stores/hosts';
+import { useLobo } from '../stores/lobo';
+import { useModoAislado } from '../stores/modoAislado';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -403,7 +406,13 @@ function abrirCarpeta(): void {
 }
 
 const hosts = useHosts();
-onMounted(() => void hosts.cargarPermiso());
+const lobo = useLobo();
+// En modo aislado instalar la autoridad se deniega (iría al almacén real de Windows): se oculta.
+const modoAislado = useModoAislado();
+onMounted(() => {
+  void hosts.cargarPermiso();
+  void modoAislado.cargar();
+});
 
 const autoridad = useAutoridad(async () => {
   ca.value = await api().https.estado();
@@ -585,6 +594,16 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   <small class="ayuda">{{ textos.primerosPasos.reabrir.ajustesAyuda }}</small>
                 </div>
               </NFormItem>
+              <NFormItem :label="textos.lobo.ocultar.mostrar">
+                <div class="campo">
+                  <NSwitch
+                    :value="!lobo.oculto"
+                    data-testid="ajustes-mostrar-lobo"
+                    @update:value="(v: boolean) => (v ? lobo.mostrar(false) : lobo.ocultar())"
+                  />
+                  <small class="ayuda">{{ textos.lobo.ocultar.descripcion }}</small>
+                </div>
+              </NFormItem>
             </NForm>
           </NCard>
         </section>
@@ -667,7 +686,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     <EstadoPunto v-else estado="apagado" :etiqueta="th.noInstalada" />
                     <div class="botones">
                       <NButton
-                        v-if="!ca?.caInstalada"
+                        v-if="!ca?.caInstalada && !modoAislado.aislado"
                         size="small"
                         type="success"
                         ghost
@@ -677,6 +696,12 @@ async function aplicarPath(activar: boolean): Promise<void> {
                       >
                         {{ th.instalar }}
                       </NButton>
+                      <span
+                        v-else-if="modoAislado.aislado"
+                        class="aislado-nota"
+                        data-testid="ajustes-https-aislado"
+                        >{{ th.aisladoNoDisponible }}</span
+                      >
                       <template v-else>
                         <NButton
                           size="small"
@@ -883,6 +908,10 @@ async function aplicarPath(activar: boolean): Promise<void> {
 </template>
 
 <style scoped>
+.aislado-nota {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
 /*
  * Con sitio (contenedor ≥ 900 px): índice de 180 px y tarjetas de hasta 1100 px (`--wc-ancho-ajustes`), pegados al borde
  * izquierdo, el mismo que el del título de la pantalla. Sin sitio, una sola columna con pestañas.

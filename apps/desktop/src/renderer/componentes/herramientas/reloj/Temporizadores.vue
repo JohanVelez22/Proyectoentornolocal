@@ -61,6 +61,7 @@ const accion = (clave: string, fn: () => Promise<unknown>): Promise<unknown> => 
         <NButton
           v-for="p in PRESETS"
           :key="p"
+          type="primary"
           ghost
           :loading="ocupado('tmp-crear')"
           @click="crear(p * 60_000, '')"
@@ -126,6 +127,7 @@ const accion = (clave: string, fn: () => Promise<unknown>): Promise<unknown> => 
         <div class="herr-fila acciones">
           <NButton
             v-if="x.estado === 'corriendo'"
+            type="warning"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.pausarTemporizador(x.id))"
@@ -140,7 +142,7 @@ const accion = (clave: string, fn: () => Promise<unknown>): Promise<unknown> => 
             >{{ t.reanudar }}</NButton
           >
           <NButton
-            type="warning"
+            type="info"
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.reiniciarTemporizador(x.id))"

@@ -124,8 +124,8 @@ async function montar(navegadores?: () => Promise<NavegadorLimpieza[]>) {
     lecturasRutas++;
     return rutasOriginal();
   };
-  const crear = (extra: Partial<DepsLimpiezaDisco> = {}): LimpiezaDisco =>
-    new LimpiezaDisco({
+  const crear = (extra: Partial<DepsLimpiezaDisco> = {}): LimpiezaDisco => {
+    const l = new LimpiezaDisco({
       plataforma: falsa,
       carpetaDatos: () => datos,
       rutasVetadas: async () => [],
@@ -133,6 +133,9 @@ async function montar(navegadores?: () => Promise<NavegadorLimpieza[]>) {
       ahora: () => T0,
       ...extra,
     });
+    l.fijarConfirmador(async () => true);
+    return l;
+  };
   return {
     p,
     temp,

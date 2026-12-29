@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudDownload, Close } from '@vicons/ionicons5';
+import { CloudDownload, Close, CheckmarkCircle } from '@vicons/ionicons5';
 import { NButton, NIcon, NProgress, NTooltip } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { EntradaExplorador } from '../../shared/api';
@@ -8,6 +8,7 @@ import { porcentaje, type DescargaIa } from '../stores/ia';
 import { formatearTamano } from '../utilidades/bd';
 import { descripcionLocalizada } from '../utilidades/descripcionModelo';
 import { nivelDeVeredicto, preguntaAntesDeDescargar } from '../utilidades/explorador';
+import { EMOJI_CAPACIDAD } from '../utilidades/capacidadesModelo';
 import { explicacionCompat } from '../utilidades/equipo';
 import { formatearDuracion } from '../utilidades/progresoIa';
 import Desplegable from './Desplegable.vue';
@@ -42,14 +43,6 @@ const t = textos.exploradorIa.explorador;
 const ts = textos.sugerenciasIa;
 const tp = textos.iaLocal.progreso;
 const tc = textos.iaLocal.compat;
-
-const EMOJI: Record<string, string> = {
-  vision: '👁',
-  herramientas: '🛠',
-  razonamiento: '🧠',
-  codigo: '💻',
-  embeddings: '📐',
-};
 
 /** En LM Studio todos los repos empiezan por el autor: se muestra el nombre del modelo y el repo va en el globo. */
 const titulo = computed(() =>
@@ -192,7 +185,7 @@ const textoPregunta = computed(() => {
 
     <ul v-if="entrada.capacidades.length" class="caps" :aria-label="ts.capacidades">
       <li v-for="c in entrada.capacidades" :key="c" class="cap">
-        <span aria-hidden="true">{{ EMOJI[c] }}</span>
+        <span class="wc-emoji" aria-hidden="true">{{ EMOJI_CAPACIDAD[c] }}</span>
         {{ textos.capacidadesModelo.nombres[c] }}
       </li>
     </ul>
@@ -259,7 +252,8 @@ const textoPregunta = computed(() => {
         </NButton>
       </template>
       <span v-else-if="instalado" class="instalado" data-instalado data-testid="instalado">
-        ✓ {{ ts.instalado }}
+        <NIcon class="wc-icono-texto" aria-hidden="true"><CheckmarkCircle /></NIcon>
+        {{ ts.instalado }}
       </span>
       <div v-else-if="confirmando" class="confirmar" data-testid="confirmar">
         <small>{{ textoPregunta }}</small>

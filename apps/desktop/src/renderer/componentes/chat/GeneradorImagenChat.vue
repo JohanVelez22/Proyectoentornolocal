@@ -1,3 +1,8 @@
+<script lang="ts">
+/** Imágenes ya pedidas en esta sesión, por aviso del chat. */
+const hechas = new Map<string, Promise<string>>();
+</script>
+
 <script setup lang="ts">
 /**
  * El Chat crea la imagen que se pidió («créame una imagen de…») con el proveedor ya configurado y la
@@ -15,7 +20,7 @@ import { useSitios } from '../../stores/sitios';
 import { mensajeDeError } from '../../utilidades/errores';
 import { pedirHerramienta } from '../../utilidades/accionesZenPas';
 
-const props = defineProps<{ prompt: string }>();
+const props = defineProps<{ prompt: string; clave?: string }>();
 const t = textos.p8.crearImagenes;
 const router = useRouter();
 const sitios = useSitios();
@@ -42,6 +47,13 @@ const avisoNube = (p: 'gemini' | 'openai'): string =>
 
 onMounted(async () => {
   try {
+    // Ya se pidió (se cambió de conversación y se volvió): se enseña esa, no se paga otra.
+    const previa = props.clave ? hechas.get(props.clave) : undefined;
+    if (previa) {
+      url.value = await previa;
+      fase.value = 'hecha';
+      return;
+    }
     const claves = await api().imagenes.claves();
     const proveedor = claves.gemini ? 'gemini' : claves.openai ? 'openai' : null;
     const id = sitios.lista[0]?.id ?? null;
@@ -81,17 +93,27 @@ async function aceptarNube(): Promise<void> {
 }
 
 async function generar(id: string, proveedor: 'gemini' | 'openai'): Promise<void> {
-  const im = await api().imagenes.crear({
-    sitioId: id,
-    proveedor,
-    modelo: null,
-    prompt: props.prompt,
-    tamano: 'cuadrada',
-    estilo: 'ninguno',
-    base: null,
-  });
-  const leida = await api().imagenes.leer(id, im.archivo);
-  url.value = `data:${leida.tipo};base64,${leida.base64}`;
+  const pedida = (async (): Promise<string> => {
+    const im = await api().imagenes.crear({
+      sitioId: id,
+      proveedor,
+      modelo: null,
+      prompt: props.prompt,
+      tamano: 'cuadrada',
+      estilo: 'ninguno',
+      base: null,
+    });
+    const leida = await api().imagenes.leer(id, im.archivo);
+    return `data:${leida.tipo};base64,${leida.base64}`;
+  })();
+  const { clave } = props;
+  if (clave) {
+    hechas.set(clave, pedida);
+    // Si falló, al volver se puede intentar otra vez. Se guardan las últimas, no todas.
+    pedida.catch(() => hechas.delete(clave));
+    if (hechas.size > 20) hechas.delete(hechas.keys().next().value!);
+  }
+  url.value = await pedida;
   fase.value = 'hecha';
 }
 

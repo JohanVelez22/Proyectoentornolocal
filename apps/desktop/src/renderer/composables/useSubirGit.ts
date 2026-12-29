@@ -23,6 +23,7 @@ export function useSubirGit(sitioId: () => string, alTerminar: (r: ResultadoSubi
     else if (r.estado === 'al_dia') message.success(t.alDia);
     else if (r.estado === 'traer_primero') message.warning(t.traerPrimero, { duration: 8000 });
     else if (r.estado === 'sin_remoto') message.warning(t.sinRemoto, { duration: 8000 });
+    else if (r.estado === 'sin_commits') message.warning(t.sinCommits, { duration: 8000 });
     else if (r.estado === 'sin_rama') message.warning(textos.github.actualizar.sinRama);
     await alTerminar(r);
   }

@@ -9,6 +9,9 @@ import { r23Zh } from './r23';
 import { r24Zh } from './r24';
 import { r25Zh } from './r25';
 import { r26Zh } from './r26';
+import { r27Zh } from './r27';
+import { r28Zh } from './r28';
+import { r29Zh } from './r29';
 import { p12Zh } from './p12/zh';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
@@ -19,6 +22,9 @@ export const zh: TextosParciales = {
   r24: r24Zh,
   r25: r25Zh,
   r26: r26Zh,
+  r27: r27Zh,
+  r28: r28Zh,
+  r29: r29Zh,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -100,6 +106,7 @@ export const zh: TextosParciales = {
       'sintaxis.falta_llave': '缺少“}”',
     },
     codigos: {
+      ...r28Zh.codigos,
       'sitios.servidor_web_invalido': '请选择 Nginx 或 Apache。',
       'sitios.servidor_web_tipo': '此类项目无法由 Apache 提供：仅限 PHP 和静态站点。',
       'sitios.servidor_web_sin_confirmar': '请确认更换站点的 Web 服务器。',
@@ -121,6 +128,9 @@ export const zh: TextosParciales = {
         '本地分支与远程分支已分叉（存在不同的本地和远程提交）：请手动解决。未做任何修改。',
       'git.sin_upstream': '当前分支未跟踪任何远程分支：无法拉取更改。',
       'git.sin_rama': '仓库处于游离提交状态（无分支）：未做任何修改。',
+      'git.traer_fallo': '无法获取更改：{detalle}',
+      'git.traer_sin_red': '无法获取更改：似乎没有网络连接。请检查网络后重试。',
+      'github.sin_sesion': '没有有权访问此仓库的 GitHub 会话。请登录 GitHub 后重试。',
       'git.no_repositorio': '该文件夹不是 Git 仓库。',
       'git.destino_no_vacio': '目标文件夹不为空。',
       'git.destino_es_archivo': '目标是一个文件，而非文件夹。',
@@ -261,6 +271,8 @@ export const zh: TextosParciales = {
         'Expose 未安装。在 Windows 上仅支持 expose.phar：请将其放入 {carpeta}。',
       'tuneles.expose_datos_reales':
         'Expose 不可用于包含真实数据的站点：其请求检查器对整个局域网可见。请更换其他提供商。',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '向您的 tailnet 共享 {dominio} 必须在 WolfCore Dev 中确认。',
       'tuneles.tailscale_estado_ilegible':
@@ -318,6 +330,11 @@ export const zh: TextosParciales = {
         '{dominio} 存在于互联网：请确认此站点会在本机遮盖真实网站后再使用。',
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
       'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': '此计算机上无法使用 Windows 沙盒。',
       'sandbox.cambio': '显示之后配置或项目已更改。请再次点击“在 Windows 沙盒中打开”。',
       'sandbox.externas_sin_confirmar': '项目包含指向外部文件夹的链接：请另行确认它们也将可见。',
@@ -1674,6 +1691,7 @@ export const zh: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: '含有客户数据：绝不对外发布',
     interruptor: (dominio: string) => `${dominio} 的公网隧道`,
     etiqueta: '隧道',
     apagadoAyuda: '通过临时公网链接共享此站点。',
@@ -1863,6 +1881,7 @@ export const zh: TextosParciales = {
       instalar: '安装 CA',
       reinstalar: '重新安装',
       quitar: '移除',
+      aisladoNoDisponible: '隔离模式下不可用',
       instaladaOk: '已安装 HTTPS CA',
       quitadaOk: '已移除 HTTPS CA',
       cancelado: '已取消 Windows 确认。未做任何更改。',
@@ -1955,6 +1974,23 @@ export const zh: TextosParciales = {
     sustituido: (pred: string, usado: string) =>
       '{pred} 未安装：已改用 {usado} 打开。'.replace('{pred}', pred).replace('{usado}', usado),
     error: '无法打开编辑器',
+  },
+  dominiosSitio: {
+    etiqueta: '域名',
+    mostrar: '查看域名',
+    ocultar: '隐藏',
+    localTitulo: '本地域名',
+    localAyuda: (dominio: string) =>
+      `${dominio} 在本机解析到 127.0.0.1（hosts 文件）。使用本地证书颁发机构的 HTTPS；不会离开本机。`,
+    copiar: '复制域名',
+    realesAviso: '此项目含有客户数据：不能发布到互联网。',
+    irCertificados: 'HTTPS 证书',
+    irTuneles: '分享到互联网',
+    guiaTitulo: '域名是如何工作的？',
+    guiaLocal: '本地（.test）：无需任何配置，仅在本机可用，使用本地证书颁发机构的 HTTPS。',
+    guiaSubdominios: '通配符子域名 *.域名，用于 API、面板或版本：就在这里配置。',
+    guiaPublico:
+      '自己的公网域名：要用真正的 HTTPS 发布到互联网，请在「证书」中签发 Let’s Encrypt 证书（DNS 验证），再用具名隧道发布。',
   },
   subdominiosSitio: {
     etiqueta: '子域名',
@@ -2814,6 +2850,8 @@ export const zh: TextosParciales = {
       dominio: '域名',
       puertoProxy: '本地端口',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        '您的应用监听的端口（例如「npm run dev」或 Vite 的端口：8000、5173…）；站点会把请求转发到该端口。',
       receta: '步骤',
       recetaAyuda: '按顺序执行。可取消勾选不需要的步骤；可选步骤可调整顺序。',
       subir: '上移',
@@ -3262,6 +3300,11 @@ export const zh: TextosParciales = {
         nombre: '证书',
         descripcion: '使用 WolfCore Dev CA 为任意名称签发证书。',
       },
+      wireguard: r28Zh.ficha,
+      optimizarWindows: r29Zh.ficha,
+      inicioWindows: r29Zh.fichaInicio,
+      appsWindows: r29Zh.fichaApps,
+      servidoresDns: r29Zh.fichaServidoresDns,
       cripto: {
         nombre: '加密工具',
         descripcion: '哈希、Base64、URL、UUID、密码与 JWT。',

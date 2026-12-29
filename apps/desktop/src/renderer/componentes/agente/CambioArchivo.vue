@@ -6,6 +6,7 @@ import {
   ChevronForward,
   Close,
   ChatbubbleEllipsesOutline,
+  CodeSlashOutline,
   CreateOutline,
   Sparkles,
 } from '@vicons/ionicons5';
@@ -25,6 +26,8 @@ import EditorPropuesta from './EditorPropuesta.vue';
  * signo: quien no distingue rojo de verde lo ve igual.
  */
 const props = defineProps<{
+  /** Se puede abrir en el editor de código que lo contiene. */
+  abrible?: boolean;
   cambio: CambioAgente;
   ocupado: string | null;
   trabajando: boolean;
@@ -52,6 +55,7 @@ const emit = defineEmits<{
   sesion: [s: SesionPublicaAgente];
   explicar: [n: number, quita: string, pone: string];
   comentar: [n: number, quita: string, pone: string];
+  abrir: [];
 }>();
 
 const t = textos.r19.editarIa;
@@ -214,6 +218,20 @@ const signo = { igual: ' ', quita: '−', pone: '+' } as const;
         <span v-if="borrador" class="proponiendo" role="status"
           ><NSpin :size="12" />{{ t.proponiendo }}</span
         >
+        <NButton
+          v-if="abrible && !borrador"
+          size="small"
+          type="primary"
+          ghost
+          :title="textos.r27.editorIa.abrir"
+          :aria-label="textos.r27.editorIa.abrir"
+          data-abrir-en-editor
+          @click="emit('abrir')"
+        >
+          <template #icon
+            ><NIcon><CodeSlashOutline /></NIcon
+          ></template>
+        </NButton>
         <NButton
           v-if="puedeEditar && !editando"
           size="small"

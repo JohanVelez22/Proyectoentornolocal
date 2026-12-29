@@ -186,7 +186,7 @@ const estiloTarjeta = computed(() => {
             >{{ t.anterior }}</NButton
           >
           <span class="espacio" />
-          <NButton v-if="destino && !esUltimo" size="small" ghost data-ir @click="ir">
+          <NButton v-if="destino && !esUltimo" type="info" size="small" ghost data-ir @click="ir">
             {{ t.ir(destino.nombre) }}
           </NButton>
           <NButton v-if="!esUltimo" type="primary" size="small" data-principal @click="actual++">

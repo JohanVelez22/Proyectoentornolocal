@@ -75,7 +75,7 @@ const descargar = (): Promise<unknown> => guardarQr(imagen.value, 'qr.png');
           ></template>
           {{ t.descargar }}
         </NButton>
-        <NButton type="primary" @click="emit('update:show', false)">
+        <NButton ghost @click="emit('update:show', false)">
           {{ textos.acciones.cerrar }}
         </NButton>
       </div>

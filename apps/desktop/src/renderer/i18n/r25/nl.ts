@@ -21,6 +21,12 @@ export const r25Nl: TextosR25 = {
     irDbeaver: 'Ga naar dbeaver.io',
     noSistema: 'Niet op uw systeem. Gebruik intussen de Verkenner.',
     porContenedor: 'Wordt geopend in een lokale container (Docker of Podman).',
+    dbeaverListo:
+      'DBeaver wordt geopend. Je databases staan al in de map “WolfCore Dev”, met het wachtwoord opgeslagen.',
+    dbeaverSinBases:
+      'DBeaver wordt geopend. Zet een database aan en open het opnieuw vanaf hier; dan is die al ingesteld.',
+    clientesManual:
+      'Het is geopend, maar je databases konden niet worden ingesteld. Voeg ze handmatig toe met de verbindingsgegevens.',
     sinJava: 'DBeaver op ARM heeft Java nodig. Installeer het of gebruik de Verkenner.',
   },
 };

@@ -133,6 +133,40 @@ describe('motivoTunelBloqueado', () => {
       );
     }
   });
+
+  it('un sitio con datos reales no se puede abrir: se explica (el núcleo lo bloquea en duro)', () => {
+    for (const tunel of ['apagado', 'error'] as const) {
+      expect(
+        motivoTunelBloqueado({
+          datosReales: true,
+          nginx: 'encendido',
+          cloudflaredInstalado: true,
+          tunel,
+        }),
+      ).toBe(textos.tunel.datosReales);
+    }
+    // El aviso de datos reales manda sobre «falta Nginx» o «falta cloudflared».
+    expect(
+      motivoTunelBloqueado({
+        datosReales: true,
+        nginx: 'apagado',
+        cloudflaredInstalado: false,
+        tunel: 'apagado',
+      }),
+    ).toBe(textos.tunel.datosReales);
+  });
+
+  it('un túnel ya activo de un sitio con datos reales se puede cerrar (seguridad)', () => {
+    // No debería existir —el núcleo lo impide— pero si lo hubiera, cerrarlo es lo seguro.
+    expect(
+      motivoTunelBloqueado({
+        datosReales: true,
+        nginx: 'encendido',
+        cloudflaredInstalado: true,
+        tunel: 'activo',
+      }),
+    ).toBeNull();
+  });
 });
 
 describe('confirmacionTunel (abrir y renovar)', () => {

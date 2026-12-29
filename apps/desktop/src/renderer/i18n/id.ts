@@ -9,6 +9,9 @@ import { r23Id } from './r23';
 import { r24Id } from './r24';
 import { r25Id } from './r25';
 import { r26Id } from './r26';
+import { r27Id } from './r27';
+import { r28Id } from './r28';
+import { r29Id } from './r29';
 import { p12Id } from './p12/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
@@ -19,6 +22,9 @@ export const id: TextosParciales = {
   r24: r24Id,
   r25: r25Id,
   r26: r26Id,
+  r27: r27Id,
+  r28: r28Id,
+  r29: r29Id,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -100,6 +106,7 @@ export const id: TextosParciales = {
       'sintaxis.falta_llave': 'kurang «}»',
     },
     codigos: {
+      ...r28Id.codigos,
       'sitios.servidor_web_invalido': 'Pilih Nginx atau Apache.',
       'sitios.servidor_web_tipo':
         'Jenis proyek ini tidak dapat disajikan oleh Apache: hanya PHP dan situs statis.',
@@ -124,6 +131,11 @@ export const id: TextosParciales = {
       'git.sin_upstream':
         'Cabang saat ini tidak mengikuti cabang remote mana pun: tidak ada sumber untuk menarik perubahan.',
       'git.sin_rama': 'Repositori berada pada commit lepas (detached): tidak ada yang diubah.',
+      'git.traer_fallo': 'Perubahan tidak dapat diambil: {detalle}',
+      'git.traer_sin_red':
+        'Perubahan tidak dapat diambil: sepertinya tidak ada koneksi. Periksa internet Anda lalu coba lagi.',
+      'github.sin_sesion':
+        'Tidak ada sesi GitHub yang punya akses ke repositori ini. Masuk ke GitHub lalu coba lagi.',
       'git.no_repositorio': 'Folder ini bukan repositori git.',
       'git.destino_no_vacio': 'Folder tujuan tidak kosong.',
       'git.destino_es_archivo': 'Tujuan adalah file, bukan folder.',
@@ -290,6 +302,8 @@ export const id: TextosParciales = {
         'Expose belum terpasang. Di Windows hanya berfungsi dengan expose.phar: letakkan di {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose tidak digunakan untuk situs dengan data nyata: inspektor permintaannya terlihat di seluruh jaringan lokal. Gunakan penyedia lain.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Membagikan {dominio} ke tailnet Anda memerlukan konfirmasi di WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -359,6 +373,11 @@ export const id: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} sudah menjadi domain situs {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Konfirmasikan perubahan berkas hosts sebelum menyimpan subdomain.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Windows Sandbox tidak tersedia di komputer ini.',
       'sandbox.cambio':
         'Konfigurasi atau proyek berubah sejak ditampilkan. Klik “Buka di Windows Sandbox” lagi.',
@@ -1894,6 +1913,7 @@ export const id: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Berisi data pelanggan: tidak pernah dipublikasikan',
     interruptor: (dominio: string) => `Terowongan publik untuk ${dominio}`,
     etiqueta: 'Terowongan',
     apagadoAyuda: 'Bagikan situs ini dengan tautan publik sementara.',
@@ -2101,6 +2121,7 @@ export const id: TextosParciales = {
       instalar: 'Pasang otoritas',
       reinstalar: 'Pasang ulang',
       quitar: 'Hapus',
+      aisladoNoDisponible: 'Tidak tersedia dalam mode terisolasi',
       instaladaOk: 'Otoritas HTTPS terpasang',
       quitadaOk: 'Otoritas HTTPS dihapus',
       cancelado: 'Konfirmasi Windows dibatalkan. Tidak ada yang diubah.',
@@ -2204,6 +2225,24 @@ export const id: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Tidak dapat membuka editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domain',
+    mostrar: 'Lihat domain',
+    ocultar: 'Sembunyikan',
+    localTitulo: 'Domain lokal',
+    localAyuda: (dominio: string) =>
+      `${dominio} mengarah ke 127.0.0.1 di komputer ini (berkas hosts). HTTPS dengan otoritas lokal; tidak keluar dari komputer.`,
+    copiar: 'Salin domain',
+    realesAviso: 'Proyek ini berisi data pelanggan: tidak dapat dipublikasikan ke internet.',
+    irCertificados: 'Sertifikat HTTPS',
+    irTuneles: 'Bagikan ke internet',
+    guiaTitulo: 'Bagaimana domain bekerja?',
+    guiaLocal:
+      'Lokal (.test): berjalan hanya di komputer ini tanpa konfigurasi, dengan HTTPS dari otoritas lokal.',
+    guiaSubdominios: 'Subdomain wildcard *.domain untuk API, panel, atau versi: atur di sini.',
+    guiaPublico:
+      'Domain publik Anda sendiri: untuk membukanya ke internet dengan HTTPS sungguhan, terbitkan sertifikat Let’s Encrypt dari Sertifikat (validasi DNS) dan publikasikan dengan terowongan bernama.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomain',
@@ -3113,6 +3152,8 @@ export const id: TextosParciales = {
       dominio: 'Domain',
       puertoProxy: 'Port lokal',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Port tempat aplikasi Anda mendengarkan (mis. port «npm run dev» atau Vite: 8000, 5173…); situs meneruskan permintaan ke sana.',
       receta: 'Langkah-langkah',
       recetaAyuda:
         'Dijalankan secara berurutan. Nonaktifkan yang tidak diinginkan; langkah opsional dapat dipindahkan.',
@@ -3596,6 +3637,11 @@ export const id: TextosParciales = {
         nombre: 'Sertifikat',
         descripcion: 'Terbitkan dengan CA WolfCore Dev untuk nama apa pun.',
       },
+      wireguard: r28Id.ficha,
+      optimizarWindows: r29Id.ficha,
+      inicioWindows: r29Id.fichaInicio,
+      appsWindows: r29Id.fichaApps,
+      servidoresDns: r29Id.fichaServidoresDns,
       cripto: {
         nombre: 'Kripto',
         descripcion: 'Hash, base64, URL, UUID, kata sandi, dan JWT.',

@@ -539,6 +539,9 @@ export const r19Pt: TextosR19 = {
     traerPrimero:
       'Nada foi enviado: o repositório remoto tem commits que você não tem. Traga as alterações e envie de novo.',
     sinRemoto: 'Este projeto ainda não está no GitHub. Publique-o pelo cartão dele.',
+    sinCommits:
+      'Nada foi enviado: este projeto ainda não tem nenhum commit. Faça pelo menos um e envie de novo.',
+    nadaQueSubir: 'Não há nada novo para enviar.',
     bloqueadoSubir:
       'Nada foi enviado: estes arquivos contêm chaves ou dados privados que ficariam à vista.',
     bloqueadoPreparar: 'Ficaram de fora por segurança: parecem guardar chaves ou cópias de dados.',

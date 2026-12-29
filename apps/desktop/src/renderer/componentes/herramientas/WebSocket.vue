@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { NButton, NInput } from 'naive-ui';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { ArrowUp, ArrowDown, AlertCircleOutline } from '@vicons/ionicons5';
+import { NButton, NInput, NIcon } from 'naive-ui';
+import { computed, onBeforeUnmount, ref, type Component } from 'vue';
 import { formatearFecha, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import {
@@ -118,6 +119,11 @@ onBeforeUnmount(() => {
   ws = null;
   s?.close(1000);
 });
+const ICONO_TIPO: Record<string, Component> = {
+  enviado: ArrowUp,
+  recibido: ArrowDown,
+  error: AlertCircleOutline,
+};
 </script>
 
 <template>
@@ -152,9 +158,11 @@ onBeforeUnmount(() => {
       <p v-if="!registro.length" class="herr-tenue">{{ t.vacio }}</p>
       <div v-for="m in registro" :key="m.id" class="linea" :class="m.tipo">
         <span class="hora">{{ m.hora }}</span>
-        <span class="marca">{{
-          m.tipo === 'enviado' ? '↑' : m.tipo === 'recibido' ? '↓' : m.tipo === 'error' ? '!' : '·'
-        }}</span>
+        <span class="marca">
+          <NIcon v-if="ICONO_TIPO[m.tipo]" class="wc-icono-texto" aria-hidden="true"
+            ><component :is="ICONO_TIPO[m.tipo]" /></NIcon
+          ><template v-else>·</template></span
+        >
         <span class="texto">{{ m.texto }}</span>
       </div>
     </div>

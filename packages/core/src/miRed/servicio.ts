@@ -3,6 +3,7 @@ import { hostname } from 'node:os';
 import { ErrorWolf } from '../errores';
 import type { PerfilRed } from '../plataforma/firewallWin';
 import type { AdaptadorRed, CarpetaCompartida, RecursoRed, VecinoRed } from '../plataforma/redWin';
+import { normalizarMac } from '../plataforma/redWin';
 import type { PlataformaCompleta } from '../plataforma/tipos';
 import type { InterfazConexion } from '../plataforma/conexionRed';
 import { consultarDns, type CrearResolvedorDns, type ResultadoDns } from './dns';
@@ -71,6 +72,14 @@ export interface EquipoRed {
   esteEquipo: boolean;
   /** Es la puerta de enlace (el router) de la red activa. */
   puerta: boolean;
+  /**
+   * ¿Es un equipo de confianza? Este equipo y el router lo son siempre; los demás, solo si la
+   * persona los marcó como suyos. Un equipo con MAC que no es de confianza se enseña como posible
+   * intruso para que decida si lo bloquea en el router.
+   */
+  conocido: boolean;
+  /** Nombre que la persona le dio al marcarlo como suyo («Móvil de Ana»), o null. */
+  etiqueta: string | null;
 }
 
 export interface EstadoEscaneo {
@@ -175,12 +184,48 @@ export interface DepsMiRed {
   ipPublica?: ConsultaIpPublica;
   /** Por defecto, el resolvedor de Node con los servidores DNS del equipo; las pruebas, uno falso. */
   dns?: CrearResolvedorDns;
+  /**
+   * Guarda qué equipos marcó la persona como suyos (MAC normalizada → etiqueta). Sin esto, la lista
+   * de conocidos no sobrevive al cierre de la app; las pruebas ponen uno en memoria.
+   */
+  conocidos?: AlmacenConocidos;
+}
+
+/** Almacén de los equipos que la persona reconoce como suyos, por MAC. */
+export interface AlmacenConocidos {
+  leer(): Promise<Record<string, string>>;
+  guardar(mapa: Record<string, string>): Promise<void>;
 }
 
 const sinConfirmar = (): ErrorWolf =>
   new ErrorWolf('red.sin_confirmar', 'Confirme la acción en el diálogo antes de continuar.');
 const ocupado = (): ErrorWolf =>
   new ErrorWolf('red.ocupado', 'Ya hay otra operación de Mi red en curso: espere a que termine.');
+
+/** Tope de equipos recordados: la lista de conocidos no crece sin límite. */
+const MAX_CONOCIDOS = 500;
+/** Largo máximo del alias de un equipo, tras recortar los espacios. */
+const MAX_ALIAS = 40;
+/**
+ * Caracteres que no se admiten en el alias: de control (C0/C1, es decir \p{Cc}) y de dirección del
+ * texto (bidi: U+200E–200F, U+202A–202E y U+2066–2069), que permitirían falsear cómo se lee el
+ * nombre en la lista.
+ */
+// eslint-disable-next-line no-control-regex -- se rechazan a propósito los caracteres de control.
+const ALIAS_PROHIBIDO = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+/**
+ * Normaliza el alias que llega de la ventana (o del archivo guardado): ausente o vacío → sin alias
+ * (''); una cadena de 1 a 40 caracteres tras recortar → esa cadena; cualquier otra cosa (tipo que
+ * no es texto, demasiado largo, o con caracteres de control o bidi) → null para rechazarlo.
+ */
+function normalizarAlias(etiqueta: unknown): string | null {
+  if (etiqueta === undefined || etiqueta === null) return '';
+  if (typeof etiqueta !== 'string') return null;
+  const t = etiqueta.trim();
+  if (t === '') return '';
+  if (t.length > MAX_ALIAS || ALIAS_PROHIBIDO.test(t)) return null;
+  return t;
+}
 
 /** Resolución inversa del sistema con plazo corto; null si no hay nombre o se cancela. */
 export async function nombreInversoDelSistema(
@@ -233,6 +278,8 @@ function evaluarAdaptador(a: AdaptadorRed): MotivoEscaneoNoPermitido | null {
 export class MiRed {
   /** Equipos de la tabla ARP o del escaneo: los únicos sobre los que se puede actuar. */
   private readonly conocidos = new Set<string>();
+  /** Equipos que la persona marcó como suyos (MAC normalizada → etiqueta). Null hasta leerlos. */
+  private misEquipos: Map<string, string> | null = null;
   private readonly recursosPorEquipo = new Map<string, Set<string>>();
   private ultimosEquipos = new Map<string, EquipoRed>();
   private escaneo: AbortController | null = null;
@@ -304,6 +351,71 @@ export class MiRed {
     }
   }
 
+  // ---- Equipos que la persona reconoce como suyos ----
+
+  /** Carga el mapa de equipos conocidos una vez; vacío si no hay almacén o falla la lectura. */
+  private async cargarMisEquipos(): Promise<Map<string, string>> {
+    if (this.misEquipos) return this.misEquipos;
+    let datos: Record<string, string> = {};
+    try {
+      datos = (await this.deps.conocidos?.leer()) ?? {};
+    } catch {
+      datos = {};
+    }
+    const m = new Map<string, string>();
+    for (const [mac, etiqueta] of Object.entries(datos)) {
+      // Se descartan claves peligrosas (__proto__, constructor) y las que no son una MAC válida;
+      // el alias guardado se vuelve a sanear por si el archivo se editó a mano.
+      if (!Object.hasOwn(datos, mac) || mac === '__proto__' || mac === 'constructor') continue;
+      const n = normalizarMac(mac);
+      if (n === null) continue;
+      m.set(n, normalizarAlias(etiqueta) ?? '');
+    }
+    this.misEquipos = m;
+    return m;
+  }
+
+  /** Marca un equipo como suyo (deja de salir como posible intruso). La etiqueta es opcional. */
+  async marcarConocido(mac: unknown, etiqueta?: unknown): Promise<void> {
+    const n = typeof mac === 'string' ? normalizarMac(mac) : null;
+    if (n === null) throw new ErrorWolf('red.mac_invalida', 'La dirección MAC no es válida.');
+    // El alias es opcional: vacío o ausente deja el equipo como suyo sin nombre; un nombre válido es
+    // de 1 a 40 caracteres sin control ni bidi. Cualquier otra cosa se rechaza.
+    const texto = normalizarAlias(etiqueta);
+    if (texto === null) {
+      throw new ErrorWolf('red.alias_invalido', 'El nombre del equipo no es válido.');
+    }
+    const m = await this.cargarMisEquipos();
+    // Tope de equipos recordados (no crece sin límite); renombrar uno ya guardado siempre vale.
+    if (!m.has(n) && m.size >= MAX_CONOCIDOS) {
+      throw new ErrorWolf('red.conocidos_llenos', 'Hay demasiados equipos guardados.');
+    }
+    m.set(n, texto);
+    await this.guardarMisEquipos(m);
+  }
+
+  /** Quita un equipo de la lista de conocidos (vuelve a salir como posible intruso). */
+  async olvidarConocido(mac: unknown): Promise<void> {
+    const n = typeof mac === 'string' ? normalizarMac(mac) : null;
+    if (n === null) throw new ErrorWolf('red.mac_invalida', 'La dirección MAC no es válida.');
+    const m = await this.cargarMisEquipos();
+    if (m.delete(n)) await this.guardarMisEquipos(m);
+  }
+
+  private async guardarMisEquipos(m: Map<string, string>): Promise<void> {
+    await this.deps.conocidos?.guardar(Object.fromEntries(m));
+  }
+
+  /**
+   * Dirección del panel del router (la puerta de enlace de la red activa), o null si no se conoce.
+   * La arma el núcleo, no la ventana: así solo se abre el router de verdad, nunca una URL cualquiera.
+   */
+  async urlRouter(): Promise<string | null> {
+    const l = await this.lectura();
+    const r = l.equipos.find((e) => e.puerta);
+    return r ? `http://${r.ip}` : null;
+  }
+
   // ---- Equipos de la red local ----
 
   /**
@@ -326,8 +438,11 @@ export class MiRed {
         puerta = null;
       }
     }
+    const mis = this.misEquipos ?? new Map<string, string>();
     const nuevo = (ip: string, mac: string | null, ms: number | null): EquipoRed => {
       const previo = this.ultimosEquipos.get(ip);
+      const nmac = mac === null ? null : normalizarMac(mac);
+      const esMio = nmac !== null && mis.has(nmac);
       return {
         ip,
         mac,
@@ -338,6 +453,9 @@ export class MiRed {
         estado: ms === null ? 'solo_arp' : 'en_linea',
         esteEquipo: false,
         puerta: ip === puerta,
+        // El router no es un intruso: se cuenta como conocido aunque no se haya marcado.
+        conocido: ip === puerta || esMio,
+        etiqueta: esMio ? mis.get(nmac as string) || null : null,
       };
     };
     const porIp = new Map<string, EquipoRed>();
@@ -356,6 +474,8 @@ export class MiRed {
         estado: 'en_linea',
         esteEquipo: true,
         puerta: false,
+        conocido: true,
+        etiqueta: null,
       });
     }
     return [...porIp.values()].sort((a, b) => ordenIp(a.ip) - ordenIp(b.ip));
@@ -449,6 +569,7 @@ export class MiRed {
       escaneable: activo === a && escaneo.permitido,
       motivo: activo === a ? escaneo.motivo : null,
     }));
+    await this.cargarMisEquipos();
     const equipos = this.armarEquipos(vecinos ?? [], new Map(), activo);
     this.recordar(equipos);
     return { adaptadores: vistas, equipos, escaneo };
@@ -495,6 +616,7 @@ export class MiRed {
       // una VPN, otra subred) ni se lista ni recibe consultas de nombre.
       const vecinos = todos.filter((v) => v.indice === a.indice && enRango(rango, v.ip));
       const ms = new Map(r.vivos.map((v) => [v.ip, v.ms as number | null]));
+      await this.cargarMisEquipos();
       let equipos = this.armarEquipos(vecinos, ms, a);
       if (!r.cancelado) {
         // La tabla ARP tardó un poco: antes de preguntar nombres, la red sigue siendo la misma.

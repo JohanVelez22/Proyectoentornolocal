@@ -49,6 +49,8 @@ const VENTANA_AGRUPAR_MS = 5 * 60_000;
 const MAX_TEXTO = 200;
 /** Días de antelación con los que se avisa del vencimiento de la CA y de los certificados. */
 export const DIAS_AVISO_VENCIMIENTO = 30;
+/** Cuando a un certificado le quedan estos días o menos (y no ha vencido), el aviso es urgente. */
+export const DIAS_AVISO_URGENTE = 7;
 
 export interface DepsCentroAvisos {
   /** `run/avisos.json`. */
@@ -331,33 +333,49 @@ export interface FuenteVencimientos {
 }
 
 /**
- * Avisa de la CA y de los certificados que vencen en menos de 30 días (o ya vencieron). No repite
- * un aviso igual que sigue sin leer, para no volver a avisar en cada arranque.
+ * Avisa de la CA (HTTPS), de los certificados de sitio y de los de Let's Encrypt (ACME) que vencen
+ * en menos de 30 días o ya vencieron, con un segundo aviso urgente cuando quedan 7 días o menos
+ * (no hay autorrenovación: con DNS-01 manual la persona debe renovar a mano). No repite un aviso
+ * igual que sigue sin leer, para no volver a avisar en cada arranque; al cruzar los 7 días el
+ * código cambia, así que el aviso urgente sí aparece aunque el de 30 días siguiera sin leer.
  */
 export async function revisarVencimientos(
   https: FuenteVencimientos,
   centro: PublicadorAvisos & { lista(): Aviso[] },
+  acme?: FuenteVencimientos,
 ): Promise<void> {
   const pendientes = centro.lista().filter((a) => !a.leido);
-  for (const v of await https.vencimientos()) {
-    if (v.dias >= DIAS_AVISO_VENCIMIENTO) continue;
-    const codigo =
-      v.dias <= 0
-        ? 'avisos.certificado_vencido'
-        : v.id === 'ca'
-          ? 'avisos.ca_por_vencer'
-          : 'avisos.certificado_por_vencer';
-    const repetido = pendientes.some(
-      (a) =>
-        a.tipo === 'certificado-por-vencer' && a.codigo === codigo && a.datos['fuente'] === v.id,
-    );
-    if (repetido) continue;
-    centro.publicar({
-      nivel: v.dias <= 0 ? 'error' : 'aviso',
-      tipo: 'certificado-por-vencer',
-      codigo,
-      datos: { fuente: v.id, dias: v.dias },
-      accion: { ruta: 'ajustes', foco: 'https' },
-    });
-  }
+  const revisar = (
+    vencimientos: { id: string; dias: number }[],
+    opciones: { accion: AccionAviso },
+  ): void => {
+    for (const v of vencimientos) {
+      if (v.dias >= DIAS_AVISO_VENCIMIENTO) continue;
+      // La CA mantiene su aviso único; la urgencia de 7 días es para los certificados.
+      const urgente = v.id !== 'ca' && v.dias > 0 && v.dias <= DIAS_AVISO_URGENTE;
+      const codigo =
+        v.dias <= 0
+          ? 'avisos.certificado_vencido'
+          : v.id === 'ca'
+            ? 'avisos.ca_por_vencer'
+            : urgente
+              ? 'avisos.certificado_vence_pronto'
+              : 'avisos.certificado_por_vencer';
+      const repetido = pendientes.some(
+        (a) =>
+          a.tipo === 'certificado-por-vencer' && a.codigo === codigo && a.datos['fuente'] === v.id,
+      );
+      if (repetido) continue;
+      centro.publicar({
+        nivel: v.dias <= 0 || urgente ? 'error' : 'aviso',
+        tipo: 'certificado-por-vencer',
+        codigo,
+        datos: { fuente: v.id, dias: v.dias },
+        accion: opciones.accion,
+      });
+    }
+  };
+  revisar(await https.vencimientos(), { accion: { ruta: 'ajustes', foco: 'https' } });
+  // Los de Let's Encrypt llevan a Certificados (su gestión), no a Ajustes › HTTPS.
+  if (acme) revisar(await acme.vencimientos(), { accion: { ruta: 'confianza' } });
 }

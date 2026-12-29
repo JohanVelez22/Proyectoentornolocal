@@ -244,6 +244,49 @@ export const r21Fr: TextosR21 = {
     listo: 'L’autorité est créée et le système lui fait confiance.',
     revisar: 'Vérifier avec le Docteur',
   },
+  letsEncrypt: {
+    titulo: 'Certificat pour votre propre domaine (Let’s Encrypt)',
+    descripcion:
+      'Si vous avez un domaine internet, obtenez ici un vrai certificat générique *.votredomaine de Let’s Encrypt, valable dans tout navigateur, par la voie manuelle (sans fournir les clés de votre hébergeur DNS).',
+    queEs:
+      'L’autorité locale ci-dessus sert aux domaines .test sur cet ordinateur. Un vrai domaine internet exige un certificat d’une autorité publique comme Let’s Encrypt.',
+    comodinNota:
+      'On demande un certificat générique *.votredomaine (et votredomaine lui-même), ainsi un seul certificat couvre tous vos sous-domaines.',
+    pruebas: 'Environnement de test (recommandé la première fois)',
+    pruebasNota:
+      'L’environnement de test de Let’s Encrypt n’a pas de limites, mais les navigateurs ne reconnaissent pas ses certificats. Utilisez-le pour vous entraîner et désactivez-le pour le certificat définitif.',
+    dominio: 'Votre domaine',
+    pedir: 'Demander le certificat',
+    aceptoTerminos: 'J’accepte les conditions de Let’s Encrypt',
+    verTerminos: 'Lire les conditions',
+    paso1: 'Étape 1 : créez cet enregistrement dans le DNS de votre domaine',
+    paso1Nota:
+      'Ouvrez le panneau où vous gérez votre domaine et créez l’enregistrement TXT indiqué. La propagation peut prendre quelques minutes.',
+    nombre: 'Nom',
+    valor: 'Valeur',
+    paso2: 'Étape 2 : vérifiez et émettez',
+    paso2Nota:
+      'Une fois l’enregistrement créé dans votre DNS, cliquez pour que Let’s Encrypt le vérifie et émette le certificat.',
+    emitir: 'Vérifier et émettre',
+    emitido: 'Certificat émis et enregistré sur cet ordinateur.',
+    guardados: 'Certificats enregistrés',
+    sinGuardados: 'Aucun certificat Let’s Encrypt pour l’instant.',
+    caducado: 'Expiré',
+    renovarPronto: 'À renouveler bientôt',
+    vencePronto: (dias: number) =>
+      `Expire dans ${dias} ${dias === 1 ? 'jour' : 'jours'} — renouvelez maintenant`,
+    borrarConfirma:
+      'Supprimer la copie enregistrée de ce certificat ? Cela n’affecte ni votre domaine ni Let’s Encrypt ; cela retire seulement la copie de cet ordinateur.',
+    claveNota: 'La clé privée du certificat est conservée sur cet ordinateur et n’en sort jamais.',
+    guiaTitulo: 'Comment ça marche',
+    guia1:
+      'Il vous faut votre propre domaine internet (par exemple mondomaine.com) et l’accès au panneau où son DNS est géré.',
+    guia2:
+      'WolfCore Dev demande le certificat à Let’s Encrypt et vous montre un enregistrement TXT «_acme-challenge» que vous créez dans votre DNS ; ainsi Let’s Encrypt vérifie que le domaine est le vôtre.',
+    guia3:
+      'Après vérification, il émet un certificat générique *.votredomaine valable dans tout navigateur et vous prévient avant son expiration pour le renouveler.',
+    caducaEn: (dias: number) => `Expire dans ${dias} jour${dias === 1 ? '' : 's'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Ouvrir les exclusions',
     antivirusNota:
@@ -577,6 +620,34 @@ export const r21Fr: TextosR21 = {
     'copias.nube_red':
       'Impossible de joindre le cloud. Vérifiez la connexion Internet et réessayez.',
     'copias.nube_fallo': 'Le cloud a répondu par une erreur. Réessayez dans quelques minutes.',
+    'copias.nube_sin_respuesta':
+      'La connexion n’a pas été terminée dans le navigateur en 5 minutes. Appuyez de nouveau sur Connecter et acceptez l’autorisation sur la page qui s’ouvre.',
+    'ia.bloqueada':
+      'Le fournisseur a bloqué la réponse avec ses filtres de contenu. Reformulez la demande ou utilisez un autre modèle.',
+    'escritorio.sin_cliente':
+      'Aucun programme de Bureau à distance sur cet ordinateur. Sous Linux, installez FreeRDP ou Remmina ; sur Mac, installez « Windows App » depuis l’App Store. Cliquez ensuite de nouveau sur Se connecter.',
+    'escritorio.no_abrio':
+      'Le Bureau à distance s’est fermé aussitôt : vérifiez le nom d’utilisateur et le mot de passe, et que cet utilisateur peut se connecter par le Bureau à distance.',
+    'sftp.nombre_invalido':
+      'Ce nom n’est pas valable sur le serveur : pas de barre oblique et pas de nom vide.',
+    'sftp.cancelado': 'Le transfert a été annulé.',
+    'sftp.no_existe': 'Cet élément n’est plus sur le serveur : relisez le dossier.',
+    'sftp.sin_permiso':
+      'Votre utilisateur n’a pas ce droit sur le serveur. Essayez dans votre dossier personnel ou connectez-vous avec un autre utilisateur.',
+    'sftp.disco_lleno': 'Il n’y a plus d’espace sur le disque : libérez de la place et réessayez.',
+    'sftp.fallo': 'Le serveur n’a pas pu terminer l’opération. Relisez le dossier et réessayez.',
+    'sftp.solo_archivos':
+      'Seuls des fichiers isolés peuvent être envoyés et téléchargés. Compressez le dossier pour le transférer en entier.',
+    'sftp.ya_existe':
+      'Il y a déjà un élément nommé « {nombre} » sur le serveur : choisissez un autre nom.',
+    'sftp.no_reemplazable':
+      '« {nombre} » est un dossier sur le serveur et ne peut pas être remplacé par un fichier.',
+    'sftp.carpeta_no_vacia': 'Le dossier n’est pas vide : supprimez d’abord son contenu.',
+    'sftp.no_disponible':
+      'Ce serveur ne permet pas de voir ses fichiers par SSH (SFTP désactivé). Le terminal continue de fonctionner.',
+    'sftp.ocupado': 'Un transfert est déjà en cours : attendez la fin ou annulez-le.',
+    'proyectos.destino_no_elegido':
+      'Clonez dans votre dossier de projets ou dans un dossier choisi avec « Choisir un dossier ».',
     'copias.nube_cancelada': 'La connexion a été annulée.',
     'copias.nube_carpeta':
       'Le nom du dossier cloud n’est pas valide : utilisez lettres, chiffres, espaces, points, tirets ou parenthèses.',

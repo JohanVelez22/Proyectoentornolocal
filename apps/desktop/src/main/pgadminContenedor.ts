@@ -6,6 +6,8 @@ import {
   NOMBRE_PGADMIN,
   VERSION_PGADMIN,
   contenidoEnvPgAdmin,
+  redPgAdmin,
+  servidoresPgAdmin,
   ErrorWolf,
   type Contenedores,
   type MotorContenedores,
@@ -59,6 +61,10 @@ export interface DepsPgAdminContenedor {
   secretos: Pick<AlmacenSecretos, 'leer' | 'guardar'>;
   /** Ruta del fichero de entorno (la da `rutas.pgadminEnv()`). */
   rutaEnv: string;
+  /** Sistema del equipo: decide cómo llega el contenedor a sus bases. */
+  sistema?: NodeJS.Platform;
+  /** PostgreSQL encendidos (sin claves) para dejarlos ya registrados en pgAdmin. */
+  servidores?: () => Promise<{ version: string; puerto: number; usuario: string }[]>;
   /** Primer puerto libre de 127.0.0.1 desde el preferido. */
   puertoLibre: (preferido: number) => Promise<number>;
   /** Escribe el fichero de entorno con permisos restringidos (inyectable en pruebas). */
@@ -158,8 +164,25 @@ export class PgAdminContenedor {
     const escribir = this.d.escribirEnv ?? escribirEnvSeguro;
     const borrar = this.d.borrarEnv ?? ((r: string) => rm(r, { force: true }));
     await escribir(this.d.rutaEnv, contenidoEnvPgAdmin(CORREO_PGADMIN, clave));
+    const { redDelEquipo, host } = redPgAdmin(this.d.sistema ?? process.platform, motor);
+    const servidores = (await this.d.servidores?.().catch(() => [])) ?? [];
+    // Se monta en el contenedor, así que se queda en disco; no lleva ninguna contraseña.
+    const rutaServidores = path.join(path.dirname(this.d.rutaEnv), 'pgadmin-servidores.json');
+    if (servidores.length) {
+      const lista = servidores.map((x) => ({ ...x, motor: 'postgresql' as const }));
+      await writeFile(rutaServidores, servidoresPgAdmin(lista, { host }), { mode: 0o644 });
+    }
     try {
-      await this.d.contenedores.arrancarPgAdmin(motor, { puerto, rutaEnv: this.d.rutaEnv }, true);
+      await this.d.contenedores.arrancarPgAdmin(
+        motor,
+        {
+          puerto,
+          rutaEnv: this.d.rutaEnv,
+          redDelEquipo,
+          ...(servidores.length ? { rutaServidores } : {}),
+        },
+        true,
+      );
     } finally {
       // El motor ya leyó el fichero en `run`: se borra pase lo que pase (no queda la clave en disco).
       await borrar(this.d.rutaEnv).catch(() => undefined);

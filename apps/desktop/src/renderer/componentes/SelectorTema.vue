@@ -105,7 +105,7 @@ async function elegir(k: string): Promise<void> {
     :to="etiquetado ? 'body' : undefined"
     @select="elegir"
   >
-    <NButton v-if="etiquetado" ghost class="etiquetado" data-selector-tema>
+    <NButton v-if="etiquetado" ghost class="wc-boton-herramienta etiquetado" data-selector-tema>
       <template #icon>
         <NIcon><component :is="icono(actual)" /></NIcon>
       </template>
@@ -114,9 +114,9 @@ async function elegir(k: string): Promise<void> {
     </NButton>
     <NButton
       v-else
-      quaternary
-      circle
+      ghost
       size="small"
+      class="wc-boton-herramienta wc-boton-cabecera"
       :aria-label="textos.barra.tema"
       :title="textos.barra.tema"
       data-selector-tema

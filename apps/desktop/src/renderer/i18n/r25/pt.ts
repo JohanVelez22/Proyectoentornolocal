@@ -20,6 +20,12 @@ export const r25Pt: TextosR25 = {
     irDbeaver: 'Ir a dbeaver.io',
     noSistema: 'Não está no seu sistema. Use o Explorador entretanto.',
     porContenedor: 'Abrirá num contêiner local (Docker ou Podman).',
+    dbeaverListo:
+      'Abrindo o DBeaver. Seus bancos já estão na pasta “WolfCore Dev”, com a senha salva.',
+    dbeaverSinBases:
+      'Abrindo o DBeaver. Ligue um banco de dados e abra-o de novo por aqui para encontrá-lo já configurado.',
+    clientesManual:
+      'Abriu, mas não foi possível configurar seus bancos. Adicione-os à mão com os dados de conexão.',
     sinJava: 'O DBeaver em ARM precisa de Java. Instale-o ou use o Explorador.',
   },
 };

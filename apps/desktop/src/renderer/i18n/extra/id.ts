@@ -88,6 +88,10 @@ export const idExtra: TextosParciales = {
     uacHuerfano:
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
+      'acme.fallo': 'Permintaan ke Let’s Encrypt tidak dapat diselesaikan.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt belum melihat catatan TXT «_acme-challenge». Pastikan Anda sudah membuatnya di DNS domain Anda dan coba lagi beberapa menit lagi.',
+      'acme.pedido_caducado': 'Permintaan ke Let’s Encrypt kedaluwarsa. Mulai lagi.',
       ...terminalRemotaId.codigos,
       ...agendaId.codigos,
       ...p7Id.codigos,
@@ -605,6 +609,9 @@ export const idExtra: TextosParciales = {
       'red.ocupado': 'Operasi Jaringan saya yang lain sedang berjalan: tunggu hingga selesai.',
       'red.equipo_no_valido': 'Hanya alamat IPv4 pribadi dari jaringan lokal yang diterima.',
       'red.equipo_desconocido': 'Perangkat itu tidak ada dalam daftar: baca jaringan lagi.',
+      'red.mac_invalida': 'Alamat MAC tidak valid.',
+      'red.alias_invalido': 'Nama perangkat itu tidak valid.',
+      'red.conocidos_llenos': 'Terlalu banyak perangkat yang disimpan.',
       'red.recurso_no_valido': 'Sumber daya itu tidak ada dalam daftar perangkat.',
       'red.carpeta_no_valida': 'Folder bersama itu tidak dapat dihapus dari sini.',
       'red.lectura_fallo': 'Jaringan komputer ini tidak dapat dibaca.',
@@ -722,6 +729,8 @@ export const idExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Tidak dapat membuka mode baca: pengguna hanya-baca tidak tersedia.',
       'bd.pgadmin_no_disponible': 'pgAdmin tidak bisa dibuka dari sini.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin tidak dapat diperbaiki. Jika sedang terbuka, tutup lalu coba lagi.',
       'bd.pgadmin_clave_perdida':
         'Kata sandi pgAdmin hilang. Gunakan «Setel ulang pgAdmin» untuk memulai lagi.',
       'bd.pgadmin_restablecer_innecesario':
@@ -749,6 +758,11 @@ export const idExtra: TextosParciales = {
         'Analisis ulang sebelum membersihkan: analisis kedaluwarsa atau tidak ada.',
       'disco.ocupada': 'Sebuah analisis atau pembersihan sedang berjalan.',
       'disco.sin_registro': 'Log pembersihan tidak dapat dibuat; tidak ada yang dihapus.',
+      'apps.sin_confirmar': 'Konfirmasikan penghapusan di dialog sebelum melanjutkan.',
+      'apps.id_invalido': 'Aplikasi itu tidak ada dalam daftar yang bisa dihapus.',
+      'dns.sin_confirmar': 'Konfirmasi perubahan DNS di dialog sebelum melanjutkan.',
+      'dns.id_invalido': 'Koneksi jaringan itu tidak valid.',
+      'dns.proveedor_invalido': 'Penyedia DNS itu tidak tersedia.',
       'editor.sin_confirmar': 'Konfirmasikan penyimpanan sebelum melanjutkan.',
       'editor.confirmacion_reforzada':
         'Berkas ini tampaknya berisi rahasia atau milik situs dengan data nyata: konfirmasikan dengan pemeriksaan tambahan untuk menyimpannya.',
@@ -3091,6 +3105,10 @@ export const idExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Terowongan',
       guiaGit: 'Git',
+      optimizarWindows: 'Pengaturan',
+      inicioWindows: 'Program saat mulai',
+      appsWindows: 'Aplikasi Windows',
+      servidoresDns: 'Server DNS',
     },
     grabar: {
       ayuda:
@@ -3428,6 +3446,8 @@ export const idExtra: TextosParciales = {
           soloArp: 'Terlihat di tabel ARP',
           esteEquipo: 'Komputer ini',
           puerta: 'Gateway',
+          desconocido: 'Tidak dikenal',
+          suyo: 'Milik Anda',
           ayudaSoloArp:
             'Komputer ini baru saja berkomunikasi dengannya, tetapi ia tidak menjawab ping: mungkin mati atau tidak merespons.',
         },
@@ -3469,6 +3489,30 @@ export const idExtra: TextosParciales = {
         },
         ping: 'Kirim ping',
         verCarpetas: 'Lihat folder',
+        ayudaDesconocido:
+          'Anda belum menandainya sebagai milik Anda: bisa jadi penyusup di jaringan Anda.',
+        esMio: 'Ini milik saya',
+        quitarConocido: 'Hapus dari perangkat saya',
+        alias: 'Alias',
+        aliasTitulo: 'Beri nama perangkat ini',
+        aliasAyuda:
+          'Nama untuk mengenalinya di daftar (mis. «Ponsel Ana» atau «TV ruang tamu»). Hanya Anda yang melihatnya, di komputer ini.',
+        bloquear: 'Blokir di router saya',
+        guiaBloqueo: {
+          titulo: 'Blokir perangkat ini di router Anda',
+          intro:
+            'Cara andal untuk mengusir penyusup adalah lewat panel router Anda, yang memang milik Anda: dengan begitu ia benar-benar di luar, bukan hanya selama perangkat Anda menyala. WolfCore Dev tidak memutus koneksi perangkat lain (itu akan menjadi serangan); pemblokiran yang sesungguhnya dilakukan oleh router.',
+          pasos: [
+            'Salin alamat MAC perangkat dengan tombol di bawah.',
+            'Buka panel router Anda. Biasanya meminta nama pengguna dan kata sandi, yang ada di stiker pada router itu sendiri.',
+            'Cari «Kontrol akses», «Penyaringan MAC», atau daftar perangkat yang terhubung.',
+            'Tambahkan MAC itu ke daftar blokir, atau ubah kata sandi Wi-Fi (WPA2/WPA3) agar perangkat tak dikenal tidak masuk lagi.',
+          ],
+          abrir: 'Buka router',
+          copiarMac: 'Salin MAC',
+          sinRouter: 'Router jaringan ini tidak ada dalam daftar. Baca jaringan lagi.',
+          cerrar: 'Mengerti',
+        },
         confirmar: {
           nombres:
             'Untuk mengetahui namanya, kueri nama (DNS, NetBIOS, dan mDNS) hanya dikirim ke komputer yang ditemukan. Maksimal 16 sekaligus dan 40 alamat per detik.',
@@ -4050,6 +4094,11 @@ export const idExtra: TextosParciales = {
       disco_desgaste: 'Keausan {desgaste}% (ambang: {umbral}%).',
       disco_temperatura: 'Suhu {temperatura} °C (batas: {limite} °C).',
       disco_corregidos: 'Galat baca yang dikoreksi meningkat (total {cantidad}).',
+      disco_repuesto:
+        'Cadangan tersedia NVMe turun menjadi {repuesto} % (alarm pabrikan di {umbralRepuesto} %).',
+      disco_medio: 'Drive NVMe mencatat {medio} kesalahan media dan integritas data.',
+      disco_nvme:
+        'Drive NVMe mengaktifkan peringatan kritisnya sendiri (cadangan rendah, suhu, keandalan menurun, atau hanya-baca).',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -4900,6 +4949,10 @@ export const idExtra: TextosParciales = {
         ayuda:
           'Opsional. Windows membuatnya ulang, tetapi memerlukan WolfCore Dev berjalan sebagai administrator.',
       },
+      papelera: {
+        nombre: 'Recycle Bin',
+        ayuda: 'Mengosongkan Recycle Bin di semua drive. Tidak dapat dibatalkan.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4910,6 +4963,7 @@ export const idExtra: TextosParciales = {
         'Variabel TEMP mengarah ke folder yang bukan folder sementara pengguna (Dokumen, seluruh drive, jalur jaringan…): tidak dibersihkan',
     },
     borradoDefinitivo: 'Dihapus permanen (dibuat ulang dengan sendirinya)',
+    borradoPapeleraVaciar: 'Dihapus permanen: tidak dapat dipulihkan',
     borradoPapelera: 'Dikirim ke tempat sampah sistem',
     archivos: (n) => (n === 1 ? '1 berkas' : `${n} berkas`),
     carpetas: 'Menurut folder',
@@ -4923,6 +4977,7 @@ export const idExtra: TextosParciales = {
     limpiar: 'Bersihkan yang dipilih',
     confirmarTitulo: 'Bersihkan kategori ini?',
     confirmarTexto: (n) => `${n} kategori akan dibersihkan.`,
+    vaciarPapeleraAviso: 'Mengosongkan Recycle Bin tidak dapat dibatalkan.',
     confirmarDefinitivo: 'TEMP dan cache dihapus permanen (dibuat ulang dengan sendirinya).',
     confirmarPapelera: 'Log dan unduhan WolfCore Dev masuk ke tempat sampah.',
     confirmarPrefetch:
@@ -5700,6 +5755,14 @@ export const idExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} menjawab di komputer ini`,
     viaNube: (nombre: string) => `${nombre} menjawab (pertanyaan keluar dari komputer)`,
     nuevaConversacion: 'Percakapan baru',
+    ocultar: {
+      boton: 'Sembunyikan asisten',
+      ayuda:
+        'Sembunyikan Zen-Pas. Ia muncul lagi saat Anda menekan «Minta bantuan Zen-Pas» atau dari Pengaturan.',
+      mostrar: 'Tampilkan asisten Zen-Pas',
+      descripcion:
+        'Serigala mengambang yang menjelaskan aplikasi dan kesalahannya. Jika Anda lebih suka tidak melihatnya, Anda dapat menyembunyikannya; ia kembali saat Anda minta bantuan Zen-Pas atau mengaktifkannya di sini.',
+    },
     pensando: 'Sedang berpikir…',
     dondeSeProcesa: 'Tempat pemrosesan',
     local: 'Di komputer ini (Ollama)',
@@ -7034,6 +7097,8 @@ export const idExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Bagaimana Anda ingin memulai?',
+      texto:
+        'Pilih cara memulai proyek pertama Anda: dari nol, mengimpor dari program lain, atau memulihkan profil.',
       cero: 'Mulai dari nol',
       ceroTexto: 'Kami hanya memasang yang Anda pilih.',
       importar: 'Bawa proyek saya',

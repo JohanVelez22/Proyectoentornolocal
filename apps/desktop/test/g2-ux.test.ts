@@ -121,7 +121,6 @@ describe('G2a: disco en la cabecera', () => {
     const d = fuente('componentes', 'BotonDisco.vue');
     for (const k of [
       'data-limpiar',
-      'data-confirmar',
       'data-salud',
       'CifraAnimada',
       'NProgress',
@@ -130,7 +129,8 @@ describe('G2a: disco en la cabecera', () => {
     ]) {
       expect(d, k).toContain(k);
     }
-    // Borrar exige confirmar y la llamada lleva el `true` explícito.
+    // Borrar lo confirma un diálogo nativo (fail-closed en el núcleo); la llamada lleva el `true`
+    // explícito y los nombres del diálogo los pone main (por id), no el renderer.
     expect(d).toContain('limpiar(ids, true)');
   });
   it('los textos nuevos existen en los 16 idiomas', async () => {

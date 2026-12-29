@@ -65,6 +65,9 @@ import type {
   TerminalDisponible,
   AtributosArchivo,
   UnidadDisco,
+  AppxInstalada,
+  AplicacionDns,
+  InterfazDns,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
 import type { ProteccionSistema } from './proteccionSistemaWin';
@@ -531,6 +534,39 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.resultadoMsi;
   }
 
+  /** Túneles de WireGuard que se habrían activado/desactivado (pruebas); nada toca el sistema. */
+  readonly wireguardActivados: string[] = [];
+  readonly wireguardDesactivados: string[] = [];
+  resultadoWireguard: ResultadoEscritura = { ok: true };
+  estadoWireguard: 'activo' | 'inactivo' | 'ausente' = 'ausente';
+
+  async wireguardActivar(conf: string): Promise<ResultadoEscritura> {
+    this.wireguardActivados.push(conf);
+    return this.resultadoWireguard;
+  }
+  async wireguardDesactivar(nombre: string): Promise<ResultadoEscritura> {
+    this.wireguardDesactivados.push(nombre);
+    return this.resultadoWireguard;
+  }
+  async wireguardEstado(): Promise<'activo' | 'inactivo' | 'ausente'> {
+    return this.estadoWireguard;
+  }
+
+  readonly wireguardInstalados: { ruta: string; sha256: string; log: string }[] = [];
+  firmaInstaladorWgValida = true;
+  wireguardProgramaInstaladoVal = false;
+
+  async wireguardInstalar(ruta: string, sha256: string, log: string): Promise<ResultadoEscritura> {
+    this.wireguardInstalados.push({ ruta, sha256, log });
+    return this.resultadoWireguard;
+  }
+  async wireguardVerificarFirmaInstalador(): Promise<boolean> {
+    return this.firmaInstaladorWgValida;
+  }
+  async wireguardProgramaInstalado(): Promise<boolean> {
+    return this.wireguardProgramaInstaladoVal;
+  }
+
   async instalarVcRedist(): Promise<ResultadoEscritura> {
     this.vcRedistInstalaciones++;
     this.vcRedist = true;
@@ -698,6 +734,18 @@ export class PlataformaFalsa implements PlataformaCompleta {
   readonly enPapelera: string[] = [];
   /** Carpeta que recibe lo "enviado a la papelera" (si no, solo se registra y se deja donde está). */
   papeleraDestino: string | null = null;
+  /** Bloque E: tamaño que devuelve `tamanoPapelera`; `null` simula "no se pudo consultar". */
+  tamanoPapeleraFalso: { bytes: number; elementos: number } | null = { bytes: 0, elementos: 0 };
+  /** Veces que se llamó a `vaciarPapelera` (las pruebas comprueban que NO se llama sin confirmar). */
+  vaciarPapeleraLlamadas = 0;
+  /** Si es false, `vaciarPapelera` devuelve false (simula un fallo al vaciar). */
+  puedeVaciarPapelera = true;
+  /** Bloque F: lo que devuelve `listarAppx` (apps instaladas del usuario). */
+  appxInstaladas: AppxInstalada[] = [];
+  /** Bloque F: PackageFullName de cada `desinstalarAppx` (las pruebas comprueban qué se quitó). */
+  appxDesinstaladas: string[] = [];
+  /** Si es false, `desinstalarAppx` devuelve false (simula un fallo al desinstalar). */
+  puedeDesinstalarAppx = true;
 
   async rutasLimpieza(): Promise<RutasCategoriaLimpieza[]> {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
@@ -728,6 +776,7 @@ export class PlataformaFalsa implements PlataformaCompleta {
   resultadoCambiarAPro: ResultadoPasosElevados['resultado'] | null = null;
   puntoRestauracionLlamadas = 0;
   resultadoPuntoRestauracion: ResultadoEscritura | null = null;
+  ultimaDescripcionPunto: string | undefined = undefined;
   reinicioPedidos = 0;
   cancelarReinicioPedidos = 0;
 
@@ -784,8 +833,9 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.resultadoAbrirProteccion;
   }
 
-  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
+  async crearPuntoRestauracion(descripcion?: string): Promise<ResultadoEscritura> {
     this.puntoRestauracionLlamadas++;
+    this.ultimaDescripcionPunto = descripcion;
     if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
     return this.resultadoPuntoRestauracion ?? { ok: true };
   }
@@ -952,6 +1002,59 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   registrarPapelera(): void {
     // La falsa no usa la de la app: `aPapelera` ya registra lo enviado.
+  }
+
+  async tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null> {
+    return this.tamanoPapeleraFalso === null ? null : { ...this.tamanoPapeleraFalso };
+  }
+
+  async vaciarPapelera(): Promise<boolean> {
+    this.vaciarPapeleraLlamadas++;
+    if (!this.puedeVaciarPapelera) return false;
+    if (this.tamanoPapeleraFalso !== null) this.tamanoPapeleraFalso = { bytes: 0, elementos: 0 };
+    return true;
+  }
+
+  async listarAppx(): Promise<AppxInstalada[]> {
+    return this.appxInstaladas.map((a) => ({ ...a }));
+  }
+
+  async desinstalarAppx(nombreCompleto: string): Promise<boolean> {
+    this.appxDesinstaladas.push(nombreCompleto);
+    if (!this.puedeDesinstalarAppx) return false;
+    this.appxInstaladas = this.appxInstaladas.filter((a) => a.nombreCompleto !== nombreCompleto);
+    return true;
+  }
+
+  // ---- Servidores DNS (Bloque G): todo simulado, no toca la red del equipo ----
+
+  /** Interfaces físicas que ve `listarDns`. */
+  interfacesDnsFalsas: InterfazDns[] = [];
+  /** Resultado forzado de `aplicarDns` (por defecto, bien; `uacCancelado` lo cancela). */
+  resultadoDns: ResultadoEscritura | null = null;
+  /** Cada lote que llegó a `aplicarDns` (para afirmar qué índices e IP se aplicaron). */
+  readonly dnsAplicados: AplicacionDns[][] = [];
+
+  async listarDns(): Promise<InterfazDns[]> {
+    return this.interfacesDnsFalsas.map((i) => ({
+      ...i,
+      dnsIPv4: [...i.dnsIPv4],
+      dnsIPv6: [...i.dnsIPv6],
+    }));
+  }
+
+  async aplicarDns(items: readonly AplicacionDns[]): Promise<ResultadoEscritura> {
+    this.dnsAplicados.push(items.map((it) => ({ indice: it.indice, ips: [...it.ips] })));
+    if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
+    if (this.resultadoDns) return this.resultadoDns;
+    // Como el script real: cambia la interfaz por índice si sigue existiendo (si no, la salta).
+    for (const it of items) {
+      const i = this.interfacesDnsFalsas.find((f) => f.indice === it.indice);
+      if (!i) continue;
+      i.dnsIPv4 = it.ips.filter((p) => p.includes('.') && !p.includes(':'));
+      i.dnsIPv6 = it.ips.filter((p) => p.includes(':'));
+    }
+    return { ok: true };
   }
 
   // ---- Mi red (D53): todo simulado, no toca ninguna red ni ningún recurso del equipo ----

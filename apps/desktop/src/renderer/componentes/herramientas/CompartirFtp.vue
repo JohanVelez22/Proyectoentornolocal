@@ -382,6 +382,7 @@ async function abrirRecibidos(): Promise<void> {
                   verClave ? estado?.clave : '••••••••••••••••'
                 }}</code>
                 <NButton
+                  type="primary"
                   size="small"
                   ghost
                   data-testid="compartir-ftp-ver-clave"

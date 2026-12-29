@@ -8,6 +8,19 @@ import { z } from 'zod';
 
 export const PROTOCOLOS_TERMINAL = ['ssh', 'telnet'] as const;
 export type ProtocoloTerminal = (typeof PROTOCOLOS_TERMINAL)[number];
+/** Lo que puede ser un servidor guardado: una terminal o un escritorio de Windows (RDP). */
+export const PROTOCOLOS_CONEXION = ['ssh', 'telnet', 'rdp'] as const;
+export type ProtocoloConexion = (typeof PROTOCOLOS_CONEXION)[number];
+
+/** Cómo se abre el escritorio remoto. */
+export const PANTALLAS_ESCRITORIO = [
+  'completa',
+  'monitores',
+  '1280x800',
+  '1600x900',
+  '1920x1080',
+] as const;
+export type PantallaEscritorio = (typeof PANTALLAS_ESCRITORIO)[number];
 /** Lo que hay al otro lado de una sesión: un servidor o una consola de este equipo. */
 export type ProtocoloSesion = ProtocoloTerminal | 'local';
 
@@ -55,6 +68,8 @@ export const LIMITES_TERMINAL = {
   pausaMs: 50,
   /** Sesiones cerradas que se conservan (para reconectar o guardar su grabación) y su caducidad. */
   sesionesCerradas: 12,
+  /** Archivos de una carpeta del servidor que se enseñan. */
+  entradasCarpeta: 5000,
   caducidadCerradaMs: 30 * 60_000,
 } as const;
 
@@ -133,7 +148,7 @@ export const HostGuardadoSchema = z.object({
     .max(64)
     // eslint-disable-next-line no-control-regex -- se buscan o rechazan justamente los caracteres de control.
     .refine((s) => !/[\u0000-\u001f\u007f]/.test(s)),
-  protocolo: z.enum(PROTOCOLOS_TERMINAL),
+  protocolo: z.enum(PROTOCOLOS_CONEXION),
   host: z.string().refine((h) => normalizarHost(h) === h),
   puerto: z.number().int().min(1).max(65535),
   usuario: z.string().regex(USUARIO_SSH).nullable().default(null),
@@ -144,6 +159,16 @@ export const HostGuardadoSchema = z.object({
   /** La persona pidió recordar la contraseña (vive en el almacén de secretos, no aquí). */
   recordarContrasena: z.boolean().default(false),
   keepalive: z.boolean().default(true),
+  /** Grupo con el que se ordena la lista («Clientes», «Producción»…). */
+  grupo: z
+    .string()
+    .max(40)
+    // eslint-disable-next-line no-control-regex -- se buscan o rechazan justamente los caracteres de control.
+    .refine((s) => !/[\u0000-\u001f\u007f]/.test(s))
+    .optional(),
+  /** Solo escritorio remoto. */
+  pantalla: z.enum(PANTALLAS_ESCRITORIO).optional(),
+  administrar: z.boolean().optional(),
 });
 export type HostGuardado = z.infer<typeof HostGuardadoSchema>;
 
@@ -154,6 +179,11 @@ export const ConfigTerminalRemotaSchema = z.object({
     .default([])
     // Un host que no valide (config editado a mano) se descarta, no tira la lista entera.
     .catch([]),
+  /**
+   * Escritorios remotos (RDP). En su propia lista: una versión anterior no conoce ese protocolo y,
+   * al no validar, vaciaría la lista entera de servidores.
+   */
+  escritorios: z.array(HostGuardadoSchema).max(LIMITES_TERMINAL.hosts).default([]).catch([]),
   /** Servidor de asciinema para «Subir» (https; asciinema.org por omisión). */
   servidorAsciinema: z.string().max(200).default('https://asciinema.org'),
 });
@@ -179,6 +209,34 @@ export interface OpcionesConexionTerminal {
 export interface SecretosConexion {
   contrasena?: string | null;
   frase?: string | null;
+}
+
+/** Un archivo o carpeta del servidor (SFTP). */
+export interface EntradaRemota {
+  nombre: string;
+  carpeta: boolean;
+  enlace: boolean;
+  bytes: number | null;
+  /** Milisegundos desde 1970. */
+  modificado: number | null;
+}
+
+export interface CarpetaRemota {
+  ruta: string;
+  /** null en la raíz. */
+  superior: string | null;
+  entradas: EntradaRemota[];
+  /** Tenía más de las que se enseñan. */
+  recortada: boolean;
+}
+
+/** Avance de una subida o bajada (evento `terminal:transferencia`). */
+export interface TransferenciaRemota {
+  id: string;
+  sentido: 'subir' | 'bajar';
+  nombre: string;
+  hechos: number;
+  total: number;
 }
 
 export type FaseTerminal = 'conectando' | 'huella' | 'autenticando' | 'conectado' | 'cerrado';

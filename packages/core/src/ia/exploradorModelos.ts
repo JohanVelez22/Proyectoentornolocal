@@ -12,6 +12,7 @@ import {
   type ResumenEquipoExplorador,
 } from './explorador';
 import type { FetchIa } from './http';
+import { Recordado } from '../sistema/recordado';
 import { memoriaRecomendadaBytes, SUGERENCIAS_OLLAMA } from './sugerenciasOllama';
 
 /**
@@ -111,11 +112,27 @@ export class ExploradorModelos {
     };
   }
 
+  /** Búsquedas ya hechas: volver a la pantalla o repetir un texto no espera a Hugging Face. */
+  private readonly buscados = new Map<string, Recordado<ModeloGguf[]>>();
+  private buscarGguf(consulta: string, autores?: readonly string[]): Promise<ModeloGguf[]> {
+    const clave = JSON.stringify([consulta.trim().toLowerCase(), autores ?? null]);
+    let r = this.buscados.get(clave);
+    if (!r) {
+      r = new Recordado(
+        () => buscarModelosGguf(this.d.fetch, { consulta, ...(autores ? { autores } : {}) }),
+        { frescoMs: 10 * 60_000, viejoMs: 24 * 3_600_000 },
+      );
+      if (this.buscados.size >= 30) this.buscados.delete(this.buscados.keys().next().value!);
+      this.buscados.set(clave, r);
+    }
+    return r.obtener();
+  }
+
   async lmStudio(consulta: string, autores?: readonly string[]): Promise<ExploradorLmStudioDatos> {
     const [equipo, libre, modelos] = await Promise.all([
       this.d.equipo(),
       this.d.libreLmStudio(),
-      buscarModelosGguf(this.d.fetch, { consulta, ...(autores ? { autores } : {}) }),
+      this.buscarGguf(consulta, autores),
     ]);
     const entradas = modelos.map((m) => entradaDeGguf(m, equipo, libre));
     return {

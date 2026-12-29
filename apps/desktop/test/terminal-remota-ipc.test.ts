@@ -39,6 +39,10 @@ function banco() {
     olvidarHuella: vi.fn(async () => true),
     esperarConexion: vi.fn(async () => true),
     sesionesPutty: vi.fn(async () => [] as { rutaClave: string | null }[]),
+    abrirEscritorio: vi.fn(async () => ({ cliente: 'mstsc', contrasena: 'puesta' })),
+    bajarArchivo: vi.fn(async (_id: string, _r: string, destino: string) => ({ ruta: destino })),
+    subirArchivo: vi.fn(async () => ({ nombre: 'web.zip' })),
+    borrarArchivo: vi.fn(async () => undefined),
   };
   const n = { terminalRemota: tr } as unknown as Nucleo;
   const s: ContextoTerminalRemota = {
@@ -51,6 +55,7 @@ function banco() {
       disponible: vi.fn(() => true),
     } as unknown as ContextoTerminalRemota['secretos'],
     elegirArchivo: vi.fn(async () => 'C:\\claves\\id_ed25519'),
+    elegirArchivos: vi.fn(async () => ['C:\\envios\\web.zip']),
     guardarArchivo: vi.fn(async (nombre?: string) => `C:\\grabaciones\\${nombre}`),
     abrirUrl: vi.fn(async () => undefined),
     version: vi.fn(async () => '1.0.0'),
@@ -331,5 +336,70 @@ describe('la ventana corta las sesiones al recargarse o caer', () => {
       const cuerpo = fuente.slice(i, fuente.indexOf('});', i));
       expect(cuerpo, evento).toContain('cerrarSesionesTerminal()');
     }
+  });
+});
+
+describe('IPC del escritorio remoto y de los archivos del servidor', () => {
+  const RDP: HostGuardado = {
+    ...HOST,
+    protocolo: 'rdp',
+    puerto: 3389,
+    usuario: 'Administrador',
+    pantalla: 'completa',
+  };
+  const datos = (o: Record<string, unknown> = {}) => ({
+    host: RDP.host,
+    puerto: 3389,
+    usuario: 'Administrador',
+    pantalla: 'completa',
+    administrar: false,
+    hostId: RDP.id,
+    ...o,
+  });
+
+  it('recuerda la contraseña cifrada y solo la usa contra ese mismo servidor', async () => {
+    const { n, s, tr, secretos } = banco();
+    tr.host.mockResolvedValue({ ...RDP });
+    const r = await M['terminalRemota.abrirEscritorio'](n, s, datos(), {
+      contrasena: 'una clave',
+      recordar: true,
+    });
+    expect(JSON.stringify(r)).not.toContain('una clave');
+    expect(secretos.get(`ssh:${RDP.id}`)).toBe('una clave');
+    await M['terminalRemota.abrirEscritorio'](n, s, datos(), { usarGuardada: true });
+    expect(tr.abrirEscritorio).toHaveBeenLastCalledWith(expect.anything(), 'una clave');
+    tr.abrirEscritorio.mockClear();
+    await expect(
+      M['terminalRemota.abrirEscritorio'](n, s, datos({ host: 'otro.ejemplo.com' }), {
+        usarGuardada: true,
+      }),
+    ).rejects.toMatchObject({ codigo: 'ssh.contrasena_no_coincide' });
+    expect(tr.abrirEscritorio).not.toHaveBeenCalled();
+  });
+
+  it('si el escritorio no se abre, la contraseña no se guarda', async () => {
+    const { n, s, tr, secretos } = banco();
+    tr.host.mockResolvedValue({ ...RDP });
+    tr.abrirEscritorio.mockRejectedValueOnce(new Error('no'));
+    await expect(
+      M['terminalRemota.abrirEscritorio'](n, s, datos(), { contrasena: 'x', recordar: true }),
+    ).rejects.toThrow();
+    expect(secretos.size).toBe(0);
+  });
+
+  it('solo sube lo elegido en el diálogo, y baja donde diga «Guardar como»', async () => {
+    const { n, s, tr } = banco();
+    expect(() =>
+      M['terminalRemota.subirArchivo'](n, s, ID_SESION, 'C:\\privado\\clave.txt', '/', false),
+    ).toThrow();
+    const [ruta] = await M['terminalRemota.elegirSubida'](n, s);
+    await M['terminalRemota.subirArchivo'](n, s, ID_SESION, ruta, '/var/www', false);
+    expect(tr.subirArchivo).toHaveBeenCalledWith(ID_SESION, ruta, '/var/www', false);
+    // Un nombre del servidor no puede salirse de la carpeta ni usar caracteres de Windows.
+    await M['terminalRemota.bajarArchivo'](n, s, ID_SESION, '/a/..\\..\\x:y?.txt');
+    expect(s.guardarArchivo).toHaveBeenLastCalledWith('.._.._x_y_.txt');
+    (s.guardarArchivo as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
+    expect(await M['terminalRemota.bajarArchivo'](n, s, ID_SESION, '/a/b')).toBeNull();
+    expect(() => M['terminalRemota.borrarArchivo'](n, s, ID_SESION, '/a', undefined)).toThrow();
   });
 });

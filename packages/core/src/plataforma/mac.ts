@@ -1,4 +1,5 @@
 import { readdir } from 'node:fs/promises';
+import { carpetasDe, miUnidadDe } from './carpetasNubeWin';
 import path from 'node:path';
 import type {
   DiscoLeido,
@@ -352,7 +353,13 @@ export class PlataformaMac extends PlataformaUnix {
           : /^Dropbox/.test(n)
             ? 'dropbox'
             : null;
-      if (servicio) res.push({ servicio, ruta: path.posix.join(base, n) });
+      if (!servicio) continue;
+      const ruta = path.posix.join(base, n);
+      if (servicio !== 'google-drive') res.push({ servicio, ruta });
+      else {
+        const unidad = await miUnidadDe(ruta, carpetasDe);
+        if (unidad) res.push({ servicio, ruta: path.posix.join(ruta, unidad) });
+      }
     }
     return res;
   }

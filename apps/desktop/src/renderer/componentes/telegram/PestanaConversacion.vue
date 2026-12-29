@@ -64,7 +64,7 @@ async function cargar(): Promise<void> {
   try {
     registro.value = await fuente().registro();
   } catch {
-    registro.value = [];
+    // Se conserva lo que ya se veía: un fallo al leer no es «no hay mensajes». Vuelve a leer solo.
   }
 }
 

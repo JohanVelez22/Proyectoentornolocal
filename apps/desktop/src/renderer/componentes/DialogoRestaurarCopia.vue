@@ -31,8 +31,13 @@ const config = ref(false);
 const carpeta = ref<string | null>(null);
 const resultado = ref<ResultadoRestaurarCopia | null>(null);
 
+/** La contraseña recordada no es la de esta copia (se cifró con otra): se pide a mano. */
+const otraContrasena = ref(false);
 const pideContrasena = computed(
-  () => !!props.copia?.cifrada && !copias.estado?.contrasenaRecordada && !vista.value,
+  () =>
+    !!props.copia?.cifrada &&
+    (!copias.estado?.contrasenaRecordada || otraContrasena.value) &&
+    !vista.value,
 );
 const claveBase = (b: { instancia: string; base: string }): string => `${b.instancia}/${b.base}`;
 const necesitaCarpeta = computed(() => proyectos.value.length > 0 || config.value);
@@ -58,6 +63,7 @@ watch(mostrar, (v) => {
     config.value = false;
     carpeta.value = null;
     contrasena.value = '';
+    otraContrasena.value = false;
     if (!pideContrasena.value) void abrir();
   } else {
     contrasena.value = '';
@@ -86,13 +92,19 @@ async function abrir(aceptarSinCifrar = false): Promise<void> {
     });
     return;
   }
-  const v = await ejecutar('abrir', () =>
-    aceptarSinCifrar
-      ? api().copias.preparar(c.nombre, clave || undefined, { aceptarSinCifrar: true })
-      : clave
-        ? api().copias.preparar(c.nombre, clave)
-        : api().copias.preparar(c.nombre),
-  );
+  const v = await ejecutar('abrir', async () => {
+    try {
+      return await (aceptarSinCifrar
+        ? api().copias.preparar(c.nombre, clave || undefined, { aceptarSinCifrar: true })
+        : clave
+          ? api().copias.preparar(c.nombre, clave)
+          : api().copias.preparar(c.nombre));
+    } catch (e) {
+      if ((e as { codigo?: unknown } | null)?.codigo === 'copias.contrasena_incorrecta')
+        otraContrasena.value = true;
+      throw e;
+    }
+  });
   contrasena.value = '';
   if (!v) return;
   vista.value = v;
@@ -162,6 +174,7 @@ const fecha = (iso: string): string =>
     :style="{ width: '620px', maxWidth: 'calc(100vw - 32px)' }"
     :closable="!ocupado('restaurar')"
     :mask-closable="!ocupado('restaurar')"
+    :close-on-esc="!ocupado('restaurar')"
     @update:show="(x: boolean) => (mostrar = x)"
   >
     <div class="cuerpo" data-testid="dialogo-restaurar-copia">

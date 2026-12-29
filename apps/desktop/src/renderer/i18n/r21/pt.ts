@@ -240,6 +240,48 @@ export const r21Pt: TextosR21 = {
     listo: 'A autoridade está criada e o sistema confia nela.',
     revisar: 'Verificar com o Doctor',
   },
+  letsEncrypt: {
+    titulo: 'Certificado para um domínio próprio (Let’s Encrypt)',
+    descripcion:
+      'Se tem um domínio de internet, obtenha aqui um certificado curinga real *.seudominio do Let’s Encrypt, válido em qualquer navegador, pelo caminho manual (sem dar as chaves do seu provedor de DNS).',
+    queEs:
+      'A autoridade local acima serve para domínios .test neste computador. Um domínio real de internet precisa de um certificado de uma autoridade pública como o Let’s Encrypt.',
+    comodinNota:
+      'Pede-se um curinga *.seudominio (e o próprio seudominio), assim um mesmo certificado serve para todos os seus subdomínios.',
+    pruebas: 'Ambiente de teste (recomendado na primeira vez)',
+    pruebasNota:
+      'O ambiente de teste do Let’s Encrypt não tem limites, mas os navegadores não reconhecem os seus certificados. Use-o para ensaiar e desative-o para o certificado definitivo.',
+    dominio: 'Seu domínio',
+    pedir: 'Pedir certificado',
+    aceptoTerminos: 'Aceito os termos do Let’s Encrypt',
+    verTerminos: 'Ler os termos',
+    paso1: 'Passo 1: crie este registro no DNS do seu domínio',
+    paso1Nota:
+      'Entre no painel onde gerencia o seu domínio e crie o registro TXT indicado. Pode levar alguns minutos para propagar.',
+    nombre: 'Nome',
+    valor: 'Valor',
+    paso2: 'Passo 2: verifique e emita',
+    paso2Nota:
+      'Quando o registro estiver criado no seu DNS, clique para que o Let’s Encrypt o verifique e emita o certificado.',
+    emitir: 'Verificar e emitir',
+    emitido: 'Certificado emitido e salvo neste computador.',
+    guardados: 'Certificados salvos',
+    sinGuardados: 'Ainda não há nenhum certificado do Let’s Encrypt.',
+    caducado: 'Expirado',
+    renovarPronto: 'Convém renovar',
+    vencePronto: (dias: number) => `Vence em ${dias} ${dias === 1 ? 'dia' : 'dias'} — renove já`,
+    borrarConfirma:
+      'Apagar a cópia salva deste certificado? Não afeta o seu domínio nem o Let’s Encrypt; só remove a cópia deste computador.',
+    claveNota: 'A chave privada do certificado fica salva neste computador e nunca sai dele.',
+    guiaTitulo: 'Como funciona',
+    guia1:
+      'Você precisa de um domínio de internet próprio (por exemplo meudominio.com) e acesso ao painel onde o DNS é gerenciado.',
+    guia2:
+      'O WolfCore Dev pede o certificado ao Let’s Encrypt e mostra um registro TXT «_acme-challenge» que você cria no seu DNS; assim o Let’s Encrypt verifica que o domínio é seu.',
+    guia3:
+      'Depois de verificar, emite um certificado curinga *.seudominio válido em qualquer navegador e avisa antes de expirar para você renovar.',
+    caducaEn: (dias: number) => `Expira em ${dias} ${dias === 1 ? 'dia' : 'dias'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Abrir as exclusões',
     antivirusNota:
@@ -558,6 +600,33 @@ export const r21Pt: TextosR21 = {
       'Sua nuvem não tem espaço para a cópia. Libere espaço ou guarde menos cópias.',
     'copias.nube_red': 'Não foi possível conectar à nuvem. Verifique a internet e tente de novo.',
     'copias.nube_fallo': 'A nuvem respondeu com um erro. Tente de novo em alguns minutos.',
+    'copias.nube_sin_respuesta':
+      'O login não foi concluído no navegador em 5 minutos. Clique em Conectar novamente e aceite a permissão na página que se abre.',
+    'ia.bloqueada':
+      'O provedor bloqueou a resposta com seus filtros de conteúdo. Escreva o pedido de outra forma ou use outro modelo.',
+    'escritorio.sin_cliente':
+      'Não há nenhum programa de Área de Trabalho Remota neste computador. No Linux instale o FreeRDP ou o Remmina; no Mac instale o “Windows App” pela App Store. Depois clique em Conectar novamente.',
+    'escritorio.no_abrio':
+      'A Área de Trabalho Remota fechou logo em seguida: confira o usuário e a senha, e se esse usuário pode entrar pela Área de Trabalho Remota.',
+    'sftp.nombre_invalido': 'Esse nome não vale no servidor: não use barras nem o deixe vazio.',
+    'sftp.cancelado': 'A transferência foi cancelada.',
+    'sftp.no_existe': 'Isso não está mais no servidor: leia a pasta novamente.',
+    'sftp.sin_permiso':
+      'Seu usuário não tem permissão para isso no servidor. Tente na sua pasta pessoal ou entre com outro usuário.',
+    'sftp.disco_lleno': 'Não há mais espaço no disco: libere espaço e tente novamente.',
+    'sftp.fallo':
+      'O servidor não conseguiu concluir a operação. Leia a pasta novamente e tente outra vez.',
+    'sftp.solo_archivos':
+      'Só é possível enviar e baixar arquivos avulsos. Compacte a pasta para transferi-la inteira.',
+    'sftp.ya_existe': 'Já existe algo chamado “{nombre}” no servidor: escolha outro nome.',
+    'sftp.no_reemplazable':
+      '“{nombre}” é uma pasta no servidor e não pode ser substituída por um arquivo.',
+    'sftp.carpeta_no_vacia': 'A pasta não está vazia: exclua antes o que há dentro.',
+    'sftp.no_disponible':
+      'Este servidor não permite ver seus arquivos por SSH (SFTP desativado). O terminal continua funcionando.',
+    'sftp.ocupado': 'Já há uma transferência em andamento: espere terminar ou cancele-a.',
+    'proyectos.destino_no_elegido':
+      'Clone dentro da sua pasta de projetos ou de uma escolhida com “Escolher pasta”.',
     'copias.nube_cancelada': 'O login foi cancelado.',
     'copias.nube_carpeta':
       'O nome da pasta na nuvem não é válido: use letras, números, espaços, pontos, hifens ou parênteses.',

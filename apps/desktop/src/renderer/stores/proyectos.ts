@@ -19,6 +19,7 @@ import {
   recetaVacia,
   sugerenciasVisibles,
   unirRepos,
+  CARPETA_PROYECTOS,
 } from '../utilidades/proyectos';
 import { useSitios } from './sitios';
 
@@ -208,10 +209,14 @@ export const useProyectos = defineStore('proyectos', () => {
 
   /** Carpeta donde se clonan por defecto (la vigilada, si hay). */
   const carpetaProyectos = ref<string | null>(null);
+  /** La de por defecto en este sistema (`C:\\Proyectos` o `~/Proyectos`), si no hay vigilada. */
+  const carpetaPorDefecto = ref(CARPETA_PROYECTOS);
 
   async function cargarCarpeta(): Promise<void> {
     const c = await api().config.leer();
     carpetaProyectos.value = c.proyectos.carpetaVigilada ?? null;
+    if (carpetaProyectos.value === null)
+      carpetaPorDefecto.value = (await api().primerosPasos.carpeta()).ruta;
   }
 
   const reposMarcados = computed(() =>
@@ -289,6 +294,7 @@ export const useProyectos = defineStore('proyectos', () => {
     buscarRepos,
     cargarRepos,
     carpetaProyectos,
+    carpetaPorDefecto,
     cargarCarpeta,
     sugerencias,
     sugerenciasPendientes,

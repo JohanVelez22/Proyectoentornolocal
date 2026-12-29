@@ -9,6 +9,7 @@ import {
   FORMATO_LOG,
   interpretarLog,
   interpretarRamas,
+  interpretarRamasRemotas,
   interpretarStatusZ,
   MAX_ARCHIVO_DIFF,
   MAX_COMMITS_GRAFO,
@@ -197,8 +198,10 @@ const CONFIG_INOFENSIVA = new RegExp(
         'core',
         'repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase|autocrlf|eol|safecrlf|precomposeunicode|longpaths|quotepath|protectntfs|protecthfs|hookspath|fsmonitor|untrackedcache|splitindex|commitgraph|multipackindex|sparsecheckout|sparsecheckoutcone|compression|preloadindex|fscache|abbrev|bigfilethreshold|checkstat|trustctime|whitespace',
       ),
-      'remote\\..+\\.(?:url|fetch|push|tagopt|prune|promisor|partialclonefilter|skipdefaultupdate|mirror|lfsurl)',
-      'branch\\..+\\.(?:remote|merge|rebase|pushremote|description|vscode-merge-base|github-pr-owner-number)',
+      // `gh-resolved` y `gh-merge-base` las escribe la CLI de GitHub (gh); son un texto o una
+      // referencia, no nombran ningún programa, así que no deben bloquear git.
+      'remote\\..+\\.(?:url|fetch|push|tagopt|prune|promisor|partialclonefilter|skipdefaultupdate|mirror|lfsurl|gh-resolved)',
+      'branch\\..+\\.(?:remote|merge|rebase|pushremote|description|vscode-merge-base|github-pr-owner-number|gh-merge-base)',
       lista('user', 'name|email'),
       lista('extensions', 'objectformat|partialclone'),
       'submodule\\..+\\.(?:url|active)',
@@ -738,6 +741,12 @@ export class Git {
       GIT_TRACE_PACKET: '0',
       // GIT_CURL_VERBOSE no se toca: git la activa con solo existir (aun con "0").
       GIT_TRACE_REDACT: '1',
+      // Mensajes de git siempre en inglés (no en el idioma del equipo): así la app los
+      // clasifica igual en Windows, Linux y Mac. `quotePath` mantiene las rutas en ASCII.
+      LC_ALL: 'C',
+      LANG: 'C',
+      LANGUAGE: 'C',
+      LC_MESSAGES: 'C',
     };
     const config: [string, string][] = [['core.askPass', '']];
     if (token && (url === undefined || esGithubHttps(url))) {
@@ -755,6 +764,35 @@ export class Git {
       env.GIT_SSH_COMMAND = SSH_EN_LOTE;
     }
     return env;
+  }
+
+  /**
+   * Convierte el stderr de un `fetch` fallido en un error con código estable y mensaje traducible,
+   * en vez de dejar salir el texto crudo de git: sin sesión (repo privado), sin red, o un fallo
+   * genérico con el detalle ya sin secretos. Los mensajes de git llegan en inglés (LC_ALL=C).
+   */
+  private falloTraer(stderr: string, token?: string): ErrorWolf {
+    if (
+      /authentication failed|could not read username|invalid username or password|terminal prompts disabled|repository not found|permission denied|\b403\b|\b401\b/i.test(
+        stderr,
+      )
+    )
+      return new ErrorWolf(
+        'github.sin_sesion',
+        'No hay una sesión de GitHub con permiso para este repositorio.',
+      );
+    if (
+      /could not resolve host|couldn'?t resolve|unable to access|failed to connect|connection (?:timed out|refused|reset)|network is unreachable|temporary failure in name resolution|could not resolve proxy|operation timed out|timed out/i.test(
+        stderr,
+      )
+    )
+      return new ErrorWolf(
+        'git.traer_sin_red',
+        'No se pudieron traer los cambios: parece que no hay conexión.',
+      );
+    return new ErrorWolf('git.traer_fallo', 'No se pudieron traer los cambios.', {
+      detalle: resumen(stderr, token),
+    });
   }
 
   /**
@@ -925,9 +963,34 @@ export class Git {
     return interpretarStatus(r.stdout);
   }
 
+  /**
+   * Nombre del remoto del repositorio: el que sigue la rama actual (`branch.<rama>.remote`) o, si
+   * no sigue ninguna, el primero que haya. No se da por hecho que se llame «origin»: un repositorio
+   * clonado o configurado a mano puede tener el remoto con otro nombre (upstream, github, …).
+   */
+  private async nombreRemoto(carpeta: string, rama: string | null): Promise<string | null> {
+    const valido = (n: string): boolean => /^[A-Za-z0-9._][A-Za-z0-9._/-]*$/.test(n);
+    if (rama) {
+      const r = await this.git(carpeta, ['config', '--get', `branch.${rama}.remote`]);
+      const nombre = r.codigo === 0 ? r.stdout.trim() : '';
+      if (nombre && valido(nombre)) return nombre;
+    }
+    const lista = await this.git(carpeta, ['remote']);
+    if (lista.codigo !== 0) return null;
+    const primero =
+      lista.stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .find(Boolean) ?? '';
+    return primero && valido(primero) ? primero : null;
+  }
+
   async estado(carpeta: string): Promise<EstadoGit> {
     const s = await this.status(carpeta, true);
-    const r = await this.git(carpeta, ['remote', 'get-url', 'origin']);
+    const nombre = await this.nombreRemoto(carpeta, s.rama);
+    const r = nombre
+      ? await this.git(carpeta, ['remote', 'get-url', nombre])
+      : { codigo: 1, stdout: '', stderr: '' };
     const remoto = r.codigo === 0 && r.stdout.trim() ? urlSinCredenciales(r.stdout.trim()) : null;
     return {
       rama: s.rama,
@@ -968,7 +1031,7 @@ export class Git {
         timeoutMs: 300_000,
       });
       if (f.codigo !== 0) {
-        throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+        throw this.falloTraer(f.stderr, o.token);
       }
     }
     const s = await this.status(carpeta, false);
@@ -1098,8 +1161,20 @@ export class Git {
     ]);
     const ramas = ramasR.codigo === 0 ? interpretarRamas(ramasR.stdout) : [];
     const ramaActual = ramas.find((r) => r.actual)?.nombre ?? null;
+    const remotasR = await this.lectura(carpeta, [
+      'for-each-ref',
+      '--format=%(refname:short)',
+      'refs/remotes',
+    ]);
+    const ramasRemotas =
+      remotasR.codigo === 0
+        ? interpretarRamasRemotas(
+            remotasR.stdout,
+            ramas.map((r) => r.nombre),
+          )
+        : [];
     if (cabeza === null && ramas.length === 0) {
-      return { commits: [], ramas, cabeza: null, ramaActual: null, truncado: false };
+      return { commits: [], ramas, ramasRemotas, cabeza: null, ramaActual: null, truncado: false };
     }
     const remotos = await this.remotos(carpeta);
     const l = await this.lectura(carpeta, [
@@ -1115,13 +1190,13 @@ export class Git {
     if (l.codigo !== 0) {
       // Sin commits todavía: el diagrama queda vacío.
       if (/does not have any commits|bad default revision|unknown revision/i.test(l.stderr)) {
-        return { commits: [], ramas, cabeza, ramaActual, truncado: false };
+        return { commits: [], ramas, ramasRemotas, cabeza, ramaActual, truncado: false };
       }
       throw this.noRepositorio(carpeta, l.stderr);
     }
     const commits = interpretarLog(l.stdout, remotos);
     const truncado = commits.length > tope;
-    return { commits: commits.slice(0, tope), ramas, cabeza, ramaActual, truncado };
+    return { commits: commits.slice(0, tope), ramas, ramasRemotas, cabeza, ramaActual, truncado };
   }
 
   /** Cambios del árbol de trabajo: preparados, sin preparar, sin seguir y en conflicto. */
@@ -1224,7 +1299,7 @@ export class Git {
     if (!antes.upstream) return vacia('sin_upstream');
     const f = await this.git(carpeta, ['fetch', '--prune'], { token: o.token, timeoutMs: 300_000 });
     if (f.codigo !== 0) {
-      throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+      throw this.falloTraer(f.stderr, o.token);
     }
     const s = await this.status(carpeta, false);
     const u = await this.lectura(carpeta, [
@@ -1380,7 +1455,9 @@ export class Git {
     }
     const r = await this.exec(
       this.rutaGit(),
-      await this.ordenSegura(carpeta, ['commit', '--file=-', '--cleanup=strip']),
+      // «whitespace» (no «strip») para no borrar las líneas que empiezan por «#»: son parte del
+      // mensaje (p. ej. «#12 arregla…»), no comentarios que haya que quitar.
+      await this.ordenSegura(carpeta, ['commit', '--file=-', '--cleanup=whitespace']),
       {
         cwd: carpeta,
         timeoutMs: 120_000,

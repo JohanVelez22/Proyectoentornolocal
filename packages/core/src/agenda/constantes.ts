@@ -17,7 +17,7 @@ export const LIMITES_AGENDA = {
   /** Tamaño máximo de un `.ics` que se importa. */
   icsBytes: 2 * 1024 * 1024,
   /** Tamaño máximo de lo que se baja de Google Calendar. */
-  googleBytes: 5 * 1024 * 1024,
+  googleBytes: 10 * 1024 * 1024,
   googleEventos: 5000,
   googlePlazoMs: 20_000,
 } as const;
@@ -31,3 +31,5 @@ export const PREVIOS_EVENTO_MIN = [60, 10] as const;
 export const APLAZAR_MAX_MS = 366 * 86_400_000;
 /** Cada cuánto se vuelve a bajar el calendario de Google (30 min). */
 export const GOOGLE_REFRESCO_MS = 30 * 60_000;
+/** Tras un fallo (sin conexión al arrancar) se reintenta al minuto, y luego cada vez más tarde. */
+export const GOOGLE_REINTENTO_MS = 60_000;

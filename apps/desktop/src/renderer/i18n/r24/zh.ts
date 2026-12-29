@@ -7,9 +7,7 @@ export const r24Zh: TextosR24 = {
     reparar: '修复 pgAdmin',
     repararTitulo: '修复 pgAdmin',
     repararAviso:
-      'pgAdmin 随 PostgreSQL 一起提供。要修复它，需要重新安装 PostgreSQL {version}，将重新下载（可能需要一些时间）。您的数据库和数据不会被改动。',
-    reinstalar: '重新安装 PostgreSQL',
-    reinstalando: '正在重新安装…',
+      'pgAdmin 包含在 PostgreSQL {version} 的官方安装包中。将重新下载（约 330 MB）并校验，只替换 pgAdmin 的文件夹。PostgreSQL 可以保持运行；您的数据库和数据不会被改动。',
     reparadoOk: 'pgAdmin 已修复。',
     hintTitulo: 'pgAdmin',
     hintTexto:

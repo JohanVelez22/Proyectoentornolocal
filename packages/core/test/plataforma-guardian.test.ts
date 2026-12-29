@@ -61,11 +61,37 @@ const EXCEPCIONES_LINEA: { archivo: string; patron: string; linea: string; motiv
   {
     archivo: 'bd/pgadmin.ts',
     patron: "nombre '.exe'",
-    linea: "exe: path.join(runtime, 'pgAdmin4.exe'),",
+    linea: "const exe = path.join(raiz, 'runtime', 'pgAdmin4.exe');",
     motivo:
       'Solo NOMBRA el ejecutable de pgAdmin en Windows para armar su ruta; la rama es de la capa ' +
       'de arriba (recibe el sistema), no detecta nada ni abre procesos. pgAdmin solo viene en el ' +
       'paquete de Windows de PostgreSQL.',
+  },
+  {
+    archivo: 'bd/pgadmin.ts',
+    patron: "nombre '.exe'",
+    linea: "path.join(raiz, 'python', 'python.exe'),",
+    motivo: 'El Python que trae pgAdmin en Windows: misma razón que la línea de arriba.',
+  },
+  {
+    archivo: 'bd/clientesVisuales.ts',
+    patron: 'path.win32',
+    linea: "const p = sistema === 'win32' ? path.win32 : path.posix;",
+    motivo:
+      'Arma la ruta del perfil de DBeaver y pgAdmin con el sistema que recibe de la capa de ' +
+      'arriba; no detecta nada.',
+  },
+  {
+    archivo: 'bd/clientesVisuales.ts',
+    patron: 'path.win32',
+    linea: 'const p = path.win32;',
+    motivo: 'Rutas del pgAdmin que viene en el paquete de Windows de PostgreSQL; solo las nombra.',
+  },
+  {
+    archivo: 'bd/clientesVisuales.ts',
+    patron: "nombre '.exe'",
+    linea: "python: p.join(raiz, 'python', 'python.exe'),",
+    motivo: 'El Python que trae ese pgAdmin: solo arma su ruta.',
   },
   {
     archivo: 'herramientas/dbeaver.ts',

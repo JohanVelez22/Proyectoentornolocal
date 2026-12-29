@@ -9,6 +9,9 @@ import { r23Ko } from './r23';
 import { r24Ko } from './r24';
 import { r25Ko } from './r25';
 import { r26Ko } from './r26';
+import { r27Ko } from './r27';
+import { r28Ko } from './r28';
+import { r29Ko } from './r29';
 import { p12Ko } from './p12/ko';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
@@ -19,6 +22,9 @@ export const ko: TextosParciales = {
   r24: r24Ko,
   r25: r25Ko,
   r26: r26Ko,
+  r27: r27Ko,
+  r28: r28Ko,
+  r29: r29Ko,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -100,6 +106,7 @@ export const ko: TextosParciales = {
       'sintaxis.falta_llave': '"}"가 누락되었습니다',
     },
     codigos: {
+      ...r28Ko.codigos,
       'sitios.servidor_web_invalido': 'Nginx 또는 Apache를 선택하세요.',
       'sitios.servidor_web_tipo':
         '이 유형의 프로젝트는 Apache로 제공할 수 없습니다. PHP와 정적 사이트만 가능합니다.',
@@ -123,6 +130,11 @@ export const ko: TextosParciales = {
       'git.sin_upstream':
         '현재 브랜치가 원격 브랜치를 추적하고 있지 않아 변경 사항을 가져올 수 없습니다.',
       'git.sin_rama': '저장소가 분리된 커밋 상태(브랜치 없음)입니다. 아무것도 변경되지 않았습니다.',
+      'git.traer_fallo': '변경 사항을 가져오지 못했습니다: {detalle}',
+      'git.traer_sin_red':
+        '변경 사항을 가져오지 못했습니다: 연결이 없는 것 같습니다. 인터넷을 확인하고 다시 시도하세요.',
+      'github.sin_sesion':
+        '이 저장소에 접근할 수 있는 GitHub 세션이 없습니다. GitHub에 로그인한 뒤 다시 시도하세요.',
       'git.no_repositorio': '해당 폴더는 git 저장소가 아닙니다.',
       'git.destino_no_vacio': '대상 폴더가 비어 있지 않습니다.',
       'git.destino_es_archivo': '대상이 폴더가 아니라 파일입니다.',
@@ -292,6 +304,8 @@ export const ko: TextosParciales = {
         'Expose가 설치되어 있지 않습니다. Windows에서는 expose.phar로만 작동하므로 {carpeta}에 배치하십시오.',
       'tuneles.expose_datos_reales':
         '실제 데이터가 있는 사이트에는 Expose를 사용할 수 없습니다. 요청 검사기가 로컬 네트워크 전체에 노출되므로 다른 공급자를 사용하십시오.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio}을(를) tailnet과 공유하려면 WolfCore Dev에서 확인해야 합니다.',
       'tuneles.tailscale_estado_ilegible':
@@ -362,6 +376,11 @@ export const ko: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio}은(는) 이미 사이트 {sitio}의 도메인입니다.',
       'sitios.subdominios_sin_confirmar':
         '하위 도메인을 저장하기 전에 hosts 파일 변경을 확인하세요.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': '이 컴퓨터에서는 Windows 샌드박스를 사용할 수 없습니다.',
       'sandbox.cambio':
         '표시된 뒤 구성이나 프로젝트가 바뀌었습니다. «Windows 샌드박스에서 열기»를 다시 누르십시오.',
@@ -1873,6 +1892,7 @@ export const ko: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: '고객 데이터 포함: 절대 공개되지 않음',
     interruptor: (dominio: string) => `${dominio}용 공개 터널`,
     etiqueta: '터널',
     apagadoAyuda: '임시 공개 링크로 이 사이트를 공유합니다.',
@@ -2076,6 +2096,7 @@ export const ko: TextosParciales = {
       instalar: '인증 기관 설치',
       reinstalar: '재설치',
       quitar: '제거',
+      aisladoNoDisponible: '격리 모드에서는 사용할 수 없습니다',
       instaladaOk: 'HTTPS 인증 기관이 설치되었습니다',
       quitadaOk: 'HTTPS 인증 기관이 제거되었습니다',
       cancelado: 'Windows 확인이 취소되었습니다. 변경된 사항이 없습니다.',
@@ -2176,6 +2197,25 @@ export const ko: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: '편집기를 열지 못했습니다',
+  },
+  dominiosSitio: {
+    etiqueta: '도메인',
+    mostrar: '도메인 보기',
+    ocultar: '숨기기',
+    localTitulo: '로컬 도메인',
+    localAyuda: (dominio: string) =>
+      `${dominio}은(는) 이 컴퓨터에서 127.0.0.1로 연결됩니다(hosts 파일). 로컬 인증 기관의 HTTPS이며 이 컴퓨터를 벗어나지 않습니다.`,
+    copiar: '도메인 복사',
+    realesAviso: '이 프로젝트에는 고객 데이터가 있습니다: 인터넷에 공개할 수 없습니다.',
+    irCertificados: 'HTTPS 인증서',
+    irTuneles: '인터넷에 공유',
+    guiaTitulo: '도메인은 어떻게 작동하나요?',
+    guiaLocal:
+      '로컬(.test): 설정 없이 이 컴퓨터에서만 동작하며 로컬 인증 기관의 HTTPS를 사용합니다.',
+    guiaSubdominios:
+      '와일드카드 서브도메인 *.도메인(API, 대시보드, 버전용): 여기에서 바로 설정합니다.',
+    guiaPublico:
+      '자신의 공개 도메인: 진짜 HTTPS로 인터넷에 공개하려면 「인증서」에서 Let’s Encrypt 인증서를 발급하고(DNS 검증) 이름 있는 터널로 공개하세요.',
   },
   subdominiosSitio: {
     etiqueta: '하위 도메인',
@@ -3077,6 +3117,8 @@ export const ko: TextosParciales = {
       dominio: '도메인',
       puertoProxy: '로컬 포트',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        '앱이 수신하는 포트입니다(예: 「npm run dev」나 Vite 포트: 8000, 5173…). 사이트가 요청을 그 포트로 전달합니다.',
       receta: '단계',
       recetaAyuda:
         '순서대로 실행됩니다. 원하지 않는 단계는 해제할 수 있으며, 선택 단계는 순서를 이동할 수 있습니다.',
@@ -3552,6 +3594,11 @@ export const ko: TextosParciales = {
         nombre: '인증서',
         descripcion: '원하는 이름으로 WolfCore Dev CA 인증서를 발급합니다.',
       },
+      wireguard: r28Ko.ficha,
+      optimizarWindows: r29Ko.ficha,
+      inicioWindows: r29Ko.fichaInicio,
+      appsWindows: r29Ko.fichaApps,
+      servidoresDns: r29Ko.fichaServidoresDns,
       cripto: {
         nombre: '암호화 도구',
         descripcion: '해시, Base64, URL, UUID, 비밀번호 및 JWT 도구입니다.',

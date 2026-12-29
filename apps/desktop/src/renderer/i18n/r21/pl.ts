@@ -240,6 +240,49 @@ export const r21Pl: TextosR21 = {
     listo: 'Urząd jest utworzony, a system mu ufa.',
     revisar: 'Sprawdź z Doktorem',
   },
+  letsEncrypt: {
+    titulo: 'Certyfikat dla własnej domeny (Let’s Encrypt)',
+    descripcion:
+      'Jeśli masz domenę internetową, pobierz tutaj prawdziwy certyfikat wieloznaczny *.twojadomena od Let’s Encrypt, ważny w każdej przeglądarce, drogą ręczną (bez podawania kluczy dostawcy DNS).',
+    queEs:
+      'Lokalny urząd powyżej służy do domen .test na tym komputerze. Prawdziwa domena internetowa wymaga certyfikatu publicznego urzędu, takiego jak Let’s Encrypt.',
+    comodinNota:
+      'Zamawiany jest certyfikat wieloznaczny *.twojadomena (oraz sama twojadomena), więc jeden certyfikat obejmuje wszystkie poddomeny.',
+    pruebas: 'Środowisko testowe (zalecane za pierwszym razem)',
+    pruebasNota:
+      'Środowisko testowe Let’s Encrypt nie ma limitów, ale przeglądarki nie ufają jego certyfikatom. Użyj go do próby i wyłącz dla ostatecznego certyfikatu.',
+    dominio: 'Twoja domena',
+    pedir: 'Poproś o certyfikat',
+    aceptoTerminos: 'Akceptuję warunki Let’s Encrypt',
+    verTerminos: 'Przeczytaj warunki',
+    paso1: 'Krok 1: utwórz ten rekord w DNS swojej domeny',
+    paso1Nota:
+      'Otwórz panel, w którym zarządzasz domeną, i utwórz wskazany rekord TXT. Propagacja może potrwać kilka minut.',
+    nombre: 'Nazwa',
+    valor: 'Wartość',
+    paso2: 'Krok 2: sprawdź i wystaw',
+    paso2Nota:
+      'Gdy rekord zostanie utworzony w DNS, kliknij, aby Let’s Encrypt go sprawdził i wystawił certyfikat.',
+    emitir: 'Sprawdź i wystaw',
+    emitido: 'Certyfikat wystawiony i zapisany na tym komputerze.',
+    guardados: 'Zapisane certyfikaty',
+    sinGuardados: 'Nie ma jeszcze żadnego certyfikatu Let’s Encrypt.',
+    caducado: 'Wygasł',
+    renovarPronto: 'Wkrótce odnowić',
+    vencePronto: (dias: number) => `Wygasa za ${dias} dni — odnów teraz`,
+    borrarConfirma:
+      'Usunąć zapisaną kopię tego certyfikatu? Nie wpływa to na Twoją domenę ani na Let’s Encrypt; usuwa tylko kopię z tego komputera.',
+    claveNota:
+      'Klucz prywatny certyfikatu jest przechowywany na tym komputerze i nigdy go nie opuszcza.',
+    guiaTitulo: 'Jak to działa',
+    guia1:
+      'Potrzebujesz własnej domeny internetowej (na przykład mojadomena.com) i dostępu do panelu, w którym zarządza się jej DNS.',
+    guia2:
+      'WolfCore Dev prosi Let’s Encrypt o certyfikat i pokazuje rekord TXT «_acme-challenge», który tworzysz w swoim DNS; tak Let’s Encrypt sprawdza, że domena należy do Ciebie.',
+    guia3:
+      'Po sprawdzeniu wystawia certyfikat wieloznaczny *.twojadomena ważny w każdej przeglądarce i ostrzega przed wygaśnięciem, aby go odnowić.',
+    caducaEn: (dias: number) => `Wygasa za ${dias} dni`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Otwórz wykluczenia',
     antivirusNota:
@@ -557,6 +600,33 @@ export const r21Pl: TextosR21 = {
       'W chmurze brakuje miejsca na kopię. Zwolnij miejsce lub przechowuj mniej kopii.',
     'copias.nube_red': 'Nie udało się połączyć z chmurą. Sprawdź internet i spróbuj ponownie.',
     'copias.nube_fallo': 'Chmura zwróciła błąd. Spróbuj ponownie za kilka minut.',
+    'copias.nube_sin_respuesta':
+      'Logowanie w przeglądarce nie zostało ukończone w ciągu 5 minut. Naciśnij ponownie Połącz i zaakceptuj uprawnienie na otwartej stronie.',
+    'ia.bloqueada':
+      'Dostawca zablokował odpowiedź swoimi filtrami treści. Sformułuj prośbę inaczej lub użyj innego modelu.',
+    'escritorio.sin_cliente':
+      'Na tym komputerze nie ma programu Pulpitu zdalnego. W Linuksie zainstaluj FreeRDP lub Remminę; na Macu zainstaluj „Windows App” z App Store. Potem ponownie kliknij Połącz.',
+    'escritorio.no_abrio':
+      'Pulpit zdalny od razu się zamknął: sprawdź użytkownika i hasło oraz czy ten użytkownik może się logować przez Pulpit zdalny.',
+    'sftp.nombre_invalido':
+      'Ta nazwa jest nieprawidłowa na serwerze: nie używaj ukośników i nie zostawiaj jej pustej.',
+    'sftp.cancelado': 'Przesyłanie anulowano.',
+    'sftp.no_existe': 'Tego nie ma już na serwerze: odczytaj folder ponownie.',
+    'sftp.sin_permiso':
+      'Twój użytkownik nie ma do tego uprawnień na serwerze. Spróbuj w swoim folderze domowym lub zaloguj się jako inny użytkownik.',
+    'sftp.disco_lleno': 'Brak miejsca na dysku: zwolnij miejsce i spróbuj ponownie.',
+    'sftp.fallo':
+      'Serwer nie mógł dokończyć operacji. Odczytaj folder ponownie i spróbuj jeszcze raz.',
+    'sftp.solo_archivos':
+      'Można przesyłać tylko pojedyncze pliki. Skompresuj folder, aby przesłać go w całości.',
+    'sftp.ya_existe': 'Na serwerze jest już coś o nazwie „{nombre}”: wybierz inną nazwę.',
+    'sftp.no_reemplazable': '„{nombre}” to folder na serwerze i nie można go zastąpić plikiem.',
+    'sftp.carpeta_no_vacia': 'Folder nie jest pusty: najpierw usuń jego zawartość.',
+    'sftp.no_disponible':
+      'Ten serwer nie pozwala przeglądać plików przez SSH (SFTP wyłączone). Terminal nadal działa.',
+    'sftp.ocupado': 'Trwa już przesyłanie: poczekaj na koniec albo je anuluj.',
+    'proyectos.destino_no_elegido':
+      'Sklonuj do folderu projektów lub do folderu wybranego przyciskiem „Wybierz folder”.',
     'copias.nube_cancelada': 'Logowanie anulowano.',
     'copias.nube_carpeta':
       'Nazwa folderu w chmurze jest nieprawidłowa: użyj liter, cyfr, spacji, kropek, łączników lub nawiasów.',

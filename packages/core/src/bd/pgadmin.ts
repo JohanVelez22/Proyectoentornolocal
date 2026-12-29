@@ -2,35 +2,51 @@ import path from 'node:path';
 
 /**
  * pgAdmin 4 viaja DENTRO del zip oficial de PostgreSQL (EnterpriseDB, solo Windows), ya con huella
- * SHA-256. No se descarga aparte. Queda en `<instalación>/pgsql/pgAdmin 4/runtime/pgAdmin4.exe`;
- * la app de Electron de pgAdmin necesita su `runtime/resources/default_app.asar` (lo saltaban las
- * extracciones anteriores a la 1.0.1). En Linux y macOS el zip no trae pgAdmin: se usa el del
- * sistema (`pgadmin4` en el PATH) si está, y si no se remite a pgadmin.org y al Explorador de datos.
+ * SHA-256. No se descarga aparte. Queda en `<instalación>/pgsql/pgAdmin 4/` con tres piezas: la
+ * ventana (`runtime`), su Python (`python`) y el servidor (`web`). En Linux y macOS el zip no trae
+ * pgAdmin: se usa el del sistema (`pgadmin4` en el PATH) si está, y si no, un contenedor.
  * Aquí nunca pasa la contraseña: pgAdmin se abre sin argumentos.
+ *
+ * `runtime/resources/default_app.asar` NO cuenta (1.0.2): es la ventana de bienvenida de Electron y
+ * no se usa porque existe `resources/app`. pgAdmin arranca y responde sin él (comprobado con la
+ * 17.12). Además Electron contesta ENOENT al preguntar por un `.asar`, aunque esté en el disco.
  */
 
-const SUBRUTA = ['pgsql', 'pgAdmin 4', 'runtime'] as const;
+/** Carpeta de pgAdmin dentro de la instalación de PostgreSQL (con `/`, como en el zip). */
+export const CARPETA_PGADMIN = 'pgsql/pgAdmin 4';
 
 export interface RutasPgAdmin {
   /** Ejecutable de pgAdmin dentro de una instalación de PostgreSQL de Windows. */
   exe: string;
-  /** El `default_app.asar` de la app de Electron; si falta, pgAdmin arranca en blanco. */
-  asar: string;
+  /** Todo lo que tiene que estar para que abra (incluido el ejecutable). */
+  necesarios: string[];
 }
 
 /** Rutas de pgAdmin dentro de una instalación de PostgreSQL (`binPostgres` = carpeta de la versión). */
 export function rutasPgAdmin(binPostgres: string): RutasPgAdmin {
-  const runtime = path.join(binPostgres, ...SUBRUTA);
+  const raiz = path.join(binPostgres, ...CARPETA_PGADMIN.split('/'));
+  const exe = path.join(raiz, 'runtime', 'pgAdmin4.exe');
   return {
-    exe: path.join(runtime, 'pgAdmin4.exe'),
-    asar: path.join(runtime, 'resources', 'default_app.asar'),
+    exe,
+    necesarios: [
+      exe,
+      path.join(raiz, 'runtime', 'resources', 'app', 'package.json'),
+      path.join(raiz, 'python', 'python.exe'),
+      path.join(raiz, 'web', 'pgAdmin4.py'),
+    ],
   };
 }
 
+/** Dónde queda pgAdmin con los paquetes oficiales de pgadmin.org. */
+const RUTA_OFICIAL: Partial<Record<NodeJS.Platform, string>> = {
+  linux: '/usr/pgadmin4/bin/pgadmin4',
+  darwin: '/Applications/pgAdmin 4.app/Contents/MacOS/pgAdmin 4',
+};
+
 export type EstadoPgAdmin =
-  /** Windows: el ejecutable y su `.asar` están; se puede abrir. */
+  /** Windows: están todas sus piezas; se puede abrir. */
   | { estado: 'listo'; ruta: string }
-  /** Windows: falta el ejecutable o su `.asar`; hay que reinstalar PostgreSQL. */
+  /** Windows: falta alguna pieza; hay que volver a poner su carpeta. */
   | { estado: 'reparar' }
   /** Linux/macOS: hay un `pgadmin4` del sistema; se puede abrir. */
   | { estado: 'sistema'; ruta: string }
@@ -55,10 +71,13 @@ export interface DepsEstadoPgAdmin {
 export async function estadoPgAdmin(d: DepsEstadoPgAdmin): Promise<EstadoPgAdmin> {
   if (d.sistema === 'win32') {
     if (!d.binPostgres) return { estado: 'no_disponible' };
-    const { exe, asar } = rutasPgAdmin(d.binPostgres);
-    if ((await d.existe(exe)) && (await d.existe(asar))) return { estado: 'listo', ruta: exe };
-    return { estado: 'reparar' };
+    const { exe, necesarios } = rutasPgAdmin(d.binPostgres);
+    for (const r of necesarios) if (!(await d.existe(r))) return { estado: 'reparar' };
+    return { estado: 'listo', ruta: exe };
   }
+  // Los instaladores oficiales no lo ponen en el PATH: se mira también donde lo dejan.
+  const oficial = RUTA_OFICIAL[d.sistema];
+  if (oficial && (await d.existe(oficial))) return { estado: 'sistema', ruta: oficial };
   const ruta = await d.enPath('pgadmin4');
   return ruta ? { estado: 'sistema', ruta } : { estado: 'no_disponible' };
 }

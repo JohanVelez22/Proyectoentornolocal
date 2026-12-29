@@ -1,7 +1,7 @@
 {
   "name": "@pel/desktop",
   "productName": "WolfCore Dev",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "WolfCore Dev: aplicación de escritorio",
   "author": "Johan Velez",

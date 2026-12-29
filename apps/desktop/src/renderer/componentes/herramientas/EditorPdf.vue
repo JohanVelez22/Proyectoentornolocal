@@ -995,6 +995,7 @@ const textoAvisosPdf = computed(() => {
             {{ tr.cambiadoCopia }}
           </NButton>
           <NButton
+            type="info"
             size="small"
             ghost
             :loading="ocupado('abrir')"

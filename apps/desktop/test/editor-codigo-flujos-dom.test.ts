@@ -303,3 +303,74 @@ describe('Editor de código: explorador, Ctrl+W y Ctrl+Tab', { timeout: 30_000 }
     expect(localStorage.getItem('wc-editor-codigo-tema')).toBeNull();
   });
 });
+
+describe('Editor de código con el panel de IA dentro', { timeout: 30_000 }, () => {
+  const ID = '11111111-1111-4111-8111-111111111111';
+  const sesion = {
+    id: ID,
+    sitioId: 's1',
+    creada: '2026-12-20T10:00:00Z',
+    turnos: [],
+    archivos: [
+      {
+        ruta: 'viejo.php',
+        tipo: 'cambia',
+        mas: 1,
+        menos: 1,
+        partes: [{ tipo: 'bloque', n: 0, quita: 'a\n', pone: 'b\n', estado: 'pendiente' }],
+        pendientes: 1,
+        aceptados: 0,
+        ajeno: false,
+      },
+    ],
+  };
+
+  it('abre la IA al lado, enseña los cambios en su pestaña y conserva el archivo abierto', async () => {
+    localStorage.clear();
+    const el = await montar({ abrir: async () => archivo('codigo abierto') });
+    Object.assign((window as unknown as { entorno: Record<string, unknown> }).entorno, {
+      agente: {
+        asistentes: async () => [],
+        archivos: async () => ['viejo.php'],
+        sesiones: async () => [
+          {
+            id: ID,
+            titulo: 'x',
+            fecha: '2026-12-20T10:00:00Z',
+            archivos: 1,
+            aceptados: 0,
+            pendientes: 1,
+          },
+        ],
+        sesion: async () => sesion,
+      },
+      chat: {
+        estado: async () => ({
+          local: { disponible: false, modelo: null },
+          ollama: 'apagado',
+          lmstudio: 'apagado',
+          proveedores: [],
+          combos: [],
+          locales: [],
+        }),
+      },
+      vista: { cerrar: async () => undefined },
+    });
+    const { useSitios } = await import('../src/renderer/stores/sitios');
+    useSitios().lista = [
+      { id: 's1', nombre: 'Tienda', carpeta: 'C:\\sitio', dominio: 'tienda.test' },
+    ] as never;
+    boton(el, t.abrir).click();
+    await conTexto(el, 'codigo abierto');
+    expect(el.querySelector('[data-testid="editar-ia"]')).toBeNull();
+    (el.querySelector('[data-panel-ia]') as HTMLElement).click();
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="editar-ia"]')).toBeTruthy(), {
+      timeout: 10_000,
+    });
+    await vi.waitFor(() => expect(el.querySelector('[data-pestana-ia]')).toBeTruthy());
+    // Ocultar el panel no cierra ni toca el archivo.
+    (el.querySelector('[data-panel-ia]') as HTMLElement).click();
+    await esperar();
+    expect(textoEditor(el)).toContain('codigo abierto');
+  });
+});

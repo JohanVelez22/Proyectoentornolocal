@@ -26,6 +26,8 @@ export type ModoMejora = 'foto' | 'dibujo';
 export type AvisoMejora = 'no-instalada' | 'sin-gpu' | 'alterada' | null;
 
 export interface EstadoMejora {
+  /** ¿Se puede descargar con su huella oficial? Sin huella no se ofrece: fallaría siempre. */
+  instalable: boolean;
   instalada: boolean;
   /** `ia` si se puede usar el programa; `clasico` (Lanczos, no es IA) en cualquier otro caso. */
   motor: 'ia' | 'clasico';
@@ -80,6 +82,8 @@ export interface DependenciasMejora {
   /** Ruta absoluta del programa instalado, o null si no está. */
   rutaBinario: () => Promise<string | null>;
   equipo: () => Promise<InfoEquipo>;
+  /** ¿El catálogo tiene la descarga con huella oficial? */
+  instalable?: () => Promise<boolean>;
   /** ¿Está el cargador de Vulkan del sistema? */
   hayVulkan: () => Promise<boolean>;
   /** Carpeta temporal nueva, propia de esta mejora. */
@@ -196,8 +200,10 @@ export class MejoraIa {
   constructor(private readonly d: DependenciasMejora) {}
 
   async estado(): Promise<EstadoMejora> {
+    const instalable = (await this.d.instalable?.().catch(() => false)) ?? false;
     const sinMotor = (aviso: AvisoMejora, instalada: boolean): EstadoMejora => ({
       instalada,
+      instalable,
       motor: 'clasico',
       aviso,
       gpu: null,
@@ -212,6 +218,7 @@ export class MejoraIa {
     if (!gpu) return sinMotor('sin-gpu', true);
     return {
       instalada: true,
+      instalable,
       motor: 'ia',
       aviso: null,
       gpu: { nombre: gpu.nombre, vramBytes: gpu.vramBytes, integrada: gpu.integrada === true },

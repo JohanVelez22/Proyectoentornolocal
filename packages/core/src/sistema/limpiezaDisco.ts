@@ -50,7 +50,12 @@ export const CATEGORIAS_LIMPIEZA = [
   'wolfcore-descargas',
   'wolfcore-registros',
   'prefetch',
+  // Última y apagada por defecto: vaciar la Papelera de reciclaje (categoría especial, sin recorrido).
+  'papelera',
 ] as const satisfies readonly CategoriaLimpieza[];
+
+/** Categorías con recorrido de archivos (todas menos la Papelera, que es una llamada de Shell). */
+type CategoriaArchivos = Exclude<CategoriaLimpieza, 'papelera'>;
 
 export type BloqueoLimpieza =
   'navegador-abierto' | 'requiere-admin' | 'ruta-vetada' | 'temp-no-seguro';
@@ -158,7 +163,7 @@ interface Regla {
   carpetasVacias: boolean;
 }
 
-const REGLAS: Readonly<Record<CategoriaLimpieza, Regla>> = {
+const REGLAS: Readonly<Record<CategoriaArchivos, Regla>> = {
   temp: {
     recursiva: true,
     edadMs: EDAD_TEMP_MS,
@@ -236,6 +241,11 @@ export interface ResumenCategoria {
    * frenan el análisis: se saltan y se cuentan.
    */
   ilegibles: number;
+  /**
+   * Solo la Papelera: `true` si no se pudo consultar su tamaño (la consulta falló o agotó su tiempo).
+   * Se ofrece igual (nunca se oculta por un fallo); el diálogo dirá «desconocido», no «0».
+   */
+  tamanoDesconocido?: boolean;
 }
 
 export interface ResultadoCategoriaLimpieza {
@@ -258,6 +268,10 @@ export interface ResultadoLimpiezaDisco {
   saltados: number;
   categorias: ResultadoCategoriaLimpieza[];
   cancelado: boolean;
+  /** true si no se borró nada por estar en el entorno aislado (solo análisis). */
+  aislado: boolean;
+  /** true si no se borró nada por falta de confirmación nativa (fail-closed). */
+  denegado: boolean;
   /** true si se llegó al tope de archivos de la ejecución o alguna categoría se cortó en un tope. */
   truncado: boolean;
   /** Ruta del registro de lo borrado. */
@@ -267,6 +281,30 @@ export interface ResultadoLimpiezaDisco {
   /** Líneas que no se pudieron escribir en el registro (con tope); sus archivos no se borraron. */
   sinAnotar: string[];
 }
+
+/**
+ * Lo que recibe el confirmador NATIVO antes de borrar nada. El tamaño de cada categoría y el total
+ * los RECALCULA el núcleo (análisis fresco justo antes de confirmar), nunca llegan del renderer. El
+ * de la Papelera sale de `SHQueryRecycleBin` en ese mismo instante.
+ */
+export interface DatosConfirmarLimpieza {
+  /**
+   * Categorías elegidas con algo que limpiar, cada una con su tamaño recalculado (bytes).
+   * `tamanoDesconocido` solo lo pone la Papelera cuando no se pudo medir: el diálogo muestra
+   * «desconocido» en vez del tamaño, y la opción se ofrece igual.
+   */
+  categorias: { categoria: CategoriaLimpieza; bytes: number; tamanoDesconocido?: boolean }[];
+  /** Suma de todos los tamaños (bytes). */
+  totalBytes: number;
+  /** true si entre las categorías está vaciar la Papelera de reciclaje (no se puede deshacer). */
+  hayPapelera: boolean;
+}
+
+/**
+ * Pide el «sí» del usuario con un diálogo nativo del sistema (lo pone el proceso principal). Devuelve
+ * `true` para permitir. Sin confirmador, o si devuelve `false`, no se borra nada (fail-closed).
+ */
+export type ConfirmadorLimpieza = (datos: DatosConfirmarLimpieza) => Promise<boolean>;
 
 /** Registro abierto de una ejecución: se escribe por partes, a medida que se borra. */
 export interface RegistroLimpieza {
@@ -294,8 +332,15 @@ export interface ProgresoLimpiezaDisco {
 export interface DepsLimpiezaDisco {
   plataforma: Pick<
     PlataformaCompleta,
-    'rutasLimpieza' | 'navegadoresAbiertos' | 'esAdministrador' | 'aPapelera'
+    | 'rutasLimpieza'
+    | 'navegadoresAbiertos'
+    | 'esAdministrador'
+    | 'aPapelera'
+    | 'tamanoPapelera'
+    | 'vaciarPapelera'
   >;
+  /** `true` en el entorno aislado: la limpieza pasa a solo análisis (no borra ni vacía nada). */
+  aislado?: () => boolean;
   /** Carpeta de datos activa (la de `WOLFCORE_DATOS` o la de siempre). */
   carpetaDatos: () => string;
   /**
@@ -438,12 +483,26 @@ export class LimpiezaDisco {
   private control: AbortController | null = null;
   /** Hora del último análisis de cada categoría (la referencia de edad al limpiar). */
   private readonly analizadas = new Map<CategoriaLimpieza, number>();
+  /** Bytes del último análisis de cada categoría (lo que ve el diálogo de confirmación). */
+  private readonly tamanos = new Map<CategoriaLimpieza, number>();
   /** Rutas de todas las categorías, leídas una vez por ejecución (no una por categoría). */
   private rutasEjecucion: Promise<RutasCategoriaLimpieza[]> | null = null;
   /** Última consulta de navegadores abiertos (compartida por las categorías que corren a la vez). */
   private navegadores: { hora: number; lista: Promise<NavegadorLimpieza[] | null> } | null = null;
 
+  /** Confirmador nativo (lo fija el proceso principal). Sin él, `limpiar` no borra nada. */
+  private confirmador: ConfirmadorLimpieza | null = null;
+
   constructor(private readonly d: DepsLimpiezaDisco) {}
+
+  /** El proceso principal registra aquí el diálogo nativo que pide el «sí» antes de borrar. */
+  fijarConfirmador(fn: ConfirmadorLimpieza): void {
+    this.confirmador = fn;
+  }
+
+  private aislado(): boolean {
+    return this.d.aislado?.() ?? false;
+  }
 
   private ahora(): number {
     return (this.d.ahora ?? Date.now)();
@@ -997,6 +1056,8 @@ export class LimpiezaDisco {
     breve: boolean,
     parcial: (r: ResumenCategoria) => void = () => undefined,
   ): Promise<ResumenCategoria | null> {
+    // La Papelera es especial: no se recorre, su tamaño lo da la Shell (SHQueryRecycleBin).
+    if (categoria === 'papelera') return this.resumenPapelera();
     const regla = REGLAS[categoria];
     const hora = this.ahora();
     const base: ResumenCategoria = {
@@ -1075,6 +1136,7 @@ export class LimpiezaDisco {
         // Tope de entradas o de tiempo: vale lo contado hasta aquí, marcado como incompleto.
         base.truncado = true;
         this.analizadas.set(categoria, hora);
+        this.tamanos.set(categoria, base.bytes);
         return base;
       }
       if (e instanceof ErrorWolf) {
@@ -1087,13 +1149,59 @@ export class LimpiezaDisco {
       throw e;
     }
     this.analizadas.set(categoria, hora);
+    this.tamanos.set(categoria, base.bytes);
     return base;
+  }
+
+  /**
+   * Resumen de la Papelera de reciclaje: tamaño y nº de elementos de TODAS las unidades por
+   * `SHQueryRecycleBin` (nunca recorre `$Recycle.Bin`). Apagada por defecto; borrado 'definitivo'
+   * (vaciarla no se puede deshacer). Si no se pudo consultar, cuenta 0 (no bloquea nada).
+   */
+  private async resumenPapelera(): Promise<ResumenCategoria> {
+    const hora = this.ahora();
+    const info = await this.d.plataforma.tamanoPapelera();
+    this.analizadas.set('papelera', hora);
+    this.tamanos.set('papelera', info?.bytes ?? 0);
+    return {
+      categoria: 'papelera',
+      archivos: info?.elementos ?? 0,
+      bytes: info?.bytes ?? 0,
+      bloqueada: null,
+      marcada: false,
+      borrado: 'definitivo',
+      carpetas: [],
+      truncado: false,
+      ilegibles: 0,
+      // Solo cuando NO se pudo consultar: así el objeto es idéntico al de antes cuando sí se conoce.
+      ...(info === null ? { tamanoDesconocido: true } : {}),
+    };
+  }
+
+  /** Resultado "no se borró nada" (aislado, denegado o sin nada que limpiar), con los campos a cero. */
+  private resultadoVacio(extra: Partial<ResultadoLimpiezaDisco>): ResultadoLimpiezaDisco {
+    return {
+      liberados: 0,
+      enPapelera: 0,
+      archivos: 0,
+      saltados: 0,
+      categorias: [],
+      cancelado: false,
+      aislado: false,
+      denegado: false,
+      truncado: false,
+      registro: '',
+      registroFallido: false,
+      sinAnotar: [],
+      ...extra,
+    };
   }
 
   /**
    * Borra lo que listaría `analizar` en las categorías dadas, carpeta a carpeta. Exige
    * `confirmado === true` y que cada categoría se haya analizado hace poco; solo borra lo que ya
-   * cumplía la regla de edad a la hora de ese análisis.
+   * cumplía la regla de edad a la hora de ese análisis. Además, pide un «sí» NATIVO (fail-closed) y,
+   * en el entorno aislado, no borra nada (solo análisis).
    */
   async limpiar(categorias: readonly string[], confirmado: true): Promise<ResultadoLimpiezaDisco> {
     if ((confirmado as unknown) !== true) {
@@ -1111,17 +1219,52 @@ export class LimpiezaDisco {
       }
       horas.set(c, t);
     }
+    // Entorno aislado: solo análisis, no se borra ni se vacía nada.
+    if (this.aislado()) return this.resultadoVacio({ aislado: true });
+    // Confirmación NATIVA fail-closed. Los tamaños los pone el NÚCLEO (del último análisis, que la
+    // vigencia de arriba ya exige); la Papelera se RE-CONSULTA aquí mismo (SHQueryRecycleBin), nunca
+    // se fía de números del renderer.
+    const papeleraPedida = pedidas.includes('papelera');
+    const infoPapelera = papeleraPedida ? await this.d.plataforma.tamanoPapelera() : null;
+    // La consulta falló o agotó su tiempo: tamaño DESCONOCIDO. No se oculta la opción ni se asume 0.
+    const papeleraDesconocida = papeleraPedida && infoPapelera === null;
+    const elementosPapelera = infoPapelera?.elementos ?? 0;
+    const bytesPapelera = infoPapelera?.bytes ?? 0;
+    const tam = (c: CategoriaLimpieza): number =>
+      c === 'papelera' ? bytesPapelera : (this.tamanos.get(c) ?? 0);
+    // La Papelera se ofrece si tiene elementos O si no se pudo medir (desconocido): nunca se oculta
+    // por un fallo de consulta. Las demás, solo si tienen algo.
+    const conAlgo = pedidas.filter((c) =>
+      c === 'papelera' ? elementosPapelera > 0 || papeleraDesconocida : tam(c) > 0,
+    );
+    // Solo se pide el «sí» si hay algo que limpiar; si no, se sigue el curso normal (que puede
+    // rechazar por ruta vetada o no borrar nada), sin un diálogo vacío.
+    if (conAlgo.length > 0) {
+      const datosConfirmar: DatosConfirmarLimpieza = {
+        categorias: conAlgo.map((c) => ({
+          categoria: c,
+          bytes: tam(c),
+          ...(c === 'papelera' && papeleraDesconocida ? { tamanoDesconocido: true } : {}),
+        })),
+        totalBytes: conAlgo.reduce((s, c) => s + tam(c), 0),
+        hayPapelera: papeleraPedida && (elementosPapelera > 0 || papeleraDesconocida),
+      };
+      if (this.confirmador === null || !(await this.confirmador(datosConfirmar))) {
+        return this.resultadoVacio({ denegado: true });
+      }
+    }
     const senal = this.entrar();
     try {
       const vetosIniciales = await this.vetos();
       // Todo se valida ANTES de borrar nada: una categoría con rutas vetadas aborta la ejecución.
       const plan: {
-        categoria: CategoriaLimpieza;
+        categoria: CategoriaArchivos;
         ruta: RutasCategoriaLimpieza;
         raices: string[];
         rechazadas: Partial<Record<MotivoSaltoLimpieza, number>>;
       }[] = [];
       for (const categoria of pedidas) {
+        if (categoria === 'papelera') continue; // la Papelera se vacía aparte, no se recorre
         const ruta = await this.rutasDe(categoria);
         if (ruta === null) continue;
         const { raices, saltados } = await this.raicesSeguras(categoria, ruta, vetosIniciales);
@@ -1176,6 +1319,8 @@ export class LimpiezaDisco {
         saltados: 0,
         categorias: [],
         cancelado: false,
+        aislado: false,
+        denegado: false,
         truncado: false,
         registro: registro.ruta,
         registroFallido: false,
@@ -1387,6 +1532,43 @@ export class LimpiezaDisco {
           if (resultado.cancelado) break;
         }
         if (cortes) resultado.truncado = true;
+        // Papelera de reciclaje (categoría especial): una sola llamada de Shell, al final, solo si se
+        // pidió, no se canceló y el registro sigue bien. Con 0 elementos no se vacía, SALVO si su
+        // tamaño quedó desconocido (consulta fallida): se intenta igual, que vaciar una papelera ya
+        // vacía es un éxito y así nunca se omite la opción por un fallo de consulta.
+        if (papeleraPedida && !resultado.cancelado && !resultado.registroFallido) {
+          const elementos = elementosPapelera;
+          const bytes = bytesPapelera;
+          const cat: ResultadoCategoriaLimpieza = {
+            categoria: 'papelera',
+            archivos: 0,
+            bytes: 0,
+            saltados: 0,
+            motivos: {},
+            bloqueada: null,
+            cortada: false,
+          };
+          if (elementos > 0 || papeleraDesconocida) {
+            await escribir([
+              papeleraDesconocida
+                ? 'Papelera de reciclaje: vaciar (tamaño desconocido)'
+                : `Papelera de reciclaje: vaciar (${elementos} elementos, ${bytes} bytes)`,
+            ]);
+            if (await this.d.plataforma.vaciarPapelera()) {
+              cat.archivos = elementos;
+              cat.bytes = bytes;
+              resultado.archivos += elementos;
+              resultado.liberados += bytes; // se libera de verdad: NO cuenta como enPapelera
+            } else {
+              cat.saltados = elementos;
+              cat.motivos.error = elementos;
+              resultado.saltados += elementos;
+              await escribir(['Papelera de reciclaje: no se pudo vaciar']);
+            }
+          }
+          resultado.categorias.push(cat);
+          avisar('papelera', true);
+        }
       } finally {
         const resumen = [
           '',

@@ -25,9 +25,12 @@ export interface ResultadoUnion {
   conflictos: string[];
 }
 
-/** Nombre de rama que aceptan git y los tres sistemas: sin espacios, sin `..`, sin empezar por `-`. */
+/**
+ * Nombre de rama que aceptan git y los tres sistemas: sin espacios, sin `..`, sin empezar por `-`.
+ * Se admiten letras de cualquier idioma (tildes, ñ, …): git las acepta y el usuario las escribe.
+ */
 const RAMA =
-  /^(?!.*(?:\.\.|\/\/|@\{|\.lock(?:\/|$)|\/\.|\.\/|\.$|\/$))[A-Za-z0-9_][\w./#+-]{0,119}$/;
+  /^(?!.*(?:\.\.|\/\/|@\{|\.lock(?:\/|$)|\/\.|\.\/|\.$|\/$))[\p{L}\p{N}_][\p{L}\p{N}_./#+-]{0,119}$/u;
 
 export function validarRama(v: unknown): string {
   const n = typeof v === 'string' ? v.trim() : '';
@@ -198,15 +201,49 @@ export class UnionGit {
     }
   }
 
+  /** Lista viva de ramas remotas por su nombre corto («origin/rama»), sin el puntero `origin/HEAD`. */
+  private async ramasRemotasVivas(raiz: string): Promise<string[]> {
+    const r = await this.g.correr(raiz, ['branch', '--remotes', '--format=%(refname:short)']);
+    if (r.codigo !== 0) return [];
+    return (
+      r.stdout
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        // Solo «remoto/rama»: fuera el puntero `origin/HEAD` (que `refname:short` deja en «origin»
+        // suelto, sin barra) y cualquier línea con flecha «origin/HEAD -> origin/main».
+        .filter((l) => l.includes('/') && !l.endsWith('/HEAD') && !l.includes(' -> '))
+    );
+  }
+
+  /**
+   * `git check-ref-format --branch` tiene la última palabra sobre si el nombre vale: el filtro de
+   * `validarRama` evita nombres peligrosos antes de llegar a git, y esto confirma el resto.
+   */
+  private async comprobarFormatoRama(raiz: string, nombre: string): Promise<void> {
+    const r = await this.g.correr(raiz, ['check-ref-format', '--branch', nombre]);
+    if (r.codigo !== 0)
+      throw new ErrorWolf('git.rama_invalida', 'Ese nombre de rama no es válido.');
+  }
+
   /** Cambia a otra rama de este equipo, o a una del remoto que aún no está aquí. */
   async cambiar(carpeta: string, rama: string): Promise<void> {
-    await this.aRama(await this.g.raiz(carpeta), ['switch', '--guess', validarRama(rama)]);
+    const raiz = await this.g.raiz(carpeta);
+    // Una rama solo remota llega como «remoto/rama»: se usa --track con el nombre EXACTO del
+    // listado vivo de git (nunca un nombre libre), y git crea la rama local que la sigue.
+    if (rama.includes('/') && (await this.ramasRemotasVivas(raiz)).includes(rama)) {
+      await this.aRama(raiz, ['switch', '--track', rama]);
+      return;
+    }
+    const nombre = validarRama(rama);
+    await this.comprobarFormatoRama(raiz, nombre);
+    await this.aRama(raiz, ['switch', '--guess', nombre]);
   }
 
   /** Crea una rama desde donde está el proyecto y se cambia a ella: los cambios sin guardar siguen. */
   async crear(carpeta: string, rama: string): Promise<void> {
     const nombre = validarRama(rama);
     const raiz = await this.g.raiz(carpeta);
+    await this.comprobarFormatoRama(raiz, nombre);
     if (await this.uno(raiz, ['rev-parse', '--verify', '--quiet', `refs/heads/${nombre}`]))
       throw new ErrorWolf('git.rama_existe', 'Ya hay una rama con ese nombre.');
     await this.aRama(raiz, ['switch', '--create', nombre]);

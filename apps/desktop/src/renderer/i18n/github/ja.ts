@@ -127,6 +127,8 @@ export const githubJa = {
       porTraer: (n: number) => `取得待ちのコミット ${n} 件`,
       desaparecida: 'リモートブランチは存在しなくなりました',
       actual: '現在',
+      ramasRemotasTitulo: 'リモートのみのブランチ',
+      soloRemota: 'リモートのみ',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: '変更はありません。すべて保存されています。',
       zonas: {

@@ -5,9 +5,9 @@ const plural = (n: number, tekil: string, cogul: string): string =>
 
 export const terminalRemotaTr: TextosTerminalRemota = {
   lista: {
-    nombre: 'Uzak terminal (SSH ve Telnet)',
+    nombre: 'Uzak bağlantı (SSH, masaüstü ve dosyalar)',
     descripcion:
-      'PuTTY’deki gibi SSH (veya Telnet) ile bir sunucuya bağlanın: birden çok sekme, doğrulanmış parmak izi, .cast kaydı ve oynatıcı.',
+      "Bir sunucuya veya VPS'e IP, kullanıcı ve parolayla bağlanın: SSH terminali, sunucu dosyaları ve Windows masaüstü; kayıtlı sunucularınız gruplar hâlinde.",
   },
   codigos: {
     'terminal.host_invalido': 'Sunucu geçerli bir ad veya IP adresi değil.',
@@ -83,7 +83,6 @@ export const terminalRemotaTr: TextosTerminalRemota = {
     contrasena: 'Parola',
     contrasenaAyuda: 'Bu bağlantı için kullanılır ve «Hatırla» işaretlenmedikçe kaydedilmez.',
     recordar: 'Parolayı bu bilgisayarda hatırla (şifreli)',
-    recordarSoloGuardado: 'Parolayı hatırlamak için önce sunucuyu kaydedin.',
     contrasenaGuardada: 'Bu sunucu için hatırlanan bir parola var.',
     olvidarContrasena: 'Parolayı unut',
     contrasenaOlvidada: 'Parola unutuldu',

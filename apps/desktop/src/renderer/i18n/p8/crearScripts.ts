@@ -153,6 +153,7 @@ const es = {
     ejecutable: 'Ya queda marcado como ejecutable.',
     abrirCarpeta: 'Abrir carpeta',
     comoEjecutar: 'Cómo ejecutarlo',
+    explicacion: 'Explicación',
     errorGuardar:
       'No se pudo guardar el script. Compruebe que la carpeta existe y que puede escribir en ella.',
   },
@@ -377,6 +378,7 @@ const en: TextosCrearScripts = {
     ejecutable: 'It is already marked as executable.',
     abrirCarpeta: 'Open folder',
     comoEjecutar: 'How to run it',
+    explicacion: 'Explanation',
     errorGuardar:
       'The script could not be saved. Check that the folder exists and that you can write to it.',
   },
@@ -596,6 +598,7 @@ const pt: TextosCrearScripts = {
     ejecutable: 'Ele já fica marcado como executável.',
     abrirCarpeta: 'Abrir pasta',
     comoEjecutar: 'Como executar',
+    explicacion: 'Explicação',
     errorGuardar:
       'Não foi possível salvar o script. Verifique se a pasta existe e se você pode escrever nela.',
   },
@@ -818,6 +821,7 @@ const fr: TextosCrearScripts = {
     ejecutable: 'Il est déjà marqué comme exécutable.',
     abrirCarpeta: 'Ouvrir le dossier',
     comoEjecutar: 'Comment l’exécuter',
+    explicacion: 'Explication',
     errorGuardar:
       'Impossible d’enregistrer le script. Vérifiez que le dossier existe et que vous pouvez y écrire.',
   },
@@ -1043,6 +1047,7 @@ const de: TextosCrearScripts = {
     ejecutable: 'Es ist bereits als ausführbar markiert.',
     abrirCarpeta: 'Ordner öffnen',
     comoEjecutar: 'So führen Sie es aus',
+    explicacion: 'Erklärung',
     errorGuardar:
       'Das Skript konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner existiert und beschreibbar ist.',
   },
@@ -1268,6 +1273,7 @@ const it: TextosCrearScripts = {
     ejecutable: 'È già contrassegnato come eseguibile.',
     abrirCarpeta: 'Apri cartella',
     comoEjecutar: 'Come eseguirlo',
+    explicacion: 'Spiegazione',
     errorGuardar:
       'Impossibile salvare lo script. Verifica che la cartella esista e che tu possa scriverci.',
   },
@@ -1491,6 +1497,7 @@ const nl: TextosCrearScripts = {
     ejecutable: 'Het is al als uitvoerbaar gemarkeerd.',
     abrirCarpeta: 'Map openen',
     comoEjecutar: 'Zo voert u het uit',
+    explicacion: 'Uitleg',
     errorGuardar:
       'Het script kon niet worden opgeslagen. Controleer of de map bestaat en of u erin kunt schrijven.',
   },
@@ -1711,6 +1718,7 @@ const pl: TextosCrearScripts = {
     ejecutable: 'Jest już oznaczony jako wykonywalny.',
     abrirCarpeta: 'Otwórz folder',
     comoEjecutar: 'Jak go uruchomić',
+    explicacion: 'Wyjaśnienie',
     errorGuardar:
       'Nie udało się zapisać skryptu. Sprawdź, czy folder istnieje i czy możesz w nim zapisywać.',
   },
@@ -1931,6 +1939,7 @@ const ru: TextosCrearScripts = {
     ejecutable: 'Он уже отмечен как исполняемый.',
     abrirCarpeta: 'Открыть папку',
     comoEjecutar: 'Как его запустить',
+    explicacion: 'Пояснение',
     errorGuardar:
       'Не удалось сохранить скрипт. Проверьте, что папка существует и в неё можно записывать.',
   },
@@ -2151,6 +2160,7 @@ const uk: TextosCrearScripts = {
     ejecutable: 'Його вже позначено як виконуваний.',
     abrirCarpeta: 'Відкрити теку',
     comoEjecutar: 'Як його запустити',
+    explicacion: 'Пояснення',
     errorGuardar: 'Не вдалося зберегти скрипт. Перевірте, що тека існує і в неї можна записувати.',
   },
   programar: {
@@ -2372,6 +2382,7 @@ const tr: TextosCrearScripts = {
     ejecutable: 'Zaten çalıştırılabilir olarak işaretlendi.',
     abrirCarpeta: 'Klasörü aç',
     comoEjecutar: 'Nasıl çalıştırılır',
+    explicacion: 'Açıklama',
     errorGuardar:
       'Betik kaydedilemedi. Klasörün var olduğunu ve içine yazabildiğinizi kontrol edin.',
   },
@@ -2588,6 +2599,7 @@ const hi: TextosCrearScripts = {
     ejecutable: 'यह पहले से निष्पादन योग्य चिह्नित है।',
     abrirCarpeta: 'फ़ोल्डर खोलें',
     comoEjecutar: 'इसे कैसे चलाएँ',
+    explicacion: 'व्याख्या',
     errorGuardar: 'स्क्रिप्ट सहेजी नहीं जा सकी। जाँचें कि फ़ोल्डर मौजूद है और आप उसमें लिख सकते हैं।',
   },
   programar: {
@@ -2806,6 +2818,7 @@ const id: TextosCrearScripts = {
     ejecutable: 'Sudah ditandai dapat dieksekusi.',
     abrirCarpeta: 'Buka folder',
     comoEjecutar: 'Cara menjalankannya',
+    explicacion: 'Penjelasan',
     errorGuardar:
       'Skrip tidak dapat disimpan. Periksa bahwa folder ada dan Anda dapat menulis di sana.',
   },
@@ -3026,6 +3039,7 @@ const ja: TextosCrearScripts = {
     ejecutable: 'すでに実行可能として設定されています。',
     abrirCarpeta: 'フォルダーを開く',
     comoEjecutar: '実行方法',
+    explicacion: '説明',
     errorGuardar:
       'スクリプトを保存できませんでした。フォルダーが存在し、書き込めることを確認してください。',
   },
@@ -3248,6 +3262,7 @@ const ko: TextosCrearScripts = {
     ejecutable: '이미 실행 가능으로 표시되었습니다.',
     abrirCarpeta: '폴더 열기',
     comoEjecutar: '실행 방법',
+    explicacion: '설명',
     errorGuardar: '스크립트를 저장하지 못했습니다. 폴더가 있고 쓸 수 있는지 확인하세요.',
   },
   programar: {
@@ -3461,6 +3476,7 @@ const zh: TextosCrearScripts = {
     ejecutable: '已标记为可执行。',
     abrirCarpeta: '打开文件夹',
     comoEjecutar: '如何运行',
+    explicacion: '说明',
     errorGuardar: '无法保存脚本。请确认文件夹存在且你有写入权限。',
   },
   programar: {

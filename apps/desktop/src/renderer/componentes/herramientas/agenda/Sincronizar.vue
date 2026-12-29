@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { LIMITES_AGENDA } from '@pel/core';
 import { NButton, NInput } from 'naive-ui';
 import { computed, ref } from 'vue';
 import type { ResultadoImportacion } from '../../../../shared/api';
 import { api } from '../../../api';
-import { useAccion } from '../../../composables/useAccion';
+import { mensajeDeError, useAccion } from '../../../composables/useAccion';
 import { localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
 import { GOOGLE_IMPORTAR_URL } from '../../../utilidades/googleCalendar';
@@ -18,6 +19,7 @@ const agenda = useAgenda();
 const { ejecutar, ocupado } = useAccion();
 
 const google = computed(() => agenda.estado?.google ?? null);
+const sinEventos = computed(() => agenda.estado?.eventos.length === 0);
 const direccion = ref('');
 const resumen = ref<string | null>(null);
 /** Archivo que acaba de exportarse, para «Abrir carpeta» junto al aviso. */
@@ -94,7 +96,10 @@ async function quitar(): Promise<void> {
 const mensajeError = computed(() => {
   const e = google.value?.error;
   if (!e) return null;
-  return (textos.errores.codigos as Record<string, string>)[e] ?? textos.errores.desconocido;
+  return mensajeDeError({
+    codigo: e,
+    datos: { maximo: Math.round(LIMITES_AGENDA.googleBytes / 1024 / 1024) },
+  });
 });
 </script>
 
@@ -104,10 +109,14 @@ const mensajeError = computed(() => {
       <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">
         <strong class="nombre">{{ t.enviarTitulo }}</strong>
         <p class="herr-tenue">{{ t.enviarTexto }}</p>
+        <p v-if="sinEventos" class="herr-tenue" data-agenda-vacia>
+          {{ textos.r27.google.agendaVacia }}
+        </p>
         <div class="herr-fila acciones">
           <NButton
             type="primary"
             ghost
+            :disabled="sinEventos"
             :loading="ocupado('google-enviar')"
             data-enviar-google
             @click="enviarAGoogle"
@@ -145,7 +154,7 @@ const mensajeError = computed(() => {
           </div>
         </template>
         <template v-else-if="google">
-          <p class="herr-ok">{{ t.conectado }}</p>
+          <p v-if="!mensajeError" class="herr-ok">{{ t.conectado }}</p>
           <p class="herr-tenue mono">
             {{
               google.final
@@ -153,7 +162,10 @@ const mensajeError = computed(() => {
                 : t.direccionOcultaSinFinal
             }}
           </p>
-          <p class="herr-tenue">{{ rellenar(t.eventosCargados, { n: google.cantidad }) }}</p>
+          <p class="herr-tenue">
+            {{ rellenar(t.eventosCargados, { n: google.cantidad }) }}
+            <template v-if="google.cortado">{{ t.importadoCortado }}</template>
+          </p>
           <p class="herr-tenue">{{ t.copiarAyuda }}</p>
           <p v-if="copiado" class="herr-ok" role="status">{{ copiado }}</p>
           <p class="herr-tenue">
@@ -207,9 +219,14 @@ const mensajeError = computed(() => {
         <strong class="nombre">{{ t.icsTitulo }}</strong>
         <p class="herr-tenue">{{ t.icsTexto }}</p>
         <div class="herr-fila acciones">
-          <NButton type="success" ghost :loading="ocupado('ics-exportar')" @click="exportar">{{
-            t.exportar
-          }}</NButton>
+          <NButton
+            type="success"
+            ghost
+            :disabled="sinEventos"
+            :loading="ocupado('ics-exportar')"
+            @click="exportar"
+            >{{ t.exportar }}</NButton
+          >
           <NButton type="info" ghost :loading="ocupado('ics-importar')" @click="importar">{{
             t.importar
           }}</NButton>

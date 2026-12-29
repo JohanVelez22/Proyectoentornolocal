@@ -123,7 +123,7 @@ export function formatoTiempo(segundos: number): string {
 }
 
 /** Puerto por omisión de cada protocolo. */
-export const PUERTO_POR_DEFECTO = { ssh: 22, telnet: 23 } as const;
+export const PUERTO_POR_DEFECTO = { ssh: 22, telnet: 23, rdp: 3389 } as const;
 
 /** Velocidades del reproductor. */
 export const VELOCIDADES = [0.5, 1, 1.5, 2, 3, 4] as const;

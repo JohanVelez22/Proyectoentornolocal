@@ -218,6 +218,7 @@ function pedirAyuda(): void {
         size="small"
         ghost
         :type="i === 0 && !conReparar ? 'primary' : 'default'"
+        :class="{ 'wc-boton-herramienta': !(i === 0 && !conReparar) }"
         :data-acceso="a.id"
         @click="emit('ir', a)"
       >
@@ -258,7 +259,7 @@ function pedirAyuda(): void {
           ghost
           size="tiny"
           type="info"
-          :loading="doctor.revisando"
+          :loading="doctor.comprobando[hallazgo.id] === true"
           data-testid="hallazgo-comprobar"
           @click="emit('comprobar')"
         >

@@ -132,6 +132,7 @@ describe('MejoraIa.estado', () => {
     const m = armar(doble(), { rutaBinario: async () => null });
     expect(await m.estado()).toMatchObject({
       instalada: false,
+      instalable: false,
       motor: 'clasico',
       aviso: 'no-instalada',
     });

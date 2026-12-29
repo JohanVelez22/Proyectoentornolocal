@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
-import { ArrowDown, ArrowUp, DocumentText, Open, TrashOutline } from '@vicons/ionicons5';
+import {
+  ArrowDown,
+  ArrowUp,
+  DocumentText,
+  HelpCircleOutline,
+  TrashOutline,
+} from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -24,6 +30,7 @@ import PermisoDominios from './PermisoDominios.vue';
 import RequisitosProyecto from './RequisitosProyecto.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
+import EnlaceManual from './EnlaceManual.vue';
 import { conSufijo, problemaDominio, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -32,7 +39,6 @@ import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { useRequisitosProyecto } from '../composables/requisitosProyecto';
 import { textos } from '../i18n';
-import { useHttps } from '../stores/https';
 import { useProyectos } from '../stores/proyectos';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
@@ -66,8 +72,6 @@ import {
   elegirPhp,
   nombreDeCarpeta,
   opcionesRaizWeb,
-  urlHttps,
-  urlLocal,
   usaPhp,
   usaProxy,
 } from '../utilidades/sitios';
@@ -82,7 +86,6 @@ const tp = textos.proyectos;
 const proyectos = useProyectos();
 const sitios = useSitios();
 const servicios = useServicios();
-const https = useHttps();
 const dialog = useDialog();
 const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
@@ -505,18 +508,6 @@ function cancelar(): void {
   if (id) void ejecutar('cancelar', () => proyectos.cancelar(id));
 }
 
-const urlSitio = computed(() => {
-  const s = sitio.value;
-  if (!s) return null;
-  return s.https
-    ? urlHttps(s.dominio, https.estado?.puerto ?? 443)
-    : urlLocal(s.dominio, servicios.porId['nginx']?.puertos[0]);
-});
-function abrirSitio(): void {
-  const u = urlSitio.value;
-  if (u) void ejecutar('abrir', () => api().sistema.abrirUrl(u));
-}
-
 function alCambiarVisible(v: boolean): void {
   if (!v && !montando.value) emit('cerrar');
 }
@@ -535,6 +526,7 @@ function alCambiarVisible(v: boolean): void {
     :auto-focus="false"
     @update:show="alCambiarVisible"
   >
+    <template #header-extra><EnlaceManual en-modal /></template>
     <p class="carpeta mono" :title="carpeta">{{ carpeta }}</p>
 
     <NAlert v-if="avisoCarpeta" type="info" class="alerta">{{ avisoCarpeta }}</NAlert>
@@ -591,7 +583,17 @@ function alCambiarVisible(v: boolean): void {
               />
             </label>
             <label v-if="pidePuerto" class="campo">
-              <span>{{ t.puertoProxy }}</span>
+              <span class="etiqueta-ayuda"
+                >{{ t.puertoProxy }}
+                <NTooltip>
+                  <template #trigger>
+                    <NIcon class="icono-ayuda" tabindex="0" :aria-label="t.puertoAyuda"
+                      ><HelpCircleOutline
+                    /></NIcon>
+                  </template>
+                  {{ t.puertoAyuda }}
+                </NTooltip>
+              </span>
               <NInputNumber
                 v-model:value="det.puertoProxy"
                 size="small"
@@ -888,17 +890,6 @@ function alCambiarVisible(v: boolean): void {
           <NButton ghost @click="emit('cerrar')">{{
             corriendo ? t.cerrarCorriendo : t.cerrar
           }}</NButton>
-          <NButton
-            v-if="estado?.estado === 'lista' && urlSitio"
-            type="primary"
-            :loading="ocupado('abrir')"
-            @click="abrirSitio"
-          >
-            <template #icon
-              ><NIcon><Open /></NIcon
-            ></template>
-            {{ t.abrirSitio }}
-          </NButton>
         </template>
       </div>
     </template>
@@ -952,6 +943,20 @@ function alCambiarVisible(v: boolean): void {
   margin: 0 0 8px;
   font-size: 12px;
   opacity: 0.72;
+}
+.etiqueta-ayuda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+}
+.icono-ayuda {
+  opacity: 0.6;
+  cursor: help;
+}
+.icono-ayuda:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 .aviso {
   margin: 8px 0 0;

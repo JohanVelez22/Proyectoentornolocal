@@ -16,6 +16,9 @@ export const BLOQUEOS_AISLADO = [
   'restaurarReglasFirewall',
   'instalarVcRedist',
   'instalarMsiElevado',
+  'wireguardActivar',
+  'wireguardDesactivar',
+  'wireguardInstalar',
   'instalarWsl',
   'activarWindowsSandbox',
   'abrirCaracteristicasWindows',
@@ -28,6 +31,10 @@ export const BLOQUEOS_AISLADO = [
   'limpiarEntradaRustup',
   'firefoxActivar',
   'finalizarProcesoElevado',
+  'optEscribirRegistro',
+  'optBorrarRegistro',
+  'optAplicarElevado',
+  'reiniciarExplorador',
 ] as const;
 
 /**
@@ -47,6 +54,7 @@ export function aislarPlataforma<T extends object>(
       ok: false,
       motivo: 'denegado',
       detalle: 'carpeta de datos de prueba (WOLFCORE_DATOS)',
+      aislado: true,
     };
   };
   const negadoPasos = (que: string) => async (): Promise<ResultadoPasosElevados> => ({
@@ -64,6 +72,16 @@ export function aislarPlataforma<T extends object>(
     restaurarReglasFirewall: negado('restaurarReglasFirewall'),
     instalarVcRedist: negado('instalarVcRedist'),
     instalarMsiElevado: negado('instalarMsiElevado'),
+    wireguardActivar: negado('wireguardActivar'),
+    wireguardDesactivar: negado('wireguardDesactivar'),
+    wireguardInstalar: negado('wireguardInstalar'),
+    // Optimizar Windows: escribir el registro real, los servicios/energía (UAC) y reiniciar el
+    // Explorador cambian el equipo, no la carpeta de prueba. La LECTURA (registro/servicios/energía)
+    // sí pasa, para poder ver el estado.
+    optEscribirRegistro: negado('optEscribirRegistro'),
+    optBorrarRegistro: negado('optBorrarRegistro'),
+    optAplicarElevado: negado('optAplicarElevado'),
+    reiniciarExplorador: negado('reiniciarExplorador'),
     // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
     instalarWsl: negadoPasos('instalarWsl'),
     activarWindowsSandbox: negadoPasos('activarWindowsSandbox'),

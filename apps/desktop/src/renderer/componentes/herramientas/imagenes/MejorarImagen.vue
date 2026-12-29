@@ -42,7 +42,7 @@ const usaIa = computed(() => estado.value?.motor === 'ia');
 const aviso = computed(() => {
   switch (estado.value?.aviso) {
     case 'no-instalada':
-      return t.avisoNoInstalada;
+      return estado.value.instalable ? t.avisoNoInstalada : textos.r27.conexion.mejoraClasica;
     case 'sin-gpu':
       return t.avisoSinGpu;
     case 'alterada':
@@ -222,11 +222,15 @@ onBeforeUnmount(() => {
     <NAlert v-if="usaIa && estado?.gpu" type="info">
       {{ t.mejoraConIa(estado.gpu.nombre) }}
     </NAlert>
-    <NAlert v-else-if="aviso" type="warning" data-testid="aviso-clasico">
+    <NAlert
+      v-else-if="aviso"
+      :type="estado?.instalable === false && !estado.instalada ? 'info' : 'warning'"
+      data-testid="aviso-clasico"
+    >
       {{ aviso }}
     </NAlert>
 
-    <div v-if="estado && !estado.instalada && !instalado" class="instalar">
+    <div v-if="estado?.instalable && !estado.instalada && !instalado" class="instalar">
       <p class="herr-tenue">{{ t.mejoraDescarga }}</p>
       <NButton type="success" ghost :loading="ocupado('instalar')" @click="instalar">
         {{ ocupado('instalar') ? t.instalandoMejora : t.instalarMejora }}

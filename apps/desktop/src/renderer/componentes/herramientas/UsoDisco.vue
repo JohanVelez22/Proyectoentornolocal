@@ -225,6 +225,7 @@ function irAVersiones(): void {
       <NButton
         v-for="u in unidades ?? []"
         :key="u.ruta"
+        type="primary"
         ghost
         class="unidad"
         :disabled="analizando"

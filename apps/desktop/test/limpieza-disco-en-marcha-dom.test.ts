@@ -70,13 +70,11 @@ const boton = (el: HTMLElement, texto: string): HTMLButtonElement | undefined =>
     (b) => b.textContent?.trim() === texto,
   );
 
-/** Analiza y confirma la limpieza; devuelve cómo terminarla. */
+/** Analiza y arranca la limpieza (el «sí» en firme lo da un diálogo NATIVO desde main, no el renderer). */
 async function empezarLimpieza(el: HTMLElement): Promise<void> {
   boton(el, t.analizar)!.click();
   await vi.waitFor(() => expect(boton(el, t.limpiar)).toBeDefined());
   boton(el, t.limpiar)!.click();
-  await nextTick();
-  boton(el, t.confirmar)!.click();
   await vi.waitFor(() =>
     expect(el.querySelector('[data-testid="limpieza-detener"]')).not.toBeNull(),
   );

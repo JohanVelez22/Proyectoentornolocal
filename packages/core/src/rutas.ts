@@ -502,6 +502,59 @@ export class Rutas {
   certKey(id: string): string {
     return path.join(this.base, 'certs', id + '.key');
   }
+  /** Carpeta de los certificados reales de Let's Encrypt (ACME), separada de la CA local. */
+  acmeDir(): string {
+    return path.join(this.base, 'tls', 'acme');
+  }
+  /** Clave de la cuenta ACME (se reutiliza entre emisiones). Nunca sale del equipo. */
+  acmeCuenta(): string {
+    return path.join(this.acmeDir(), 'cuenta.key');
+  }
+  acmeCert(id: string): string {
+    return path.join(this.acmeDir(), id, 'cert.crt');
+  }
+  acmeKey(id: string): string {
+    return path.join(this.acmeDir(), id, 'cert.key');
+  }
+  acmeMeta(id: string): string {
+    return path.join(this.acmeDir(), id, 'meta.json');
+  }
+  /**
+   * Carpeta de los túneles de WireGuard. Cada túnel es un `<nombre>.conf` con la clave privada, por
+   * lo que esta carpeta se restringe por ACL (igual que el almacén ACME). Nunca sale del equipo.
+   */
+  wireguardDir(): string {
+    return path.join(this.base, 'wireguard');
+  }
+  wireguardConf(nombre: string): string {
+    return path.join(this.wireguardDir(), `${nombre}.conf`);
+  }
+  /** Carpeta del instalador verificado de WireGuard (MSI temporal + registro de msiexec). */
+  wireguardInstaladorDir(): string {
+    return path.join(this.wireguardDir(), 'instalador');
+  }
+  wireguardInstaladorMsi(archivo: string): string {
+    return path.join(this.wireguardInstaladorDir(), archivo);
+  }
+  wireguardInstaladorLog(): string {
+    return path.join(this.wireguardInstaladorDir(), 'instalar.log');
+  }
+  /** Carpeta de «Optimizar Windows» (estado previo para «Deshacer»); se restringe por ACL. */
+  optimizacionDir(): string {
+    return path.join(this.base, 'optimizacion');
+  }
+  /** Archivo con el estado previo del último «Aplicar» (DATO; se revalida al restaurar). */
+  optimizacionEstado(): string {
+    return path.join(this.optimizacionDir(), 'estado.json');
+  }
+  /** Estado previo del gestor de programas de inicio (DATO; binario previo por entrada). */
+  inicioEstado(): string {
+    return path.join(this.optimizacionDir(), 'inicio.json');
+  }
+  /** Estado previo de los servidores DNS por interfaz, para «Deshacer» (DATO; se revalida). */
+  dnsEstado(): string {
+    return path.join(this.optimizacionDir(), 'dns.json');
+  }
   phpIni(version: string): string {
     return path.join(this.base, 'etc', 'php', version, 'php.ini');
   }

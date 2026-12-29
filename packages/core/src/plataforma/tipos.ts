@@ -16,7 +16,8 @@ import type {
   ResultadoFinalizarElevado,
 } from './inspeccionProcesosWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
-import type { ResultadoPasosElevados } from './pasosElevadosWin';
+import type { PasoElevado, ResultadoPasosElevados } from './pasosElevadosWin';
+import type { OpHklm } from './registroHklmWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
 import type { LanzadorOculto } from './lanzarOculto';
 import type { InfoEquipo } from '../equipo/tipos';
@@ -39,7 +40,13 @@ import type {
 
 export type ResultadoEscritura =
   | { ok: true }
-  | { ok: false; motivo: 'cancelado' | 'denegado' | 'error' | 'tiempo'; detalle?: string };
+  | {
+      ok: false;
+      motivo: 'cancelado' | 'denegado' | 'error' | 'tiempo';
+      detalle?: string;
+      /** `true` cuando se negó por ser una carpeta de datos de prueba (`WOLFCORE_DATOS`). */
+      aislado?: true;
+    };
 
 /** Opciones de una escritura elevada (UAC). */
 export interface OpcionesEscrituraAdmin {
@@ -323,6 +330,26 @@ export interface CapacidadesPlataforma {
    * SHA-256 con el archivo bloqueado. SOLO tras la confirmación de la persona.
    */
   instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura>;
+  /**
+   * Activa un túnel de WireGuard instalándolo como servicio (`wireguard.exe /installtunnelservice`),
+   * ELEVADO (un UAC). Antes comprueba la firma Authenticode de «WireGuard LLC». SOLO tras la
+   * confirmación de la persona.
+   */
+  wireguardActivar(conf: string): Promise<ResultadoEscritura>;
+  /** Desactiva (quita) un túnel de WireGuard por su nombre, ELEVADO (un UAC). */
+  wireguardDesactivar(nombre: string): Promise<ResultadoEscritura>;
+  /** Estado del servicio del túnel (sin elevar): activo, inactivo o ausente. */
+  wireguardEstado(nombre: string): Promise<'activo' | 'inactivo' | 'ausente'>;
+  /**
+   * Instala el MSI de WireGuard ya descargado, ELEVADO (un UAC). El script repite DENTRO las dos
+   * barreras con el archivo bloqueado: firma de «WireGuard LLC» y SHA-256 contra el pin (literal del
+   * núcleo). SOLO tras la confirmación de la persona. `log`: ruta del registro detallado de msiexec.
+   */
+  wireguardInstalar(ruta: string, sha256: string, log: string): Promise<ResultadoEscritura>;
+  /** Filtro rápido SIN elevar: `true` si la firma Authenticode del MSI es de «WireGuard LLC». */
+  wireguardVerificarFirmaInstalador(ruta: string): Promise<boolean>;
+  /** `true` si el programa WireGuard ya está en Program Files (sin elevar). */
+  wireguardProgramaInstalado(): Promise<boolean>;
   /** Estado del antivirus para `carpeta`; null si no hay o no se pudo leer. */
   antivirus(carpeta: string): Promise<EstadoAntivirus | null>;
   /** Texto del comando para la consola de administrador (no se ejecuta). */
@@ -475,8 +502,11 @@ export interface CapacidadesPlataforma {
    * queda sin activar), con elevación (UN UAC). SOLO tras la confirmación firme de la persona.
    */
   cambiarEdicionAPro(): Promise<ResultadoPasosElevados>;
-  /** Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada. */
-  crearPuntoRestauracion(): Promise<ResultadoEscritura>;
+  /**
+   * Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada.
+   * `descripcion` es un literal fijo de un conjunto cerrado (nunca texto de la interfaz).
+   */
+  crearPuntoRestauracion(descripcion?: string): Promise<ResultadoEscritura>;
   /** Protección del sistema (puntos de restauración): solo lectura, sin administrador. */
   proteccionSistema(): Promise<ProteccionSistema>;
   /** Abre «Protección del sistema» (`SystemPropertiesProtection.exe` de System32). Sin elevar; false si no se pudo. */
@@ -578,6 +608,44 @@ export interface CapacidadesPlataforma {
   /** La app inyecta aquí cómo se manda algo a la papelera. */
   registrarPapelera(enviar: (ruta: string) => Promise<void>): void;
   /**
+   * Tamaño total (bytes) y nº de elementos de la Papelera de reciclaje de TODAS las unidades, por
+   * `SHQueryRecycleBin` (la Shell lo suma; NUNCA se recorre `$Recycle.Bin`). `null` si no se pudo
+   * consultar. Solo lee; no eleva.
+   */
+  tamanoPapelera(): Promise<{ bytes: number; elementos: number } | null>;
+  /**
+   * Vacía la Papelera de reciclaje de TODAS las unidades por `SHEmptyRecycleBin`
+   * (`NOCONFIRMATION|NOPROGRESSUI|NOSOUND`), sin diálogo propio ni elevación. NO se puede deshacer.
+   * Devuelve `false` si no se pudo. La confirmación del usuario se pide ANTES, en el proceso
+   * principal.
+   */
+  vaciarPapelera(): Promise<boolean>;
+  /**
+   * Lista las apps de la Microsoft Store instaladas para el USUARIO ACTUAL (`Get-AppxPackage`, SIN
+   * `-AllUsers`). Solo lee; no eleva. `[]` si no se pudo consultar (Bloque F).
+   */
+  listarAppx(): Promise<AppxInstalada[]>;
+  /**
+   * Desinstala una app del USUARIO ACTUAL por su `PackageFullName` exacto (`Remove-AppxPackage`, SIN
+   * `-AllUsers`, sin DISM ni paquetes aprovisionados). No eleva. `false` si no se pudo. La
+   * confirmación del usuario se pide ANTES, en el proceso principal. NO se puede deshacer (Bloque F).
+   */
+  desinstalarAppx(nombreCompleto: string): Promise<boolean>;
+  /**
+   * Interfaces de red FÍSICAS (`Get-NetAdapter -Physical`) con su estado (arriba), su GUID estable,
+   * su índice y los servidores DNS configurados por familia (IPv4/IPv6). Solo lee; no eleva. `[]`
+   * si no se pudo consultar. El filtro de interfaces usables (arriba, no VPN) lo hace el núcleo (Bloque G).
+   */
+  listarDns(): Promise<InterfazDns[]>;
+  /**
+   * Fija los servidores DNS de cada interfaz pedida (por índice), con elevación (UN solo UAC).
+   * `ips` vacío restaura el automático (DHCP). SOLO la llama quien ya recibió la confirmación firme
+   * de la persona. Los índices son enteros validados y las IP vienen de la lista CERRADA de
+   * proveedores o del estado previo revalidado: nunca texto de la ventana. Trae un plazo: un UAC
+   * contestado tarde no hace nada. Si el UAC se cancela o vence, lo dice (Bloque G).
+   */
+  aplicarDns(items: readonly AplicacionDns[]): Promise<ResultadoEscritura>;
+  /**
    * Carpetas y recursos que ESTE equipo comparte en la red (D53, «Mi red»), con las
    * administrativas marcadas. Solo consulta; `null` si no se pudo leer.
    */
@@ -625,9 +693,66 @@ export type CategoriaLimpieza =
   | 'cache-firefox'
   | 'wolfcore-descargas'
   | 'wolfcore-registros'
-  | 'prefetch';
+  | 'prefetch'
+  // Vaciar la Papelera de reciclaje del sistema (SHEmptyRecycleBin). No recorre archivos ni los manda
+  // a la papelera: la vacía entera. Apagada por defecto y NO se puede deshacer.
+  | 'papelera';
 
 export type NavegadorLimpieza = 'chrome' | 'edge' | 'brave' | 'firefox';
+
+/**
+ * Un paquete de la Microsoft Store instalado para el usuario actual, tal y como lo da
+ * `Get-AppxPackage` (Bloque F). `esMarco`/`noQuitable`/`firmaSistema` son las barreras de seguridad:
+ * un paquete con cualquiera de ellas NUNCA se ofrece ni se desinstala.
+ */
+export interface AppxInstalada {
+  /** `Name`, p. ej. `Microsoft.Copilot`. */
+  nombre: string;
+  /** `PackageFullName` con versión y arquitectura: lo que recibe `Remove-AppxPackage`. */
+  nombreCompleto: string;
+  /** `PackageFamilyName`, p. ej. `Microsoft.Copilot_8wekyb3d8bbwe`. */
+  familia: string;
+  /** `IsFramework`: runtime compartido (VCLibs, .NET, UI.Xaml…). Nunca se ofrece. */
+  esMarco: boolean;
+  /** `NonRemovable`: el sistema lo marca como no desinstalable. Nunca se ofrece. */
+  noQuitable: boolean;
+  /** `SignatureKind === 'System'`: parte de Windows. Nunca se ofrece. */
+  firmaSistema: boolean;
+}
+
+/**
+ * Una interfaz de red física tal y como la lee `listarDns` (Bloque G). `guid` es el identificador
+ * estable (el índice puede cambiar, por eso se revalida al aplicar). `dnsIPv4`/`dnsIPv6` vacíos
+ * significan «automático (DHCP)» en esa familia.
+ */
+export interface InterfazDns {
+  /** `InterfaceIndex`: cambia entre arranques; se revalida contra la enumeración en vivo al aplicar. */
+  indice: number;
+  /** `InterfaceGuid`: identificador estable con el que el renderer elige la interfaz. */
+  guid: string;
+  /** `InterfaceAlias`, p. ej. «Ethernet» o «Wi-Fi». */
+  nombre: string;
+  /** `InterfaceDescription` (modelo del adaptador); sirve para detectar VPN por nombre. */
+  descripcion: string;
+  /** `Status === 'Up'`: solo se ofrecen las que están activas. */
+  arriba: boolean;
+  /** Siempre `true`: `Get-NetAdapter -Physical` ya excluye las virtuales. */
+  fisica: boolean;
+  /** VPN/túnel detectado por nombre o descripción: nunca se ofrece. */
+  tunel: boolean;
+  /** Servidores DNS IPv4 configurados (vacío = automático/DHCP). */
+  dnsIPv4: string[];
+  /** Servidores DNS IPv6 configurados (vacío = automático/DHCP). */
+  dnsIPv6: string[];
+}
+
+/** Una interfaz a la que aplicar DNS (Bloque G): con `ips` vacío se restaura el automático (DHCP). */
+export interface AplicacionDns {
+  /** `InterfaceIndex` validado como entero. */
+  indice: number;
+  /** Servidores a fijar (de la lista cerrada o del estado previo revalidado); vacío = DHCP. */
+  ips: readonly string[];
+}
 
 export interface RutasCategoriaLimpieza {
   categoria: CategoriaLimpieza;
@@ -760,6 +885,40 @@ export interface UnidadDisco {
   libre: number | null;
 }
 
+/** Optimizar Windows: tipos de registro que la herramienta sabe guardar y restaurar. */
+export type TipoRegistro = 'REG_DWORD' | 'REG_SZ';
+/** Valor leído del registro, o ausente. */
+export type LecturaRegistro =
+  { ausente: true } | { ausente?: false; tipo: TipoRegistro; dato: string };
+/** Estado de inicio de un servicio (los cuatro válidos de Windows). */
+export type InicioServicio = 'Automatico' | 'AutomaticoRetrasado' | 'Manual' | 'Deshabilitado';
+/** Inicio leído de un servicio, o ausente (no instalado). */
+export type LecturaServicio = InicioServicio | 'ausente';
+
+/**
+ * Optimizar Windows — gestor de programas de inicio (Bloque D). SOLO se toca `StartupApproved`
+ * (nunca se borra el valor de `Run` ni el `.lnk` de la carpeta Inicio). Las ubicaciones HKLM y la
+ * carpeta común llegan en una pieza posterior.
+ */
+export type UbicacionInicio = 'hkcu-run' | 'hkcu-run32' | 'hkcu-carpeta';
+/** Por qué una entrada se muestra en solo-lectura o con aviso. */
+export type AvisoInicio = 'seguridad' | 'oem';
+/** Una entrada de inicio, tal como la ve el renderer. `id` es estable y se revalida al aplicar. */
+export interface EntradaInicio {
+  /** `${ubicacion}|${nombre}`: estable; el renderer lo envía y se resuelve contra la enumeración viva. */
+  id: string;
+  nombre: string;
+  /** Comando/ruta, solo para mostrar (recortado). */
+  comando: string;
+  ubicacion: UbicacionInicio;
+  habilitado: boolean;
+  necesitaAdmin: boolean;
+  /** Entrada de seguridad: NO se puede deshabilitar (solo-lectura). */
+  critico: boolean;
+  /** Aviso a mostrar (controlador OEM, etc.); `null` si no hay. */
+  aviso: AvisoInicio | null;
+}
+
 export interface Plataforma extends Partial<CapacidadesPlataforma> {
   rutaHosts(): string;
   escribirComoAdmin(
@@ -846,6 +1005,44 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * atributos, nunca descarga. null si no se puede saber en este sistema.
    */
   detectorSoloNube?(): Promise<((ruta: string) => boolean) | null>;
+  // --- Optimizar Windows (ronda 1.0.2) ---
+  /** Lee un valor de HKCU (sin elevar). Ausente si no existe. */
+  optLeerRegistro?(ruta: string, nombre: string): Promise<LecturaRegistro>;
+  /** Escribe un valor de HKCU (sin elevar), conservando el tipo. */
+  optEscribirRegistro?(
+    ruta: string,
+    nombre: string,
+    tipo: TipoRegistro,
+    dato: string,
+  ): Promise<ResultadoEscritura>;
+  /** Borra un valor de HKCU (sin elevar). */
+  optBorrarRegistro?(ruta: string, nombre: string): Promise<ResultadoEscritura>;
+  /** Inicio actual de los servicios dados (solo lectura, sin elevar). */
+  optLeerServicios?(nombres: readonly string[]): Promise<Record<string, LecturaServicio>>;
+  /** Plan de energía activo y GUIDs disponibles (`powercfg`, solo lectura). */
+  optPlanesEnergia?(): Promise<{ activo: string; guids: string[] }>;
+  /** `true` si el disco donde reside Windows es SSD o NVMe. Conservador: ante la duda, `false`. */
+  optDiscoSistemaSsd?(): Promise<boolean>;
+  /** Estado de un comando de sistema (p. ej. último acceso NTFS), SIN elevar. `null` si no se lee. */
+  optEstadoComando?(comando: string): Promise<string | null>;
+  /** Lee un valor de DIRECTIVA de HKLM (SIN elevar, vista de 64 bits). Ausente si no está o no se lee. */
+  optLeerRegistroHklm?(clave: string, nombre: string): Promise<LecturaRegistro>;
+  /** Corre el trabajo elevado del optimizador (pasos exe + escrituras HKLM) con UN solo UAC. */
+  optAplicarElevado?(plan: { pasos: PasoElevado[]; regops: OpHklm[] }): Promise<ResultadoEscritura>;
+  /** Reinicia el Explorador para que los cambios de HKCU se vean (nunca automático). */
+  reiniciarExplorador?(): Promise<ResultadoEscritura>;
+  /** Gestor de inicio (Bloque D, HKCU): enumera las entradas cruzándolas con StartupApproved. */
+  optListarInicio?(): Promise<EntradaInicio[]>;
+  /** Lee el binario de StartupApproved de una entrada, o `null`. */
+  optLeerEstadoInicio?(ubicacion: UbicacionInicio, nombre: string): Promise<string | null>;
+  /** Fija el binario de StartupApproved (habilitar/deshabilitar/restaurar). SOLO StartupApproved. */
+  optFijarEstadoInicio?(
+    ubicacion: UbicacionInicio,
+    nombre: string,
+    hex: string,
+  ): Promise<ResultadoEscritura>;
+  /** Borra el valor de StartupApproved (equivale a «habilitado»). Nunca toca Run ni el `.lnk`. */
+  optBorrarEstadoInicio?(ubicacion: UbicacionInicio, nombre: string): Promise<ResultadoEscritura>;
 }
 
 /** Carpeta sincronizada que se detectó (copias de seguridad, G3d). */
@@ -855,6 +1052,9 @@ export interface CarpetaNubeDetectada {
 }
 
 export type PlataformaCompleta = Plataforma & CapacidadesPlataforma;
+
+/** Nombre que lleva el dueño de un puerto cuyo proceso ya no existe (o no se puede leer). */
+export const PROCESO_DESCONOCIDO = 'desconocido';
 
 export type Ejecutor = (
   cmd: string,

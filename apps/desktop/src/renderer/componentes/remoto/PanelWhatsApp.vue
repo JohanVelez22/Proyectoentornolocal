@@ -44,8 +44,12 @@ function volcar(x: EstadoWhatsApp): void {
   plantilla.value = x.config.plantilla.nombre;
   idioma.value = x.config.plantilla.idioma;
 }
+/** No se pudo leer el estado: se ofrece reintentar en vez de cargar para siempre. */
+const fallo = ref(false);
 async function cargar(): Promise<void> {
+  fallo.value = false;
   const x = await ejecutar('estado', () => api().whatsapp.estado());
+  fallo.value = !x;
   if (!x) return;
   if (e.value === null) volcar(x);
   else e.value = x;
@@ -299,7 +303,12 @@ watch(
         </div>
       </div>
 
-      <NSkeleton v-if="!e || !c" text :repeat="4" />
+      <div v-if="(!e || !c) && fallo">
+        <NButton type="info" ghost data-reintentar @click="cargar">{{
+          textos.acciones.reintentar
+        }}</NButton>
+      </div>
+      <NSkeleton v-else-if="!e || !c" text :repeat="4" />
       <template v-else>
         <AsistentePasos
           :pasos="pasos"

@@ -18,6 +18,12 @@ export const r25Es = {
     irDbeaver: 'Ir a dbeaver.io',
     noSistema: 'No está en el sistema. Use el Explorador mientras tanto.',
     porContenedor: 'Se abrirá en un contenedor local (Docker o Podman).',
+    dbeaverListo:
+      'Abriendo DBeaver. Sus bases ya están en la carpeta «WolfCore Dev», con la contraseña guardada.',
+    dbeaverSinBases:
+      'Abriendo DBeaver. Encienda una base de datos y vuelva a abrirlo desde aquí para encontrarla ya configurada.',
+    clientesManual:
+      'Se abrió, pero no se pudieron configurar sus bases. Agréguelas a mano con «Datos de conexión».',
     sinJava: 'DBeaver en ARM necesita Java. Instálelo o use el Explorador.',
   },
 };

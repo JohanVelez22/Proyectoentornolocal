@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   abrirFtpEnExplorador,
   abrirRecursoEnExplorador,
+  abrirRecursoSmbEnExplorador,
   rutaExplorer,
 } from '../src/main/explorador';
 
@@ -47,6 +48,43 @@ describe('abrir un recurso de red con explorer.exe (D53)', () => {
     ]) {
       expect(() => abrirRecursoEnExplorador(mala, lanzar, ENTORNO), String(mala)).toThrowError(
         expect.objectContaining({ codigo: 'red.recurso_no_valido' }),
+      );
+    }
+    expect(lanzar).not.toHaveBeenCalled();
+  });
+});
+
+describe('«Conectar con Windows» del panel SMB (camino 3)', () => {
+  it('admite hostname o IP y subcarpetas, y abre la UNC como único argumento', () => {
+    const lanzar = vi.fn();
+    abrirRecursoSmbEnExplorador('\\\\servidor.local\\datos\\sub', lanzar, ENTORNO, 'win32');
+    expect(lanzar).toHaveBeenCalledExactlyOnceWith('C:\\Windows\\explorer.exe', [
+      '\\\\servidor.local\\datos\\sub',
+    ]);
+  });
+
+  it('en Linux/macOS lo abre el escritorio como smb://', () => {
+    const lanzar = vi.fn();
+    abrirRecursoSmbEnExplorador('\\\\nas\\publico', lanzar, ENTORNO, 'linux');
+    expect(lanzar).toHaveBeenCalledExactlyOnceWith('/usr/bin/xdg-open', ['smb://nas/publico']);
+  });
+
+  it('revalida: ni ruta de dispositivo, ni «..», ni ADS, ni algo que no sea UNC', () => {
+    const lanzar = vi.fn();
+    for (const mala of [
+      'C:\\Windows\\notepad.exe',
+      '\\\\?\\C:\\x',
+      '\\\\.\\PhysicalDrive0',
+      '\\\\servidor\\..\\otro',
+      '\\\\servidor\\comp:flujo',
+      '\\\\servidor', // falta recurso
+      'https://ejemplo.com',
+      '',
+      7,
+      null,
+    ]) {
+      expect(() => abrirRecursoSmbEnExplorador(mala, lanzar, ENTORNO), String(mala)).toThrowError(
+        expect.objectContaining({ codigo: 'red.ruta_invalida' }),
       );
     }
     expect(lanzar).not.toHaveBeenCalled();

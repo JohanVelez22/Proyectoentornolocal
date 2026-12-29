@@ -7,9 +7,7 @@ export const r24Nl: TextosR24 = {
     reparar: 'pgAdmin herstellen',
     repararTitulo: 'pgAdmin herstellen',
     repararAviso:
-      'pgAdmin zit in PostgreSQL. Om het te herstellen moet PostgreSQL {version} opnieuw worden geïnstalleerd; het wordt opnieuw gedownload (dit kan even duren). Je databases en gegevens blijven ongemoeid.',
-    reinstalar: 'PostgreSQL opnieuw installeren',
-    reinstalando: 'Opnieuw installeren…',
+      'pgAdmin zit in het officiële pakket van PostgreSQL {version}. Het wordt opnieuw gedownload (ongeveer 330 MB) en gecontroleerd; alleen de map van pgAdmin wordt vervangen. PostgreSQL mag aan blijven; je databases en gegevens blijven ongemoeid.',
     reparadoOk: 'pgAdmin is hersteld.',
     hintTitulo: 'pgAdmin',
     hintTexto:

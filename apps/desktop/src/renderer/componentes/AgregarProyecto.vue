@@ -20,7 +20,7 @@ import { textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import { useSitios } from '../stores/sitios';
 import {
-  CARPETA_PROYECTOS,
+  dentroDe,
   mismaRuta,
   nombreDeUrl,
   porcentajeGit,
@@ -30,8 +30,10 @@ import {
   type RepoConMarca,
 } from '../utilidades/proyectos';
 import ConexionGithub from './ConexionGithub.vue';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import ListaRepos from './ListaRepos.vue';
 import PanelProgreso from './PanelProgreso.vue';
+import EnlaceManual from './EnlaceManual.vue';
 
 const props = defineProps<{
   show: boolean;
@@ -89,12 +91,14 @@ const conectado = computed(() => proyectos.conexion !== 'ninguna');
 /** Carpeta padre elegida con el diálogo; null = la carpeta de proyectos. */
 const padreElegido = ref<string | null>(null);
 const nombreCarpeta = ref('');
-const padre = computed(() => padreElegido.value ?? proyectos.carpetaProyectos ?? CARPETA_PROYECTOS);
+const padre = computed(
+  () => padreElegido.value ?? proyectos.carpetaProyectos ?? proyectos.carpetaPorDefecto,
+);
 const nombreValido = computed(
   () => !!nombreCarpeta.value.trim() && !/[\\/:*?"<>|]|^\.+$/.test(nombreCarpeta.value.trim()),
 );
 const destino = computed(() =>
-  nombreValido.value ? `${padre.value.replace(/[\\/]+$/, '')}\\${nombreCarpeta.value.trim()}` : '',
+  nombreValido.value ? dentroDe(padre.value, nombreCarpeta.value.trim()) : '',
 );
 
 async function elegirPadre(): Promise<void> {
@@ -212,6 +216,7 @@ function alCambiarVisible(v: boolean): void {
     :auto-focus="false"
     @update:show="alCambiarVisible"
   >
+    <template #header-extra><EnlaceManual en-modal /></template>
     <NTabs v-model:value="pestana" type="line" animated>
       <!-- GitHub -->
       <NTabPane name="github" :tab="ta.pestanas.github" :disabled="clonando">
@@ -271,7 +276,13 @@ function alCambiarVisible(v: boolean): void {
                   : t.carpeta.sinVigilar
               }}
             </span>
-            <NButton size="small" ghost :loading="ocupado('vigilar')" @click="vigilar">
+            <NButton
+              type="primary"
+              size="small"
+              ghost
+              :loading="ocupado('vigilar')"
+              @click="vigilar"
+            >
               {{ proyectos.carpetaProyectos ? t.carpeta.cambiarVigilada : t.carpeta.vigilar }}
             </NButton>
             <NButton
@@ -344,15 +355,20 @@ function alCambiarVisible(v: boolean): void {
         <PanelProgreso :lineas="lineas" :limite="200" :alto="120" :etiqueta="ta.clonando" />
         <p v-if="clonando" class="nota">{{ ta.sinCancelar }}</p>
       </div>
-      <NAlert
+      <!--
+        El fallo al clonar (URL mal escrita, credenciales, red, destino ocupado) sale con salida de
+        arreglo como en el resto de la app: «Reintentar», «Pedir ayuda a Zen-Pas», Doctor y reportar.
+        Antes era un aviso plano sin ninguna acción (QA UI: era el primer paso más propenso a fallar).
+      -->
+      <ErrorConAyuda
         v-if="errorClon"
-        type="error"
-        :title="ta.errorClonar"
-        closable
-        @close="errorClon = null"
-      >
-        {{ errorClon }}
-      </NAlert>
+        :mensaje="errorClon"
+        :herramienta="ta.titulo"
+        :titulo="ta.errorClonar"
+        reintentar
+        :reintentando="clonando"
+        @reintentar="clonar"
+      />
     </section>
 
     <template #footer>

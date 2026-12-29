@@ -229,6 +229,10 @@ const esGmail = computed(() => preset.value === 'gmail' && !editando.value);
 watch(usuario, (u, antes) => {
   if (esGmail.value && (remitente.value === '' || remitente.value === antes)) remitente.value = u;
 });
+/** La guía también sirve al volver a un Gmail que se quedó sin clave o con una que no vale. */
+const conGuiaGmail = computed(
+  () => esGmail.value || (editando.value && host.value.trim().toLowerCase() === 'smtp.gmail.com'),
+);
 /** Página oficial de Google para crear la contraseña de aplicación (no es la clave de la cuenta). */
 const URL_CLAVE_APP_GOOGLE = 'https://myaccount.google.com/apppasswords';
 function abrirClaveAppGoogle(): void {
@@ -263,7 +267,7 @@ function abrirDocumentacion(): void {
         >
       </NFormItem>
       <!-- Gmail paso a paso: lo que más cuesta es la contraseña de aplicación. -->
-      <div v-if="esGmail" class="guia" data-guia-gmail role="note">
+      <div v-if="conGuiaGmail" class="guia" data-guia-gmail role="note">
         <strong>{{ tg.titulo }}</strong>
         <ol>
           <li>{{ tg.paso1 }}</li>

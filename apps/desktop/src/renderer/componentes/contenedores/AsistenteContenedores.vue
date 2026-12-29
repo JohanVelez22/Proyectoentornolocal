@@ -279,6 +279,7 @@ const pasos = computed<PasoAsistente[]>(() => {
           <NButton
             :type="paso.estado === 'hecho' ? 'default' : 'primary'"
             :ghost="paso.estado === 'hecho'"
+            :class="{ 'wc-boton-herramienta': paso.estado === 'hecho' }"
             :loading="ocupado('probar')"
             data-testid="contenedores-probar"
             @click="confirmarPrueba = true"

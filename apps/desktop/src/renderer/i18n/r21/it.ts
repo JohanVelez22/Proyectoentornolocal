@@ -241,6 +241,49 @@ export const r21It: TextosR21 = {
     listo: 'L’autorità è creata e il sistema si fida di essa.',
     revisar: 'Controlla con il Dottore',
   },
+  letsEncrypt: {
+    titulo: 'Certificato per un dominio tuo (Let’s Encrypt)',
+    descripcion:
+      'Se hai un dominio internet, ottieni qui un vero certificato jolly *.tuodominio di Let’s Encrypt, valido in qualsiasi browser, per via manuale (senza fornire le chiavi del tuo provider DNS).',
+    queEs:
+      'L’autorità locale qui sopra serve per i domini .test su questo computer. Un dominio internet reale richiede un certificato di un’autorità pubblica come Let’s Encrypt.',
+    comodinNota:
+      'Si richiede un jolly *.tuodominio (e tuodominio stesso), così un unico certificato copre tutti i tuoi sottodomini.',
+    pruebas: 'Ambiente di prova (consigliato la prima volta)',
+    pruebasNota:
+      'L’ambiente di prova di Let’s Encrypt non ha limiti, ma i browser non riconoscono i suoi certificati. Usalo per fare pratica e disattivalo per il certificato definitivo.',
+    dominio: 'Il tuo dominio',
+    pedir: 'Richiedi certificato',
+    aceptoTerminos: 'Accetto i termini di Let’s Encrypt',
+    verTerminos: 'Leggi i termini',
+    paso1: 'Passo 1: crea questo record nel DNS del tuo dominio',
+    paso1Nota:
+      'Apri il pannello dove gestisci il tuo dominio e crea il record TXT indicato. La propagazione può richiedere qualche minuto.',
+    nombre: 'Nome',
+    valor: 'Valore',
+    paso2: 'Passo 2: verifica ed emetti',
+    paso2Nota:
+      'Quando il record è stato creato nel tuo DNS, premi perché Let’s Encrypt lo verifichi ed emetta il certificato.',
+    emitir: 'Verifica ed emetti',
+    emitido: 'Certificato emesso e salvato su questo computer.',
+    guardados: 'Certificati salvati',
+    sinGuardados: 'Ancora nessun certificato Let’s Encrypt.',
+    caducado: 'Scaduto',
+    renovarPronto: 'Da rinnovare presto',
+    vencePronto: (dias: number) =>
+      `Scade tra ${dias} ${dias === 1 ? 'giorno' : 'giorni'} — rinnova subito`,
+    borrarConfirma:
+      'Eliminare la copia salvata di questo certificato? Non influisce sul tuo dominio né su Let’s Encrypt; rimuove solo la copia da questo computer.',
+    claveNota: 'La chiave privata del certificato resta su questo computer e non esce mai.',
+    guiaTitulo: 'Come funziona',
+    guia1:
+      'Serve un tuo dominio internet (per esempio ildominio.com) e l’accesso al pannello dove si gestisce il suo DNS.',
+    guia2:
+      'WolfCore Dev chiede il certificato a Let’s Encrypt e ti mostra un record TXT «_acme-challenge» che crei nel tuo DNS; così Let’s Encrypt verifica che il dominio sia tuo.',
+    guia3:
+      'Dopo la verifica, emette un certificato jolly *.tuodominio valido in qualsiasi browser e ti avvisa prima della scadenza per rinnovarlo.',
+    caducaEn: (dias: number) => `Scade tra ${dias} ${dias === 1 ? 'giorno' : 'giorni'}`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Apri le esclusioni',
     antivirusNota:
@@ -563,6 +606,34 @@ export const r21It: TextosR21 = {
     'copias.nube_red':
       'Impossibile raggiungere il cloud. Controlla la connessione a Internet e riprova.',
     'copias.nube_fallo': 'Il cloud ha risposto con un errore. Riprova tra qualche minuto.',
+    'copias.nube_sin_respuesta':
+      'L’accesso nel browser non è stato completato entro 5 minuti. Premi di nuovo Connetti e accetta l’autorizzazione nella pagina che si apre.',
+    'ia.bloqueada':
+      'Il fornitore ha bloccato la risposta con i suoi filtri sui contenuti. Riformula la richiesta o usa un altro modello.',
+    'escritorio.sin_cliente':
+      'Su questo computer non c’è nessun programma di Desktop remoto. Su Linux installi FreeRDP o Remmina; su Mac installi «Windows App» dall’App Store. Poi prema di nuovo Connetti.',
+    'escritorio.no_abrio':
+      'Desktop remoto si è chiuso subito: controlli l’utente e la password, e che quell’utente possa accedere con Desktop remoto.',
+    'sftp.nombre_invalido':
+      'Quel nome non è valido sul server: non usi barre e non lo lasci vuoto.',
+    'sftp.cancelado': 'Il trasferimento è stato annullato.',
+    'sftp.no_existe': 'Non è più sul server: rilegga la cartella.',
+    'sftp.sin_permiso':
+      'Il suo utente non ha il permesso di farlo sul server. Provi nella sua cartella personale o acceda con un altro utente.',
+    'sftp.disco_lleno': 'Non c’è più spazio sul disco: liberi spazio e riprovi.',
+    'sftp.fallo':
+      'Il server non è riuscito a completare l’operazione. Rilegga la cartella e riprovi.',
+    'sftp.solo_archivos':
+      'Si possono caricare e scaricare solo file singoli. Comprima la cartella per trasferirla intera.',
+    'sftp.ya_existe': 'Sul server c’è già qualcosa chiamato «{nombre}»: scelga un altro nome.',
+    'sftp.no_reemplazable':
+      '«{nombre}» è una cartella sul server e non può essere sostituita da un file.',
+    'sftp.carpeta_no_vacia': 'La cartella non è vuota: elimini prima ciò che contiene.',
+    'sftp.no_disponible':
+      'Questo server non permette di vedere i suoi file via SSH (SFTP disattivato). Il terminale continua a funzionare.',
+    'sftp.ocupado': 'C’è già un trasferimento in corso: attenda la fine o lo annulli.',
+    'proyectos.destino_no_elegido':
+      'Clona nella tua cartella dei progetti o in una scelta con “Scegli cartella”.',
     'copias.nube_cancelada': 'L’accesso è stato annullato.',
     'copias.nube_carpeta':
       'Il nome della cartella cloud non è valido: usa lettere, numeri, spazi, punti, trattini o parentesi.',

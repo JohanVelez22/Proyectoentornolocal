@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { win32 } from 'node:path';
-import { raizSistema, validarRutaRecursoRed } from '@pel/core';
+import { partirUnc, raizSistema, unirUnc, validarRutaRecursoRed } from '@pel/core';
+import { ErrorWolf } from '@pel/core';
 import { urlFtpSegura } from './validacion';
 
 /**
@@ -44,6 +45,25 @@ export function abrirRecursoEnExplorador(
   plataforma: NodeJS.Platform = process.platform,
 ): void {
   const unc = validarRutaRecursoRed(ruta);
+  lanzar(abridor(plataforma, entorno), [plataforma === 'win32' ? unc : aSmb(unc)]);
+}
+
+/**
+ * «Conectar con Windows» del panel de recursos de red (SMB, camino 3): abre el recurso UNC en el
+ * Explorador (o Finder/gestor en Linux/Mac), sin shell y con la ruta como único argumento, para que
+ * el SISTEMA pida las credenciales en su propio diálogo (la app nunca las ve). Acepta hostname o IP
+ * y subcarpetas (a diferencia de «Mi red», que es solo IPv4 privada); la ruta se revalida aquí con
+ * el mismo `partirUnc` del núcleo: ni rutas de dispositivo, ni «..», ni ADS.
+ */
+export function abrirRecursoSmbEnExplorador(
+  ruta: unknown,
+  lanzar: LanzadorSinShell = lanzarSinShell,
+  entorno: NodeJS.ProcessEnv = process.env,
+  plataforma: NodeJS.Platform = process.platform,
+): void {
+  const r = partirUnc(ruta);
+  if (!r) throw new ErrorWolf('red.ruta_invalida', 'Ese recurso de red no vale.');
+  const unc = unirUnc(r);
   lanzar(abridor(plataforma, entorno), [plataforma === 'win32' ? unc : aSmb(unc)]);
 }
 

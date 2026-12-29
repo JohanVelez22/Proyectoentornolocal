@@ -7,10 +7,12 @@ import {
   readdir,
   readFile,
   realpath,
+  rename,
   rm,
   stat,
   writeFile,
 } from 'node:fs/promises';
+import { DESCRIPCION_PUNTO_OPTIMIZAR } from './plataforma/edicionProWin';
 import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
 import {
@@ -32,6 +34,14 @@ import {
 } from './bd/basesDeDatos';
 import type { OpcionesFilas } from './bd/explorador';
 import { vistaConexion } from './bd/env';
+import { CARPETA_PGADMIN } from './bd/pgadmin';
+import { PROCESO_DESCONOCIDO } from './plataforma/tipos';
+import {
+  prepararDbeaver,
+  registrarEnPgAdmin,
+  type ConexionCliente,
+  type HerramientasPgAdmin,
+} from './bd/clientesVisuales';
 import { clavesDeProyectos } from './bd/clavesProyecto';
 import type { InventarioTraslado } from './bd/traslado';
 import { migrarInstancias } from './migraciones/instancias';
@@ -188,7 +198,9 @@ import {
 } from './herramientas/editor';
 import type { LanzadorSeparado } from './plataforma/terminalWin';
 import { Terminal } from './herramientas/terminal';
-import { DetectorEquipo } from './equipo/detector';
+import { DetectorEquipo, leerEquipoGuardado } from './equipo/detector';
+import { PreguntasPermiso } from './plataforma/permisoAdmin';
+import { Recordado } from './sistema/recordado';
 import type { CompatibilidadEtiquetada } from './equipo/etiquetasModelo';
 import { CacheFichasOllama, etiquetarConFicha, type FichaModeloOllama } from './ia/fichaModelo';
 import { SaludDiscos } from './discos/servicio';
@@ -449,10 +461,24 @@ import {
   type ResultadoLiberacion,
 } from './sistema/liberarMemoria';
 import {
+  type ConfirmadorLimpieza,
   LimpiezaDisco,
   type ResultadoLimpiezaDisco,
   type ResumenCategoria,
 } from './sistema/limpiezaDisco';
+import {
+  type AppOfrecida,
+  type ConfirmadorDesinstalar,
+  DesinstalarApps,
+  type ResultadoDesinstalar,
+} from './sistema/desinstalarApps';
+import {
+  type ConfirmadorDns,
+  type EstadoDns,
+  type ListadoDns,
+  type ResultadoDnsSistema,
+  ServidoresDns,
+} from './sistema/servidoresDns';
 import {
   EditorCodigo,
   type OpcionesAbrirArchivo,
@@ -837,6 +863,8 @@ import { ejecutarDiffEnProceso, type EjecutorDiff } from './herramientas/diffCar
 import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
 import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas/usoDisco';
 import { UsoDisco } from './herramientas/usoDiscoServicio';
+import { ServicioArchivosLocales } from './archivosLocales/servicio';
+import { ServicioArchivosRed } from './archivosRed/servicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { ClavesSsh } from './clavesSsh/clavesSsh';
 import { CrearScripts } from './crearScripts/crearScripts';
@@ -851,16 +879,26 @@ import { ServicioTableroGithub } from './git/tableroGithub';
 import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
 import { Reloj } from './reloj/servicio';
 import { consolasLocales } from './plataforma/terminalLocal';
+import { EscritorioRemoto } from './plataforma/escritorioRemoto';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
 import { CompartirFtp } from './compartir/ftpLocal';
 import { leerOrigenDescarga, marcarZonaInternet } from './plataforma/marcaOrigen';
 import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
+import { ServicioAcme } from './tls/servicio';
+import { ServicioWireguard } from './herramientas/wireguardServicio';
+import { InstaladorWireguard } from './herramientas/wireguardInstalador';
+import {
+  ServicioOptimizacion,
+  type EstadoOptimizacion,
+  type LecturaServicio,
+} from './herramientas/optimizacionWin';
+import { ServicioInicio, type EstadoInicio } from './herramientas/inicioOptimizar';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { medidorDelSistema } from './plataforma/procesosSistema';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
-import type { Lanzador, MuestraPlataforma } from './plataforma/tipos';
+import type { Lanzador, MuestraPlataforma, ResultadoEscritura } from './plataforma/tipos';
 import { PUERTO_ADMINER, PUERTO_PHPMYADMIN } from './nginx/principal';
 import {
   comprobarSitio,
@@ -1324,6 +1362,13 @@ export class Nucleo {
   readonly respaldos: Respaldos;
   readonly pgvector: InstaladorPgvector;
   readonly https: GestorHttps;
+  /** Let's Encrypt (ACME DNS-01 comodín): certificados reales para dominios propios. */
+  readonly acme: ServicioAcme;
+  /** WireGuard asistido: túneles como servicio de Windows; la clave privada nunca sale del equipo. */
+  readonly wireguard: ServicioWireguard;
+  readonly wireguardInstalador: InstaladorWireguard;
+  readonly optimizacion: ServicioOptimizacion;
+  readonly inicio: ServicioInicio;
   readonly composer: Composer;
   readonly terminal: Terminal;
   readonly pathUsuario: PathUsuario;
@@ -1477,6 +1522,8 @@ export class Nucleo {
   /** Liberar memoria en tres niveles (D54b): solo vacía conjuntos de trabajo, nada se cierra. */
   private readonly liberadorMemoria: LiberadorMemoria;
   private readonly limpiezaDisco: LimpiezaDisco;
+  private readonly desinstalarApps: DesinstalarApps;
+  private readonly servidoresDns: ServidoresDns;
   private readonly editorCodigo: EditorCodigo;
   private readonly editorPdf: EditorPdf;
 
@@ -1512,6 +1559,97 @@ export class Nucleo {
     this.respaldos = m.respaldos;
     this.pgvector = m.pgvector;
     this.https = m.https;
+    this.acme = new ServicioAcme({ rutas: this.rutas });
+    this.wireguard = new ServicioWireguard({
+      rutas: this.rutas,
+      activarPlataforma: (conf) => this.plataforma.wireguardActivar(conf),
+      desactivarPlataforma: (nombre) => this.plataforma.wireguardDesactivar(nombre),
+      estadoPlataforma: (nombre) => this.plataforma.wireguardEstado(nombre),
+      aPapelera: (ruta) => this.plataforma.aPapelera(ruta),
+    });
+    this.wireguardInstalador = new InstaladorWireguard({
+      rutas: this.rutas,
+      instalarElevado: (ruta, sha256, log) => this.plataforma.wireguardInstalar(ruta, sha256, log),
+      verificarFirma: (ruta) => this.plataforma.wireguardVerificarFirmaInstalador(ruta),
+      programaInstaladoPlataforma: () => this.plataforma.wireguardProgramaInstalado(),
+    });
+    const soloWindows = (): ResultadoEscritura => ({
+      ok: false,
+      motivo: 'error',
+      detalle: 'Optimizar Windows es solo para Windows.',
+    });
+    this.optimizacion = new ServicioOptimizacion({
+      leerRegistro: (r, n) =>
+        this.plataforma.optLeerRegistro?.(r, n) ?? Promise.resolve({ ausente: true }),
+      escribirRegistro: (r, n, t, d) =>
+        this.plataforma.optEscribirRegistro?.(r, n, t, d) ?? Promise.resolve(soloWindows()),
+      borrarRegistro: (r, n) =>
+        this.plataforma.optBorrarRegistro?.(r, n) ?? Promise.resolve(soloWindows()),
+      leerServicios: (ns) =>
+        this.plataforma.optLeerServicios?.(ns) ??
+        Promise.resolve(
+          Object.fromEntries(ns.map((n) => [n, 'ausente'])) as Record<string, LecturaServicio>,
+        ),
+      planesEnergia: () =>
+        this.plataforma.optPlanesEnergia?.() ?? Promise.resolve({ activo: '', guids: [] }),
+      discoSistemaSsd: () => this.plataforma.optDiscoSistemaSsd?.() ?? Promise.resolve(false),
+      leerComando: (c) => this.plataforma.optEstadoComando?.(c) ?? Promise.resolve(null),
+      leerRegistroHklm: (c, n) =>
+        this.plataforma.optLeerRegistroHklm?.(c, n) ?? Promise.resolve({ ausente: true }),
+      aplicarElevado: (plan) =>
+        this.plataforma.optAplicarElevado?.(plan) ?? Promise.resolve(soloWindows()),
+      reiniciarExplorador: () =>
+        this.plataforma.reiniciarExplorador?.() ?? Promise.resolve(soloWindows()),
+      crearPunto: () => this.plataforma.crearPuntoRestauracion(DESCRIPCION_PUNTO_OPTIMIZAR),
+      guardarEstado: async (e) => {
+        const dir = this.rutas.optimizacionDir();
+        await mkdir(dir, { recursive: true });
+        await this.plataforma.restringirAlUsuario(dir).catch(() => false);
+        await writeFile(this.rutas.optimizacionEstado(), JSON.stringify(e, null, 2), 'utf8');
+      },
+      cargarEstadoReciente: async () => {
+        try {
+          const txt = await readFile(this.rutas.optimizacionEstado(), 'utf8');
+          const e = JSON.parse(txt) as EstadoOptimizacion;
+          return e && e.version === 1 && e.ajustes ? e : null;
+        } catch {
+          return null;
+        }
+      },
+      borrarEstado: async () => {
+        await rm(this.rutas.optimizacionEstado(), { force: true }).catch(() => {});
+      },
+      ahora: () => Date.now(),
+    });
+    this.inicio = new ServicioInicio({
+      listarInicio: () => this.plataforma.optListarInicio?.() ?? Promise.resolve([]),
+      leerEstadoInicio: (u, n) =>
+        this.plataforma.optLeerEstadoInicio?.(u, n) ?? Promise.resolve(null),
+      fijarEstadoInicio: (u, n, h) =>
+        this.plataforma.optFijarEstadoInicio?.(u, n, h) ?? Promise.resolve(soloWindows()),
+      borrarEstadoInicio: (u, n) =>
+        this.plataforma.optBorrarEstadoInicio?.(u, n) ?? Promise.resolve(soloWindows()),
+      guardarEstadoInicio: async (e) => {
+        const dir = this.rutas.optimizacionDir();
+        await mkdir(dir, { recursive: true });
+        await this.plataforma.restringirAlUsuario(dir).catch(() => false);
+        await writeFile(this.rutas.inicioEstado(), JSON.stringify(e, null, 2), 'utf8');
+      },
+      cargarEstadoInicio: async () => {
+        try {
+          const txt = await readFile(this.rutas.inicioEstado(), 'utf8');
+          const e = JSON.parse(txt) as EstadoInicio;
+          return e && e.version === 1 && e.entradas ? e : null;
+        } catch {
+          return null;
+        }
+      },
+      borrarEstadoInicioGuardado: async () => {
+        await rm(this.rutas.inicioEstado(), { force: true }).catch(() => {});
+      },
+      aislado: () => this.aislado,
+      ahora: () => Date.now(),
+    });
     this.composer = m.composer;
     this.terminal = m.terminal;
     this.pathUsuario = m.pathUsuario;
@@ -1549,8 +1687,36 @@ export class Nucleo {
       carpetaDatos: () => this.rutas.base,
       rutasVetadas: () => this.rutasVetadasLimpieza(),
       carpetaRegistro: () => this.rutas.logs('limpieza'),
+      aislado: () => this.aislado,
       progreso: (p) => this.eventos.emit('limpieza:progreso', p),
       avanceAnalisis: (a) => this.eventos.emit('limpieza:analisis', a),
+    });
+    this.desinstalarApps = new DesinstalarApps({
+      plataforma: this.plataforma,
+      aislado: () => this.aislado,
+    });
+    this.servidoresDns = new ServidoresDns({
+      plataforma: this.plataforma,
+      aislado: () => this.aislado,
+      ahora: () => Date.now(),
+      guardarEstado: async (e) => {
+        const dir = this.rutas.optimizacionDir();
+        await mkdir(dir, { recursive: true });
+        await this.plataforma.restringirAlUsuario(dir).catch(() => false);
+        await writeFile(this.rutas.dnsEstado(), JSON.stringify(e, null, 2), 'utf8');
+      },
+      cargarEstado: async () => {
+        try {
+          const txt = await readFile(this.rutas.dnsEstado(), 'utf8');
+          const e = JSON.parse(txt) as EstadoDns;
+          return e && e.version === 1 && e.interfaces ? e : null;
+        } catch {
+          return null;
+        }
+      },
+      borrarEstado: async () => {
+        await rm(this.rutas.dnsEstado(), { force: true }).catch(() => {});
+      },
     });
     this.editorCodigo = new EditorCodigo({
       carpetaCopias: () => this.rutas.editorCopias(),
@@ -3229,12 +3395,18 @@ export class Nucleo {
   /** Reparación del Doctor: mueve el puerto de Nginx, el HTTPS o el de un servicio de datos. */
   async cambiarPuertoDesdeDoctor(servicio: string, puerto: number): Promise<void> {
     if (servicio === 'https') {
-      await this.cambiarPuertoHttps(puerto);
+      const r = await this.cambiarPuertoHttps(puerto);
+      if (!r.nginx.ok) throw new Error(r.nginx.salida);
       return;
     }
     if (servicio === 'nginx') {
       const cfg = await this.config.leer();
-      await this.guardarAjustes({ puerto, trabajadores: cfg.servicios.php.trabajadores });
+      const r = await this.guardarAjustes({
+        puerto,
+        trabajadores: cfg.servicios.php.trabajadores,
+      });
+      if (!r.aplicar.nginx.ok || r.errores.length)
+        throw new Error([...r.errores, r.aplicar.nginx.salida].join('\n'));
       return;
     }
     if (esIdServicioDatos(servicio)) {
@@ -3532,6 +3704,20 @@ export class Nucleo {
   }
 
   /**
+   * Repara pgAdmin (Windows): baja de nuevo el paquete oficial de la versión instalada, comprueba
+   * su huella y cambia solo la carpeta de pgAdmin. PostgreSQL, sus bases y sus datos no se tocan y
+   * el servidor puede seguir encendido.
+   */
+  async repararPgAdmin(): Promise<void> {
+    const pg = await this.instalacionPostgresPgAdmin();
+    const v = pg ? await this.buscarVersion('postgresql', pg.version) : null;
+    if (!pg || !v) {
+      throw new ErrorWolf('bd.pgadmin_no_disponible', 'pgAdmin no se puede reparar desde aquí.');
+    }
+    await this.instalador.instalar(v, { reinstalar: true, soloCarpeta: CARPETA_PGADMIN });
+  }
+
+  /**
    * Instala DBeaver Community (zip portátil oficial de la release de GitHub, con su SHA-256). El
    * instalador exige la huella antes de dejar nada en `bin/`. También sirve para «Reparar»:
    * vuelve a instalar la versión del catálogo sobre una instalación a medias.
@@ -3541,7 +3727,9 @@ export class Nucleo {
     // misma versión, que elige el .tar.gz o el .dmg de este equipo. El instalador exige la huella.
     const v = (await this.listarVersiones('dbeaver'))[0];
     if (!v) throw new Error('No hay ninguna versión de DBeaver en el catálogo');
-    await this.instalador.instalar(v);
+    // Si ya hay una carpeta, quien llama quiere repararla: se vuelve a poner entera.
+    const reparar = existsSync(this.rutas.bin('dbeaver', v.version));
+    await this.instalador.instalar(v, reparar ? { reinstalar: true } : {});
   }
 
   /**
@@ -3553,6 +3741,60 @@ export class Nucleo {
     if (!carpetas.length) return null;
     const version = carpetas[carpetas.length - 1]!;
     return { dir: this.rutas.bin('dbeaver', version), version };
+  }
+
+  /** Bases SQL encendidas con su cuenta, y los ids de todas las que hay (para DBeaver y pgAdmin). */
+  private async conexionesClientes(): Promise<{ encendidas: ConexionCliente[]; ids: string[] }> {
+    const encendidas: ConexionCliente[] = [];
+    const ids: string[] = [];
+    for (const i of await this.servicios.datos.listaInstancias()) {
+      const motor = i.servicio;
+      if (motor !== 'mysql' && motor !== 'mariadb' && motor !== 'postgresql') continue;
+      ids.push(i.id);
+      if (i.estado !== 'encendido') continue;
+      const c = await this.bd.conexion(i.id).catch(() => null);
+      if (!c || c.clave === null) continue;
+      const { puerto, usuario, clave } = c;
+      encendidas.push({ id: i.id, motor, version: i.version, puerto, usuario, clave });
+    }
+    return { encendidas, ids };
+  }
+
+  private readonly restringirArchivo = (ruta: string): Promise<boolean> =>
+    this.plataforma.restringirAlUsuario(ruta);
+
+  /** Deja las bases encendidas ya configuradas en DBeaver (`carpeta` = su proyecto «General»). */
+  async configurarDbeaver(carpeta: string): Promise<number> {
+    const { encendidas, ids } = await this.conexionesClientes();
+    return prepararDbeaver(carpeta, encendidas, ids, { restringir: this.restringirArchivo });
+  }
+
+  /** Registra en pgAdmin los PostgreSQL encendidos que aún no conoce. Devuelve cuántos añadió. */
+  async configurarPgAdmin(h: HerramientasPgAdmin): Promise<number> {
+    if (!existsSync(h.python) || !existsSync(h.setup)) return 0;
+    const { encendidas } = await this.conexionesClientes();
+    return registrarEnPgAdmin(encendidas, {
+      carpeta: path.join(this.rutas.base, 'etc', 'clientes'),
+      restringir: this.restringirArchivo,
+      correr: async (args) => {
+        const r = await this.exec(h.python, ['-s', h.setup, ...args], {
+          cwd: path.dirname(h.setup),
+          timeoutMs: 90_000,
+          quitarEntorno: ['PYTHON'],
+          ...(h.bibliotecas
+            ? { env: { PATH: `${h.bibliotecas}${path.delimiter}${process.env.PATH ?? ''}` } }
+            : {}),
+        });
+        return r.codigo;
+      },
+    });
+  }
+
+  /** PostgreSQL encendidos, sin claves, para precargarlos en el pgAdmin de un contenedor. */
+  async servidoresPostgres(): Promise<{ version: string; puerto: number; usuario: string }[]> {
+    return (await this.conexionesClientes()).encendidas
+      .filter((c) => c.motor === 'postgresql')
+      .map(({ version, puerto, usuario }) => ({ version, puerto, usuario }));
   }
 
   /** Datos de conexión del motor, con su clave (uso interno: nunca llega tal cual a la interfaz). */
@@ -4246,6 +4488,8 @@ export class Nucleo {
         return clave ? this.instalador.integridadEjecutable('realesrgan', clave) : 'ausente';
       },
       equipo: () => this.infoEquipo(),
+      instalable: async () =>
+        (await this.catalogoVivo.listar('realesrgan')).versiones[0]?.sha256 != null,
       // El cargador de Vulkan lo instala el controlador de la GPU en System32.
       hayVulkan: async () => existsSync(rutaSistema32(process.env, 'vulkan-1.dll')),
       carpetaTemporal: async () => {
@@ -4455,13 +4699,20 @@ export class Nucleo {
     confirmado: unknown,
     accion: AccionWinget = 'install',
   ): Promise<ResultadoInstalacionApp> {
-    return this.appsWinget().instalar(app, confirmado, accion);
+    return this.appsWinget()
+      .instalar(app, confirmado, accion)
+      .finally(() => this.appsGui?.olvidar());
   }
 
   /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity). */
   agentesAppsGui(): Promise<EstadoAppWinget[]> {
-    return Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a)));
+    this.appsGui ??= new Recordado(
+      () => Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a))),
+      { frescoMs: 5_000, viejoMs: 10 * 60_000 },
+    );
+    return this.appsGui.obtener();
   }
+  private appsGui?: Recordado<EstadoAppWinget[]>;
 
   private powerShell7Serv?: PowerShell7;
 
@@ -4691,8 +4942,13 @@ export class Nucleo {
 
   /** ¿Se puede abrir un proyecto en Windows Sandbox? (G5c; solo consulta, nunca la activa). */
   sandboxDisponibilidad(): Promise<DisponibilidadSandbox> {
-    return this.plataforma.windowsSandbox();
+    this.sandboxVisto ??= new Recordado(() => this.plataforma.windowsSandbox(), {
+      frescoMs: 5_000,
+      viejoMs: 5 * 60_000,
+    });
+    return this.sandboxVisto.obtener();
   }
+  private sandboxVisto?: Recordado<DisponibilidadSandbox>;
 
   /** Linux y macOS: programas de máquinas virtuales de ese sistema ([] en Windows). Solo lectura. */
   maquinasVirtuales(): ProgramaMaquinaVirtual[] {
@@ -4739,7 +4995,9 @@ export class Nucleo {
 
   /** Activa la característica con un UAC; exige `confirmado === true`. Nunca reinicia. */
   sandboxActivar(confirmado: unknown): Promise<ResultadoActivacionSandbox> {
-    return this.sandboxGuiado().activar(confirmado);
+    return this.sandboxGuiado()
+      .activar(confirmado)
+      .finally(() => this.sandboxVisto?.olvidar());
   }
 
   /** Programa el reinicio en 60 s (otra confirmación, cancelable). */
@@ -4946,7 +5204,7 @@ export class Nucleo {
         { servicio: 'ohmyposhtemas', version: '' },
       );
     }
-    if ((await this.instalador.instalados('ohmyposhtemas')).includes(v.version)) return;
+    // Si ya están y siguen intactos, el instalador no hace nada; si están alterados, los repone.
     await this.instalador.instalar(v);
   }
 
@@ -5333,8 +5591,20 @@ export class Nucleo {
 
   /** Datos del equipo (D55): una sola lectura, con caché y plazo; lo que falle queda «desconocido». */
   infoEquipo(forzar = false): Promise<InfoEquipo> {
-    this.detectorEquipoServ ??= new DetectorEquipo({ leer: () => this.plataforma.infoEquipo() });
-    return this.detectorEquipoServ.obtener(forzar);
+    return this.detectorEquipo().obtener(forzar);
+  }
+
+  private detectorEquipo(): DetectorEquipo {
+    const archivo = path.join(this.rutas.base, 'ia', 'equipo.json');
+    this.detectorEquipoServ ??= new DetectorEquipo({
+      leer: () => this.plataforma.infoEquipo(),
+      guardada: async () => leerEquipoGuardado(await readFile(archivo, 'utf8')),
+      guardar: async (e) => {
+        await mkdir(path.dirname(archivo), { recursive: true });
+        await writeFile(archivo, JSON.stringify(e), 'utf8');
+      },
+    });
+    return this.detectorEquipoServ;
   }
 
   /**
@@ -5913,7 +6183,7 @@ export class Nucleo {
 
   private explorador(): ExploradorModelos {
     this.exploradorServ ??= new ExploradorModelos({
-      equipo: () => this.infoEquipo(),
+      equipo: () => this.detectorEquipo().obtenerRapido(),
       libreOllama: () => this.ollama.libreModelos(),
       libreLmStudio: () =>
         libreDeCarpeta(path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models')),
@@ -7415,13 +7685,22 @@ export class Nucleo {
       caInstalada: async () => (await this.https.estado()).caInstalada,
       puertosWeb: async () => ({ http: config.servicios.nginx.puerto, https: config.https.puerto }),
       ocupantes: async (puertos) => {
-        const [duenos, propios] = await Promise.all([
-          this.plataforma.duenosDePuertos(puertos),
-          this.pidsPropiosPrimerosPasos(),
-        ]);
-        const res = new Map<number, string>();
-        for (const [p, d] of duenos) if (!propios.has(d.pid)) res.set(p, d.nombre);
-        return res;
+        // Nginx recién recargado cambia de procesos: durante un momento el puerto figura a nombre de
+        // uno que ya no existe («desconocido»). Se mira otra vez antes de culpar a otro programa.
+        for (let intento = 0; ; intento++) {
+          const [duenos, propios, estados] = await Promise.all([
+            this.plataforma.duenosDePuertos(puertos),
+            this.pidsPropiosPrimerosPasos(),
+            this.servicios.estados(),
+          ]);
+          const nginx = estados.some((e) => e.id === 'nginx' && e.estado === 'encendido');
+          const res = new Map<number, string>();
+          for (const [p, d] of duenos)
+            if (!propios.has(d.pid) && !(nginx && d.nombre === PROCESO_DESCONOCIDO))
+              res.set(p, d.nombre);
+          if (res.size === 0 || intento >= 3) return res;
+          await new Promise((ok) => setTimeout(ok, 700));
+        }
       },
       responde: (p) => this.sondaPuerto(p),
       faltantes: () => this.faltantesProyecto(sitio),
@@ -7781,6 +8060,11 @@ export class Nucleo {
     return this.limpiezaDisco.limpiar(categorias, confirmado);
   }
 
+  /** El proceso principal registra aquí el diálogo nativo que confirma la limpieza (fail-closed). */
+  fijarConfirmadorLimpieza(fn: ConfirmadorLimpieza): void {
+    this.limpiezaDisco.fijarConfirmador(fn);
+  }
+
   /** Carpeta de los registros de lo borrado (se crea si falta, para poder abrirla). */
   async carpetaRegistroLimpieza(): Promise<string> {
     const carpeta = this.rutas.logs('limpieza');
@@ -7791,6 +8075,50 @@ export class Nucleo {
   /** Corta el análisis o la limpieza en curso. */
   cancelarLimpieza(): void {
     this.limpiezaDisco.cancelar();
+  }
+
+  /** Apps de la Microsoft Store instaladas que se pueden ofrecer para desinstalar (solo lee). */
+  listarAppsWindows(): Promise<AppOfrecida[]> {
+    return this.desinstalarApps.listar();
+  }
+
+  /** Desinstala las apps elegidas (por id) tras el «sí» nativo; exige `confirmado === true`. */
+  desinstalarAppsWindows(ids: readonly string[], confirmado: true): Promise<ResultadoDesinstalar> {
+    return this.desinstalarApps.desinstalar(ids, confirmado);
+  }
+
+  /** El proceso principal registra aquí el diálogo nativo que confirma la desinstalación (fail-closed). */
+  fijarConfirmadorDesinstalarApps(fn: ConfirmadorDesinstalar): void {
+    this.desinstalarApps.fijarConfirmador(fn);
+  }
+
+  /** Proveedores DNS fijos e interfaces físicas usables con su DNS actual (solo lee). */
+  listarDnsSistema(): Promise<ListadoDns> {
+    return this.servidoresDns.listar();
+  }
+
+  /** Aplica un proveedor DNS a las interfaces elegidas tras el «sí» nativo; exige `confirmado === true`. */
+  aplicarDnsSistema(
+    proveedor: string,
+    interfaces: readonly string[],
+    confirmado: true,
+  ): Promise<ResultadoDnsSistema> {
+    return this.servidoresDns.aplicar(proveedor, interfaces, confirmado);
+  }
+
+  /** Restaura el DNS previo guardado (lo que había antes del último cambio). */
+  deshacerDnsSistema(): Promise<ResultadoDnsSistema> {
+    return this.servidoresDns.deshacer();
+  }
+
+  /** `true` si hay un estado previo de DNS que se puede deshacer. */
+  hayEstadoDnsSistema(): Promise<boolean> {
+    return this.servidoresDns.hayEstado();
+  }
+
+  /** El proceso principal registra aquí el diálogo nativo que confirma el cambio de DNS (fail-closed). */
+  fijarConfirmadorDns(fn: ConfirmadorDns): void {
+    this.servidoresDns.fijarConfirmador(fn);
   }
 
   // ---- Editor de código (D43) ----
@@ -8497,6 +8825,31 @@ export class Nucleo {
     }));
   }
 
+  private archivosLocalesServ?: ServicioArchivosLocales;
+
+  /**
+   * Archivos locales (ronda 1.0.2): el panel izquierdo del gestor de dos paneles. Navega el disco
+   * del usuario; las unidades y la papelera salen de la plataforma. Solo lectura y operaciones
+   * suaves (crear/renombrar/borrar a la papelera), nunca borrado duro.
+   */
+  get archivosLocales(): ServicioArchivosLocales {
+    return (this.archivosLocalesServ ??= new ServicioArchivosLocales({
+      unidadesLocales: () => this.plataforma.unidadesLocales(),
+      aPapelera: (ruta) => this.plataforma.aPapelera(ruta),
+      inicio: () => this.plataforma.carpetaInicio(),
+    }));
+  }
+
+  private archivosRedServ?: ServicioArchivosRed;
+
+  /**
+   * Recursos de red SMB/Samba (ronda 1.0.2): otra raíz del panel, leída con `node:fs` a partir de
+   * una ruta UNC de formato cerrado. La autenticación es del sistema; la app nunca ve la contraseña.
+   */
+  get archivosRed(): ServicioArchivosRed {
+    return (this.archivosRedServ ??= new ServicioArchivosRed());
+  }
+
   private agendaServ?: Agenda;
   private relojServ?: Reloj;
   private secretoGoogleAgenda: (() => SecretoGoogle | null) | null = null;
@@ -8740,6 +9093,8 @@ export class Nucleo {
       modificarConfig: (fn) => this.sitios.modificarConfig(fn),
       alDatos: (d) => this.eventos.emit('terminal:datos', d),
       alEstado: (e) => this.eventos.emit('terminal:estado', e),
+      alTransferir: (t) => this.eventos.emit('terminal:transferencia', t),
+      escritorio: new EscritorioRemoto(),
       agenteSsh: (tipo) => rutaAgenteSsh(tipo),
       sesionesPutty: () => this.plataforma.sesionesPutty?.() ?? Promise.resolve(''),
     }));
@@ -8781,10 +9136,35 @@ export class Nucleo {
    * ventana la usa; el MCP y la CLI no la exponen.
    */
   get miRed(): MiRed {
+    const archivoConocidos = path.join(this.rutas.base, 'etc', 'mi-red-conocidos.json');
     return (this.miRedServ ??= new MiRed({
       plataforma: this.plataforma,
       alEscaneo: (p) => this.eventos.emit('red:escaneo', p),
       alVelocidad: (p) => this.eventos.emit('red:velocidad', p),
+      conocidos: {
+        leer: async () => {
+          try {
+            const bruto: unknown = JSON.parse(await readFile(archivoConocidos, 'utf8'));
+            if (typeof bruto !== 'object' || bruto === null) return {};
+            const r: Record<string, string> = {};
+            for (const [k, v] of Object.entries(bruto as Record<string, unknown>)) {
+              // Se saltan claves peligrosas (contaminación de prototipo) y las heredadas.
+              if (!Object.hasOwn(bruto, k) || k === '__proto__' || k === 'constructor') continue;
+              if (typeof v === 'string') r[k] = v;
+            }
+            return r;
+          } catch {
+            return {};
+          }
+        },
+        guardar: async (m) => {
+          await mkdir(path.dirname(archivoConocidos), { recursive: true });
+          // Escritura atómica (temporal + rename): nunca deja el archivo a medias si falla.
+          const tmp = `${archivoConocidos}.${process.pid}.tmp`;
+          await writeFile(tmp, JSON.stringify(m), 'utf8');
+          await rename(tmp, archivoConocidos);
+        },
+      },
       ...this.depsMiRed,
     }));
   }
@@ -9200,6 +9580,12 @@ export class Nucleo {
   responderConfirmacionMcp(id: string, aprobado: boolean): boolean {
     return this.mcp.responderConfirmacion(id, aprobado);
   }
+
+  /** Las preguntas de permiso de administrador que enseña la ventana antes que el sistema. */
+  readonly permisos = new PreguntasPermiso({
+    pedir: (p) => this.eventos.emit('permiso:pedido', p),
+    cerrada: (id) => this.eventos.emit('permiso:cerrado', { id }),
+  });
 
   async estadoGeneral(): Promise<EstadoGeneral> {
     const sitios = await this.sitios.listar();
@@ -10906,7 +11292,7 @@ export class Nucleo {
   private iniciarRevisionVencimientos(): void {
     const revisar = (): void => {
       if (this.cerrado) return;
-      revisarVencimientos(this.https, this.avisos).catch((e: unknown) => {
+      revisarVencimientos(this.https, this.avisos, this.acme).catch((e: unknown) => {
         console.error('No se pudo revisar el vencimiento de los certificados:', mensajeDe(e));
       });
     };
@@ -11008,6 +11394,7 @@ export class Nucleo {
 
   async cerrar(o: { detenerServicios: boolean }): Promise<void> {
     this.cerrado = true;
+    this.permisos.cancelarTodo();
     // Buscar y el diff de carpetas leen disco y, en el diff, hay un proceso de trabajo: se cortan.
     this.busquedasEnCurso?.cancelarTodas();
     this.compresionEnCurso?.abort();

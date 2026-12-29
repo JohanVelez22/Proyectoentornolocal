@@ -122,6 +122,8 @@ export const githubTr = {
       porTraer: (n: number) => `${n} commit çekilecek`,
       desaparecida: 'uzak dal artık yok',
       actual: 'geçerli',
+      ramasRemotasTitulo: 'Yalnızca uzakta olan dallar',
+      soloRemota: 'yalnızca uzakta',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Değişiklik yok: her şey kaydedildi.',
       zonas: {

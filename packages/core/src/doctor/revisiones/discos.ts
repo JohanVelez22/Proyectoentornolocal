@@ -51,6 +51,21 @@ function evidenciaMotivos(d: DiscoSalud): Evidencia[] {
           datos: { cantidad: c?.erroresLecturaCorregidos ?? 0 },
         });
         break;
+      case 'repuesto_bajo':
+        res.push({
+          codigo: 'disco_repuesto',
+          datos: {
+            repuesto: d.nvme?.repuestoPct ?? 0,
+            umbralRepuesto: d.nvme?.repuestoUmbralPct ?? '—',
+          },
+        });
+        break;
+      case 'errores_medio':
+        res.push({ codigo: 'disco_medio', datos: { medio: d.nvme?.erroresMedio ?? 0 } });
+        break;
+      case 'aviso_nvme':
+        res.push({ codigo: 'disco_nvme', datos: {} });
+        break;
     }
   }
   return res;

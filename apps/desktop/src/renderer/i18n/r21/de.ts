@@ -243,6 +243,50 @@ export const r21De: TextosR21 = {
     listo: 'Die Stelle ist erstellt und das System vertraut ihr.',
     revisar: 'Mit dem Doctor prüfen',
   },
+  letsEncrypt: {
+    titulo: 'Zertifikat für eine eigene Domain (Let’s Encrypt)',
+    descripcion:
+      'Wenn Sie eine Internet-Domain haben, holen Sie hier ein echtes Platzhalter-Zertifikat *.ihredomain von Let’s Encrypt — gültig in jedem Browser, auf manuellem Weg (ohne die Schlüssel Ihres DNS-Anbieters anzugeben).',
+    queEs:
+      'Die lokale Zertifizierungsstelle oben ist für .test-Domains auf diesem Computer. Eine echte Internet-Domain braucht ein Zertifikat einer öffentlichen Stelle wie Let’s Encrypt.',
+    comodinNota:
+      'Es wird ein Platzhalter *.ihredomain (und ihredomain selbst) angefordert, sodass ein Zertifikat für alle Ihre Subdomains gilt.',
+    pruebas: 'Testumgebung (beim ersten Mal empfohlen)',
+    pruebasNota:
+      'Die Testumgebung von Let’s Encrypt hat keine Grenzen, aber Browser vertrauen ihren Zertifikaten nicht. Nutzen Sie sie zum Üben und schalten Sie sie für das endgültige Zertifikat ab.',
+    dominio: 'Ihre Domain',
+    pedir: 'Zertifikat anfordern',
+    aceptoTerminos: 'Ich akzeptiere die Let’s Encrypt-Bedingungen',
+    verTerminos: 'Bedingungen lesen',
+    paso1: 'Schritt 1: Legen Sie diesen Eintrag im DNS Ihrer Domain an',
+    paso1Nota:
+      'Öffnen Sie das Panel, in dem Sie Ihre Domain verwalten, und legen Sie den angegebenen TXT-Eintrag an. Die Verbreitung kann einige Minuten dauern.',
+    nombre: 'Name',
+    valor: 'Wert',
+    paso2: 'Schritt 2: prüfen und ausstellen',
+    paso2Nota:
+      'Sobald der Eintrag im DNS angelegt ist, klicken Sie, damit Let’s Encrypt ihn prüft und das Zertifikat ausstellt.',
+    emitir: 'Prüfen und ausstellen',
+    emitido: 'Zertifikat ausgestellt und auf diesem Computer gespeichert.',
+    guardados: 'Gespeicherte Zertifikate',
+    sinGuardados: 'Noch keine Let’s Encrypt-Zertifikate.',
+    caducado: 'Abgelaufen',
+    renovarPronto: 'Bald erneuern',
+    vencePronto: (dias: number) =>
+      `Läuft in ${dias} ${dias === 1 ? 'Tag' : 'Tagen'} ab — jetzt erneuern`,
+    borrarConfirma:
+      'Die gespeicherte Kopie dieses Zertifikats löschen? Das betrifft weder Ihre Domain noch Let’s Encrypt; es entfernt nur die Kopie auf diesem Computer.',
+    claveNota:
+      'Der private Schlüssel des Zertifikats wird auf diesem Computer gespeichert und verlässt ihn nie.',
+    guiaTitulo: 'So funktioniert es',
+    guia1:
+      'Sie brauchen eine eigene Internet-Domain (zum Beispiel meinedomain.com) und Zugang zum Panel, in dem ihr DNS verwaltet wird.',
+    guia2:
+      'WolfCore Dev fordert das Zertifikat bei Let’s Encrypt an und zeigt Ihnen einen TXT-Eintrag „_acme-challenge“, den Sie in Ihrem DNS anlegen; so prüft Let’s Encrypt, dass die Domain Ihnen gehört.',
+    guia3:
+      'Nach der Prüfung stellt es ein Platzhalter-Zertifikat *.ihredomain aus, das in jedem Browser gültig ist, und warnt Sie vor Ablauf zur Erneuerung.',
+    caducaEn: (dias: number) => `Läuft in ${dias} ${dias === 1 ? 'Tag' : 'Tagen'} ab`,
+  },
   doctorAyuda: {
     antivirusAbrir: 'Ausschlüsse öffnen',
     antivirusNota:
@@ -577,6 +621,37 @@ export const r21De: TextosR21 = {
       'Die Cloud ist nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.',
     'copias.nube_fallo':
       'Die Cloud hat mit einem Fehler geantwortet. Versuchen Sie es in einigen Minuten erneut.',
+    'copias.nube_sin_respuesta':
+      'Die Anmeldung im Browser wurde nicht innerhalb von 5 Minuten abgeschlossen. Klicken Sie erneut auf Verbinden und erlauben Sie den Zugriff auf der geöffneten Seite.',
+    'ia.bloqueada':
+      'Der Anbieter hat die Antwort mit seinen Inhaltsfiltern blockiert. Formulieren Sie die Anfrage anders oder verwenden Sie ein anderes Modell.',
+    'escritorio.sin_cliente':
+      'Auf diesem Computer gibt es kein Remotedesktop-Programm. Installieren Sie unter Linux FreeRDP oder Remmina, auf dem Mac „Windows App“ aus dem App Store. Klicken Sie danach erneut auf Verbinden.',
+    'escritorio.no_abrio':
+      'Remotedesktop hat sich sofort geschlossen: Prüfen Sie Benutzer und Passwort und ob sich dieser Benutzer per Remotedesktop anmelden darf.',
+    'sftp.nombre_invalido':
+      'Dieser Name ist auf dem Server nicht gültig: keine Schrägstriche, nicht leer lassen.',
+    'sftp.cancelado': 'Die Übertragung wurde abgebrochen.',
+    'sftp.no_existe': 'Das ist nicht mehr auf dem Server: Lesen Sie den Ordner neu ein.',
+    'sftp.sin_permiso':
+      'Ihr Benutzer hat auf dem Server keine Berechtigung dafür. Versuchen Sie es in Ihrem persönlichen Ordner oder mit einem anderen Benutzer.',
+    'sftp.disco_lleno':
+      'Auf dem Datenträger ist kein Platz mehr: Schaffen Sie Platz und versuchen Sie es erneut.',
+    'sftp.fallo':
+      'Der Server konnte den Vorgang nicht abschließen. Lesen Sie den Ordner neu ein und versuchen Sie es noch einmal.',
+    'sftp.solo_archivos':
+      'Es lassen sich nur einzelne Dateien übertragen. Komprimieren Sie den Ordner, um ihn ganz zu übertragen.',
+    'sftp.ya_existe':
+      'Auf dem Server gibt es bereits etwas namens „{nombre}“: Wählen Sie einen anderen Namen.',
+    'sftp.no_reemplazable':
+      '„{nombre}“ ist auf dem Server ein Ordner und kann nicht durch eine Datei ersetzt werden.',
+    'sftp.carpeta_no_vacia': 'Der Ordner ist nicht leer: Löschen Sie zuerst seinen Inhalt.',
+    'sftp.no_disponible':
+      'Dieser Server zeigt seine Dateien nicht über SSH (SFTP deaktiviert). Das Terminal funktioniert weiter.',
+    'sftp.ocupado':
+      'Es läuft bereits eine Übertragung: Warten Sie das Ende ab oder brechen Sie sie ab.',
+    'proyectos.destino_no_elegido':
+      'Klonen Sie in Ihren Projektordner oder in einen, den Sie über „Ordner wählen“ auswählen.',
     'copias.nube_cancelada': 'Die Anmeldung wurde abgebrochen.',
     'copias.nube_carpeta':
       'Der Name des Cloud-Ordners ist ungültig: Verwenden Sie Buchstaben, Ziffern, Leerzeichen, Punkte, Bindestriche oder Klammern.',

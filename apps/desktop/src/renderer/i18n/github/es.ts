@@ -140,6 +140,8 @@ export const githubEs = {
       porTraer: (n: number) => plural(n, 'commit por traer', 'commits por traer'),
       desaparecida: 'la rama remota ya no existe',
       actual: 'actual',
+      ramasRemotasTitulo: 'Ramas solo en el remoto',
+      soloRemota: 'solo en el remoto',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'No hay cambios: todo está guardado.',
       zonas: {

@@ -26,6 +26,9 @@ import { r23Pt } from './r23';
 import { r24Pt } from './r24';
 import { r25Pt } from './r25';
 import { r26Pt } from './r26';
+import { r27Pt } from './r27';
+import { r28Pt } from './r28';
+import { r29Pt } from './r29';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -157,6 +160,10 @@ export const pt: Textos = {
       'sintaxis.falta_llave': 'falta uma «}»',
     },
     codigos: {
+      'acme.fallo': 'Não foi possível concluir a solicitação ao Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'O Let’s Encrypt ainda não vê o registro TXT «_acme-challenge». Verifique se o criou no DNS do seu domínio e tente novamente em alguns minutos.',
+      'acme.pedido_caducado': 'A solicitação ao Let’s Encrypt expirou. Comece de novo.',
       ...terminalRemotaPt.codigos,
       ...agendaPt.codigos,
       ...p7Pt.codigos,
@@ -165,6 +172,7 @@ export const pt: Textos = {
       ...p11dPt.codigos,
       ...r20Pt.codigos,
       ...r21Pt.codigos,
+      ...r28Pt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
       ...exportarProyectoPt.codigos,
@@ -522,6 +530,11 @@ export const pt: Textos = {
       'git.sin_upstream':
         'O branch atual não acompanha nenhum branch remoto: não há de onde trazer mudanças.',
       'git.sin_rama': 'O repositório está em um commit solto (sem branch): nada foi alterado.',
+      'git.traer_fallo': 'Não foi possível trazer as alterações: {detalle}',
+      'git.traer_sin_red':
+        'Não foi possível trazer as alterações: parece não haver conexão. Verifique sua internet e tente de novo.',
+      'github.sin_sesion':
+        'Não há uma sessão do GitHub com permissão para este repositório. Entre no GitHub e tente de novo.',
       'git.no_repositorio': 'A pasta não é um repositório git.',
       'git.destino_no_vacio': 'A pasta de destino não está vazia.',
       'git.destino_es_archivo': 'O destino é um arquivo, não uma pasta.',
@@ -698,6 +711,8 @@ export const pt: Textos = {
         'O Expose não está instalado. No Windows só funciona com o expose.phar: coloque-o em {carpeta}.',
       'tuneles.expose_datos_reales':
         'O Expose não se usa com sites com dados reais: o seu inspetor de pedidos fica visível em toda a rede local. Use outro provedor.',
+      'tuneles.datos_reales':
+        '{dominio}: tem dados de clientes; desative «dados reais» no seu cartão para poder expô-lo.',
       'tuneles.confirmacion_requerida_tailnet':
         'Partilhar {dominio} com a sua tailnet exige confirmação no WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -807,6 +822,9 @@ export const pt: Textos = {
       'red.ocupado': 'Já há outra operação de Minha rede em andamento: aguarde o término.',
       'red.equipo_no_valido': 'Só são aceitos endereços IPv4 privados da rede local.',
       'red.equipo_desconocido': 'Esse computador não está na lista: leia a rede novamente.',
+      'red.mac_invalida': 'O endereço MAC não é válido.',
+      'red.alias_invalido': 'Esse nome de dispositivo não é válido.',
+      'red.conocidos_llenos': 'Há demasiados dispositivos guardados.',
       'red.recurso_no_valido': 'Esse recurso não está na lista do computador.',
       'red.carpeta_no_valida': 'Essa pasta compartilhada não pode ser removida daqui.',
       'red.lectura_fallo': 'Não foi possível ler a rede deste computador.',
@@ -910,6 +928,11 @@ export const pt: Textos = {
       'sitios.subdominio_ocupado': '{dominio} já é um domínio do site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirme a alteração do arquivo hosts antes de salvar os subdomínios.',
+      'sitios.datos_reales_sin_confirmar':
+        'Desativar «dados reais» de «{nombre}» exige confirmá-lo no WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Apagar «{nombre}», que tem dados de clientes, exige confirmá-lo no WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Dados reais» ficou ativado em «{nombre}».',
       'sandbox.no_disponible': 'O Windows Sandbox não está disponível neste computador.',
       'sandbox.cambio':
         'A configuração ou o projeto mudaram desde que foram mostrados. Carregue de novo em «Abrir no Windows Sandbox».',
@@ -1104,6 +1127,8 @@ export const pt: Textos = {
       'bd.lector_no_disponible':
         'Não é possível abrir o modo leitura: o usuário somente leitura está indisponível.',
       'bd.pgadmin_no_disponible': 'Não é possível abrir o pgAdmin a partir daqui.',
+      'bd.pgadmin_no_reparado':
+        'Não foi possível reparar o pgAdmin. Se estiver aberto, feche-o e tente de novo.',
       'bd.pgadmin_clave_perdida':
         'A senha do pgAdmin foi perdida. Use «Redefinir pgAdmin» para começar de novo.',
       'bd.pgadmin_restablecer_innecesario':
@@ -1203,6 +1228,11 @@ export const pt: Textos = {
       'disco.sin_analisis': 'Analise de novo antes de limpar: a análise expirou ou não existe.',
       'disco.ocupada': 'Já há uma análise ou limpeza em andamento.',
       'disco.sin_registro': 'Não foi possível criar o registro da limpeza; nada foi apagado.',
+      'apps.sin_confirmar': 'Confirme a desinstalação na caixa de diálogo antes de continuar.',
+      'apps.id_invalido': 'Esse aplicativo não está na lista dos que podem ser desinstalados.',
+      'dns.sin_confirmar': 'Confirme a mudança de DNS no diálogo antes de continuar.',
+      'dns.id_invalido': 'Essa conexão de rede não é válida.',
+      'dns.proveedor_invalido': 'Esse provedor de DNS não está disponível.',
       'editor.sin_confirmar': 'Confirme o salvamento antes de continuar.',
       'editor.confirmacion_reforzada':
         'Este arquivo parece guardar segredos ou é de um site com dados reais: confirme com reforço para salvá-lo.',
@@ -2795,6 +2825,7 @@ export const pt: Textos = {
     },
   },
   tunel: {
+    datosReales: 'Tem dados de clientes: nunca se publica',
     tokenCambiar: 'Alterar',
     tokenGuardadoOk: 'Token guardado neste computador (cifrado).',
     guardarSinToken: 'Falta o token: cole-o para poder guardar.',
@@ -3100,6 +3131,7 @@ export const pt: Textos = {
       instalar: 'Instalar autoridade',
       reinstalar: 'Reinstalar',
       quitar: 'Remover',
+      aisladoNoDisponible: 'Não disponível no modo isolado',
       instaladaOk: 'Autoridade HTTPS instalada',
       quitadaOk: 'Autoridade HTTPS removida',
       cancelado: 'A confirmação do Windows foi cancelada. Nada foi alterado.',
@@ -3202,6 +3234,25 @@ export const pt: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Não foi possível abrir o editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domínios',
+    mostrar: 'Ver domínios',
+    ocultar: 'Ocultar',
+    localTitulo: 'Domínio local',
+    localAyuda: (dominio: string) =>
+      `${dominio} resolve para 127.0.0.1 neste computador (arquivo hosts). HTTPS com a autoridade local; não sai do computador.`,
+    copiar: 'Copiar o domínio',
+    realesAviso: 'Este projeto tem dados de clientes: não pode ser publicado na internet.',
+    irCertificados: 'Certificados HTTPS',
+    irTuneles: 'Compartilhar na internet',
+    guiaTitulo: 'Como funcionam os domínios?',
+    guiaLocal:
+      'Local (.test): funciona só neste computador, sem configurar nada, com HTTPS da autoridade local.',
+    guiaSubdominios:
+      'Subdomínios curinga *.domínio para APIs, painéis ou versões: configure-os aqui mesmo.',
+    guiaPublico:
+      'Domínio público próprio: para abri-lo à internet com HTTPS de verdade, emita um certificado Let’s Encrypt em Certificados (validação por DNS) e publique-o com um túnel com nome.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomínios',
@@ -4537,6 +4588,8 @@ export const pt: Textos = {
       dominio: 'Domínio',
       puertoProxy: 'Porta local',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'A porta em que o seu app escuta (p. ex. a do «npm run dev» ou do Vite: 8000, 5173…); o site encaminha os pedidos para ela.',
       receta: 'Etapas',
       recetaAyuda:
         'São executadas em ordem. Desative as que não quiser; as opcionais podem ser movidas.',
@@ -6155,6 +6208,11 @@ export const pt: Textos = {
         nombre: 'Certificados',
         descripcion: 'Emitir com a CA do WolfCore Dev para qualquer nome.',
       },
+      wireguard: r28Pt.ficha,
+      optimizarWindows: r29Pt.ficha,
+      inicioWindows: r29Pt.fichaInicio,
+      appsWindows: r29Pt.fichaApps,
+      servidoresDns: r29Pt.fichaServidoresDns,
       cripto: {
         nombre: 'Cripto',
         descripcion: 'Hash, base64, URL, UUID, senhas e JWT.',
@@ -6296,6 +6354,10 @@ export const pt: Textos = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Túneis',
       guiaGit: 'Git',
+      optimizarWindows: 'Ajustes',
+      inicioWindows: 'Programas de arranque',
+      appsWindows: 'Aplicativos do Windows',
+      servidoresDns: 'Servidores DNS',
     },
     grabar: {
       ayuda:
@@ -7164,6 +7226,8 @@ export const pt: Textos = {
           soloArp: 'Visto na tabela ARP',
           esteEquipo: 'Este computador',
           puerta: 'Gateway',
+          desconocido: 'Desconhecido',
+          suyo: 'Seu',
           ayudaSoloArp:
             'Este computador falou com ele há pouco, mas ele não respondeu ao ping: pode estar desligado ou não responder.',
         },
@@ -7203,6 +7267,29 @@ export const pt: Textos = {
         },
         ping: 'Fazer ping',
         verCarpetas: 'Ver pastas',
+        ayudaDesconocido: 'Você não o marcou como seu: pode ser um intruso na sua rede.',
+        esMio: 'É meu',
+        quitarConocido: 'Remover dos meus aparelhos',
+        alias: 'Alias',
+        aliasTitulo: 'Dar um nome a este dispositivo',
+        aliasAyuda:
+          'Um nome para reconhecê-lo na lista (p. ex. «Telefone da Ana» ou «TV da sala»). Só você o vê, neste computador.',
+        bloquear: 'Bloquear no meu roteador',
+        guiaBloqueo: {
+          titulo: 'Bloquear este aparelho no seu roteador',
+          intro:
+            'A forma confiável de tirar um intruso é pelo painel do seu roteador, que é seu: assim ele fica de fora de verdade, não só enquanto o seu computador estiver ligado. O WolfCore Dev não corta a conexão de outros aparelhos (isso seria um ataque); o bloqueio real é feito pelo roteador.',
+          pasos: [
+            'Copie o endereço MAC do aparelho com o botão abaixo.',
+            'Abra o painel do seu roteador. Ele costuma pedir usuário e senha, que vêm em uma etiqueta do próprio roteador.',
+            'Procure «Controle de acesso», «Filtragem MAC» ou a lista de aparelhos conectados.',
+            'Adicione esse MAC à lista de bloqueio, ou troque a senha do Wi-Fi (WPA2/WPA3) para que aparelhos desconhecidos deixem de entrar.',
+          ],
+          abrir: 'Abrir o roteador',
+          copiarMac: 'Copiar o MAC',
+          sinRouter: 'O roteador desta rede não aparece na lista. Leia a rede novamente.',
+          cerrar: 'Entendi',
+        },
         confirmar: {
           nombres:
             'Para descobrir os nomes, é feita uma consulta de nome (DNS, NetBIOS e mDNS) só aos computadores encontrados. Vai de 16 em 16 e no máximo 40 endereços por segundo.',
@@ -8114,6 +8201,11 @@ export const pt: Textos = {
       disco_desgaste: 'Desgaste de {desgaste}% (limite: {umbral}%).',
       disco_temperatura: 'Temperatura de {temperatura} °C (limite: {limite} °C).',
       disco_corregidos: 'Os erros de leitura corrigidos aumentaram ({cantidad} no total).',
+      disco_repuesto:
+        'A reserva disponível do NVMe caiu para {repuesto} % (o alarme do fabricante é em {umbralRepuesto} %).',
+      disco_medio: 'O disco NVMe registra {medio} erros de mídia e integridade de dados.',
+      disco_nvme:
+        'O disco NVMe ativou o seu próprio aviso crítico (reserva baixa, temperatura, confiabilidade degradada ou somente leitura).',
       vcredist_ausente: 'O Microsoft Visual C++ 2015-2022 (x64) não está instalado.',
       firewall_no_comprobado:
         'Não foi possível ler as regras do firewall (pode ser preciso ser administrador).',
@@ -9760,6 +9852,10 @@ export const pt: Textos = {
         ayuda:
           'Opcional. O Windows o regenera, mas exige executar o WolfCore Dev como administrador.',
       },
+      papelera: {
+        nombre: 'Lixeira',
+        ayuda: 'Esvazia a Lixeira de todas as unidades. Não pode ser desfeito.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -9770,6 +9866,7 @@ export const pt: Textos = {
         'A variável TEMP aponta para uma pasta que não é a temporária do usuário (Documentos, uma unidade inteira, um caminho de rede…): não é limpa',
     },
     borradoDefinitivo: 'Apagados definitivamente (se regeneram sozinhos)',
+    borradoPapeleraVaciar: 'São apagados definitivamente: não podem ser recuperados',
     borradoPapelera: 'Vão para a lixeira do sistema',
     archivos: (n: number) => (n === 1 ? '1 arquivo' : `${n} arquivos`),
     carpetas: 'Por pasta',
@@ -9783,6 +9880,7 @@ export const pt: Textos = {
     limpiar: 'Limpar o marcado',
     confirmarTitulo: 'Limpar estas categorias?',
     confirmarTexto: (n: number) => `${n} categorias serão limpas.`,
+    vaciarPapeleraAviso: 'Esvaziar a Lixeira não pode ser desfeito.',
     confirmarDefinitivo: 'TEMP e caches são apagados definitivamente (se regeneram sozinhos).',
     confirmarPapelera: 'Registros e downloads do WolfCore Dev vão para a lixeira.',
     confirmarPrefetch:
@@ -10682,6 +10780,8 @@ export const pt: Textos = {
     },
     empezar: {
       titulo: 'Como você quer começar?',
+      texto:
+        'Escolha como pôr em marcha o seu primeiro projeto: do zero, importando de outro programa ou restaurando um perfil.',
       cero: 'Começar do zero',
       ceroTexto: 'Instalamos apenas o que você escolher.',
       importar: 'Trazer meus projetos',
@@ -10960,6 +11060,14 @@ export const pt: Textos = {
     viaLocal: (modelo: string) => `${modelo} respondeu neste computador`,
     viaNube: (nombre: string) => `${nombre} respondeu (a pergunta saiu do computador)`,
     nuevaConversacion: 'Nova conversa',
+    ocultar: {
+      boton: 'Ocultar o assistente',
+      ayuda:
+        'Ocultar o Zen-Pas. Ele volta ao tocar em “Pedir ajuda ao Zen-Pas” ou nas Configurações.',
+      mostrar: 'Mostrar o assistente Zen-Pas',
+      descripcion:
+        'O lobo flutuante que explica o app e os erros. Se preferir não vê-lo, pode ocultá-lo; ele volta ao pedir ajuda ao Zen-Pas ou ao ativá-lo aqui.',
+    },
     pensando: 'Pensando…',
     dondeSeProcesa: 'Onde é processado',
     local: 'Neste computador (Ollama)',
@@ -12634,6 +12742,9 @@ export const pt: Textos = {
   r24: r24Pt,
   r25: r25Pt,
   r26: r26Pt,
+  r27: r27Pt,
+  r28: r28Pt,
+  r29: r29Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,

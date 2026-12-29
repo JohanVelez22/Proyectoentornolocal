@@ -50,7 +50,11 @@ async function hacer(): Promise<void> {
   <div class="aviso-normas" role="note" data-testid="chat-aviso-normas" :data-motivo="aviso.motivo">
     <p class="aviso-pregunta">{{ aviso.pregunta }}</p>
     <p v-if="texto">{{ texto }}</p>
-    <GeneradorImagenChat v-if="aviso.motivo === 'imagen' && aviso.prompt" :prompt="aviso.prompt" />
+    <GeneradorImagenChat
+      v-if="aviso.motivo === 'imagen' && aviso.prompt"
+      :clave="String(aviso.id)"
+      :prompt="aviso.prompt"
+    />
     <TarjetaAccionZenPas
       v-if="propuesta"
       :propuesta="propuesta"

@@ -5,7 +5,7 @@ import type {
   OrdenLaboratorio,
   ResultadoOrdenLaboratorio,
 } from '@pel/core';
-import { GitBranch } from '@vicons/ionicons5';
+import { GitBranch, CheckmarkCircle } from '@vicons/ionicons5';
 import { ArrowBack, ArrowForward } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -393,7 +393,14 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
             <h4>{{ t.conflicto.titulo }}</h4>
             <p class="herr-tenue">{{ t.conflicto.intro }}</p>
           </div>
-          <NButton v-if="pasoHecho >= 0" size="small" ghost :disabled="ocupado" @click="reempezar">
+          <NButton
+            v-if="pasoHecho >= 0"
+            type="warning"
+            size="small"
+            ghost
+            :disabled="ocupado"
+            @click="reempezar"
+          >
             {{ t.conflicto.reempezar }}
           </NButton>
         </header>
@@ -430,7 +437,10 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
         <article class="paso" :data-paso="vistoPaso">
           <div class="paso-cab">
             <h5>{{ pasoActual.titulo }}</h5>
-            <span v-if="vistoPaso <= pasoHecho" class="ok">✓ {{ t.conflicto.hecho }}</span>
+            <span v-if="vistoPaso <= pasoHecho" class="ok"
+              ><NIcon class="wc-icono-texto" aria-hidden="true"><CheckmarkCircle /></NIcon>
+              {{ t.conflicto.hecho }}</span
+            >
           </div>
           <div class="explica">
             <div>
@@ -561,6 +571,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
               <NButton
                 v-for="b in g.botones"
                 :key="b.id"
+                type="primary"
                 size="tiny"
                 ghost
                 :disabled="ocupado"

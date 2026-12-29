@@ -824,7 +824,6 @@ const filasConexion = computed(() => [
                   :capacidades="marcas[m.nombre]!.capacidades"
                   :estimadas="marcas[m.nombre]!.estimadas"
                   :detalle="marcas[m.nombre]!.detalle"
-                  con-nombre
               /></span>
               <NTooltip v-if="marcas[m.nombre]">
                 <template #trigger>

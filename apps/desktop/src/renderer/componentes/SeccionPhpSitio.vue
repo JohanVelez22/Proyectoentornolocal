@@ -370,7 +370,7 @@ function copiarPhpStorm(): void {
             {{ xdebugRama.activo ? t.ramaXdebugActivo(rama) : t.ramaXdebugApagado(rama) }}
           </small>
           <div class="acciones">
-            <NButton size="small" ghost @click="irXdebugRama">
+            <NButton type="primary" size="small" ghost @click="irXdebugRama">
               <template #icon
                 ><NIcon><Bug /></NIcon
               ></template>

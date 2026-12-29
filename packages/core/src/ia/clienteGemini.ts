@@ -1,3 +1,4 @@
+import { ErrorWolf } from '../errores';
 import { errorIa } from './errores';
 import { pedirFlujoIa } from './flujo';
 import { errorEnFlujo, forma, numero, objeto, pedirJsonIa } from './http';
@@ -20,6 +21,28 @@ function idModelo(modelo: string): string {
   }
   return id;
 }
+
+const RECHAZOS = new Set([
+  'SAFETY',
+  'RECITATION',
+  'BLOCKLIST',
+  'PROHIBITED_CONTENT',
+  'SPII',
+  'IMAGE_SAFETY',
+]);
+
+/** Gemini contesta 200 y sin texto cuando sus filtros paran la pregunta o la respuesta. */
+function rechazada(
+  d: Record<string, unknown> | null,
+  candidato: Record<string, unknown> | null,
+): boolean {
+  return (
+    typeof objeto(d?.promptFeedback)?.blockReason === 'string' ||
+    RECHAZOS.has(String(candidato?.finishReason))
+  );
+}
+const respuestaBloqueada = (): ErrorWolf =>
+  new ErrorWolf('ia.bloqueada', 'El proveedor bloqueó la respuesta por sus filtros de contenido.');
 
 /** Un turno al formato de Gemini: el rol del modelo se llama `model` y las imágenes van en `inlineData`. */
 function aGemini(m: MensajeChatIa): { role: string; parts: unknown[] } {
@@ -98,6 +121,12 @@ export function clienteGemini(ctx: ContextoCliente): ClienteIa {
             .filter((t): t is string => typeof t === 'string')
             .join('')
         : '';
+      const candidatos = d.candidates;
+      if (
+        textoRespuesta === '' &&
+        rechazada(d, Array.isArray(candidatos) ? objeto(candidatos[0]) : null)
+      )
+        throw respuestaBloqueada();
       const uso = objeto(d.usageMetadata);
       const entrada = numero(uso?.promptTokenCount);
       const salida = numero(uso?.candidatesTokenCount);
@@ -112,6 +141,7 @@ export function clienteGemini(ctx: ContextoCliente): ClienteIa {
       const k = ctx.exigirClave(clave);
       let texto = '';
       let cortada = false;
+      let bloqueada = false;
       let entrada: number | undefined;
       let salida: number | undefined;
       await pedirFlujoIa({
@@ -147,11 +177,13 @@ export function clienteGemini(ctx: ContextoCliente): ClienteIa {
             }
           }
           if (candidato?.finishReason === 'MAX_TOKENS') cortada = true;
+          if (rechazada(d, candidato)) bloqueada = true;
           const uso = objeto(d?.usageMetadata);
           entrada = numero(uso?.promptTokenCount) ?? entrada;
           salida = numero(uso?.candidatesTokenCount) ?? salida;
         },
       });
+      if (texto === '' && bloqueada) throw respuestaBloqueada();
       return {
         texto,
         ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),

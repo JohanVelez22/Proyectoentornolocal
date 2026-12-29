@@ -91,6 +91,10 @@ export const deExtra: TextosParciales = {
     uacHuerfano:
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
+      'acme.fallo': 'Die Anfrage an Let’s Encrypt konnte nicht abgeschlossen werden.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt sieht den TXT-Eintrag „_acme-challenge“ noch nicht. Prüfen Sie, ob Sie ihn im DNS Ihrer Domain angelegt haben, und versuchen Sie es in einigen Minuten erneut.',
+      'acme.pedido_caducado': 'Die Anfrage an Let’s Encrypt ist abgelaufen. Beginnen Sie von vorn.',
       ...terminalRemotaDe.codigos,
       ...agendaDe.codigos,
       ...p7De.codigos,
@@ -653,6 +657,9 @@ export const deExtra: TextosParciales = {
         'Es werden nur private IPv4-Adressen des lokalen Netzwerks akzeptiert.',
       'red.equipo_desconocido':
         'Dieses Gerät ist nicht in der Liste: Lesen Sie das Netzwerk erneut.',
+      'red.mac_invalida': 'Die MAC-Adresse ist ungültig.',
+      'red.alias_invalido': 'Dieser Gerätename ist ungültig.',
+      'red.conocidos_llenos': 'Es sind zu viele Geräte gespeichert.',
       'red.recurso_no_valido': 'Diese Ressource ist nicht in der Liste des Geräts.',
       'red.carpeta_no_valida': 'Diese Freigabe kann von hier aus nicht entfernt werden.',
       'red.lectura_fallo': 'Das Netzwerk dieses Computers konnte nicht gelesen werden.',
@@ -786,6 +793,8 @@ export const deExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Der Lesemodus kann nicht geöffnet werden: Der Nur-Lese-Benutzer ist nicht verfügbar.',
       'bd.pgadmin_no_disponible': 'pgAdmin kann von hier aus nicht geöffnet werden.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin konnte nicht repariert werden. Schließen Sie es, falls es geöffnet ist, und versuchen Sie es erneut.',
       'bd.pgadmin_clave_perdida':
         'Das pgAdmin-Passwort ist verloren. Verwenden Sie „pgAdmin zurücksetzen“, um neu zu beginnen.',
       'bd.pgadmin_restablecer_innecesario':
@@ -815,6 +824,11 @@ export const deExtra: TextosParciales = {
       'disco.ocupada': 'Eine Analyse oder Bereinigung läuft bereits.',
       'disco.sin_registro':
         'Das Bereinigungsprotokoll konnte nicht erstellt werden; es wurde nichts gelöscht.',
+      'apps.sin_confirmar': 'Bestätigen Sie die Deinstallation im Dialog, bevor Sie fortfahren.',
+      'apps.id_invalido': 'Diese App steht nicht auf der Liste der deinstallierbaren Apps.',
+      'dns.sin_confirmar': 'Bestätigen Sie die DNS-Änderung im Dialog, bevor Sie fortfahren.',
+      'dns.id_invalido': 'Diese Netzwerkverbindung ist ungültig.',
+      'dns.proveedor_invalido': 'Dieser DNS-Anbieter ist nicht verfügbar.',
       'editor.sin_confirmar': 'Bestätigen Sie das Speichern, bevor Sie fortfahren.',
       'editor.confirmacion_reforzada':
         'Diese Datei enthält anscheinend Geheimnisse oder gehört zu einer Site mit echten Daten: Bestätigen Sie mit der zusätzlichen Prüfung, um sie zu speichern.',
@@ -3244,6 +3258,10 @@ export const deExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnel',
       guiaGit: 'Git',
+      optimizarWindows: 'Einstellungen',
+      inicioWindows: 'Autostart-Programme',
+      appsWindows: 'Windows-Apps',
+      servidoresDns: 'DNS-Server',
     },
     grabar: {
       ayuda:
@@ -3595,6 +3613,8 @@ export const deExtra: TextosParciales = {
           soloArp: 'In der ARP-Tabelle gesehen',
           esteEquipo: 'Dieser Rechner',
           puerta: 'Gateway',
+          desconocido: 'Unbekannt',
+          suyo: 'Ihres',
           ayudaSoloArp:
             'Dieser Rechner hat kürzlich mit ihm kommuniziert, aber er hat nicht auf den Ping geantwortet: Er ist vielleicht aus oder antwortet nicht.',
         },
@@ -3635,6 +3655,31 @@ export const deExtra: TextosParciales = {
         },
         ping: 'Ping senden',
         verCarpetas: 'Ordner anzeigen',
+        ayudaDesconocido:
+          'Sie haben es nicht als Ihres markiert: Es könnte ein Eindringling in Ihrem Netzwerk sein.',
+        esMio: 'Gehört mir',
+        quitarConocido: 'Aus meinen Geräten entfernen',
+        alias: 'Alias',
+        aliasTitulo: 'Diesem Gerät einen Namen geben',
+        aliasAyuda:
+          'Ein Name, um es in der Liste wiederzuerkennen (z. B. „Anas Telefon“ oder „Wohnzimmer-TV“). Nur Sie sehen ihn, auf diesem Computer.',
+        bloquear: 'Im Router blockieren',
+        guiaBloqueo: {
+          titulo: 'Dieses Gerät in Ihrem Router blockieren',
+          intro:
+            'Der zuverlässige Weg, einen Eindringling auszusperren, führt über die Oberfläche Ihres Routers, die Ihnen gehört: So bleibt er wirklich draußen, nicht nur solange Ihr Gerät eingeschaltet ist. WolfCore Dev trennt die Verbindung anderer Geräte nicht (das wäre ein Angriff); die echte Sperre übernimmt der Router.',
+          pasos: [
+            'Kopieren Sie die MAC-Adresse des Geräts mit der Schaltfläche unten.',
+            'Öffnen Sie die Oberfläche Ihres Routers. Meist werden Benutzername und Passwort verlangt, die auf einem Aufkleber am Router stehen.',
+            'Suchen Sie nach „Zugriffskontrolle“, „MAC-Filter“ oder der Liste der verbundenen Geräte.',
+            'Fügen Sie diese MAC der Sperrliste hinzu oder ändern Sie das WLAN-Passwort (WPA2/WPA3), damit unbekannte Geräte nicht mehr hereinkommen.',
+          ],
+          abrir: 'Router öffnen',
+          copiarMac: 'MAC kopieren',
+          sinRouter:
+            'Der Router dieses Netzwerks ist nicht in der Liste. Lesen Sie das Netzwerk erneut.',
+          cerrar: 'Verstanden',
+        },
         confirmar: {
           nombres:
             'Um die Namen zu ermitteln, wird nur an die gefundenen Rechner eine Namensabfrage (DNS, NetBIOS und mDNS) gesendet. Es sind höchstens 16 gleichzeitig und 40 Adressen pro Sekunde.',
@@ -4231,6 +4276,11 @@ export const deExtra: TextosParciales = {
       disco_desgaste: 'Verschleiß von {desgaste} % (Schwelle: {umbral} %).',
       disco_temperatura: 'Temperatur von {temperatura} °C (Grenzwert: {limite} °C).',
       disco_corregidos: 'Die korrigierten Lesefehler sind gestiegen (insgesamt {cantidad}).',
+      disco_repuesto:
+        'Die verfügbare Reserve der NVMe sank auf {repuesto} % (der Herstelleralarm liegt bei {umbralRepuesto} %).',
+      disco_medio: 'Das NVMe-Laufwerk verzeichnet {medio} Medien- und Datenintegritätsfehler.',
+      disco_nvme:
+        'Das NVMe-Laufwerk hat seine eigene kritische Warnung ausgelöst (wenig Reserve, Temperatur, beeinträchtigte Zuverlässigkeit oder schreibgeschützt).',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -5104,6 +5154,10 @@ export const deExtra: TextosParciales = {
         nombre: 'Windows Prefetch',
         ayuda: 'Optional. Windows erzeugt es neu, aber WolfCore Dev muss als Administrator laufen.',
       },
+      papelera: {
+        nombre: 'Papierkorb',
+        ayuda: 'Leert den Papierkorb aller Laufwerke. Kann nicht rückgängig gemacht werden.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5114,6 +5168,7 @@ export const deExtra: TextosParciales = {
         'Die Variable TEMP verweist auf einen Ordner, der nicht der temporäre Ordner des Benutzers ist (Dokumente, ein ganzes Laufwerk, ein Netzwerkpfad…): nicht bereinigt',
     },
     borradoDefinitivo: 'Endgültig gelöscht (sie entstehen von selbst neu)',
+    borradoPapeleraVaciar: 'Werden endgültig gelöscht: nicht wiederherstellbar',
     borradoPapelera: 'In den Systempapierkorb verschoben',
     archivos: (n) => (n === 1 ? '1 Datei' : `${n} Dateien`),
     carpetas: 'Nach Ordner',
@@ -5127,6 +5182,7 @@ export const deExtra: TextosParciales = {
     limpiar: 'Auswahl bereinigen',
     confirmarTitulo: 'Diese Kategorien bereinigen?',
     confirmarTexto: (n) => `${n} Kategorien werden bereinigt.`,
+    vaciarPapeleraAviso: 'Das Leeren des Papierkorbs kann nicht rückgängig gemacht werden.',
     confirmarDefinitivo:
       'TEMP und Caches werden endgültig gelöscht (sie entstehen von selbst neu).',
     confirmarPapelera: 'Protokolle und Downloads von WolfCore Dev kommen in den Papierkorb.',
@@ -5927,6 +5983,14 @@ export const deExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} hat auf diesem Computer geantwortet`,
     viaNube: (nombre: string) => `${nombre} hat geantwortet (die Frage hat den Computer verlassen)`,
     nuevaConversacion: 'Neue Unterhaltung',
+    ocultar: {
+      boton: 'Assistenten ausblenden',
+      ayuda:
+        'Zen-Pas ausblenden. Er erscheint wieder, wenn Sie auf „Zen-Pas um Hilfe bitten“ tippen oder in den Einstellungen.',
+      mostrar: 'Den Assistenten Zen-Pas anzeigen',
+      descripcion:
+        'Der schwebende Wolf, der die App und ihre Fehler erklärt. Wenn Sie ihn nicht sehen möchten, können Sie ihn ausblenden; er kehrt zurück, wenn Sie Zen-Pas um Hilfe bitten oder ihn hier aktivieren.',
+    },
     pensando: 'Denke nach…',
     dondeSeProcesa: 'Wo es verarbeitet wird',
     local: 'Auf diesem Computer (Ollama)',
@@ -7295,6 +7359,8 @@ export const deExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Wie möchten Sie beginnen?',
+      texto:
+        'Wählen Sie, wie Sie Ihr erstes Projekt starten: von Grund auf, durch Import aus einem anderen Programm oder durch Wiederherstellen eines Profils.',
       cero: 'Ganz neu anfangen',
       ceroTexto: 'Wir installieren nur, was Sie auswählen.',
       importar: 'Meine Projekte übernehmen',

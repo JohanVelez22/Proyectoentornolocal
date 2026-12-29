@@ -9,6 +9,9 @@ import { r23Ja } from './r23';
 import { r24Ja } from './r24';
 import { r25Ja } from './r25';
 import { r26Ja } from './r26';
+import { r27Ja } from './r27';
+import { r28Ja } from './r28';
+import { r29Ja } from './r29';
 import { p12Ja } from './p12/ja';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
@@ -19,6 +22,9 @@ export const ja: TextosParciales = {
   r24: r24Ja,
   r25: r25Ja,
   r26: r26Ja,
+  r27: r27Ja,
+  r28: r28Ja,
+  r29: r29Ja,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -101,6 +107,7 @@ export const ja: TextosParciales = {
       'sintaxis.falta_llave': '「}」が不足しています',
     },
     codigos: {
+      ...r28Ja.codigos,
       'sitios.servidor_web_invalido': 'Nginx または Apache を選択してください。',
       'sitios.servidor_web_tipo':
         'この種類のプロジェクトは Apache で配信できません。PHP と静的サイトのみです。',
@@ -127,6 +134,11 @@ export const ja: TextosParciales = {
         '現在のブランチはどのリモートブランチも追跡していないため、変更を取り込めません。',
       'git.sin_rama':
         'リポジトリが detached HEAD 状態（ブランチなし）のため、変更は行われていません。',
+      'git.traer_fallo': '変更を取得できませんでした: {detalle}',
+      'git.traer_sin_red':
+        '変更を取得できませんでした: 接続がないようです。インターネットを確認して再度お試しください。',
+      'github.sin_sesion':
+        'このリポジトリにアクセスできる GitHub セッションがありません。GitHub にサインインして再度お試しください。',
       'git.no_repositorio': 'このフォルダーは git リポジトリではありません。',
       'git.destino_no_vacio': '出力先フォルダーが空ではありません。',
       'git.destino_es_archivo': '出力先はフォルダーではなくファイルです。',
@@ -302,6 +314,8 @@ export const ja: TextosParciales = {
         'Expose はインストールされていません。Windows では expose.phar のみ動作するため、{carpeta} に配置してください。',
       'tuneles.expose_datos_reales':
         '実データを含むサイトでは Expose を使用できません。リクエストインスペクターがローカルネットワーク全体に公開されるため、別のプロバイダーを使用してください。',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         '{dominio} を tailnet で共有するには、WolfCore Dev での確認が必要です。',
       'tuneles.tailscale_estado_ilegible':
@@ -371,6 +385,11 @@ export const ja: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} はすでにサイト {sitio} のドメインです。',
       'sitios.subdominios_sin_confirmar':
         'サブドメインを保存する前に hosts ファイルの変更を確認してください。',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'このコンピューターでは Windows サンドボックスを利用できません。',
       'sandbox.cambio':
         '表示後に構成またはプロジェクトが変わりました。「Windows サンドボックスで開く」をもう一度押してください。',
@@ -1919,6 +1938,7 @@ export const ja: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: '顧客データあり：公開されません',
     interruptor: (dominio: string) => `${dominio} の公開トンネル`,
     etiqueta: 'トンネル',
     apagadoAyuda: '一時的な公開リンクでこのサイトを共有します。',
@@ -2121,6 +2141,7 @@ export const ja: TextosParciales = {
       instalar: 'CA をインストール',
       reinstalar: '再インストール',
       quitar: '削除',
+      aisladoNoDisponible: '分離モードでは使用できません',
       instaladaOk: 'HTTPS CA をインストールしました',
       quitadaOk: 'HTTPS CA を削除しました',
       cancelado: 'Windows の確認がキャンセルされました。変更はありません。',
@@ -2221,6 +2242,25 @@ export const ja: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'エディターを開けませんでした',
+  },
+  dominiosSitio: {
+    etiqueta: 'ドメイン',
+    mostrar: 'ドメインを表示',
+    ocultar: '隠す',
+    localTitulo: 'ローカルドメイン',
+    localAyuda: (dominio: string) =>
+      `${dominio} はこのパソコンで 127.0.0.1 に解決されます（hosts ファイル）。ローカル認証局による HTTPS で、この端末の外には出ません。`,
+    copiar: 'ドメインをコピー',
+    realesAviso: 'このプロジェクトには顧客データがあります。インターネットには公開できません。',
+    irCertificados: 'HTTPS 証明書',
+    irTuneles: 'インターネットで共有',
+    guiaTitulo: 'ドメインのしくみ',
+    guiaLocal:
+      'ローカル（.test）：設定不要で、このパソコンだけで動作。ローカル認証局の HTTPS を使います。',
+    guiaSubdominios:
+      'ワイルドカードのサブドメイン *.ドメイン（API・管理画面・バージョン用）：ここで設定します。',
+    guiaPublico:
+      '自分の公開ドメイン：本物の HTTPS でインターネットに公開するには、「証明書」で Let’s Encrypt 証明書を発行し（DNS 検証）、名前付きトンネルで公開します。',
   },
   subdominiosSitio: {
     etiqueta: 'サブドメイン',
@@ -3121,6 +3161,8 @@ export const ja: TextosParciales = {
       dominio: 'ドメイン',
       puertoProxy: 'ローカルポート',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'アプリが待ち受けるポートです（例:「npm run dev」や Vite のポート: 8000、5173 など）。サイトはそのポートへ転送します。',
       receta: '手順',
       recetaAyuda: '上から順に実行されます。不要な手順はオフにでき、任意の手順は並び替えできます。',
       subir: '上へ',
@@ -3587,6 +3629,11 @@ export const ja: TextosParciales = {
         nombre: '証明書',
         descripcion: 'WolfCore Dev の CA で任意の名前の証明書を発行します。',
       },
+      wireguard: r28Ja.ficha,
+      optimizarWindows: r29Ja.ficha,
+      inicioWindows: r29Ja.fichaInicio,
+      appsWindows: r29Ja.fichaApps,
+      servidoresDns: r29Ja.fichaServidoresDns,
       cripto: {
         nombre: '暗号ツール',
         descripcion: 'ハッシュ、Base64、URL、UUID、パスワード、JWT。',

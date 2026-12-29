@@ -65,6 +65,10 @@ vi.mock('../src/renderer/componentes/herramientas/Descomprimir.vue', doble('Desc
 vi.mock('../src/renderer/componentes/herramientas/Diff.vue', doble('Diff'));
 vi.mock('../src/renderer/componentes/herramientas/DiffCarpetas.vue', doble('DiffCarpetas'));
 vi.mock('../src/renderer/componentes/herramientas/EdicionWindows.vue', doble('EdicionWindows'));
+vi.mock('../src/renderer/componentes/herramientas/OptimizarWindows.vue', doble('OptimizarWindows'));
+vi.mock('../src/renderer/componentes/herramientas/InicioWindows.vue', doble('InicioWindows'));
+vi.mock('../src/renderer/componentes/herramientas/AppsWindows.vue', doble('AppsWindows'));
+vi.mock('../src/renderer/componentes/herramientas/ServidoresDns.vue', doble('ServidoresDns'));
 vi.mock('../src/renderer/componentes/herramientas/EditorCodigo.vue', doble('EditorCodigo'));
 vi.mock('../src/renderer/componentes/herramientas/Entorno.vue', doble('Entorno'));
 vi.mock('../src/renderer/componentes/herramientas/Github.vue', doble('Github'));
@@ -97,6 +101,7 @@ vi.mock('../src/renderer/componentes/herramientas/VozATexto.vue', doble('VozATex
 vi.mock('../src/renderer/componentes/herramientas/GrabadorVoz.vue', doble('GrabadorVoz'));
 vi.mock('../src/renderer/componentes/herramientas/GrabadorTerminal.vue', doble('GrabadorTerminal'));
 vi.mock('../src/renderer/componentes/herramientas/WebSocket.vue', doble('WebSocket'));
+vi.mock('../src/renderer/componentes/herramientas/WireGuard.vue', doble('WireGuard'));
 vi.mock(
   '../src/renderer/componentes/herramientas/UtilidadesTerminal.vue',
   doble('UtilidadesTerminal'),

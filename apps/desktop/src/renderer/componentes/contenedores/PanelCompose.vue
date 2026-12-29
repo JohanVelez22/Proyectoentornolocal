@@ -154,6 +154,9 @@ function registros(p: ProyectoCompose): void {
             size="small"
             ghost
             :type="tienda.registro?.compose && tienda.registro.id === p.id ? 'primary' : 'default'"
+            :class="{
+              'wc-boton-herramienta': !(tienda.registro?.compose && tienda.registro.id === p.id),
+            }"
             :disabled="estadoDe(p)?.composeDisponible === false"
             @click="registros(p)"
           >

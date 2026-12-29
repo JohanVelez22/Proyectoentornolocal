@@ -72,7 +72,12 @@ const error = computed(() => {
           ></template>
           {{ t.copiar }}
         </NButton>
-        <NButton ghost data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
+        <NButton
+          class="wc-boton-herramienta"
+          ghost
+          data-testid="nit-copiar-plano"
+          @click="copiar(resultado.plano)"
+        >
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>

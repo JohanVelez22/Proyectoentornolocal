@@ -10,8 +10,8 @@ import ProgresoInstalacion from './ProgresoInstalacion.vue';
 
 /**
  * pgAdmin (1.0.1). Tres usos:
- *  - `reparar` (Windows): pgAdmin viaja dentro de PostgreSQL; una extracción vieja se saltó su
- *    `.asar`. Reinstalar PostgreSQL lo repara. Reusa el progreso de instalación normal.
+ *  - `reparar` (Windows): pgAdmin viaja dentro de PostgreSQL; si le falta alguna
+ *    pieza, se repone solo su carpeta y se comprueba que quedó lista. Reusa el progreso de instalación normal.
  *  - `contenedor` (Linux/macOS con Docker o Podman, sin el pgAdmin del sistema): se abre pgAdmin en
  *    un contenedor local (solo 127.0.0.1). La contraseña va por `--env-file`, nunca por la línea de
  *    órdenes; aquí se le muestra al dueño para que entre, con un botón para detenerlo.
@@ -48,7 +48,7 @@ async function reinstalar(): Promise<void> {
   segundos.value = 0;
   reloj = setInterval(() => (segundos.value += 1), 1000);
   const ok = await ejecutar('reparar', async () => {
-    await api().instalador.instalar({ servicio: 'postgresql', version: props.version! });
+    await api().bd.pgAdminReparar('postgresql');
     return true;
   });
   pararReloj();
@@ -159,7 +159,7 @@ onBeforeUnmount(pararReloj);
           data-testid="pgadmin-reinstalar"
           @click="reinstalar"
         >
-          {{ t.reinstalar }}
+          {{ t.reparar }}
         </NButton>
         <NButton ghost @click="mostrar = false">
           {{ ocupado('reparar') ? t.cerrar : t.cancelar }}

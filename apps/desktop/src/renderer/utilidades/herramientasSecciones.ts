@@ -29,6 +29,8 @@ export const PESTANAS_TARJETA = {
   miRed: ['miRed', 'dns'],
   sql: ['sql', 'datosPrueba'],
   texto: ['texto', 'lineasTexto', 'entidadesHtml', 'basesNumericas', 'listaComas', 'nit'],
+  // P8 D3: «Optimizar Windows» (ajustes) y el gestor de «Programas de inicio», en una tarjeta.
+  optimizarWindows: ['optimizarWindows', 'inicioWindows', 'appsWindows', 'servidoresDns'],
 } as const;
 export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
 
@@ -62,6 +64,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'puertos',
     'websocket',
     'certificados',
+    'wireguard',
     'htaccess',
     'compartir',
     'miRed',
@@ -101,11 +104,12 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'wsl',
     'windowsSandbox',
     'edicionWindows',
+    'optimizarWindows',
   ],
 };
 
 /** Tarjetas que solo tienen sentido en Windows (la de Windows Sandbox cambia de contenido). */
-const SOLO_WINDOWS: readonly string[] = ['wsl', 'edicionWindows'];
+const SOLO_WINDOWS: readonly string[] = ['wsl', 'edicionWindows', 'optimizarWindows'];
 
 /** ¿Se ofrece esta tarjeta en el sistema en que corre la ventana? */
 export const tarjetaDelSistema = (tarjeta: string, windows: boolean = enWindows()): boolean =>
@@ -149,6 +153,7 @@ export function resolverHerramienta(id: string): DestinoHerramienta | null {
  * «grabar»…) van traducidas en `textos.qa022.palabrasClave`.
  */
 export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
+  wireguard: 'wireguard vpn tunel tunnel wg conf peer endpoint allowedips vpn red privada',
   editarIa: 'antigravity cursor codex copilot claude code agente agent diff vibe coding programar',
   revisarProyecto: 'test testing tests qa bug bugs debug lighthouse 404 500',
   github: 'git stars issues pull request fork release commit',
@@ -170,7 +175,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   textoAVoz: 'tts',
   miRed: 'ping ip lan wifi',
   puertos: 'tcp udp pid netstat',
-  terminalRemota: 'ssh sftp',
+  terminalRemota: 'ssh sftp rdp vps remmina putty mstsc',
   compartir: 'ftp',
   tiempo: 'unix epoch timestamp utc iso',
   certificados: 'ssl tls https ca',
@@ -181,6 +186,14 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   entorno: 'path',
   json: 'jwt yaml',
   wsl: 'linux ubuntu',
+  optimizarWindows:
+    'optimizar optimize rendimiento ligero privacidad telemetria debloat servicios xbox mapas energia alto rendimiento animaciones transparencias reversible deshacer',
+  inicioWindows:
+    'inicio startup arranque arrancar autostart autoarranque autorun msconfig taskmgr administrador de tareas programas deshabilitar habilitar boot login',
+  appsWindows:
+    'aplicaciones apps desinstalar quitar borrar eliminar uninstall remove bloatware debloat copilot clipchamp bing noticias tiempo teams groove outlook store tienda appx paquetes microsoft',
+  servidoresDns:
+    'dns servidor servidores resolver resolucion cloudflare 1.1.1.1 google 8.8.8.8 quad9 9.9.9.9 cambiar red internet navegacion interfaz interfaces adaptador ethernet wifi dhcp automatico deshacer',
   windowsSandbox:
     'sandbox wsb vm maquina virtual desechable aislado qemu kvm boxes virtualbox utm parallels vmware',
   cron: 'crontab cronjob laravel schedule scheduler',

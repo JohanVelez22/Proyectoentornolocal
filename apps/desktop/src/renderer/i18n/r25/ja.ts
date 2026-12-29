@@ -20,6 +20,12 @@ export const r25Ja: TextosR25 = {
     irDbeaver: 'dbeaver.io を開く',
     noSistema: 'システムにありません。当面はエクスプローラーをご利用ください。',
     porContenedor: 'ローカルコンテナ（Docker または Podman）で開きます。',
+    dbeaverListo:
+      'DBeaver を開いています。データベースは「WolfCore Dev」フォルダーに登録済みで、パスワードも保存されています。',
+    dbeaverSinBases:
+      'DBeaver を開いています。データベースを起動してからここで開き直すと、設定済みの状態で表示されます。',
+    clientesManual:
+      '開きましたが、データベースを設定できませんでした。接続情報を使って手動で追加してください。',
     sinJava:
       'ARM 版 DBeaver には Java が必要です。Java を入れるか、エクスプローラーをご利用ください。',
   },

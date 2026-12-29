@@ -46,9 +46,9 @@ const iris = { i: irisI128, d: irisD128 } as const;
     <template v-if="ojos">
       <defs>
         <radialGradient id="lobo-brillo-frente">
-          <stop offset="0" stop-color="#9ff6ff" />
-          <stop offset=".5" stop-color="#22d3ee" stop-opacity=".7" />
-          <stop offset="1" stop-color="#22d3ee" stop-opacity="0" />
+          <stop class="brillo-nucleo" offset="0" />
+          <stop class="brillo-medio" offset=".5" stop-opacity=".7" />
+          <stop class="brillo-borde" offset="1" stop-opacity="0" />
         </radialGradient>
         <clipPath id="lobo-cuenca-i"><path :d="CUENCAS_LOBO.i" /></clipPath>
         <clipPath id="lobo-cuenca-d"><path :d="CUENCAS_LOBO.d" /></clipPath>
@@ -90,6 +90,15 @@ const iris = { i: irisI128, d: irisD128 } as const;
 .cabeza-lobo {
   display: block;
   overflow: visible;
+}
+/* El brillo de «pensando» toma el color del tema (verde, rosa, azul…) con un núcleo claro para
+   que siga siendo luminoso y visible; nunca queda fijo en azul. */
+.brillo-nucleo {
+  stop-color: color-mix(in srgb, var(--wc-marca, var(--acento)) 35%, #ffffff);
+}
+.brillo-medio,
+.brillo-borde {
+  stop-color: var(--wc-marca, var(--acento));
 }
 .reposo {
   opacity: 1;

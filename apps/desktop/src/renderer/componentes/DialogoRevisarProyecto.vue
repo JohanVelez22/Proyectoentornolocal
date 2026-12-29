@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NModal, NTabPane, NTabs } from 'naive-ui';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import type { Sitio } from '../../shared/api';
 import { textos } from '../i18n';
 import AuditarProyecto from './AuditarProyecto.vue';
@@ -22,6 +22,12 @@ const emit = defineEmits<{ cerrar: []; verRegistros: [sitio: Sitio] }>();
 const t = textos.r26.recorridos;
 const pestana = ref<'funcionamiento' | 'seguridad' | 'recorridos'>(
   props.inicial ?? 'funcionamiento',
+);
+watch(
+  () => [props.sitio?.id, props.inicial] as const,
+  ([id, seccion]) => {
+    if (id) pestana.value = seccion ?? 'funcionamiento';
+  },
 );
 </script>
 

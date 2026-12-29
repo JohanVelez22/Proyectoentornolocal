@@ -96,6 +96,10 @@ export const ukExtra: TextosParciales = {
     uacHuerfano:
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
+      'acme.fallo': 'Не вдалося виконати запит до Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt поки не бачить TXT-запис «_acme-challenge». Переконайтеся, що ви створили його в DNS свого домену, і повторіть спробу за кілька хвилин.',
+      'acme.pedido_caducado': 'Термін запиту до Let’s Encrypt вичерпано. Почніть заново.',
       ...terminalRemotaUk.codigos,
       ...agendaUk.codigos,
       ...p7Uk.codigos,
@@ -610,6 +614,9 @@ export const ukExtra: TextosParciales = {
       'red.ocupado': 'Інша операція «Моєї мережі» вже виконується: зачекайте на її завершення.',
       'red.equipo_no_valido': 'Приймаються лише приватні IPv4-адреси локальної мережі.',
       'red.equipo_desconocido': 'Цього пристрою немає в списку: прочитайте мережу знову.',
+      'red.mac_invalida': 'MAC-адреса недійсна.',
+      'red.alias_invalido': 'Ця назва пристрою недійсна.',
+      'red.conocidos_llenos': 'Збережено забагато пристроїв.',
       'red.recurso_no_valido': 'Цього ресурсу немає в списку пристрою.',
       'red.carpeta_no_valida': 'Цю спільну папку звідси видалити не можна.',
       'red.lectura_fallo': 'Не вдалося прочитати мережу цього комп’ютера.',
@@ -732,6 +739,8 @@ export const ukExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Не вдалося відкрити режим читання: користувач лише для читання недоступний.',
       'bd.pgadmin_no_disponible': 'pgAdmin не можна відкрити звідси.',
+      'bd.pgadmin_no_reparado':
+        'Не вдалося полагодити pgAdmin. Якщо він відкритий, закрийте його і спробуйте ще раз.',
       'bd.pgadmin_clave_perdida':
         'Пароль pgAdmin втрачено. Натисніть «Скинути pgAdmin», щоб почати заново.',
       'bd.pgadmin_restablecer_innecesario': 'Скинути pgAdmin можна лише в разі втрати пароля.',
@@ -758,6 +767,11 @@ export const ukExtra: TextosParciales = {
         'Виконайте аналіз знову перед очищенням: аналіз застарів або відсутній.',
       'disco.ocupada': 'Аналіз або очищення вже виконуються.',
       'disco.sin_registro': 'Не вдалося створити журнал очищення; нічого не видалено.',
+      'apps.sin_confirmar': 'Підтвердьте видалення в діалоговому вікні, перш ніж продовжити.',
+      'apps.id_invalido': 'Цього застосунку немає в списку тих, які можна видалити.',
+      'dns.sin_confirmar': 'Підтвердьте зміну DNS у вікні, перш ніж продовжити.',
+      'dns.id_invalido': 'Це мережеве підключення недійсне.',
+      'dns.proveedor_invalido': 'Цей постачальник DNS недоступний.',
       'editor.sin_confirmar': 'Підтвердьте збереження, перш ніж продовжити.',
       'editor.confirmacion_reforzada':
         'Схоже, цей файл містить секрети або належить сайту зі справжніми даними: для збереження підтвердьте додатковою перевіркою.',
@@ -3115,6 +3129,10 @@ export const ukExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Тунелі',
       guiaGit: 'Git',
+      optimizarWindows: 'Налаштування',
+      inicioWindows: 'Програми автозапуску',
+      appsWindows: 'Застосунки Windows',
+      servidoresDns: 'DNS-сервери',
     },
     grabar: {
       ayuda:
@@ -3462,6 +3480,8 @@ export const ukExtra: TextosParciales = {
           soloArp: 'Є в таблиці ARP',
           esteEquipo: 'Цей комп’ютер',
           puerta: 'Шлюз',
+          desconocido: 'Невідоме',
+          suyo: 'Ваше',
           ayudaSoloArp:
             'Цей комп’ютер нещодавно звертався до нього, але він не відповів на ping: можливо, він вимкнений або не відповідає.',
         },
@@ -3501,6 +3521,29 @@ export const ukExtra: TextosParciales = {
         },
         ping: 'Пінг',
         verCarpetas: 'Показати папки',
+        ayudaDesconocido: 'Ви не позначили його як своє: це може бути чужак у вашій мережі.',
+        esMio: 'Це моє',
+        quitarConocido: 'Прибрати з моїх пристроїв',
+        alias: 'Псевдонім',
+        aliasTitulo: 'Дайте пристрою назву',
+        aliasAyuda:
+          'Назва, щоб упізнавати його в списку (напр. «Телефон Ани» або «Телевізор у вітальні»). Її бачите лише ви на цьому комп’ютері.',
+        bloquear: 'Заблокувати в роутері',
+        guiaBloqueo: {
+          titulo: 'Заблокувати цей пристрій у роутері',
+          intro:
+            'Надійний спосіб виставити чужака — через панель вашого роутера, яка належить вам: так він залишається поза мережею по-справжньому, а не лише поки ваш комп’ютер увімкнений. WolfCore Dev не розриває з’єднання інших пристроїв (це був би напад); справжнє блокування виконує роутер.',
+          pasos: [
+            'Скопіюйте MAC-адресу пристрою кнопкою нижче.',
+            'Відкрийте панель роутера. Зазвичай вона запитує ім’я користувача й пароль, указані на наклейці самого роутера.',
+            'Знайдіть «Контроль доступу», «Фільтрацію MAC» або список підключених пристроїв.',
+            'Додайте цю MAC до списку блокування або змініть пароль Wi-Fi (WPA2/WPA3), щоб невідомі пристрої більше не під’єднувалися.',
+          ],
+          abrir: 'Відкрити роутер',
+          copiarMac: 'Копіювати MAC',
+          sinRouter: 'Роутера цієї мережі немає у списку. Прочитайте мережу ще раз.',
+          cerrar: 'Зрозуміло',
+        },
         confirmar: {
           nombres:
             'Щоб дізнатися імена, запит імені (DNS, NetBIOS і mDNS) надсилається лише знайденим комп’ютерам. Не більше 16 одночасно і не більше 40 адрес на секунду.',
@@ -4090,6 +4133,11 @@ export const ukExtra: TextosParciales = {
       disco_desgaste: 'Знос {desgaste} % (поріг: {umbral} %).',
       disco_temperatura: 'Температура {temperatura} °C (межа: {limite} °C).',
       disco_corregidos: 'Кількість виправлених помилок читання зросла (усього {cantidad}).',
+      disco_repuesto:
+        'Доступний резерв NVMe знизився до {repuesto} % (тривога виробника — при {umbralRepuesto} %).',
+      disco_medio: 'Диск NVMe зареєстрував помилок носія та цілісності даних: {medio}.',
+      disco_nvme:
+        'Диск NVMe подав власне критичне попередження (малий резерв, температура, знижена надійність або лише читання).',
       texto: '{texto}',
       puerto_dueno: 'Порт {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Порт {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -4940,6 +4988,10 @@ export const ukExtra: TextosParciales = {
         ayuda:
           "Необов'язково. Windows створює його знову, але для цього WolfCore Dev має працювати від імені адміністратора.",
       },
+      papelera: {
+        nombre: 'Кошик',
+        ayuda: 'Очищає Кошик на всіх дисках. Це не можна скасувати.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4950,6 +5002,7 @@ export const ukExtra: TextosParciales = {
         'Змінна TEMP вказує на папку, що не є тимчасовою папкою користувача (Документи, увесь диск, мережевий шлях…): не очищується',
     },
     borradoDefinitivo: 'Видаляються безповоротно (створюються знову самі)',
+    borradoPapeleraVaciar: 'Видаляються назавжди: відновити не можна',
     borradoPapelera: 'Переміщуються до системного кошика',
     archivos: (n: number) => plural(n, 'файл', 'файли', 'файлів'),
     carpetas: 'За папками',
@@ -4963,6 +5016,7 @@ export const ukExtra: TextosParciales = {
     limpiar: 'Очистити вибране',
     confirmarTitulo: 'Очистити ці категорії?',
     confirmarTexto: (n: number) => `Буде очищено категорій: ${n}.`,
+    vaciarPapeleraAviso: 'Очищення Кошика не можна скасувати.',
     confirmarDefinitivo: 'TEMP і кеші видаляються безповоротно (створюються знову самі).',
     confirmarPapelera: 'Журнали й завантаження WolfCore Dev потрапляють до кошика.',
     confirmarPrefetch:
@@ -5766,6 +5820,14 @@ export const ukExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} відповів на цьому комп’ютері`,
     viaNube: (nombre: string) => `${nombre} відповів (запитання залишило комп’ютер)`,
     nuevaConversacion: 'Нова розмова',
+    ocultar: {
+      boton: 'Сховати помічника',
+      ayuda:
+        'Сховати Zen-Pas. Він повернеться, коли ви натиснете «Попросити допомоги в Zen-Pas» або з Налаштувань.',
+      mostrar: 'Показувати помічника Zen-Pas',
+      descripcion:
+        'Плавучий вовк, що пояснює застосунок і його помилки. Якщо не хочете його бачити, можете сховати; він повернеться, коли ви попросите допомоги в Zen-Pas або ввімкнете його тут.',
+    },
     pensando: 'Думаю…',
     dondeSeProcesa: 'Де відбувається обробка',
     local: 'На цьому комп’ютері (Ollama)',
@@ -7104,6 +7166,8 @@ export const ukExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'З чого почнемо?',
+      texto:
+        'Виберіть, як почати перший проєкт: з нуля, імпортувати з іншої програми або відновити з профілю.',
       cero: 'З нуля',
       ceroTexto: 'Встановимо лише те, що ви оберете.',
       importar: 'Перенести мої проєкти',

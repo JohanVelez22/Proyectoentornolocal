@@ -7,13 +7,25 @@
  * sesiones, de escritura y de grabación; al cerrar la app se cierran todas las sesiones.
  */
 import { randomBytes } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { lstat, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
+import type { SFTPWrapper } from 'ssh2';
 import { ErrorWolf, datosPermitidos } from '../errores';
 import { abrirNuevo } from '../herramientas/salidaNueva';
 import type { Config } from '../tipos';
 import { abrirPty, type ConsolaLocal } from '../plataforma/terminalLocal';
+import type { EscritorioRemoto, ResultadoEscritorio } from '../plataforma/escritorioRemoto';
+import { nombreLocalValido, rutaLocalValida } from '../archivosLocales/servicio';
+import {
+  bajarRemoto,
+  borrarRemoto,
+  crearCarpetaRemota,
+  listarRemota,
+  nombreRemotoValido,
+  renombrarRemoto,
+  subirRemoto,
+} from './archivos';
 import { GrabadorCast, leerCast, revisarCast } from './asciicast';
 import { subirAsciinema, servidorAsciinemaValido } from './asciinema';
 import { GrabacionesTerminal, tituloGrabacion } from './grabaciones';
@@ -33,6 +45,7 @@ import {
   USUARIO_SSH,
   VISIBILIDADES_ASCIINEMA,
   type AgenteSsh,
+  type CarpetaRemota,
   type CastLeido,
   type ConsolaDisponible,
   type DatosTerminal,
@@ -50,6 +63,7 @@ import {
   type RevisionCast,
   type SecretosConexion,
   type SesionPutty,
+  type TransferenciaRemota,
   type VisibilidadAsciinema,
 } from './tipos';
 
@@ -64,6 +78,10 @@ export interface DepsTerminalRemota {
   modificarConfig(fn: (c: Config) => void): Promise<void>;
   alDatos(d: DatosTerminal): void;
   alEstado(e: EstadoTerminal): void;
+  /** Avance de una subida o bajada de archivos. */
+  alTransferir?(t: TransferenciaRemota): void;
+  /** Cliente de Escritorio remoto del sistema (capa de plataforma). */
+  escritorio?: Pick<EscritorioRemoto, 'abrir' | 'olvidar'>;
   /** Ruta del agente SSH del sistema (capa de plataforma); null si no hay. */
   agenteSsh(tipo: AgenteSsh): string | null;
   /** Salida de `reg query` de las sesiones de PuTTY (capa de plataforma); '' si no hay. */
@@ -76,6 +94,34 @@ export interface DepsTerminalRemota {
   plazoHuellaMs?: number;
 }
 
+/** Lo que ve el diálogo nativo que confirma una copia entre paneles. */
+export interface DatosConfirmarCopia {
+  /** `subir`: local → servidor; `bajar`: servidor → local. */
+  sentido: 'subir' | 'bajar';
+  /** Cuántos archivos tiene el lote (ya sin los enlaces omitidos). */
+  cantidad: number;
+  /** Carpeta de ORIGEN (local al subir, remota al bajar): el diálogo dice DESDE dónde sale. */
+  origen: string;
+  /** Carpeta de destino (remota al subir, local al bajar). */
+  destino: string;
+  /** Servidor al que/desde el que se copia (título de la conexión o host), para no engañar. */
+  servidor: string;
+  /** Los nombres exactos del lote (el diálogo muestra los primeros y «y N más»). */
+  nombres: string[];
+  /** Nombres que ya existen en el destino y se sobrescribirían (al bajar siempre va vacío). */
+  sobrescribir: string[];
+  /** Nombres con pinta de secreto (.env, *.key, *.pem, id_rsa…): el diálogo avisa. */
+  sensibles: string[];
+  /** Nombres omitidos por ser enlaces/junctions (nunca se siguen); vacío al bajar. */
+  enlaces: string[];
+}
+
+/** Resultado de una copia por lotes entre paneles. */
+export interface ResultadoCopiaArchivos {
+  copiados: number;
+  cancelado: boolean;
+}
+
 interface Conexion {
   escribir(texto: string): void;
   redimensionar(columnas: number, filas: number): void;
@@ -83,6 +129,8 @@ interface Conexion {
   /** Contrapresión: deja de leer del servidor un momento. */
   pausar(): void;
   reanudar(): void;
+  /** Solo SSH. */
+  sftp?(): Promise<SFTPWrapper>;
 }
 
 interface Sesion {
@@ -106,6 +154,10 @@ interface Sesion {
   huellaPendiente: { resolver: (ok: boolean) => void; temporizador: NodeJS.Timeout } | null;
   /** Quien espera a saber si la sesión llegó a `conectado` (true) o se cerró antes (false). */
   esperas: ((ok: boolean) => void)[];
+  /** Subida o bajada en curso (una a la vez), para poder cancelarla. */
+  transferencia: AbortController | null;
+  /** Copia por lotes: cancelar corta también lo que quede del lote, no solo el archivo en curso. */
+  loteCancelado: boolean;
   /** Fuente pausada por contrapresión hasta este temporizador. */
   pausa: NodeJS.Timeout | null;
   /** Cerrada: cuándo, y el temporizador que la saca del mapa (con su grabación). */
@@ -129,6 +181,15 @@ function entero(v: unknown, min: number, max: number): number | null {
   return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : null;
 }
 
+/**
+ * Nombres con pinta de archivo sensible (claves, secretos, volcados). No bloquea la copia: solo
+ * hace que el diálogo nativo avise, para que nadie suba por error una clave privada o un `.env` a
+ * un servidor (p. ej. a una raíz web pública) creyendo que es lo que seleccionó.
+ */
+const PATRON_SENSIBLE =
+  /^\.env|^id_rsa|^id_ed25519|^id_ecdsa|^\.git$|^wp-config\.php$|^\.htpasswd$|\.(key|pem|kdbx|ppk|sql|p12|pfx)$/i;
+const esSensible = (n: string): boolean => PATRON_SENSIBLE.test(n);
+
 export class TerminalRemota {
   private readonly sesiones = new Map<string, Sesion>();
   private readonly huellas: HuellasConocidas;
@@ -136,6 +197,11 @@ export class TerminalRemota {
   /** «Mis grabaciones». */
   readonly grabaciones: GrabacionesTerminal;
   private readonly guardando = new Set<Promise<unknown>>();
+  /**
+   * Confirmador de la copia entre paneles (diálogo nativo del proceso principal). Sin él, la copia
+   * FALLA CERRADA: nada se transfiere. Lo pone el proceso principal al arrancar.
+   */
+  private confirmarCopiaFn?: (d: DatosConfirmarCopia) => Promise<boolean>;
 
   constructor(private readonly d: DepsTerminalRemota) {
     this.huellas = new HuellasConocidas(d.rutaHuellas);
@@ -145,7 +211,8 @@ export class TerminalRemota {
   // ------------------------------------------------------------------ hosts guardados
 
   async hosts(): Promise<HostGuardado[]> {
-    return (await this.d.leerConfig()).terminalRemota.hosts;
+    const c = (await this.d.leerConfig()).terminalRemota;
+    return [...c.hosts, ...c.escritorios];
   }
 
   /** Crea (sin `id`) o reemplaza un host. Nunca lleva secretos. */
@@ -176,15 +243,22 @@ export class TerminalRemota {
     const previo = (await this.hosts()).find((h) => h.id === id);
     if (!previo || !mismaIdentidad(previo, nuevo)) nuevo.recordarContrasena = false;
     await this.d.modificarConfig((c) => {
-      const lista = c.terminalRemota.hosts.filter((h) => h.id !== id);
-      if (lista.length >= LIMITES_TERMINAL.hosts) {
+      const t = c.terminalRemota;
+      const otros = [...t.hosts, ...t.escritorios].filter((h) => h.id !== id);
+      if (otros.length >= LIMITES_TERMINAL.hosts) {
         throw new ErrorWolf('terminal.demasiados_hosts', 'Hay demasiados servidores guardados.', {
           maximo: LIMITES_TERMINAL.hosts,
         });
       }
-      const i = c.terminalRemota.hosts.findIndex((h) => h.id === id);
-      if (i >= 0) c.terminalRemota.hosts[i] = nuevo;
-      else c.terminalRemota.hosts.push(nuevo);
+      // Cambiar de terminal a escritorio (o al revés) lo pasa de una lista a la otra.
+      const [suya, otra] =
+        nuevo.protocolo === 'rdp'
+          ? (['escritorios', 'hosts'] as const)
+          : (['hosts', 'escritorios'] as const);
+      t[otra] = t[otra].filter((h) => h.id !== id);
+      const i = t[suya].findIndex((h) => h.id === id);
+      if (i >= 0) t[suya][i] = nuevo;
+      else t[suya].push(nuevo);
     });
     return nuevo;
   }
@@ -194,7 +268,9 @@ export class TerminalRemota {
     if (!ID_HOST.test(id))
       throw new ErrorWolf('terminal.host_no_existe', 'Ese servidor no está guardado.');
     await this.d.modificarConfig((c) => {
-      c.terminalRemota.hosts = c.terminalRemota.hosts.filter((h) => h.id !== id);
+      const t = c.terminalRemota;
+      t.hosts = t.hosts.filter((h) => h.id !== id);
+      t.escritorios = t.escritorios.filter((h) => h.id !== id);
     });
   }
 
@@ -223,6 +299,273 @@ export class TerminalRemota {
     if (!this.d.sesionesPutty) return [];
     const salida = await this.d.sesionesPutty().catch(() => '');
     return sesionesDePutty(salida);
+  }
+
+  // ------------------------------------------------------------------ escritorio remoto (RDP)
+
+  /**
+   * Abre el Escritorio remoto del sistema contra ese servidor. Antes comprueba que el puerto
+   * responda, para explicar aquí el fallo. La contraseña se usa y se olvida.
+   */
+  async abrirEscritorio(
+    o: Pick<HostGuardado, 'host' | 'puerto' | 'usuario' | 'pantalla' | 'administrar'>,
+    contrasena: string | null,
+  ): Promise<ResultadoEscritorio> {
+    const host = normalizarHost(o.host);
+    if (!host) {
+      throw new ErrorWolf(
+        'terminal.host_invalido',
+        'El servidor no es un nombre o una IP válidos.',
+      );
+    }
+    if (!puertoValido(o.puerto)) {
+      throw new ErrorWolf('terminal.puerto_invalido', 'El puerto va de 1 a 65535.');
+    }
+    const usuario = (o.usuario ?? '').trim() || null;
+    if (usuario && !USUARIO_SSH.test(usuario)) {
+      throw new ErrorWolf('terminal.usuario_invalido', 'El usuario no es válido.');
+    }
+    if (!this.d.escritorio) {
+      throw new ErrorWolf('escritorio.sin_cliente', 'No hay programa de Escritorio remoto.');
+    }
+    try {
+      return await this.d.escritorio.abrir({ ...o, host, usuario }, contrasena);
+    } catch (e) {
+      throw errorDeConexion(e);
+    }
+  }
+
+  // ------------------------------------------------------------------ archivos del servidor (SFTP)
+
+  private async sftp(id: string): Promise<{ s: Sesion; a: SFTPWrapper }> {
+    const s = this.sesion(id);
+    if (s.fase !== 'conectado' || !s.conexion) {
+      throw new ErrorWolf('terminal.conexion_cortada', 'La conexión se cortó.');
+    }
+    if (!s.conexion.sftp) {
+      throw new ErrorWolf('sftp.no_disponible', 'El servidor no permite ver sus archivos.');
+    }
+    return { s, a: await s.conexion.sftp() };
+  }
+
+  async listarArchivos(id: string, ruta: string | null): Promise<CarpetaRemota> {
+    return listarRemota((await this.sftp(id)).a, ruta);
+  }
+
+  async crearCarpeta(id: string, carpeta: string, nombre: string): Promise<void> {
+    await crearCarpetaRemota((await this.sftp(id)).a, carpeta, nombre);
+  }
+
+  async renombrarArchivo(id: string, ruta: string, nombre: string): Promise<void> {
+    await renombrarRemoto((await this.sftp(id)).a, ruta, nombre);
+  }
+
+  async borrarArchivo(id: string, ruta: string, confirmado: unknown): Promise<void> {
+    confirmacion(confirmado);
+    await borrarRemoto((await this.sftp(id)).a, ruta);
+  }
+
+  async bajarArchivo(id: string, ruta: string, destino: string): Promise<{ ruta: string }> {
+    return this.transferir(id, 'bajar', (a, o) => bajarRemoto(a, ruta, destino, o));
+  }
+
+  async subirArchivo(
+    id: string,
+    local: string,
+    carpeta: string,
+    reemplazar: boolean,
+  ): Promise<{ nombre: string }> {
+    return this.transferir(id, 'subir', (a, o) => subirRemoto(a, local, carpeta, reemplazar, o));
+  }
+
+  cancelarTransferencia(id: string): void {
+    const s = this.sesion(id);
+    // Cortar también lo que quede del lote (entre archivos no hay nada que abortar).
+    s.loteCancelado = true;
+    s.transferencia?.abort();
+  }
+
+  /** Pone el confirmador de la copia entre paneles (diálogo nativo). Lo llama el proceso principal. */
+  fijarConfirmadorCopia(fn: (d: DatosConfirmarCopia) => Promise<boolean>): void {
+    this.confirmarCopiaFn = fn;
+  }
+
+  private async confirmarCopia(d: DatosConfirmarCopia): Promise<boolean> {
+    // Falla cerrada: sin confirmador no se copia nada (un renderer comprometido no puede saltárselo).
+    if (!this.confirmarCopiaFn) return false;
+    return (await this.confirmarCopiaFn(d)) === true;
+  }
+
+  /** Lista de nombres a copiar (1..500), cada uno un texto. */
+  private exigirNombres(v: unknown): string[] {
+    if (!Array.isArray(v) || v.length === 0 || v.length > 500)
+      throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
+    return v.map((x) => {
+      if (typeof x !== 'string')
+        throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
+      return x;
+    });
+  }
+
+  /** Carpeta local base, absoluta y sin rutas de red ni dispositivo (lo valida `rutaLocalValida`). */
+  private exigirBaseLocal(v: unknown): string {
+    if (!rutaLocalValida(v)) throw new ErrorWolf('archivos.ruta_invalida', 'Esa ruta no vale.', {});
+    return path.resolve(v);
+  }
+
+  /** Carpeta remota base (POSIX, absoluta). */
+  private exigirBaseRemota(v: unknown): string {
+    // eslint-disable-next-line no-control-regex -- se rechazan justamente los caracteres de control.
+    if (typeof v !== 'string' || !v.startsWith('/') || v.length > 4096 || /[\u0000-\u001f]/.test(v))
+      throw new ErrorWolf('sftp.nombre_invalido', 'Ese nombre o esa ruta no valen en el servidor.');
+    return v;
+  }
+
+  /**
+   * Copia archivos del panel LOCAL al panel REMOTO (subir). Los nombres se comprueban contra la raíz
+   * de cada panel: ni separadores, ni `..`, ni nombres reservados (local), ni barras (remoto); la
+   * ruta montada no puede salir de la carpeta mostrada. Un diálogo nativo confirma el lote (con la
+   * lista de lo que se sobrescribiría); sin confirmación no se sube nada. Las que ya existían solo
+   * se reemplazan si estaban en esa lista.
+   */
+  async copiarARemoto(
+    id: string,
+    carpetaLocal: unknown,
+    nombres: unknown,
+    carpetaRemota: unknown,
+  ): Promise<ResultadoCopiaArchivos> {
+    const base = this.exigirBaseLocal(carpetaLocal);
+    const remota = this.exigirBaseRemota(carpetaRemota);
+    const noms = this.exigirNombres(nombres);
+    for (const n of noms) {
+      if (!nombreLocalValido(n) || path.dirname(path.join(base, n)) !== base)
+        throw new ErrorWolf('archivos.nombre_invalido', 'Ese nombre no vale.', {});
+    }
+    // Defensa en profundidad: nunca seguir un enlace/junction (apuntaría fuera de la carpeta, p. ej.
+    // a ~/.ssh) y nunca intentar copiar una carpeta (no hay subida recursiva). Un enlace se OMITE y
+    // se avisa; una carpeta se rechaza explícitamente.
+    const aSubir: string[] = [];
+    const enlaces: string[] = [];
+    for (const n of noms) {
+      let e;
+      try {
+        e = await lstat(path.join(base, n));
+      } catch {
+        continue; // desapareció entre listar y copiar: se omite sin ruido
+      }
+      if (e.isSymbolicLink()) {
+        enlaces.push(n);
+        continue;
+      }
+      if (e.isDirectory())
+        throw new ErrorWolf('sftp.solo_archivos', 'Solo se copian archivos, no carpetas.', {});
+      if (!e.isFile()) {
+        enlaces.push(n);
+        continue;
+      }
+      aSubir.push(n);
+    }
+    if (aSubir.length === 0) return { copiados: 0, cancelado: enlaces.length === 0 };
+    const existentes = new Set(
+      (await this.listarArchivos(id, remota)).entradas.map((e) => e.nombre),
+    );
+    const sobrescribir = aSubir.filter((n) => existentes.has(n));
+    const s = this.sesion(id);
+    if (
+      !(await this.confirmarCopia({
+        sentido: 'subir',
+        cantidad: aSubir.length,
+        origen: base,
+        destino: remota,
+        servidor: s.titulo || s.host,
+        nombres: aSubir,
+        sobrescribir,
+        sensibles: aSubir.filter(esSensible),
+        enlaces,
+      }))
+    )
+      return { copiados: 0, cancelado: true };
+    s.loteCancelado = false;
+    let copiados = 0;
+    for (const n of aSubir) {
+      if (s.loteCancelado) return { copiados, cancelado: true };
+      await this.subirArchivo(id, path.join(base, n), remota, sobrescribir.includes(n));
+      copiados += 1;
+    }
+    return { copiados, cancelado: false };
+  }
+
+  /**
+   * Copia archivos del panel REMOTO al panel LOCAL (bajar). Igual de estricto con los nombres. La
+   * bajada NUNCA pisa un archivo local: si el nombre ya existe en destino se guarda como
+   * «nombre (1).ext». Un diálogo nativo confirma el lote; sin confirmación no se baja nada.
+   */
+  async copiarALocal(
+    id: string,
+    carpetaRemota: unknown,
+    nombres: unknown,
+    carpetaLocal: unknown,
+  ): Promise<ResultadoCopiaArchivos> {
+    const remota = this.exigirBaseRemota(carpetaRemota);
+    const base = this.exigirBaseLocal(carpetaLocal);
+    const noms = this.exigirNombres(nombres);
+    for (const n of noms) {
+      if (!nombreRemotoValido(n))
+        throw new ErrorWolf(
+          'sftp.nombre_invalido',
+          'Ese nombre o esa ruta no valen en el servidor.',
+        );
+    }
+    const s = this.sesion(id);
+    if (
+      !(await this.confirmarCopia({
+        sentido: 'bajar',
+        cantidad: noms.length,
+        origen: remota,
+        destino: base,
+        servidor: s.titulo || s.host,
+        nombres: noms,
+        sobrescribir: [],
+        sensibles: noms.filter(esSensible),
+        enlaces: [],
+      }))
+    )
+      return { copiados: 0, cancelado: true };
+    s.loteCancelado = false;
+    let copiados = 0;
+    for (const n of noms) {
+      if (s.loteCancelado) return { copiados, cancelado: true };
+      await this.bajarArchivo(id, path.posix.join(remota, n), path.join(base, n));
+      copiados += 1;
+    }
+    return { copiados, cancelado: false };
+  }
+
+  private async transferir<T>(
+    id: string,
+    sentido: TransferenciaRemota['sentido'],
+    hacer: (
+      a: SFTPWrapper,
+      o: {
+        senal: AbortSignal;
+        avisar(t: Pick<TransferenciaRemota, 'nombre' | 'hechos' | 'total'>): void;
+      },
+    ) => Promise<T>,
+  ): Promise<T> {
+    const { s, a } = await this.sftp(id);
+    if (s.transferencia) {
+      throw new ErrorWolf('sftp.ocupado', 'Ya hay una transferencia en curso.');
+    }
+    const c = new AbortController();
+    s.transferencia = c;
+    try {
+      return await hacer(a, {
+        senal: c.signal,
+        avisar: (t) => this.d.alTransferir?.({ id, sentido, ...t }),
+      });
+    } finally {
+      s.transferencia = null;
+    }
   }
 
   // ------------------------------------------------------------------ huellas
@@ -415,6 +758,8 @@ export class TerminalRemota {
       grabada: null,
       huellaPendiente: null,
       esperas: [],
+      transferencia: null,
+      loteCancelado: false,
       pausa: null,
       cerradaEn: 0,
       caducidad: null,
@@ -432,6 +777,7 @@ export class TerminalRemota {
     this.vaciar(s);
     s.fase = 'cerrado';
     s.conexion = null;
+    s.transferencia?.abort();
     s.cerradaEn = Date.now();
     if (s.pausa) clearTimeout(s.pausa);
     s.pausa = null;
@@ -693,6 +1039,7 @@ export class TerminalRemota {
   /** Cierra la conexión (si sigue) y olvida la sesión, con su grabación sin guardar. */
   cerrar(id: string): void {
     const s = this.sesion(id);
+    s.transferencia?.abort();
     s.conexion?.cerrar();
     if (s.huellaPendiente) {
       clearTimeout(s.huellaPendiente.temporizador);
@@ -733,6 +1080,7 @@ export class TerminalRemota {
       }
     }
     await Promise.all([...this.guardando]);
+    await this.d.escritorio?.olvidar().catch(() => undefined);
   }
 
   get abiertas(): number {

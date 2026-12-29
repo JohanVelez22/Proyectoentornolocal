@@ -503,4 +503,51 @@ describe('vencimiento de certificados', () => {
     });
     expect(publicados).toHaveLength(0);
   });
+
+  it('un certificado a 7 días o menos publica un aviso urgente (error)', async () => {
+    const publicados: Entrada[] = [];
+    await revisarVencimientos(await conCerts(2000, 5), {
+      publicar: (a) => void publicados.push(a),
+      lista: () => [],
+    });
+    expect(publicados.find((p) => p.datos['fuente'] === 'mi')).toMatchObject({
+      tipo: 'certificado-por-vencer',
+      codigo: 'avisos.certificado_vence_pronto',
+      nivel: 'error',
+      datos: { fuente: 'mi', dias: 5 },
+    });
+  });
+
+  it("incluye los certificados de Let's Encrypt (ACME) y los lleva a Certificados", async () => {
+    const publicados: Entrada[] = [];
+    const acme = { vencimientos: async () => [{ id: 'cliente.com', dias: 20 }] };
+    await revisarVencimientos(
+      await conCerts(2000, 2000),
+      { publicar: (a) => void publicados.push(a), lista: () => [] },
+      acme,
+    );
+    // Solo el de ACME (CA y certificado de sitio están lejos de vencer).
+    expect(publicados).toHaveLength(1);
+    expect(publicados[0]).toMatchObject({
+      tipo: 'certificado-por-vencer',
+      codigo: 'avisos.certificado_por_vencer',
+      datos: { fuente: 'cliente.com', dias: 20 },
+      accion: { ruta: 'confianza' },
+    });
+  });
+
+  it('un certificado ACME a 7 días o menos: aviso urgente que lleva a Certificados', async () => {
+    const publicados: Entrada[] = [];
+    const acme = { vencimientos: async () => [{ id: 'cliente.com', dias: 3 }] };
+    await revisarVencimientos(
+      await conCerts(2000, 2000),
+      { publicar: (a) => void publicados.push(a), lista: () => [] },
+      acme,
+    );
+    expect(publicados[0]).toMatchObject({
+      codigo: 'avisos.certificado_vence_pronto',
+      nivel: 'error',
+      accion: { ruta: 'confianza' },
+    });
+  });
 });

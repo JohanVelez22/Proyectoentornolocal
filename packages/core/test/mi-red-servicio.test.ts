@@ -828,3 +828,132 @@ describe('Mi red en el núcleo (D53)', () => {
     expect(nucleo.miRed).toBe(nucleo.miRed);
   });
 });
+
+describe('Mi red: equipos conocidos e intrusos (1.0.2)', () => {
+  function conStore(inicial: Record<string, string> = {}) {
+    let datos: Record<string, string> = { ...inicial };
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [{ ...WIFI, puerta: '192.168.1.1' }];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.1', mac: 'b8:27:eb:12:34:56', estado: 'Reachable', indice: 12 },
+      { ip: '192.168.1.40', mac: 'da:a1:19:00:00:01', estado: 'Stale', indice: 12 },
+    ];
+    const servicio = new MiRed({
+      plataforma: falsa,
+      nombreEquipo: () => 'MI-PC',
+      reloj: relojVirtual(),
+      conocidos: {
+        leer: async () => datos,
+        guardar: async (m) => {
+          datos = m;
+        },
+      },
+    });
+    return { servicio, lee: () => datos };
+  }
+  const porIp = (l: { equipos: { ip: string }[] }, ip: string) =>
+    l.equipos.find((e) => e.ip === ip)!;
+
+  it('marca como intruso el equipo con MAC que no es propio ni el router', async () => {
+    const { servicio } = conStore();
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.20')).toMatchObject({ esteEquipo: true, conocido: true });
+    expect(porIp(l, '192.168.1.1')).toMatchObject({ puerta: true, conocido: true });
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: false, etiqueta: null });
+  });
+
+  it('al marcarlo como propio deja de ser intruso y guarda la etiqueta, y olvidarlo lo revierte', async () => {
+    const { servicio, lee } = conStore();
+    await servicio.marcarConocido('da:a1:19:00:00:01', 'Móvil de Ana');
+    expect(Object.keys(lee())).toEqual(['da:a1:19:00:00:01']);
+    let l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: 'Móvil de Ana' });
+    await servicio.olvidarConocido('DA-A1-19-00-00-01');
+    expect(lee()).toEqual({});
+    l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: false, etiqueta: null });
+  });
+
+  it('una MAC inválida no se guarda', async () => {
+    const { servicio } = conStore();
+    await rechaza(servicio.marcarConocido('no-es-mac'), 'red.mac_invalida');
+    await rechaza(servicio.olvidarConocido(42), 'red.mac_invalida');
+  });
+
+  it('recuerda entre arranques lo que ya estaba guardado', async () => {
+    const { servicio } = conStore({ 'DA:A1:19:00:00:01': '' }); // se normaliza a minúsculas al leer
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: null });
+  });
+
+  it('rechaza un alias largo, con caracteres de control o bidi, y recorta uno válido', async () => {
+    const { servicio, lee } = conStore();
+    const mac = 'da:a1:19:00:00:01';
+    await rechaza(servicio.marcarConocido(mac, 'a'.repeat(41)), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'tele\u0007fono'), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'A\u202eB'), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'A\u200eB'), 'red.alias_invalido');
+    await rechaza(servicio.marcarConocido(mac, 'A\u2066B'), 'red.alias_invalido');
+    expect(lee()).toEqual({}); // ninguno se guardó
+    await servicio.marcarConocido(mac, '  Portátil demo  ');
+    expect(lee()).toEqual({ [mac]: 'Portátil demo' });
+  });
+
+  it('un alias vacío borra el nombre pero el equipo sigue siendo suyo', async () => {
+    const { servicio, lee } = conStore({ 'da:a1:19:00:00:01': 'Móvil' });
+    await servicio.marcarConocido('da:a1:19:00:00:01', '   ');
+    expect(lee()).toEqual({ 'da:a1:19:00:00:01': '' });
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: null });
+  });
+
+  it('descarta claves peligrosas (__proto__, constructor) del archivo', async () => {
+    const guardado = JSON.parse(
+      '{"__proto__":"x","constructor":"y","da:a1:19:00:00:01":"Equipo"}',
+    ) as Record<string, string>;
+    const { servicio } = conStore(guardado);
+    const l = await servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: 'Equipo' });
+    expect(Object.getPrototypeOf({})).toBe(Object.prototype); // sin contaminación de prototipo
+  });
+
+  it('no guarda más de 500 equipos, pero renombrar uno ya guardado siempre vale', async () => {
+    const lleno: Record<string, string> = {};
+    for (let i = 0; i < 500; i++) {
+      const alto = (i >> 8).toString(16).padStart(2, '0');
+      const bajo = (i & 0xff).toString(16).padStart(2, '0');
+      lleno[`02:00:00:00:${alto}:${bajo}`] = '';
+    }
+    const { servicio, lee } = conStore(lleno);
+    await rechaza(servicio.marcarConocido('02:00:00:00:ff:fe', 'Nuevo'), 'red.conocidos_llenos');
+    await servicio.marcarConocido('02:00:00:00:00:00', 'Renombrado');
+    expect(lee()['02:00:00:00:00:00']).toBe('Renombrado');
+  });
+
+  it('el alias sobrevive a un reinicio', async () => {
+    const primero = conStore();
+    await primero.servicio.marcarConocido('da:a1:19:00:00:01', 'Portátil demo');
+    const segundo = conStore(primero.lee()); // un servicio nuevo que lee lo guardado
+    const l = await segundo.servicio.lectura();
+    expect(porIp(l, '192.168.1.40')).toMatchObject({ conocido: true, etiqueta: 'Portátil demo' });
+  });
+});
+
+describe('Mi red: abrir el router (1.0.2)', () => {
+  it('arma la URL del panel del router con la puerta de enlace', async () => {
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [{ ...WIFI, puerta: '192.168.1.1' }];
+    falsa.vecinosFalsos = [
+      { ip: '192.168.1.1', mac: 'b8:27:eb:12:34:56', estado: 'Reachable', indice: 12 },
+    ];
+    const s = new MiRed({ plataforma: falsa, nombreEquipo: () => 'PC', reloj: relojVirtual() });
+    expect(await s.urlRouter()).toBe('http://192.168.1.1');
+  });
+  it('sin puerta de enlace devuelve null', async () => {
+    const falsa = new PlataformaFalsa();
+    falsa.adaptadoresFalsos = [WIFI];
+    falsa.vecinosFalsos = [];
+    const s = new MiRed({ plataforma: falsa, nombreEquipo: () => 'PC', reloj: relojVirtual() });
+    expect(await s.urlRouter()).toBeNull();
+  });
+});

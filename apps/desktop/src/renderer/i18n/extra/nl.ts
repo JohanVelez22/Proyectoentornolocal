@@ -91,6 +91,10 @@ export const nlExtra: TextosParciales = {
     uacHuerfano:
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
+      'acme.fallo': 'De aanvraag bij Let’s Encrypt kon niet worden voltooid.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt ziet het TXT-record «_acme-challenge» nog niet. Controleer of u het in de DNS van uw domein hebt aangemaakt en probeer het over enkele minuten opnieuw.',
+      'acme.pedido_caducado': 'De aanvraag bij Let’s Encrypt is verlopen. Begin opnieuw.',
       ...terminalRemotaNl.codigos,
       ...agendaNl.codigos,
       ...p7Nl.codigos,
@@ -632,6 +636,9 @@ export const nlExtra: TextosParciales = {
       'red.equipo_no_valido':
         'Alleen privé-IPv4-adressen van het lokale netwerk worden geaccepteerd.',
       'red.equipo_desconocido': 'Dat apparaat staat niet in de lijst: lees het netwerk opnieuw.',
+      'red.mac_invalida': 'Het MAC-adres is ongeldig.',
+      'red.alias_invalido': 'Die apparaatnaam is ongeldig.',
+      'red.conocidos_llenos': 'Er zijn te veel opgeslagen apparaten.',
       'red.recurso_no_valido': 'Die bron staat niet in de lijst van het apparaat.',
       'red.carpeta_no_valida': 'Die gedeelde map kan hier niet worden verwijderd.',
       'red.lectura_fallo': 'Het netwerk van deze computer kon niet worden gelezen.',
@@ -756,6 +763,8 @@ export const nlExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Kan de leesmodus niet openen: de alleen-lezen-gebruiker is niet beschikbaar.',
       'bd.pgadmin_no_disponible': 'pgAdmin kan hier niet worden geopend.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin kon niet worden hersteld. Sluit het als het open is en probeer het opnieuw.',
       'bd.pgadmin_clave_perdida':
         'Het pgAdmin-wachtwoord is verloren. Gebruik «pgAdmin opnieuw instellen» om opnieuw te beginnen.',
       'bd.pgadmin_restablecer_innecesario':
@@ -782,6 +791,11 @@ export const nlExtra: TextosParciales = {
         'Analyseer opnieuw voordat u opruimt: de analyse is verlopen of ontbreekt.',
       'disco.ocupada': 'Er loopt al een analyse of opruimactie.',
       'disco.sin_registro': 'Het opruimlogboek kon niet worden aangemaakt; er is niets verwijderd.',
+      'apps.sin_confirmar': 'Bevestig het verwijderen in het dialoogvenster voordat u doorgaat.',
+      'apps.id_invalido': 'Die app staat niet in de lijst met apps die verwijderd kunnen worden.',
+      'dns.sin_confirmar': 'Bevestig de DNS-wijziging in het dialoogvenster voordat u doorgaat.',
+      'dns.id_invalido': 'Die netwerkverbinding is niet geldig.',
+      'dns.proveedor_invalido': 'Die DNS-aanbieder is niet beschikbaar.',
       'editor.sin_confirmar': 'Bevestig het opslaan voordat u doorgaat.',
       'editor.confirmacion_reforzada':
         'Dit bestand lijkt geheimen te bevatten of bij een site met echte gegevens te horen: bevestig met de extra controle om het op te slaan.',
@@ -3190,6 +3204,10 @@ export const nlExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnels',
       guiaGit: 'Git',
+      optimizarWindows: 'Instellingen',
+      inicioWindows: 'Opstartprogramma’s',
+      appsWindows: 'Windows-apps',
+      servidoresDns: 'DNS-servers',
     },
     grabar: {
       ayuda:
@@ -3539,6 +3557,8 @@ export const nlExtra: TextosParciales = {
           soloArp: 'Gezien in de ARP-tabel',
           esteEquipo: 'Deze computer',
           puerta: 'Gateway',
+          desconocido: 'Onbekend',
+          suyo: 'Van u',
           ayudaSoloArp:
             'Deze computer heeft onlangs met hem gecommuniceerd, maar hij beantwoordde de ping niet: hij staat misschien uit of reageert niet.',
         },
@@ -3580,6 +3600,30 @@ export const nlExtra: TextosParciales = {
         },
         ping: 'Ping uitvoeren',
         verCarpetas: 'Mappen bekijken',
+        ayudaDesconocido:
+          'U hebt het niet als het uwe gemarkeerd: het kan een indringer in uw netwerk zijn.',
+        esMio: 'Is van mij',
+        quitarConocido: 'Uit mijn apparaten verwijderen',
+        alias: 'Alias',
+        aliasTitulo: 'Geef dit apparaat een naam',
+        aliasAyuda:
+          'Een naam om het in de lijst te herkennen (bijv. «Telefoon van Ana» of «Woonkamer-tv»). Alleen u ziet hem, op deze computer.',
+        bloquear: 'Blokkeren in mijn router',
+        guiaBloqueo: {
+          titulo: 'Dit apparaat in uw router blokkeren',
+          intro:
+            'De betrouwbare manier om een indringer buiten te sluiten is via het paneel van uw router, dat van u is: zo blijft hij echt buiten, niet alleen zolang uw apparaat aanstaat. WolfCore Dev verbreekt de verbinding van andere apparaten niet (dat zou een aanval zijn); de echte blokkade doet de router.',
+          pasos: [
+            'Kopieer het MAC-adres van het apparaat met de knop hieronder.',
+            'Open het paneel van uw router. Meestal vraagt het om gebruikersnaam en wachtwoord, die op een sticker op de router staan.',
+            'Zoek naar «Toegangscontrole», «MAC-filter» of de lijst met verbonden apparaten.',
+            'Voeg dat MAC-adres toe aan de blokkeerlijst, of wijzig het wifi-wachtwoord (WPA2/WPA3) zodat onbekende apparaten niet meer binnenkomen.',
+          ],
+          abrir: 'Router openen',
+          copiarMac: 'MAC kopiëren',
+          sinRouter: 'De router van dit netwerk staat niet in de lijst. Lees het netwerk opnieuw.',
+          cerrar: 'Begrepen',
+        },
         confirmar: {
           nombres:
             'Om de namen te achterhalen wordt alleen naar de gevonden computers een naamopvraag (DNS, NetBIOS en mDNS) gestuurd. Maximaal 16 tegelijk en 40 adressen per seconde.',
@@ -4168,6 +4212,11 @@ export const nlExtra: TextosParciales = {
       disco_desgaste: 'Slijtage van {desgaste}% (drempel: {umbral}%).',
       disco_temperatura: 'Temperatuur van {temperatura} °C (limiet: {limite} °C).',
       disco_corregidos: 'Gecorrigeerde leesfouten zijn toegenomen (in totaal {cantidad}).',
+      disco_repuesto:
+        'De beschikbare reserve van de NVMe daalde naar {repuesto} % (het alarm van de fabrikant ligt bij {umbralRepuesto} %).',
+      disco_medio: 'De NVMe-schijf registreert {medio} media- en gegevensintegriteitsfouten.',
+      disco_nvme:
+        'De NVMe-schijf gaf zijn eigen kritieke waarschuwing (weinig reserve, temperatuur, verminderde betrouwbaarheid of alleen-lezen).',
       texto: '{texto}',
       puerto_dueno: 'Poort {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Poort {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -5035,6 +5084,10 @@ export const nlExtra: TextosParciales = {
         ayuda:
           'Optioneel. Windows maakt het opnieuw aan, maar WolfCore Dev moet als beheerder draaien.',
       },
+      papelera: {
+        nombre: 'Prullenbak',
+        ayuda: 'Leegt de Prullenbak op alle schijven. Dit kan niet ongedaan worden gemaakt.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5045,6 +5098,7 @@ export const nlExtra: TextosParciales = {
         'De variabele TEMP wijst naar een map die niet de tijdelijke map van de gebruiker is (Documenten, een heel station, een netwerkpad…): niet opgeruimd',
     },
     borradoDefinitivo: 'Definitief verwijderd (ze worden vanzelf opnieuw aangemaakt)',
+    borradoPapeleraVaciar: 'Worden definitief verwijderd: kunnen niet worden hersteld',
     borradoPapelera: 'Naar de prullenbak van het systeem verplaatst',
     archivos: (n) => (n === 1 ? '1 bestand' : `${n} bestanden`),
     carpetas: 'Per map',
@@ -5058,6 +5112,7 @@ export const nlExtra: TextosParciales = {
     limpiar: 'Geselecteerde opruimen',
     confirmarTitulo: 'Deze categorieën opruimen?',
     confirmarTexto: (n) => `${n} categorieën worden opgeruimd.`,
+    vaciarPapeleraAviso: 'Het legen van de Prullenbak kan niet ongedaan worden gemaakt.',
     confirmarDefinitivo:
       'TEMP en caches worden definitief verwijderd (ze worden vanzelf opnieuw aangemaakt).',
     confirmarPapelera: 'Logboeken en downloads van WolfCore Dev gaan naar de prullenbak.',
@@ -5847,6 +5902,14 @@ export const nlExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} antwoordde op deze computer`,
     viaNube: (nombre: string) => `${nombre} antwoordde (de vraag verliet de computer)`,
     nuevaConversacion: 'Nieuw gesprek',
+    ocultar: {
+      boton: 'Assistent verbergen',
+      ayuda:
+        'Zen-Pas verbergen. Hij komt terug als u op «Zen-Pas om hulp vragen» tikt of via Instellingen.',
+      mostrar: 'De assistent Zen-Pas tonen',
+      descripcion:
+        'De zwevende wolf die de app en de fouten uitlegt. Wilt u hem liever niet zien, dan kunt u hem verbergen; hij komt terug als u Zen-Pas om hulp vraagt of hem hier inschakelt.',
+    },
     pensando: 'Aan het nadenken…',
     dondeSeProcesa: 'Waar het wordt verwerkt',
     local: 'Op deze computer (Ollama)',
@@ -7210,6 +7273,8 @@ export const nlExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Hoe wilt u beginnen?',
+      texto:
+        'Kies hoe u uw eerste project start: vanaf nul, door te importeren uit een ander programma of door een profiel te herstellen.',
       cero: 'Helemaal opnieuw',
       ceroTexto: 'We installeren alleen wat u kiest.',
       importar: 'Mijn projecten meenemen',

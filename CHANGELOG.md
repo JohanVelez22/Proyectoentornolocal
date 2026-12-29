@@ -4,6 +4,56 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [1.0.2] - 2026-12-28
+
+### Novedades
+
+- **Conexión remota**: la terminal remota pasa a ser un solo sitio para entrar a sus servidores con su IP, usuario y contraseña. Con Linux o un VPS abre la terminal SSH de siempre y, ahora, un panel **Archivos** para subir, bajar, renombrar y borrar archivos del servidor. Con Windows abre el **Escritorio remoto** con todo ya escrito, en pantalla completa, en todos los monitores o en ventana. Los servidores se guardan por grupos, con buscador, y la contraseña, cifrada. El panel **Archivos** abre además carpetas de red por su ruta `\\servidor\recurso`: el acceso lo da Windows, que pide las credenciales en su propia ventana, y WolfCore Dev nunca ve ni guarda su contraseña.
+- **Editor de código con IA dentro**: el botón **IA** abre un panel junto al código, como en Cursor o Antigravity. Pide el cambio, lo revisa en su propia pestaña y sigue editando sin cambiar de herramienta. Seleccione unas líneas y pulse Ctrl+L para preguntar solo por ellas. «Editar con IA» sigue como acceso directo.
+- **Crear un proyecto nuevo**: el asistente **Nuevo proyecto** monta un proyecto desde cero (carpeta, sitio con HTTPS, base de datos y su conexión) en tres pasos (Tipo → Datos → Resumen). Ofrece muchos tipos de frontend (React, Vue, Svelte, Angular, Astro, Next.js, Nuxt) y de backend (Laravel, CodeIgniter, Symfony, FastAPI, WordPress, Express, NestJS, Django, Flask, Go, Rust, .NET, Ruby on Rails y una página PHP), cada uno con su creador oficial, y comprueba antes lo que hace falta (servidor web, PHP, Composer, Node…).
+- **Asistente Zen-Pas**: el lobo que flota sobre la app y explica cómo usarla, qué significa un error o un aviso y le sugiere mejoras. Su panel es translúcido y no se minimiza; si no lo quiere ver, puede ocultarlo (vuelve al pedir ayuda a Zen-Pas o desde Ajustes). Responde con el modelo que elija (automático, local con Ollama o LM Studio, o un proveedor de la nube) y precarga el modelo local al acercar el cursor. Solo lee y explica: no cambia ni ejecuta nada, y su guardia de secretos evita filtrar claves. Guarda el historial de conversaciones.
+- **Túnel VPN con WireGuard**: en **Herramientas › Red › WireGuard** se ven sus túneles, con su estado, direcciones y pares, y se encienden o apagan con un interruptor. La clave privada nunca sale del equipo ni se muestra: se guarda cifrada y en pantalla aparece enmascarada. Si WireGuard no está instalado, lo dice y explica cómo ponerlo. Cada función lleva su guía de uso.
+- **Optimizar Windows**: en **Herramientas › Sistema** reúne ajustes de privacidad, apariencia, servicios y energía en una lista, cada uno explicado. Todo es reversible y nada se aplica sin que usted lo confirme. Antes de tocar nada crea un punto de restauración en su propia ventana de permiso; si no se puede, dice por qué y le deja decidir. «Alto rendimiento» solo viene marcado si el portátil está enchufado. Entre las directivas de privacidad están apagar Windows Copilot, Recall (el análisis de datos con IA; solo desactiva la directiva, no quita el componente), los widgets del escritorio y la telemetría de Windows y de Edge; entre las de energía, apagar la hibernación y el arranque rápido por separado. Nunca toca Defender, el Firewall, UAC, Windows Update, SmartScreen, el aislamiento del núcleo/VBS, BitLocker ni el archivo hosts, ni desactiva SMB1, las mitigaciones de Spectre/Meltdown o la cola de impresión. Ahora es una tarjeta con pestañas que añaden tres herramientas más.
+- **Programas de inicio** (pestaña de Optimizar Windows): vea los programas que arrancan con Windows y habilítelos o deshabilítelos. Solo cambia su estado de arranque, no borra nada, y «Deshacer» restaura el estado anterior exacto.
+- **Aplicaciones de Windows** (pestaña de Optimizar Windows): desinstale de su cuenta apps de la Microsoft Store que no use (como Copilot), de una lista cerrada de apps conocidas. Nunca toca la Tienda, el navegador ni el sistema. No hay «Deshacer»: se reinstalan desde Microsoft Store (con enlace cuando se conoce).
+- **Servidores DNS** (pestaña de Optimizar Windows): cambie el servidor DNS del equipo, por conexión de red, a Cloudflare, Google o Quad9, o déjelo en automático (DHCP). Elige entre direcciones fijas y conocidas (usted nunca escribe una IP), solo toca conexiones físicas y activas (nunca VPN), pide un permiso de administrador y guarda el estado anterior para que «Deshacer» lo restaure. La consulta DNS de «Mi red» lleva un acceso a esta pestaña y viceversa.
+- **Mi red: equipos y posibles intrusos**: en **Herramientas › Red › Mi red** vea, sin controlar ningún equipo, qué hay en su red local. Lee la tabla ARP del propio equipo (inmediata, no envía nada) y, solo si lo confirma, hace un barrido por ping con «Buscar equipos». Marca en rojo como «Desconocido» todo equipo con MAC que no sea el suyo ni el router y que no haya marcado como de confianza, para que decida si lo bloquea; los que reconoce quedan como «Suyo». Muestra IP, nombre, MAC, fabricante y estado, y arriba resume «Su conexión» (la IP pública solo si la pide).
+- **Dominios y subdominios**: el apartado **Dominios** de un proyecto reúne el dominio local (resuelve en 127.0.0.1 con HTTPS de la autoridad local, no sale del equipo), los subdominios comodín `*.dominio` para APIs o paneles, y los accesos a certificados y a compartir con un túnel.
+- **Certificados Let's Encrypt**: en **Certificados** puede pedir un certificado real para un dominio de internet propio por el camino manual, sin dar las claves de su proveedor de DNS, con un entorno de pruebas para ensayar. Los certificados guardados avisan de su vencimiento con claridad: en rojo cuando vence pronto, en ámbar cuando conviene renovar, y los días restantes en verde cuando van sobrados.
+- **Solucionar**: lo que encuentra **Revisar proyecto** lleva un botón que abre «Editar con IA» con el problema y los archivos exactos ya puestos, y después comprueba si quedó resuelto.
+- **Permisos explicados**: cuando algo necesita permiso de administrador, WolfCore Dev pregunta primero en su propia ventana, dice para qué es y qué verá en la de Windows. La de Windows sigue saliendo: es del sistema y ningún programa puede quitarla.
+- **Doctor**: «Volver a comprobar» en una tarjeta revisa solo esa, sin repetir las demás.
+- **pgAdmin y DBeaver** se abren con sus bases ya configuradas.
+- **Consola interactiva de Crear scripts**: la consola de prueba (una simulación: no ejecuta nada) tiene un modo interactivo que se detiene en cada punto donde el script pide un dato (`read`, `Read-Host`, `set /p`, `pause`) y espera a que lo escriba. Antes resume cuántos mensajes saldrían, cuántas órdenes se ejecutarían, qué variables se guardarían y si hay órdenes delicadas, y acepta argumentos de ejemplo.
+- **Limpieza de disco con Papelera de reciclaje**: en **Herramientas › Sistema › Limpieza de disco** primero se analiza y se ve cuánto ocupa cada cosa; no se borra nada hasta confirmarlo y nunca corre sola ni en segundo plano. Reúne los archivos temporales, las cachés del navegador (solo caché, nunca cookies, contraseñas ni historial), los registros antiguos de WolfCore Dev (van a la papelera) y, ahora, la Papelera de reciclaje de todas las unidades. Nunca toca datos, respaldos, proyectos, bases ni archivos .env, ni sigue enlaces fuera de sus rutas.
+
+### Correcciones
+
+- **«Editar con IA» con modelos pequeños**: acierta mejor los archivos, aplica cambios que antes se perdían y, si no lo consigue, dice por qué y qué hacer.
+- **pgAdmin**: «Reparar» arregla de verdad la instalación, sin tocar sus bases.
+- **Agenda y Google**: corregidos el envío y la copia de eventos.
+- **Más rápido**: los apartados que tardaban entre 3 y 8 segundos en cargar ahora muestran lo último que se supo y se actualizan por detrás.
+- **Colores**: los botones de detener vuelven a un rojo vivo, y cada botón lleva el color de lo que hace. El naranja queda solo para cancelar, cerrar y volver. Los selectores (segmentados), los interruptores y las subpestañas toman el color de su apartado (el azul de Telegram, el verde de un motor…), no un morado fijo.
+- **Barra superior**: notificaciones y tema llevan el mismo borde que memoria y disco.
+- **Iconos y emojis**: cada cosa se ve igual en todas partes. Las acciones llevan siempre icono y las capacidades de un modelo de IA, siempre el mismo emoji, con su nombre al pasar el ratón.
+- **«Iniciar todo»** ya no dice que falló cuando Nginx ya estaba encendido.
+- **Doctor**: reconoce un servicio propio que quedó suelto y lo cierra, en vez de tomarlo por otro programa; no avisa del puerto 443 si usted no usa HTTPS; no dice que falta Visual C++ cuando solo no pudo mirarlo; al cambiar un puerto comprueba que Nginx haya arrancado; y explica por qué marca un disco NVMe.
+- **Revisar archivo**: si elige otro archivo mientras se revisa el primero, el resultado de uno ya no aparece sobre el otro.
+- **Chat**: al volver a una conversación, la imagen que pidió se muestra otra vez en lugar de crearse (y cobrarse) de nuevo.
+- **Restaurar una copia** hecha con otra contraseña: ahora la pide.
+- **Contenedores**: al cambiar entre Docker y Podman se vuelve a leer la lista, en vez de decir que no hay nada.
+- **Control remoto y LM Studio**: si falla la lectura, hay un botón para reintentar.
+- **Crear scripts**: la consola de prueba es negra, como una consola real, sin el azul ni los tres puntos de ventana.
+- **Mejorar imagen**: ya no ofrece instalar un programa que no se podía instalar.
+- **Limpieza de disco**: el tamaño de la Papelera de reciclaje se calcula de verdad (recorre sus carpetas); si Windows no deja consultarlo, dice «desconocido» en vez de 0. Vaciarla sigue siendo definitivo y aparece marcada aparte con su aviso.
+- **Git de proyectos (Subir, Bajar, Historial)**: varias correcciones para que el día a día con Git no falle.
+  - Guardar un commit cuyo mensaje empieza por «#» (por ejemplo «#12 arregla el login») ya no deja el mensaje vacío.
+  - **Subir** funciona aunque el remoto no se llame «origin»: toma el que sigue la rama o el único que haya.
+  - Al intentar **Subir** sin ningún commit todavía, lo dice con claridad en lugar de fallar con un error técnico; y el botón **Subir** deshabilitado explica por qué (no hay nada nuevo que subir).
+  - Las ramas con tildes o ñ (por ejemplo «corrección») se aceptan.
+  - Se puede **cambiar a una rama que solo está en el remoto**: ahora aparece en la lista y, al elegirla, se crea la copia local que la sigue.
+  - Los errores de **Traer** salen explicados y en su idioma (sin sesión en GitHub, sin red, u otro motivo), sin volcar el texto técnico de git ni ninguna clave: las credenciales de las direcciones se ocultan.
+
 ## [1.0.1] - 2026-12-25
 
 ### Novedades

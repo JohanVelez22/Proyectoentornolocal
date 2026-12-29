@@ -32,6 +32,8 @@ const resultado = (r: Partial<ResultadoLimpiezaDisco>): ResultadoLimpiezaDisco =
   registro: 'r.log',
   registroFallido: false,
   sinAnotar: [],
+  aislado: false,
+  denegado: false,
   ...r,
 });
 

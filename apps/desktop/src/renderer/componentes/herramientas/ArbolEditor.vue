@@ -330,6 +330,7 @@ onMounted(() => {
             <template #icon><NIcon :component="RefreshOutline" /></template>
           </NButton>
           <NButton
+            class="wc-boton-herramienta"
             size="tiny"
             ghost
             :aria-label="ide.plegarCarpetas"
@@ -342,6 +343,7 @@ onMounted(() => {
             size="tiny"
             ghost
             :type="verOcultas ? 'primary' : 'default'"
+            :class="{ 'wc-boton-herramienta': !verOcultas }"
             :aria-pressed="verOcultas"
             :aria-label="ide.verOcultas"
             :title="ide.verOcultas"

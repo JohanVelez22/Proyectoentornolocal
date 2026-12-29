@@ -7,9 +7,7 @@ export const r24Pl: TextosR24 = {
     reparar: 'Napraw pgAdmin',
     repararTitulo: 'Napraw pgAdmin',
     repararAviso:
-      'pgAdmin jest dołączony do PostgreSQL. Aby go naprawić, trzeba ponownie zainstalować PostgreSQL {version}; zostanie pobrany na nowo (może to chwilę potrwać). Twoje bazy i dane nie są naruszane.',
-    reinstalar: 'Zainstaluj ponownie PostgreSQL',
-    reinstalando: 'Ponowna instalacja…',
+      'pgAdmin jest częścią oficjalnego pakietu PostgreSQL {version}. Zostanie pobrany ponownie (około 330 MB) i sprawdzony, a wymieniony będzie tylko folder pgAdmin. PostgreSQL może pozostać włączony; Twoje bazy i dane nie są naruszane.',
     reparadoOk: 'pgAdmin został naprawiony.',
     hintTitulo: 'pgAdmin',
     hintTexto:

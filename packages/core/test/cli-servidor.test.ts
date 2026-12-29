@@ -490,24 +490,21 @@ describe('servidor de órdenes de la CLI (D31): compartir (túnel) y sus confirm
     });
   });
 
-  it('con datos reales exige además escribir el dominio: un `si` solo no basta', async () => {
+  it('con datos reales NUNCA se publica desde la terminal (bloqueo duro, sin override por el dominio)', async () => {
     const m = await montar();
-    const sin = await m.orden('compartir', { sitio: 'clientes', si: true });
-    expect(sin.json.error).toEqual({
-      codigo: 'cli.requiere_confirmacion_datos_reales',
-      datos: { sitio: 'clientes' },
-    });
-    for (const confirmaDatosReales of [
-      '',
-      'true',
-      'tienda.test',
-      'CLIENTES.TEST',
-      ' clientes.test',
+    // Sin `si`: la terminal aún no preguntó (ese check va primero).
+    const sinSi = await m.orden('compartir', { sitio: 'clientes' });
+    expect(sinSi.json.error.codigo).toBe('cli.requiere_confirmacion');
+    // Con `si`, con o sin `confirmaDatosReales` (ya no hay override por escribir el dominio): se
+    // rechaza siempre con el guard central de exposición.
+    for (const extra of [
+      {},
+      { confirmaDatosReales: 'clientes.test' },
+      { confirmaDatosReales: 'tienda.test' },
+      { confirmaDatosReales: '' },
     ]) {
-      const r = await m.orden('compartir', { sitio: 'clientes', si: true, confirmaDatosReales });
-      expect(r.json.error.codigo, confirmaDatosReales).toBe(
-        'cli.requiere_confirmacion_datos_reales',
-      );
+      const r = await m.orden('compartir', { sitio: 'clientes', si: true, ...extra });
+      expect(r.json.error.codigo, JSON.stringify(extra)).toBe('tuneles.datos_reales');
     }
     // Un flag global de "sí a todo" no existe: ni `yes` ni `todo` se aceptan.
     for (const extra of [{ yes: true }, { todo: true }, { forzar: true }]) {
@@ -515,20 +512,6 @@ describe('servidor de órdenes de la CLI (D31): compartir (túnel) y sus confirm
       expect(r.json.error.codigo).toBe('cli.argumentos_invalidos');
     }
     expect(m.ops.abrirTunel).not.toHaveBeenCalled();
-    const ok = await m.orden('compartir', {
-      sitio: 'clientes',
-      si: true,
-      confirmaDatosReales: 'clientes.test',
-    });
-    expect(ok.estado).toBe(200);
-    expect(m.ops.abrirTunel).toHaveBeenCalledTimes(1);
-    // La confirmación reforzada sola, sin `si`, tampoco abre nada.
-    const solo = await m.orden('compartir', {
-      sitio: 'clientes',
-      confirmaDatosReales: 'clientes.test',
-    });
-    expect(solo.json.error.codigo).toBe('cli.requiere_confirmacion');
-    expect(m.ops.abrirTunel).toHaveBeenCalledTimes(1);
   });
 
   it('si el sitio usa otro proveedor que el que se confirmó, no se abre', async () => {
@@ -1001,9 +984,9 @@ describe('servidor de órdenes de la CLI (D31): con el núcleo', () => {
     expect((await llamar(c, 'compartir', { sitio: 'tienda' })).json.error.codigo).toBe(
       'cli.requiere_confirmacion',
     );
-    // Datos reales con `si` pero sin el dominio.
+    // Datos reales: nunca se expone, ni con `si` (bloqueo duro, sin override por el dominio).
     expect((await llamar(c, 'compartir', { sitio: 'clientes', si: true })).json.error.codigo).toBe(
-      'cli.requiere_confirmacion_datos_reales',
+      'tuneles.datos_reales',
     );
     // Con todo confirmado llega al núcleo (que no tiene cloudflared aquí): falla sin abrir nada.
     const r = await llamar(c, 'compartir', { sitio: 'tienda', si: true });
@@ -1151,38 +1134,30 @@ describe('revisión D31 · C1: la ventana de la app decide (compartir y usar --g
       const ops = operacionesFalsas();
       ops.confirmar = vi.fn(async () => resultado);
       const m = await montar({ ops });
-      // Con `si` y con la confirmación reforzada de la terminal: la ventana manda igual.
-      const r = await m.orden('compartir', {
-        sitio: 'clientes',
-        si: true,
-        confirmaDatosReales: 'clientes.test',
-      });
+      // Un sitio sin datos reales: la ventana manda (rechaza, vence u ocupado).
+      const r = await m.orden('compartir', { sitio: 'tienda', si: true });
       expect(r.json.error.codigo, resultado).toBe(codigo);
       expect(r.estado, resultado).toBe(estado);
       expect(ops.abrirTunel).not.toHaveBeenCalled();
     }
   });
 
-  it('con datos reales la ventana recibe datosReales y el dominio (se elige allí)', async () => {
+  it('con datos reales no se llega a la ventana: se rechaza antes (bloqueo duro)', async () => {
     const m = await montar();
-    await m.orden('compartir', {
-      sitio: 'clientes',
-      si: true,
-      confirmaDatosReales: 'clientes.test',
-    });
-    expect(m.ops.confirmar).toHaveBeenCalledWith(
-      expect.objectContaining({ datosReales: true, dominio: 'clientes.test' }),
-    );
+    const r = await m.orden('compartir', { sitio: 'clientes', si: true });
+    expect(r.json.error.codigo).toBe('tuneles.datos_reales');
+    expect(m.ops.confirmar).not.toHaveBeenCalled();
+    expect(m.ops.abrirTunel).not.toHaveBeenCalled();
   });
 
-  it('cerrar un túnel no pregunta; el error de datos reales ya no lleva el dominio', async () => {
+  it('cerrar un túnel no pregunta; un sitio con datos reales se rechaza sin override', async () => {
     const m = await montar();
     await m.orden('compartir', { sitio: 'tienda', cerrar: true });
     expect(m.ops.confirmar).not.toHaveBeenCalled();
     const r = await m.orden('compartir', { sitio: 'clientes', si: true });
     expect(r.json.error).toEqual({
-      codigo: 'cli.requiere_confirmacion_datos_reales',
-      datos: { sitio: 'clientes' },
+      codigo: 'tuneles.datos_reales',
+      datos: { dominio: 'clientes.test' },
     });
   });
 

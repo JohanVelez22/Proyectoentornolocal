@@ -1,5 +1,5 @@
 import type { CodigoError } from '../../errores';
-import type { RangoPuertos } from '../../plataforma/tipos';
+import { PROCESO_DESCONOCIDO, type RangoPuertos } from '../../plataforma/tipos';
 import type {
   DepsDoctor,
   Evidencia,
@@ -42,6 +42,12 @@ const normalizar = (ruta: string): string =>
  * proceso es un resto propio que quedó suelto (un cierre brusco): se puede cerrar sin tocar nada
  * ajeno. Se compara sin distinguir mayúsculas: en Windows la misma ruta puede venir de las dos.
  */
+/** Ruta completa del programa; `procesoVivo` solo trae su nombre, y con él no se sabe de quién es. */
+async function rutaDe(d: DepsDoctor, pid: number): Promise<string> {
+  const ruta = await d.plataforma.rutaProceso?.(pid).catch(() => null);
+  return ruta || ((await d.plataforma.procesoVivo(pid)).ejecutable ?? '');
+}
+
 export function esEjecutablePropio(ejecutable: string, carpetaDatos: string): boolean {
   if (!ejecutable || !carpetaDatos) return false;
   const base = normalizar(carpetaDatos);
@@ -136,6 +142,9 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
   const duenos = await d.plataforma.duenosDePuertos(propios.map((p) => p.puerto));
   if (duenos.size === 0) return [];
   const nuestros = await pidsPropios(d);
+  const enMarcha = new Set(
+    (await d.servicios()).filter((s) => s.estado === 'encendido').map((s) => s.id as string),
+  );
   let rangos: RangoPuertos[] = [];
   try {
     rangos = await d.plataforma.rangosReservados('tcp');
@@ -148,7 +157,11 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
   for (const ps of propios) {
     const dueno = duenos.get(ps.puerto);
     if (!dueno || nuestros.has(dueno.pid)) continue;
-    const ejecutable = (await d.plataforma.procesoVivo(dueno.pid)).ejecutable ?? '';
+    // Tras recargar, Windows deja el puerto a nombre de un proceso que ya terminó: si el servicio
+    // propio está en marcha, el puerto es suyo y no hay ningún programa ajeno.
+    const deQuien = ps.servicio === 'https' ? 'nginx' : ps.servicio;
+    if (dueno.nombre === PROCESO_DESCONOCIDO && enMarcha.has(deQuien)) continue;
+    const ejecutable = await rutaDe(d, dueno.pid);
     if (iis === null && (dueno.pid === 4 || /^system$/i.test(dueno.nombre))) {
       const [w3] = await d.plataforma.serviciosSistema([SERVICIO_IIS]);
       iis = w3?.estado === 'corriendo';
@@ -228,7 +241,7 @@ export async function revisarPuertos(d: DepsDoctor): Promise<HallazgoInterno[]> 
           try {
             if (await resuelto()) return YA_RESUELTO;
             const vivo = await d.plataforma.procesoVivo(dueno.pid);
-            if (!vivo.vivo || !esEjecutablePropio(vivo.ejecutable ?? '', d.carpetaDatos)) {
+            if (!vivo.vivo || !esEjecutablePropio(await rutaDe(d, dueno.pid), d.carpetaDatos)) {
               return (await resuelto())
                 ? YA_RESUELTO
                 : { ok: false, codigo: 'doctor.reparacion_fallida' };

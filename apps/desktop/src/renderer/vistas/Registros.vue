@@ -117,6 +117,7 @@ function cambiarNiveles(v: (string | number)[]): void {
         @update:value="elegir"
       />
       <NButton
+        class="wc-boton-herramienta"
         ghost
         :aria-label="textos.acciones.actualizar"
         :title="textos.acciones.actualizar"

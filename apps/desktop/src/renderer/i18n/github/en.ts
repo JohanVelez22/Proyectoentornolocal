@@ -126,6 +126,8 @@ export const githubEn = {
       porTraer: (n: number) => plural(n, 'commit to pull', 'commits to pull'),
       desaparecida: 'the remote branch no longer exists',
       actual: 'current',
+      ramasRemotasTitulo: 'Branches only on the remote',
+      soloRemota: 'only on the remote',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'No changes: everything is committed.',
       zonas: {

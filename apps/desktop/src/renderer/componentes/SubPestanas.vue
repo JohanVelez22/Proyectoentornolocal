@@ -52,6 +52,7 @@ const valor = defineModel<string>({ required: true });
  * sombra dejaba además una raya vertical a la derecha de la pestaña activa.
  */
 .sub-pestanas :deep(.n-tabs-tab--active) {
-  background: linear-gradient(var(--acento), var(--acento)) left bottom / 100% 2px no-repeat;
+  background: linear-gradient(var(--wc-marca, var(--acento)), var(--wc-marca, var(--acento))) left
+    bottom / 100% 2px no-repeat;
 }
 </style>

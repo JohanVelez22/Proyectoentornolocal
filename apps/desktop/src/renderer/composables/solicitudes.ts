@@ -1,4 +1,4 @@
-import type { InfoRuta, PeticionHttp } from '@pel/core';
+import type { InfoRuta, OrigenArreglo, PeticionHttp } from '@pel/core';
 import { reactive } from 'vue';
 
 /**
@@ -40,12 +40,24 @@ export const solicitudes = reactive({
   pdfOperacion: null as 'unir' | 'dividir' | null,
   /** El editor de código (o el de PDF) tiene cambios sin guardar (para avisar al cerrar o salir). */
   editorSinGuardar: false,
-  /** Proyecto que «Editar con IA» debe abrir, y lo que deja escrito (sin enviarlo). */
-  editarIa: null as { sitioId: string; texto?: string } | null,
+  /**
+   * Proyecto que «Editar con IA» debe abrir, y lo que deja escrito. Con `enviar` empieza solo (un
+   * «Solucionar»): propone y la persona decide cada cambio. `sesion` abre un arreglo ya hecho.
+   */
+  editarIa: null as {
+    sitioId: string;
+    texto?: string;
+    archivos?: string[];
+    origen?: OrigenArreglo;
+    enviar?: boolean;
+    sesion?: string;
+  } | null,
   /** Abrir algo de un proyecto en Proyectos (el arreglo de «¿Abre el sitio?»). */
   proyecto: null as {
     id: string;
     accion: 'editar' | 'preparar' | 'env' | 'registros' | 'revisar' | 'comprobar';
+    /** Con `revisar`: la pestaña de «Revisar proyecto» que se abre. */
+    seccion?: 'funcionamiento' | 'seguridad' | 'recorridos';
   } | null,
   /** Proyecto (id) cuyo gestor de variables .env debe abrir Proyectos (lo pide el editor de código). */
   verEnv: null as string | null,

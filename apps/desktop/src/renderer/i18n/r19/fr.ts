@@ -551,6 +551,9 @@ export const r19Fr: TextosR19 = {
     traerPrimero:
       "Rien n'a été envoyé : le dépôt distant contient des commits que vous n'avez pas. Récupérez les changements, puis renvoyez.",
     sinRemoto: "Ce projet n'est pas encore sur GitHub. Publiez-le depuis sa carte.",
+    sinCommits:
+      "Rien n'a été envoyé : ce projet n'a encore aucun commit. Faites-en au moins un, puis réessayez.",
+    nadaQueSubir: "Il n'y a rien de nouveau à envoyer.",
     bloqueadoSubir:
       "Rien n'a été envoyé : ces fichiers contiennent des clés ou des données privées qui deviendraient visibles.",
     bloqueadoPreparar:

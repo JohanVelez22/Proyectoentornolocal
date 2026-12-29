@@ -9,6 +9,9 @@ import { r23Pl } from './r23';
 import { r24Pl } from './r24';
 import { r25Pl } from './r25';
 import { r26Pl } from './r26';
+import { r27Pl } from './r27';
+import { r28Pl } from './r28';
+import { r29Pl } from './r29';
 import { p12Pl } from './p12/pl';
 
 const prPl = new Intl.PluralRules('pl');
@@ -23,6 +26,9 @@ export const pl: TextosParciales = {
   r24: r24Pl,
   r25: r25Pl,
   r26: r26Pl,
+  r27: r27Pl,
+  r28: r28Pl,
+  r29: r29Pl,
   app: {
     nombre: 'WolfCore Dev',
     /** Desplegable con búsqueda: nada coincide con lo escrito. */
@@ -106,6 +112,7 @@ export const pl: TextosParciales = {
       'sintaxis.falta_llave': 'brak znaku „}”',
     },
     codigos: {
+      ...r28Pl.codigos,
       'sitios.servidor_web_invalido': 'Wybierz Nginx lub Apache.',
       'sitios.servidor_web_tipo':
         'Tego typu projektu nie można obsługiwać przez Apache: tylko PHP i strony statyczne.',
@@ -132,6 +139,11 @@ export const pl: TextosParciales = {
         'Bieżąca gałąź nie śledzi żadnej gałęzi zdalnej: brak źródła do pobrania zmian.',
       'git.sin_rama':
         'Repozytorium znajduje się na odłączonym commicie (bez gałęzi): nic nie zostało zmienione.',
+      'git.traer_fallo': 'Nie udało się pobrać zmian: {detalle}',
+      'git.traer_sin_red':
+        'Nie udało się pobrać zmian: wygląda na brak połączenia. Sprawdź internet i spróbuj ponownie.',
+      'github.sin_sesion':
+        'Brak sesji GitHub z dostępem do tego repozytorium. Zaloguj się w GitHubie i spróbuj ponownie.',
       'git.no_repositorio': 'Ten folder nie jest repozytorium git.',
       'git.destino_no_vacio': 'Folder docelowy nie jest pusty.',
       'git.destino_es_archivo': 'Miejsce docelowe jest plikiem, a nie folderem.',
@@ -305,6 +317,8 @@ export const pl: TextosParciales = {
         'Expose nie jest zainstalowane. W systemie Windows działa wyłącznie z plikiem expose.phar: należy umieścić go w {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose nie jest używane ze stronami zawierającymi rzeczywiste dane: jego inspektor żądań jest widoczny w całej sieci lokalnej. Należy wybrać innego dostawcę.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off «real data» on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Udostępnienie domeny {dominio} w sieci tailnet wymaga potwierdzenia w WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -377,6 +391,11 @@ export const pl: TextosParciales = {
       'sitios.subdominio_ocupado': '{dominio} jest już domeną witryny {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Proszę potwierdzić zmianę pliku hosts przed zapisaniem subdomen.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off «real data» for «{nombre}» must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting «{nombre}», which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '«Real data» was left enabled for «{nombre}».',
       'sandbox.no_disponible': 'Piaskownica systemu Windows nie jest dostępna na tym komputerze.',
       'sandbox.cambio':
         'Konfiguracja lub projekt zmieniły się od czasu wyświetlenia. Należy ponownie kliknąć „Otwórz w piaskownicy systemu Windows”.',
@@ -1947,6 +1966,7 @@ export const pl: TextosParciales = {
     },
   },
   tunel: {
+    datosReales: 'Zawiera dane klientów: nigdy nie publikowane',
     interruptor: (dominio: string) => `Publiczny tunel dla ${dominio}`,
     etiqueta: 'Tunel',
     apagadoAyuda: 'Udostępnienie tej strony za pomocą tymczasowego publicznego linku.',
@@ -2152,6 +2172,7 @@ export const pl: TextosParciales = {
       instalar: 'Zainstaluj urząd',
       reinstalar: 'Zainstaluj ponownie',
       quitar: 'Usuń',
+      aisladoNoDisponible: 'Niedostępne w trybie izolowanym',
       instaladaOk: 'Urząd certyfikacji HTTPS został zainstalowany',
       quitadaOk: 'Urząd certyfikacji HTTPS został usunięty',
       cancelado: 'Potwierdzenie systemu Windows zostało anulowane. Nie wprowadzono żadnych zmian.',
@@ -2255,6 +2276,24 @@ export const pl: TextosParciales = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Nie udało się otworzyć edytora',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domeny',
+    mostrar: 'Pokaż domeny',
+    ocultar: 'Ukryj',
+    localTitulo: 'Domena lokalna',
+    localAyuda: (dominio: string) =>
+      `${dominio} wskazuje na 127.0.0.1 na tym komputerze (plik hosts). HTTPS z lokalnym urzędem; nie opuszcza komputera.`,
+    copiar: 'Kopiuj domenę',
+    realesAviso: 'Ten projekt zawiera dane klientów: nie można go opublikować w internecie.',
+    irCertificados: 'Certyfikaty HTTPS',
+    irTuneles: 'Udostępnij w internecie',
+    guiaTitulo: 'Jak działają domeny?',
+    guiaLocal:
+      'Lokalnie (.test): działa tylko na tym komputerze, bez konfiguracji, z HTTPS lokalnego urzędu.',
+    guiaSubdominios: 'Subdomeny wieloznaczne *.domena dla API, paneli lub wersji: ustaw je tutaj.',
+    guiaPublico:
+      'Własna domena publiczna: aby udostępnić ją w internecie z prawdziwym HTTPS, wystaw certyfikat Let’s Encrypt w sekcji Certyfikaty (weryfikacja DNS) i opublikuj przez nazwany tunel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomeny',
@@ -3172,6 +3211,8 @@ export const pl: TextosParciales = {
       dominio: 'Domena',
       puertoProxy: 'Port lokalny',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'Port, na którym nasłuchuje Twoja aplikacja (np. port «npm run dev» lub Vite: 8000, 5173…); witryna przekazuje do niego żądania.',
       receta: 'Kroki',
       recetaAyuda:
         'Wykonywane w kolejności. Niechciane kroki można wyłączyć; kroki opcjonalne można przesuwać.',
@@ -3666,6 +3707,11 @@ export const pl: TextosParciales = {
         nombre: 'Certyfikaty',
         descripcion: 'Wystawianie za pomocą urzędu CA WolfCore Dev dla dowolnej nazwy.',
       },
+      wireguard: r28Pl.ficha,
+      optimizarWindows: r29Pl.ficha,
+      inicioWindows: r29Pl.fichaInicio,
+      appsWindows: r29Pl.fichaApps,
+      servidoresDns: r29Pl.fichaServidoresDns,
       cripto: {
         nombre: 'Kryptografia',
         descripcion: 'Skróty (hash), base64, URL, UUID, hasła i JWT.',

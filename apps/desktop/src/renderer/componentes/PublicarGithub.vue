@@ -357,6 +357,7 @@ function abrir(): void {
               <span class="espacio" />
               <template v-if="analisis.seleccionable">
                 <NButton
+                  type="primary"
                   size="tiny"
                   ghost
                   @click="elegidos = analisis.archivos.map((a) => a.ruta)"

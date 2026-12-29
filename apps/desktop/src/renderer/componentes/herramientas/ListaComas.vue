@@ -135,6 +135,7 @@ function probarEjemplo(): void {
       </NButton>
       <NButton
         v-if="forzar"
+        type="warning"
         ghost
         size="small"
         data-testid="lista-automatica"

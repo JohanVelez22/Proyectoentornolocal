@@ -6,6 +6,7 @@ import type { PlataformaCompleta } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import type { Sitio } from '../tipos';
 import { leerToken, urlHttps } from './ngrok';
+import { puedeExponerse } from '../sitios/exposicion';
 import {
   idSitioSeguro,
   sinAnsi,
@@ -88,7 +89,7 @@ export class Expose implements ProveedorTunel {
   }
 
   async disponible(sitio: Sitio): Promise<ResultadoDisponible> {
-    if (sitio.datosReales) return { ok: false, codigo: 'tuneles.expose_datos_reales' };
+    if (!puedeExponerse(sitio)) return { ok: false, codigo: 'tuneles.expose_datos_reales' };
     if (!(await this.comando())) {
       return {
         ok: false,
@@ -106,7 +107,7 @@ export class Expose implements ProveedorTunel {
 
   async abrir(sitio: Sitio, c: ContextoTunel): Promise<LanzamientoTunel> {
     // El inspector de Expose escucha en toda la red local: nunca con datos reales de clientes.
-    if (sitio.datosReales) {
+    if (!puedeExponerse(sitio)) {
       throw new ErrorWolf(
         'tuneles.expose_datos_reales',
         'Expose no se usa con sitios con datos reales: su inspector queda visible en la red local.',

@@ -33,6 +33,57 @@ describe('pasos elevados: validación', () => {
   });
 });
 
+// Optimizar 1.0.2: segunda barrera por-programa (secuencia de argumentos cerrada).
+describe('pasos elevados: segunda barrera (fsutil / powercfg)', () => {
+  it('fsutil solo cambia el marcado de último acceso NTFS, con valor 0..3', () => {
+    for (const d of ['0', '1', '2', '3']) {
+      expect(() =>
+        validarPaso({ archivo: 'fsutil.exe', args: ['behavior', 'set', 'disablelastaccess', d] }),
+      ).not.toThrow();
+    }
+    // Valor fuera de rango.
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['behavior', 'set', 'disablelastaccess', '4'] }),
+    ).toThrow();
+    // Otros subcomandos de fsutil, prohibidos.
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['file', 'createnew', 'x', '1'] }),
+    ).toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['volume', 'deletejournal', 'c'] }),
+    ).toThrow();
+    // Incluso la consulta: la lectura va sin elevar, no como paso.
+    expect(() =>
+      validarPaso({ archivo: 'fsutil.exe', args: ['behavior', 'query', 'disablelastaccess'] }),
+    ).toThrow();
+  });
+
+  it('powercfg solo activa un plan (GUID) o la hibernación on/off', () => {
+    expect(() =>
+      validarPaso({
+        archivo: 'powercfg.exe',
+        args: ['/setactive', '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/hibernate', 'off'] }),
+    ).not.toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/hibernate', 'on'] }),
+    ).not.toThrow();
+    // GUID mal formado.
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/setactive', 'no-es-guid'] }),
+    ).toThrow();
+    // Hibernación con valor raro, u otros subcomandos.
+    expect(() => validarPaso({ archivo: 'powercfg.exe', args: ['/hibernate', 'size'] })).toThrow();
+    expect(() => validarPaso({ archivo: 'powercfg.exe', args: ['/x'] })).toThrow();
+    expect(() =>
+      validarPaso({ archivo: 'powercfg.exe', args: ['/setactive', 'SCHEME_MIN'] }),
+    ).toThrow();
+  });
+});
+
 describe('pasos elevados: script', () => {
   it('ejecuta cada archivo desde SystemDirectory (API), sin PATH ni cmd', () => {
     const s = scriptPasos(PASOS, null);
@@ -65,6 +116,46 @@ describe('pasos elevados: script', () => {
     const muchos = Array.from({ length: 17 }, () => PASOS[0]!);
     expect(() => scriptPasos(muchos, null)).toThrow();
     expect(() => scriptPasos([], null)).toThrow();
+  });
+});
+
+// Optimizar 1.0.2 (C2b): un solo script (una UAC) para pasos exe + escrituras de registro HKLM.
+describe('pasos elevados: script unificado con registro HKLM', () => {
+  const TELEMETRIA = 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection';
+  const REGOPS = [
+    {
+      accion: 'fijar' as const,
+      clave: TELEMETRIA,
+      nombre: 'AllowTelemetry',
+      tipo: 'REG_DWORD' as const,
+      dato: '1',
+    },
+  ];
+
+  it('solo registro (sin pasos exe): no define Invoke-PasoWolf y escribe con .NET en 64 bits', () => {
+    const s = scriptPasos([], null, REGOPS);
+    expect(s).toContain("[Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')");
+    expect(s).toContain('.SetValue(');
+    expect(s).not.toContain('Invoke-PasoWolf');
+    expect(s.trimEnd().endsWith('exit 0')).toBe(true);
+  });
+
+  it('pasos exe + registro en el MISMO script, el registro después de los pasos', () => {
+    const s = scriptPasos(PASOS, null, REGOPS);
+    expect(s).toContain('Invoke-PasoWolf');
+    expect(s).toContain('.SetValue(');
+    expect(s.indexOf('Invoke-PasoWolf')).toBeLessThan(s.indexOf('.SetValue('));
+    expect(s).not.toMatch(/DeleteSubKey|Add-Type/i);
+  });
+
+  it('rechaza registro fuera de la allowlist o en exceso', () => {
+    expect(() =>
+      scriptPasos([], null, [
+        { accion: 'fijar', clave: 'HKLM\\SYSTEM\\evil', nombre: 'x', tipo: 'REG_DWORD', dato: '1' },
+      ]),
+    ).toThrow();
+    const muchas = Array.from({ length: 17 }, () => REGOPS[0]!);
+    expect(() => scriptPasos([], null, muchas)).toThrow();
   });
 });
 

@@ -90,6 +90,10 @@ export const itExtra: TextosParciales = {
     uacHuerfano:
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
+      'acme.fallo': 'Non è stato possibile completare la richiesta a Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt non vede ancora il record TXT «_acme-challenge». Verifica di averlo creato nel DNS del tuo dominio e riprova tra qualche minuto.',
+      'acme.pedido_caducado': 'La richiesta a Let’s Encrypt è scaduta. Ricomincia.',
       ...terminalRemotaIt.codigos,
       ...agendaIt.codigos,
       ...p7It.codigos,
@@ -622,6 +626,9 @@ export const itExtra: TextosParciales = {
       'red.ocupado': 'È già in corso un’altra operazione di La mia rete: attenda che termini.',
       'red.equipo_no_valido': 'Sono accettati solo indirizzi IPv4 privati della rete locale.',
       'red.equipo_desconocido': 'Quel dispositivo non è nell’elenco: legga di nuovo la rete.',
+      'red.mac_invalida': 'L’indirizzo MAC non è valido.',
+      'red.alias_invalido': 'Questo nome del dispositivo non è valido.',
+      'red.conocidos_llenos': 'Ci sono troppi dispositivi salvati.',
       'red.recurso_no_valido': 'Quella risorsa non è nell’elenco del dispositivo.',
       'red.carpeta_no_valida': 'Quella cartella condivisa non può essere rimossa da qui.',
       'red.lectura_fallo': 'Non è stato possibile leggere la rete di questo computer.',
@@ -747,6 +754,7 @@ export const itExtra: TextosParciales = {
       'bd.lector_no_disponible':
         'Impossibile aprire la modalità lettura: l’utente di sola lettura non è disponibile.',
       'bd.pgadmin_no_disponible': 'Impossibile aprire pgAdmin da qui.',
+      'bd.pgadmin_no_reparado': 'Impossibile riparare pgAdmin. Se è aperto, chiudilo e riprova.',
       'bd.pgadmin_clave_perdida':
         'La password di pgAdmin è andata persa. Usa «Reimposta pgAdmin» per ricominciare.',
       'bd.pgadmin_restablecer_innecesario':
@@ -774,6 +782,12 @@ export const itExtra: TextosParciales = {
       'disco.ocupada': "Un'analisi o una pulizia è già in corso.",
       'disco.sin_registro':
         'Non è stato possibile creare il registro della pulizia: non è stato eliminato nulla.',
+      'apps.sin_confirmar':
+        'Confermi la disinstallazione nella finestra di dialogo prima di continuare.',
+      'apps.id_invalido': 'Questa app non è tra quelle che si possono disinstallare.',
+      'dns.sin_confirmar': 'Confermi il cambio di DNS nella finestra prima di continuare.',
+      'dns.id_invalido': 'Questa connessione di rete non è valida.',
+      'dns.proveedor_invalido': 'Questo fornitore DNS non è disponibile.',
       'editor.sin_confirmar': 'Confermi il salvataggio prima di continuare.',
       'editor.confirmacion_reforzada':
         'Questo file sembra contenere segreti o appartenere a un sito con dati reali: confermi con la verifica aggiuntiva per salvarlo.',
@@ -3161,6 +3175,10 @@ export const itExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnel',
       guiaGit: 'Git',
+      optimizarWindows: 'Impostazioni',
+      inicioWindows: 'Programmi all’avvio',
+      appsWindows: 'App di Windows',
+      servidoresDns: 'Server DNS',
     },
     grabar: {
       ayuda:
@@ -3511,6 +3529,8 @@ export const itExtra: TextosParciales = {
           soloArp: 'Visto nella tabella ARP',
           esteEquipo: 'Questo computer',
           puerta: 'Gateway',
+          desconocido: 'Sconosciuto',
+          suyo: 'Tuo',
           ayudaSoloArp:
             'Questo computer ha comunicato con lui di recente, ma non ha risposto al ping: potrebbe essere spento o non rispondere.',
         },
@@ -3550,6 +3570,30 @@ export const itExtra: TextosParciales = {
         },
         ping: 'Esegui ping',
         verCarpetas: 'Vedi cartelle',
+        ayudaDesconocido:
+          'Non l’hai contrassegnato come tuo: potrebbe essere un intruso nella tua rete.',
+        esMio: 'È mio',
+        quitarConocido: 'Rimuovi dai miei dispositivi',
+        alias: 'Alias',
+        aliasTitulo: 'Dai un nome a questo dispositivo',
+        aliasAyuda:
+          'Un nome per riconoscerlo nell’elenco (es. «Telefono di Ana» o «TV del salotto»). Lo vede solo lei, su questo computer.',
+        bloquear: 'Blocca nel router',
+        guiaBloqueo: {
+          titulo: 'Bloccare questo dispositivo nel router',
+          intro:
+            'Il modo affidabile per escludere un intruso è dal pannello del tuo router, che è tuo: così resta davvero fuori, non solo finché il tuo dispositivo è acceso. WolfCore Dev non interrompe la connessione di altri dispositivi (sarebbe un attacco); il blocco vero lo fa il router.',
+          pasos: [
+            'Copia l’indirizzo MAC del dispositivo con il pulsante qui sotto.',
+            'Apri il pannello del tuo router. Di solito chiede nome utente e password, riportati su un’etichetta del router stesso.',
+            'Cerca «Controllo accessi», «Filtro MAC» o l’elenco dei dispositivi connessi.',
+            'Aggiungi quel MAC all’elenco di blocco, oppure cambia la password del Wi-Fi (WPA2/WPA3) perché i dispositivi sconosciuti non entrino più.',
+          ],
+          abrir: 'Apri il router',
+          copiarMac: 'Copia il MAC',
+          sinRouter: 'Il router di questa rete non è nell’elenco. Rileggi la rete.',
+          cerrar: 'Ho capito',
+        },
         confirmar: {
           nombres:
             'Per scoprire i nomi si invia una richiesta di nome (DNS, NetBIOS e mDNS) solo ai computer trovati. Procede a 16 per volta e al massimo 40 indirizzi al secondo.',
@@ -4138,6 +4182,11 @@ export const itExtra: TextosParciales = {
       disco_desgaste: 'Usura del {desgaste}% (soglia: {umbral}%).',
       disco_temperatura: 'Temperatura di {temperatura} °C (limite: {limite} °C).',
       disco_corregidos: 'Gli errori di lettura corretti sono aumentati ({cantidad} in totale).',
+      disco_repuesto:
+        "La riserva disponibile dell'NVMe è scesa al {repuesto} % (l'allarme del produttore è al {umbralRepuesto} %).",
+      disco_medio: 'Il disco NVMe registra {medio} errori di supporto e integrità dei dati.',
+      disco_nvme:
+        'Il disco NVMe ha attivato il proprio avviso critico (riserva bassa, temperatura, affidabilità ridotta o sola lettura).',
       texto: '{texto}',
       puerto_dueno: 'Porta {puerto}: {proceso} (PID {pid})',
       puerto_dueno_exe: 'Porta {puerto}: {proceso} (PID {pid}) — {ejecutable}',
@@ -5002,6 +5051,10 @@ export const itExtra: TextosParciales = {
         ayuda:
           'Facoltativo. Windows lo rigenera, ma richiede che WolfCore Dev sia eseguito come amministratore.',
       },
+      papelera: {
+        nombre: 'Cestino',
+        ayuda: 'Svuota il Cestino di tutte le unità. Non può essere annullato.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -5012,6 +5065,7 @@ export const itExtra: TextosParciales = {
         "La variabile TEMP punta a una cartella che non è la cartella temporanea dell'utente (Documenti, un'intera unità, un percorso di rete…): non viene pulita",
     },
     borradoDefinitivo: 'Eliminati definitivamente (si rigenerano da soli)',
+    borradoPapeleraVaciar: 'Vengono eliminati definitivamente: non si possono recuperare',
     borradoPapelera: 'Spostati nel cestino di sistema',
     archivos: (n) => (n === 1 ? '1 file' : `${n} file`),
     carpetas: 'Per cartella',
@@ -5025,6 +5079,7 @@ export const itExtra: TextosParciales = {
     limpiar: 'Pulisci selezionati',
     confirmarTitulo: 'Pulire queste categorie?',
     confirmarTexto: (n) => `Verranno pulite ${n} categorie.`,
+    vaciarPapeleraAviso: 'Svuotare il Cestino non può essere annullato.',
     confirmarDefinitivo: 'TEMP e cache vengono eliminati definitivamente (si rigenerano da soli).',
     confirmarPapelera: 'I log e i download di WolfCore Dev vanno nel cestino.',
     confirmarPrefetch:
@@ -5807,6 +5862,14 @@ export const itExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} ha risposto su questo computer`,
     viaNube: (nombre: string) => `${nombre} ha risposto (la domanda ha lasciato il computer)`,
     nuevaConversacion: 'Nuova conversazione',
+    ocultar: {
+      boton: 'Nascondi l’assistente',
+      ayuda:
+        'Nascondi Zen-Pas. Riappare quando premi «Chiedi aiuto a Zen-Pas» o dalle Impostazioni.',
+      mostrar: 'Mostra l’assistente Zen-Pas',
+      descripcion:
+        'Il lupo fluttuante che spiega l’app e i suoi errori. Se preferisci non vederlo, puoi nasconderlo; torna quando chiedi aiuto a Zen-Pas o quando lo attivi qui.',
+    },
     pensando: 'Sto pensando…',
     dondeSeProcesa: 'Dove viene elaborata',
     local: 'Su questo computer (Ollama)',
@@ -7156,6 +7219,8 @@ export const itExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'Come vuole iniziare?',
+      texto:
+        'Scelga come avviare il suo primo progetto: da zero, importando da un altro programma o ripristinando un profilo.',
       cero: 'Partire da zero',
       ceroTexto: 'Installiamo solo ciò che sceglie.',
       importar: 'Porta i miei progetti',

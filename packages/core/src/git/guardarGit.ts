@@ -26,7 +26,8 @@ export interface ResultadoDeshacer {
 }
 
 export interface ResultadoSubir {
-  estado: 'subido' | 'al_dia' | 'traer_primero' | 'sin_remoto' | 'sin_rama' | 'bloqueado';
+  estado:
+    'subido' | 'al_dia' | 'traer_primero' | 'sin_remoto' | 'sin_commits' | 'sin_rama' | 'bloqueado';
   /** Commits que se subieron (o que esperan). */
   commits: number;
   /** Rama remota, p. ej. `origin/main`. */
@@ -386,7 +387,9 @@ export class GuardadorGit {
     });
     const cabeza = await this.correr(raiz, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
     const rama = cabeza.stdout.trim();
-    if (cabeza.codigo !== 0 || !/^[A-Za-z0-9._/][A-Za-z0-9._/@#+-]{0,199}$/.test(rama))
+    // Se admiten letras de cualquier idioma (tildes, ñ, …): el nombre lo da git, no el usuario.
+    // Solo se descarta lo peligroso (empezar por «-», «..», espacios), que el patrón ya impide.
+    if (cabeza.codigo !== 0 || !/^[\p{L}\p{N}._/][\p{L}\p{N}._/@#+-]{0,199}$/u.test(rama))
       return nada('sin_rama');
     const leer = async (args: string[]): Promise<string | null> => {
       const r = await this.correr(raiz, args);
@@ -397,6 +400,10 @@ export class GuardadorGit {
       ? await leer(['remote', 'get-url', '--push', remoto])
       : null;
     if (!url) return nada('sin_remoto');
+    // Repositorio con remoto pero todavía sin ningún commit: HEAD no resuelve y «git log HEAD»
+    // daría un error en crudo. Se avisa con claridad en vez de dejar pasar ese error.
+    if ((await this.correr(raiz, ['rev-parse', '--verify', '--quiet', 'HEAD'])).codigo !== 0)
+      return nada('sin_commits');
     const fusion = await leer(['config', '--get', `branch.${rama}.merge`]);
     const ramaRemota = fusion?.startsWith('refs/heads/') ? fusion : `refs/heads/${rama}`;
     const corta = ramaRemota.slice('refs/heads/'.length);

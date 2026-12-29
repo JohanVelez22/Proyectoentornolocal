@@ -1,4 +1,4 @@
-import { accessSync, constants } from 'node:fs';
+import { accessSync, constants, existsSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { estadoPgAdmin, type EstadoPgAdmin } from '@pel/core';
 import { lanzarSinShell, type LanzadorSinShell } from './explorador';
@@ -9,15 +9,6 @@ import { lanzarSinShell, type LanzadorSinShell } from './explorador';
  * disco y PATH, y se abre el ejecutable SIN argumentos (la contraseña nunca pasa por la línea de
  * órdenes). Abrir pgAdmin es como abrir el Explorador: `lanzarSinShell` (detached, sin shell).
  */
-
-function existeSync(ruta: string): boolean {
-  try {
-    accessSync(ruta);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /** Ruta de un programa ejecutable en el PATH (solo se usa fuera de Windows, para `pgadmin4`). */
 function enPath(programa: string, entorno: NodeJS.ProcessEnv = process.env): string | null {
@@ -42,7 +33,7 @@ export function resolverEstadoPgAdmin(
   return estadoPgAdmin({
     sistema,
     binPostgres: dir,
-    existe: (r) => Promise.resolve(existeSync(r)),
+    existe: (r) => Promise.resolve(existsSync(r)),
     enPath: (p) => Promise.resolve(enPath(p)),
   });
 }

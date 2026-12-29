@@ -331,6 +331,7 @@ describe('Git.estado', () => {
             entradas: ['1 .M N... 100644 100644 100644 a b x.php', '? nuevo.txt'],
           }),
         },
+        'config --get branch.main.remote': { stdout: 'origin\n' },
         'remote get-url origin': { stdout: 'https://usuario:ghp_xx@github.com/a/b.git\n' },
       }),
     });
@@ -474,6 +475,28 @@ describe('Git.traerCambios con un ejecutor falso', () => {
     expect(e.message).toMatch(/No se pudieron traer/);
     expect(e.message).not.toContain(TOKEN);
     expect(e.message).not.toContain(BASIC);
+  });
+
+  it('un fetch fallido se clasifica con código estable, no como error en crudo', async () => {
+    const con = (stderr: string): Git =>
+      new Git({
+        ...sinRutas,
+        exec: ejecutorFalso({
+          'status --porcelain=v2': { stdout: statusV2({}) },
+          fetch: { codigo: 128, stderr },
+        }),
+      });
+    await expect(
+      con('fatal: Authentication failed for https://github.com/a/b').traerCambios('C:\\p'),
+    ).rejects.toMatchObject({ codigo: 'github.sin_sesion' });
+    await expect(
+      con(
+        'fatal: unable to access https://github.com: Could not resolve host: github.com',
+      ).traerCambios('C:\\p'),
+    ).rejects.toMatchObject({ codigo: 'git.traer_sin_red' });
+    await expect(con('fatal: algo raro pasó').traerCambios('C:\\p')).rejects.toMatchObject({
+      codigo: 'git.traer_fallo',
+    });
   });
 });
 
@@ -933,6 +956,16 @@ describe('Git en un proyecto que no es de confianza', () => {
     ],
     ['una rama que sigue a otra local se admite', { 'branch.x.remote': '.' }, null],
     [
+      'las claves que escribe gh en el remoto se admiten (gh-resolved)',
+      { 'remote.origin.gh-resolved': 'base' },
+      null,
+    ],
+    [
+      'las claves que escribe gh en la rama se admiten (gh-merge-base)',
+      { 'branch.main.gh-merge-base': 'origin/main' },
+      null,
+    ],
+    [
       'una rama que sigue a una dirección de red se admite',
       { 'branch.x.remote': 'https://github.com/otro/repo.git' },
       null,
@@ -1022,7 +1055,9 @@ describe('Git en un proyecto que no es de confianza', () => {
       'filter.lfs.process': 'git-lfs filter-process',
     });
     await git.estado('C:\\p');
-    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['status', 'remote']);
+    // status, luego el nombre del remoto (config branch.<rama>.remote) y, al no haberlo en la
+    // config NORMAL, la lista de remotos: ya no se da por hecho «origin».
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['status', 'config', 'remote']);
     for (const l of llamadas) {
       expect(l.args.slice(0, BASE.length)).toEqual(BASE);
       expect(l.args.join(' ')).not.toContain('hooksPath');

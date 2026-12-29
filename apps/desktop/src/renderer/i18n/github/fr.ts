@@ -131,6 +131,8 @@ export const githubFr = {
       porTraer: (n: number) => plural(n, 'commit à récupérer', 'commits à récupérer'),
       desaparecida: 'la branche distante n’existe plus',
       actual: 'actuelle',
+      ramasRemotasTitulo: 'Branches uniquement sur le distant',
+      soloRemota: 'uniquement sur le distant',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Aucune modification : tout est enregistré.',
       zonas: {

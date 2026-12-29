@@ -14,7 +14,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
-    exclude: ['test/integracion/**', '**/node_modules/**'],
+    exclude: ['test/integracion/**', '**/node_modules/**', '**/.claude/worktrees/**'],
     // Guardián: ninguna prueba usa la carpeta de datos real (ver el archivo).
     setupFiles: ['test/soporte/guardian-datos-reales.ts'],
     // Los programas del catálogo de las pruebas son los de Windows en los tres sistemas; lo propio de

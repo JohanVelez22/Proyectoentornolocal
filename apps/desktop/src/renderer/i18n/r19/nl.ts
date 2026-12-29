@@ -545,6 +545,9 @@ export const r19Nl: TextosR19 = {
     traerPrimero:
       'Er is niets gepusht: de externe repository heeft commits die u niet hebt. Haal de wijzigingen op en push opnieuw.',
     sinRemoto: 'Dit project staat nog niet op GitHub. Publiceer het vanaf de kaart.',
+    sinCommits:
+      'Er is niets geüpload: dit project heeft nog geen enkele commit. Maak er minstens één en upload opnieuw.',
+    nadaQueSubir: 'Er is niets nieuws om te uploaden.',
     bloqueadoSubir:
       'Er is niets gepusht: deze bestanden bevatten sleutels of privégegevens die zichtbaar zouden worden.',
     bloqueadoPreparar:

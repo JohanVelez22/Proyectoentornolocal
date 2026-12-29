@@ -135,6 +135,8 @@ export const githubRu = {
         plural(n, 'коммит к получению', 'коммита к получению', 'коммитов к получению'),
       desaparecida: 'удалённой ветки больше нет',
       actual: 'текущая',
+      ramasRemotasTitulo: 'Ветки только в удалённом',
+      soloRemota: 'только в удалённом',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Изменений нет: всё сохранено.',
       zonas: {

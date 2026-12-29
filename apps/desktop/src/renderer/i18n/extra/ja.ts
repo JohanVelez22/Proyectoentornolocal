@@ -86,6 +86,10 @@ export const jaExtra: TextosParciales = {
     uacHuerfano:
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
+      'acme.fallo': 'Let’s Encrypt への要求を完了できませんでした。',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt はまだ TXT レコード「_acme-challenge」を確認できません。ドメインの DNS に作成したか確認し、数分後にもう一度お試しください。',
+      'acme.pedido_caducado': 'Let’s Encrypt への要求は期限切れです。最初からやり直してください。',
       ...terminalRemotaJa.codigos,
       ...agendaJa.codigos,
       ...p7Ja.codigos,
@@ -618,6 +622,9 @@ export const jaExtra: TextosParciales = {
       'red.equipo_no_valido': 'ローカルネットワークのプライベート IPv4 アドレスのみ使用できます。',
       'red.equipo_desconocido':
         'その機器は一覧にありません。ネットワークをもう一度読み取ってください。',
+      'red.mac_invalida': 'MACアドレスが正しくありません。',
+      'red.alias_invalido': 'その機器名は使えません。',
+      'red.conocidos_llenos': '保存した機器が多すぎます。',
       'red.recurso_no_valido': 'そのリソースは、機器の一覧にありません。',
       'red.carpeta_no_valida': 'その共有フォルダーは、ここから削除できません。',
       'red.lectura_fallo': 'このコンピューターのネットワークを読み取れませんでした。',
@@ -745,6 +752,8 @@ export const jaExtra: TextosParciales = {
       'bd.lector_no_disponible':
         '読み取りモードを開けません：読み取り専用ユーザーを利用できません。',
       'bd.pgadmin_no_disponible': 'ここから pgAdmin を開けません。',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin を修復できませんでした。開いている場合は閉じてから、もう一度お試しください。',
       'bd.pgadmin_clave_perdida':
         'pgAdmin のパスワードが失われました。「pgAdmin をリセット」で最初からやり直してください。',
       'bd.pgadmin_restablecer_innecesario':
@@ -771,6 +780,11 @@ export const jaExtra: TextosParciales = {
         'クリーンアップの前にもう一度分析してください。分析の期限が切れたか、見つかりません。',
       'disco.ocupada': '分析またはクリーンアップがすでに実行中です。',
       'disco.sin_registro': 'クリーンアップのログを作成できなかったため、何も削除していません。',
+      'apps.sin_confirmar': '続行する前に、ダイアログでアンインストールを確認してください。',
+      'apps.id_invalido': 'そのアプリはアンインストールできるアプリの一覧にありません。',
+      'dns.sin_confirmar': '続ける前に、ダイアログで DNS の変更を確認してください。',
+      'dns.id_invalido': 'そのネットワーク接続は無効です。',
+      'dns.proveedor_invalido': 'その DNS プロバイダーは利用できません。',
       'editor.sin_confirmar': '続行する前に保存を確認してください。',
       'editor.confirmacion_reforzada':
         'このファイルはシークレットを含んでいるか、実データを持つサイトのものです。追加の確認を行って保存してください。',
@@ -3129,6 +3143,10 @@ export const jaExtra: TextosParciales = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'トンネル',
       guiaGit: 'Git',
+      optimizarWindows: '設定',
+      inicioWindows: 'スタートアップ',
+      appsWindows: 'Windows アプリ',
+      servidoresDns: 'DNS サーバー',
     },
     grabar: {
       ayuda:
@@ -3466,6 +3484,8 @@ export const jaExtra: TextosParciales = {
           soloArp: 'ARP テーブルにあり',
           esteEquipo: 'このコンピューター',
           puerta: 'ゲートウェイ',
+          desconocido: '不明',
+          suyo: 'あなたの端末',
           ayudaSoloArp:
             'このコンピューターは最近このホストと通信しましたが、ping に応答しませんでした。電源が切れているか、応答しない設定かもしれません。',
         },
@@ -3506,6 +3526,31 @@ export const jaExtra: TextosParciales = {
         },
         ping: 'ping を実行',
         verCarpetas: 'フォルダーを表示',
+        ayudaDesconocido:
+          '自分の端末として登録していません。ネットワークへの侵入者かもしれません。',
+        esMio: '自分の端末です',
+        quitarConocido: '自分の端末から外す',
+        alias: '別名',
+        aliasTitulo: 'この機器に名前を付ける',
+        aliasAyuda:
+          'リストで見分けるための名前です（例:「アナのスマホ」「リビングのテレビ」）。このパソコンであなただけに表示されます。',
+        bloquear: 'ルーターでブロック',
+        guiaBloqueo: {
+          titulo: 'この端末をルーターでブロックする',
+          intro:
+            '侵入者を締め出す確実な方法は、あなたのものであるルーターの管理画面です。こうすれば、パソコンが起動している間だけでなく、本当に締め出せます。WolfCore Dev は他の端末の接続を切りません（それは攻撃になります）。実際のブロックはルーターが行います。',
+          pasos: [
+            '下のボタンで端末の MAC アドレスをコピーします。',
+            'ルーターの管理画面を開きます。たいていユーザー名とパスワードを求められます。ルーター本体のシールに記載されています。',
+            '「アクセス制御」「MAC フィルタリング」または接続中の端末一覧を探します。',
+            'その MAC をブロック一覧に追加するか、見知らぬ端末が入らないように Wi-Fi のパスワード（WPA2/WPA3）を変更します。',
+          ],
+          abrir: 'ルーターを開く',
+          copiarMac: 'MAC をコピー',
+          sinRouter:
+            'このネットワークのルーターが一覧にありません。ネットワークをもう一度読み取ってください。',
+          cerrar: '了解',
+        },
         confirmar: {
           nombres:
             '名前を調べるため、見つかったコンピューターにだけ名前の問い合わせ（DNS、NetBIOS、mDNS）を送ります。同時に 16 件まで、1 秒あたり最大 40 アドレスです。',
@@ -4086,6 +4131,12 @@ export const jaExtra: TextosParciales = {
       disco_desgaste: '消耗度は {desgaste}% です（しきい値: {umbral}%）。',
       disco_temperatura: '温度は {temperatura} °C です（上限: {limite} °C）。',
       disco_corregidos: '訂正済みの読み取りエラーが増えています（合計 {cantidad} 件）。',
+      disco_repuesto:
+        'NVMe の予備領域の残りが {repuesto} % に低下しました（メーカーの警告は {umbralRepuesto} %）。',
+      disco_medio:
+        'この NVMe ドライブでは、メディアおよびデータ整合性エラーが {medio} 件記録されています。',
+      disco_nvme:
+        'この NVMe ドライブが独自の重大警告を出しました（予備領域不足、温度、信頼性低下、または読み取り専用）。',
       texto: '{texto}',
       puerto_dueno: 'ポート {puerto}: {proceso}（PID {pid}）',
       puerto_dueno_exe: 'ポート {puerto}: {proceso}（PID {pid}）— {ejecutable}',
@@ -4939,6 +4990,10 @@ export const jaExtra: TextosParciales = {
         ayuda:
           '任意です。Windows が再生成しますが、WolfCore Dev を管理者として実行する必要があります。',
       },
+      papelera: {
+        nombre: 'ごみ箱',
+        ayuda: 'すべてのドライブのごみ箱を空にします。元に戻せません。',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -4949,6 +5004,7 @@ export const jaExtra: TextosParciales = {
         'TEMP 変数が、ユーザーの一時フォルダーではないフォルダー（ドキュメント、ドライブ全体、ネットワークパスなど）を指しています。クリーンアップしません',
     },
     borradoDefinitivo: '完全に削除されます（自動的に再生成されます）',
+    borradoPapeleraVaciar: '完全に削除され、元に戻せません',
     borradoPapelera: 'システムのごみ箱に移動します',
     archivos: (n) => `${n} 個のファイル`,
     carpetas: 'フォルダー別',
@@ -4962,6 +5018,7 @@ export const jaExtra: TextosParciales = {
     limpiar: '選択した項目をクリーンアップ',
     confirmarTitulo: 'これらのカテゴリをクリーンアップしますか？',
     confirmarTexto: (n) => `${n} 件のカテゴリをクリーンアップします。`,
+    vaciarPapeleraAviso: 'ごみ箱を空にすると元に戻せません。',
     confirmarDefinitivo: 'TEMP とキャッシュは完全に削除されます（自動的に再生成されます）。',
     confirmarPapelera: 'WolfCore Dev のログとダウンロードはごみ箱に移動します。',
     confirmarPrefetch:
@@ -5735,6 +5792,13 @@ export const jaExtra: TextosParciales = {
     viaNube: (nombre: string) =>
       `${nombre} が回答しました（質問はコンピューターの外に送信されました）`,
     nuevaConversacion: '新しい会話',
+    ocultar: {
+      boton: 'アシスタントを隠す',
+      ayuda: 'Zen-Pas を隠します。「Zen-Pas に助けを求める」を押すか、設定から再び表示されます。',
+      mostrar: 'アシスタント Zen-Pas を表示',
+      descripcion:
+        'アプリとそのエラーを説明する浮かぶオオカミです。見たくない場合は隠せます。Zen-Pas に助けを求めたり、ここでオンにすると戻ります。',
+    },
     pensando: '考え中…',
     dondeSeProcesa: '処理される場所',
     local: 'このコンピューター（Ollama）',
@@ -7070,6 +7134,8 @@ export const jaExtra: TextosParciales = {
     },
     empezar: {
       titulo: 'どのように始めますか？',
+      texto:
+        '最初のプロジェクトの始め方を選びます：ゼロから、別のプログラムから取り込む、またはプロファイルから復元します。',
       cero: '最初から始める',
       ceroTexto: '選んだものだけをインストールします。',
       importar: 'プロジェクトを取り込む',

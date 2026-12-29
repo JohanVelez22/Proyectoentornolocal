@@ -26,6 +26,7 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - Si el archivo es un enlace duro, avisa de que al guardar se rompe ese enlace.
   - Si otro programa lo cambió mientras estaba abierto, aparece **El archivo cambió fuera del editor**: elija **Recargar y descartar mis cambios** o **Sobrescribir…**.
   - Al salir con cambios sin guardar, pide **Descartar cambios** o **Seguir editando**.
+  - **IA:** abre a la derecha el panel de IA sin salir del editor. Pida un cambio, revíselo en la pestaña **Cambios de la IA** y ábralo en el editor si quiere retocarlo. Para preguntar solo por unas líneas, selecciónelas y pulse **Ctrl+L**.
 - **Editar con IA:** pida un cambio en un proyecto, vea en rojo y verde lo que propone la IA y acéptelo o rechácelo con el proyecto funcionando al lado. Detalle en «Editar con IA (Código)», más abajo.
 - **Revisar proyecto:** recorre un proyecto como un visitante y dice qué falla y cómo arreglarlo. Detalle en el capítulo 4.
 - **Buscar:** busca texto literal o expresiones regulares en nombres y contenido de un proyecto, carpeta o archivo (omite `node_modules`, `vendor`, `.git` y binarios por defecto, sin seguir enlaces). Elija **Dónde buscar**, el modo (**Nombres**, **Contenido** o **Ambos**) y pulse **Buscar**; cada coincidencia se abre en la línea exacta con **Abrir en el editor** (el editor predeterminado). Los archivos sensibles indican que hay coincidencia pero no muestran su contenido.
@@ -85,7 +86,8 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Mi red** (2 pestañas; detalle en «Mi red y equipos de la red (Red)», más abajo):
   - **Mi red:** cómo sale su equipo a la red, las carpetas que comparte, los equipos de su red local y una prueba de velocidad.
   - **DNS:** los registros de un dominio (A, AAAA, CNAME, MX, TXT y NS) y una revisión sencilla de su SPF y su DMARC.
-- **Terminal remota (SSH y Telnet):** se conecta a un servidor por SSH (o por Telnet) como con PuTTY, en pestañas, con la huella del servidor verificada, grabación `.cast` y un reproductor. Ver [Terminal remota (Red)](#terminal-remota-ssh-y-telnet-red).
+- **Conexión remota (SSH, escritorio y archivos):** entre a un servidor o VPS con su IP, usuario y contraseña. Con Linux abre una terminal SSH en pestañas y le deja subir y bajar archivos; con Windows abre el Escritorio remoto. Guarda sus servidores por grupos. Ver [Conexión remota (Red)](#conexión-remota-ssh-escritorio-y-archivos-red).
+- **WireGuard (VPN):** cree o importe un túnel VPN de WireGuard y actívelo como servicio de Windows, para entrar a una red privada o unir equipos sin exponer nada a internet. La clave privada se genera en el equipo y nunca sale de él. Detalle en «WireGuard (Red)», más abajo.
 - **Guías** (3 pestañas):
   - **HTTP:** referencia buscable (**Buscar por número, nombre o texto**) con dos vistas, **Métodos** y **Códigos de estado** (con filtro por **Familia**: 1xx a 5xx). Cada entrada explica sus **Causas comunes** y **Cómo solucionarlo**, y trae un **Ejemplo** que puede copiar (**Copiar el ejemplo**) o abrir en el **Cliente HTTP** con el botón **Probar**; no se envía nada hasta que usted pulse **Enviar**. Los ejemplos apuntan a un servidor de ejemplo que WolfCore Dev levanta solo en `127.0.0.1` (accesible únicamente desde su equipo) mientras usa la guía o el cliente, y que se apaga al salir o tras 10 minutos sin uso.
   - **Túneles:** guía paso a paso de Cloudflare y ngrok con comandos listos para copiar (**Copiar el comando**). Al final, **Túneles a mano: órdenes por herramienta**: escriba su **Puerto local**, su **Sitio (.test)** y una **Carpeta**, elija **cloudflared**, **ngrok**, **Expose** o **Tailscale** y verá, con botón de copiar en cada una, las órdenes para compartir un puerto local, un sitio `.test` (reescribiendo la cabecera Host), una carpeta o archivo (con el servidor de archivos de ngrok o Tailscale, o un servidor estático local en `127.0.0.1` más el túnel), con contraseña (política de tráfico de ngrok, `--basicAuth` de Expose; cloudflared y Tailscale explican su alternativa), abrir un puerto de prueba rápido, ver el estado o el inspector y cerrar. En ngrok 3 se usan archivos de política (`--traffic-policy-file`) porque `--host-header` y `--basic-auth` están obsoletos. Si el puerto, el sitio o la carpeta no son válidos (por ejemplo, una carpeta con comillas o con `$`, `%` o acento grave, que la consola interpretaría), se avisa y las órdenes usan el valor de ejemplo; la barra final de la carpeta se quita. WolfCore Dev no ejecuta ninguna orden. **Probar … en el Cliente HTTP** abre el cliente con la dirección local (sin enviarla) y arriba aparece **Volver a Túneles**, que regresa a la guía en el mismo punto, con la herramienta y los datos que tenía. Lo mismo ocurre con **Probar** de la guía HTTP.
@@ -127,7 +129,8 @@ Hay **54 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 
 #### Sistema
 
-- **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Mientras limpia ve el porcentaje, los archivos procesados, el espacio liberado y lo que falta aproximadamente, y puede pulsar **Detener la limpieza**. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
+- **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Mientras limpia ve el porcentaje, los archivos procesados, el espacio liberado y lo que falta aproximadamente, y puede pulsar **Detener la limpieza**. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Entre las categorías está **Vaciar la Papelera de reciclaje**: eso borra su contenido de forma **definitiva** y **no se puede deshacer**, por lo que aparece marcada aparte y con su propio aviso. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
+- **Optimizar Windows:** tarjeta con cuatro pestañas —**Ajustes** (privacidad, rendimiento visual, servicios y energía), **Programas de inicio**, **Aplicaciones de Windows** (desinstalar apps de la Store) y **Servidores DNS** (cambiar el DNS del equipo)—. Todo pasa por una confirmación nativa; casi todo tiene «Deshacer» (desinstalar apps no, se reinstalan desde la Store). Detalle en «Optimizar Windows (Sistema)», más abajo.
 - **Tiempo:** convierte entre _timestamps_ (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
@@ -248,15 +251,37 @@ Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contra
 - **Ecualizador:** elija un estilo (Voz clara, Pódcast, Radio, Cálida, Teléfono) o mueva las seis bandas mientras escucha. Lo que oye es lo que se guarda.
 - **Guardar…** crea un archivo **WAV** (sin pérdida, para seguir editando) u **OGG** (unas ocho veces más ligero, para enviar).
 
-### Terminal remota: SSH y Telnet (Red)
+### Conexión remota: SSH, escritorio y archivos (Red)
 
-**Herramientas → Red → Terminal remota (SSH y Telnet)** abre una terminal contra un servidor, al estilo de PuTTY. La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo: para eso está **Grabar terminal**.
+**Herramientas → Red → Conexión remota** reúne lo que hacen Conexión a Escritorio remoto, Remmina y PuTTY: sus servidores guardados en un solo sitio, y cada uno se abre como le toca.
+
+| Elija                    | Para                                 | Qué se abre                                              |
+| ------------------------ | ------------------------------------ | -------------------------------------------------------- |
+| **Linux o VPS (SSH)**    | Servidores Linux, casi todos los VPS | Una terminal en una pestaña y el panel **Archivos**      |
+| **Windows (escritorio)** | Servidores y equipos con Windows     | El Escritorio remoto de su sistema, en su propia ventana |
+| **Telnet**               | Equipos antiguos o probar un puerto  | Una terminal sin cifrar                                  |
+
+**Escritorio de Windows**
+
+1. Elija **Windows (escritorio)** y escriba el **Servidor**, el **Usuario** y la **Contraseña**. El puerto habitual es el 3389.
+2. En **Pantalla** elija pantalla completa, todos los monitores o una ventana de un tamaño fijo. **Entrar a la sesión de administración del servidor** sirve para administrar un Windows Server cuando sus sesiones están ocupadas.
+3. Pulse **Conectar**. En Windows se abre la Conexión a Escritorio remoto; en Linux, FreeRDP o Remmina; en Mac, Windows App. Si falta el programa, se le dice cuál instalar.
+
+El servidor debe tener activado el Escritorio remoto (en Windows: **Configuración → Sistema → Escritorio remoto**; las ediciones Home no lo ofrecen). La contraseña nunca va en la línea de órdenes. Si usted ya tenía una guardada en Windows para ese servidor, se respeta y se le avisa. WolfCore Dev no ofrece VNC.
+
+**Archivos del servidor**
+
+Con una conexión SSH abierta, pulse **Archivos**. Entre en las carpetas con un clic o escriba la ruta; un clic en un archivo lo **baja** al sitio que elija. **Subir archivos** envía los que escoja a la carpeta abierta: si ya hay uno con ese nombre, pregunta antes de reemplazarlo, y el archivo del servidor solo se cambia cuando el nuevo llegó entero. También puede crear carpetas, cambiar nombres y borrar (con confirmación; una carpeta, solo si está vacía). Para pasar una carpeta entera, comprímala antes.
+
+**La terminal**
+
+La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo: para eso está **Grabar terminal**.
 
 **Conectar**
 
-1. En **Nueva conexión** elija **SSH** o **Telnet**, escriba el **Servidor** (un nombre como `servidor.ejemplo.com` o una IP, IPv4 o IPv6) y el **Puerto** (22 para SSH y 23 para Telnet por omisión, de 1 a 65535).
+1. En **Nueva conexión** elija **Linux o VPS (SSH)** o **Telnet**, escriba el **Servidor** (un nombre como `servidor.ejemplo.com` o una IP, IPv4 o IPv6) y el **Puerto** (22 para SSH y 23 para Telnet por omisión, de 1 a 65535).
 2. Con SSH escriba el **Usuario** y elija la **Autenticación**:
-   - **Contraseña:** se usa para esa conexión y se olvida. Si guardó el servidor, puede marcar **Recordar la contraseña en este equipo (cifrada)**: se guarda cifrada con el almacén del sistema, nunca en la configuración ni en los registros, y **Olvidar la contraseña** la borra.
+   - **Contraseña:** se usa para esa conexión y se olvida. Si marca **Guardar este servidor y recordar la contraseña (cifrada)**, el servidor queda en su lista y la contraseña se guarda cifrada con el almacén del sistema, nunca en la configuración ni en los registros, y **Olvidar la contraseña** la borra.
    - **Clave privada:** pulse **Elegir…** y escoja el archivo (ed25519, ECDSA o RSA, en formato OpenSSH, PEM o PuTTY `.ppk`). Si la clave tiene **frase de paso**, se le pide al conectar en un cuadro aparte y **no se guarda**.
    - **Agente SSH:** usa las claves cargadas en el servicio **OpenSSH Authentication Agent** de Windows o en **Pageant** (PuTTY).
      **Mantener viva la conexión (keep-alive)** envía una señal cada 15 segundos para que un cortafuegos no la corte.
@@ -271,7 +296,7 @@ Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contra
 
 **En la pestaña:** **Buscar** busca en lo que hay en pantalla y en el historial (5000 líneas); **Copiar** copia la selección y **Pegar** pega el portapapeles (también con **Ctrl+Mayús+C** y **Ctrl+Mayús+V**; **Ctrl+C** sigue interrumpiendo la orden en el servidor). Si lo que pega tiene **varias líneas**, se le pide confirmación antes, porque cada salto de línea puede ejecutar una orden. Los enlaces de la terminal se abren con un clic en su navegador. Si la conexión se cae, **Reconectar** vuelve a abrirla en la misma pestaña (con contraseña, se la vuelve a pedir). Los colores siguen al tema claro u oscuro de la app y la letra es la que tenga configurada para sus terminales (por ejemplo una Nerd Font) o Cascadia/Consolas.
 
-**Servidores guardados:** **Guardar servidor** guarda el nombre, el servidor, el puerto, el usuario, el tipo de autenticación y la ruta de la clave (nunca contraseñas ni frases). **Importar de PuTTY** lee (solo lee) las sesiones SSH y Telnet guardadas en PuTTY y le deja elegir cuáles copiar.
+**Servidores guardados:** **Guardar servidor** guarda el nombre, el servidor, el puerto, el usuario, el tipo de autenticación y la ruta de la clave (nunca contraseñas ni frases). Con el campo **Grupo** los ordena por cliente o por entorno, y desde cinco servidores aparece un buscador. **Importar de PuTTY** lee (solo lee) las sesiones SSH y Telnet guardadas en PuTTY y le deja elegir cuáles copiar.
 
 **Grabar la sesión (formato asciinema):** **Grabar** guarda en formato **asciicast v2** (`.cast`, el de [asciinema](https://asciinema.org)) todo lo que aparece en pantalla desde ese momento. Antes se avisa de que **lo que se vea en pantalla, incluidos secretos impresos** (claves, tokens, variables de entorno), quedará en el archivo. La opción **Grabar también lo que escribo** (eventos de entrada) está **desactivada por omisión** porque capturaría lo que escribe sin eco, como las contraseñas. **Detener** muestra la duración y el tamaño; **Guardar .cast…** abre el diálogo de Windows, **Guardar en Mis grabaciones** la deja en **Grabar terminal**, y nunca se sobrescribe un archivo (si ya existe, añade « (1)»). Una grabación tiene un tope de 32 MB: al llegar, se detiene sola y lo grabado se puede guardar igual. Si la conexión se cae mientras graba, lo grabado se conserva para guardarlo.
 
@@ -281,7 +306,18 @@ Se guarda cifrado en este equipo y nunca sale de él. Lo que un gestor de contra
 
 - WolfCore Dev se identifica ante asciinema con un **identificador de instalación** que crea la primera vez y guarda cifrado; nunca aparece en registros ni en pantalla. Sin vincularlo, la grabación se sube de forma anónima y el servidor puede borrarla pasado un tiempo. Para guardarla en su cuenta pulse **Vincular con mi cuenta**: se abre en su navegador la página de asciinema donde inicia sesión y asocia este equipo.
 
-Pendiente para más adelante: transferencia de archivos (SFTP) y reenvío de puertos.
+**Archivos del servidor y carpetas de red:** con una conexión SSH abierta, **Archivos** muestra dos paneles —el del servidor y el de su equipo— para subir, bajar, renombrar y borrar; si ya existe un archivo con ese nombre, pregunta antes de reemplazarlo. El panel de su equipo abre además **carpetas de red** por su ruta `\\servidor\recurso`: el acceso lo concede Windows, que pide las credenciales en su propia ventana la primera vez, y **WolfCore Dev nunca ve ni guarda su contraseña** (no usa `net use` ni `cmdkey`). Solo se abren las rutas que usted añade a mano y confirma en una ventana del sistema; cada raíz confirmada queda en una lista para volver a abrirla sin repetir la confirmación, y **Quitar** la retira.
+
+Pendiente para más adelante: reenvío de puertos.
+
+### WireGuard (Red)
+
+Un túnel VPN de **WireGuard** para entrar a una red privada o unir equipos, asistido de principio a fin. Está en **Herramientas → Red → WireGuard**.
+
+- **Crear o importar:** **Crear** arma un túnel nuevo (nombre, **Direcciones**, **DNS**, **Endpoint**, **Puerto de escucha** y **Pares** con su clave pública y sus `AllowedIPs`); también puede **importar** un `.conf` existente. Al importar, las órdenes del sistema del archivo (`PostUp`/`PreUp`/`PostDown`/`PreDown`) **se muestran pero no se aplican**, para que usted las revise.
+- **La clave privada nunca llega a la pantalla:** se genera en el proceso principal; en la interfaz solo se ven la **clave pública** (con **Copiar**) y la privada **enmascarada**. Se guarda cifrada en el equipo y no sale de él.
+- **Activar y desactivar:** cada túnel se enciende o apaga como **servicio de Windows**. Activar pide **permiso de administrador**, y antes se confirma aquí nombrando el túnel y el Endpoint. El estado se ve como **activado**, **desactivado** o **ausente**.
+- **Instalar WireGuard:** si el programa no está, se puede instalar de forma **asistida y verificada** (versión oficial fijada, con huella SHA-256 y firma comprobadas, y un permiso de administrador), con el enlace al sitio oficial como alternativa. Cada función lleva su guía de uso.
 
 ### Cambiar su dirección IP (Red)
 
@@ -294,6 +330,34 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 - **Proton VPN (plan gratuito):** cree una cuenta en protonvpn.com, descargue la aplicación para Windows desde ese sitio, inicie sesión y conéctese a uno de los países del plan gratuito. Mientras esté conectada, **todo el equipo** sale por esa red; desconéctela al terminar.
 - **Tor:** descargue el Navegador Tor desde torproject.org y úselo solo para navegar. No lo combine con sesiones en las que inicie sesión con su cuenta.
 - **Precauciones:** use siempre las páginas oficiales, no instale VPN «gratuitas» de origen dudoso, recuerde que una VPN o Tor pueden infringir los términos de algunos servicios y que no conviene probar pagos reales ni cuentas de producción así.
+
+### Optimizar Windows (Sistema)
+
+**Herramientas → Sistema → Optimizar Windows** es una tarjeta con cuatro pestañas: **Ajustes**, **Programas de inicio**, **Aplicaciones de Windows** y **Servidores DNS**. Cada pestaña dice qué toca y cómo volver atrás; ninguna cambia nada sin una confirmación nativa del sistema.
+
+**Pestaña «Ajustes».** Ajustes **reversibles** de Windows por secciones —**privacidad**, **rendimiento visual**, **servicios prescindibles** y **energía**—, cada uno con su nombre, qué hace y su riesgo.
+
+- **Vista previa primero:** cada ajuste muestra si ya está aplicado y si necesita administrador. **Nada se aplica sin la confirmación nativa** del sistema, que lista exactamente lo que va a cambiar.
+- **Reversible y con respaldo:** el núcleo guarda el estado anterior antes de tocar nada, y **Deshacer** lo restaura. La casilla **crear un punto de restauración antes de aplicar** viene **marcada por defecto**; si el punto no se puede crear, se dice por qué y usted decide si seguir.
+- **Permisos justos:** los cambios de privacidad y de apariencia (claves del usuario) **no piden administrador**; los de servicios y energía se aplican juntos con **un solo permiso de administrador**. **Reiniciar el Explorador** (para que algunos cambios visuales se vean) es un botón aparte y **nunca automático**.
+- **«Alto rendimiento»** (plan de energía) solo viene marcado de antemano si el portátil está **enchufado**.
+- **Nunca toca la seguridad del sistema:** ni Defender, ni el Firewall, ni UAC, ni Windows Update, ni SmartScreen, ni el aislamiento del núcleo, ni BitLocker, ni el archivo `hosts`.
+
+**Pestaña «Programas de inicio».** Lista los programas que arrancan con Windows (los de su usuario y, si es administrador, los de todo el equipo) y permite **habilitar** o **deshabilitar** cada uno.
+
+- **Qué toca:** solo el estado de arranque de cada entrada (claves `Run` del registro y la carpeta de Inicio). No borra el programa ni toca sus archivos.
+- **Cómo deshacer:** **Deshacer** restaura el estado anterior exacto de cada entrada que cambió (el núcleo lo guarda antes de aplicar).
+
+**Pestaña «Aplicaciones de Windows».** Desinstala de **su** cuenta aplicaciones de la Microsoft Store que no use (como Copilot), de una lista cerrada de apps conocidas.
+
+- **Qué toca:** solo la copia instalada para su usuario de las apps que usted marque. Nunca la propia Tienda, el navegador ni componentes del sistema.
+- **Cómo deshacer:** **no hay «Deshacer»**. Para recuperar una app se **reinstala desde Microsoft Store** (hay un enlace directo cuando se conoce).
+
+**Pestaña «Servidores DNS».** Cambia el servidor DNS del equipo, por conexión de red física, a un proveedor conocido (**Cloudflare**, **Google** o **Quad9**) o lo deja en **Automático (DHCP)**.
+
+- **Qué toca:** solo el servidor DNS de las conexiones de red físicas y activas que usted marque (nunca VPN ni adaptadores virtuales). Elige entre direcciones **fijas y conocidas**: usted nunca escribe una IP a mano. El cambio pide **un permiso de administrador** (una ventana de Windows).
+- **Cómo deshacer:** antes de cambiar nada, el núcleo guarda el DNS anterior de cada conexión; **Deshacer** lo restaura exactamente (incluido volver a **Automático/DHCP** si era lo que tenía).
+- La consulta **DNS de un dominio** de **Mi red** tiene un acceso directo a esta pestaña, y esta pestaña a aquella.
 
 ### WSL (Sistema)
 
@@ -334,7 +398,7 @@ WolfCore Dev **no integra ninguna VPN ni Tor**: es una guía para que la haga us
 
 ### Editar con IA (Código)
 
-Ábrala aquí o con el botón **✦** de la tarjeta del proyecto, que la abre ya en ese proyecto.
+Ábrala aquí, con el botón **✦** de la tarjeta del proyecto, que la abre ya en ese proyecto, o con el botón **IA** del **Editor de código**, para tener el código y la IA en la misma ventana.
 
 1. Elija con qué trabajar: **Modelo de IA** (el de su equipo o uno de la nube con su clave) o **Suscripción** (Claude Code, Codex, Gemini CLI o Qwen Code, instalados y con la sesión iniciada).
 2. Escriba el cambio que quiere y pulse **Proponer cambios**. Si sabe qué archivos son, elíjalos en **Archivos en los que fijarse**: acierta más y tarda menos.

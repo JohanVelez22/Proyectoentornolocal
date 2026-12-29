@@ -35,6 +35,7 @@ function nucleoFalso() {
     },
     sitios: { listar: vi.fn(async () => [{ id: 's1' }]), aplicar: vi.fn() },
     servicios: { estados: vi.fn(), iniciar: vi.fn(), detener: vi.fn() },
+    permisos: { lista: vi.fn(() => []), responder: vi.fn(() => true) },
     programador: {
       vista: vi.fn(async () => []),
       estado: vi.fn(() => ({ corriendo: true, aislado: false, permitido: false })),
@@ -499,6 +500,30 @@ describe('registrarIpc', () => {
     expect(abrir).toHaveBeenLastCalledWith('mi-app', true, H, true, true);
   });
 
+  it('Bloque G: dnsSistema.aplicar valida el proveedor cerrado y el tope de interfaces', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const aplicar = vi.fn(async () => ({ aplicadas: 1, aislado: false, denegado: false }));
+    Object.assign(crudo, { aplicarDnsSistema: aplicar });
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (...a: unknown[]) => canales.get('entorno:dnsSistema.aplicar')!({}, ...a);
+    const GUID = '{11111111-1111-1111-1111-111111111111}';
+    // Proveedor fuera de la lista cerrada, o una IP escrita a mano: rechazado antes del núcleo.
+    for (const prov of ['noexiste', '8.8.8.8', '']) {
+      expect(await llamar(prov, [GUID], true), prov).toMatchObject({ ok: false });
+    }
+    // Más de 16 interfaces: rechazado.
+    const muchas = Array.from({ length: 17 }, () => GUID);
+    expect(await llamar('cloudflare', muchas, true)).toMatchObject({ ok: false });
+    expect(aplicar).not.toHaveBeenCalled();
+    // Llamada válida: llega al núcleo con el proveedor y el GUID, confirmado normalizado a booleano.
+    expect(await llamar('cloudflare', [GUID], true)).toEqual({
+      ok: true,
+      valor: { aplicadas: 1, aislado: false, denegado: false },
+    });
+    expect(aplicar).toHaveBeenCalledWith('cloudflare', [GUID], true);
+  });
+
   it('solo registra los canales de la lista blanca', () => {
     const { ipcMain, canales } = ipcFalso();
     registrarIpc(nucleoFalso().nucleo, ipcMain, ventanaFalsa().ventana, sistema);
@@ -582,6 +607,8 @@ describe('registrarIpc', () => {
       'memoria:progreso',
       'metricas:muestra',
       'perfil:progreso',
+      'permiso:cerrado',
+      'permiso:pedido',
       'podman:maquina',
       'portable:progreso',
       'portapapeles:cambio',
@@ -602,6 +629,7 @@ describe('registrarIpc', () => {
       'telegram:estado',
       'terminal:datos',
       'terminal:estado',
+      'terminal:transferencia',
       'tunel:autorizacion',
       'tunel:estado',
       'vista:estado',
@@ -952,6 +980,7 @@ describe('registrarIpc', () => {
         'agente.decidir',
         'agente.decidirTodo',
         'agente.contenido',
+        'agente.ignorarEnv',
         'agente.editar',
         'agente.explicar',
         'agente.traducir',
@@ -1083,6 +1112,7 @@ describe('registrarIpc', () => {
         'bd.exploradorEscritura',
         'bd.pgAdminEstado',
         'bd.pgAdminAbrir',
+        'bd.pgAdminReparar',
         'bd.pgAdminContenedorEstado',
         'bd.pgAdminContenedorAbrir',
         'bd.pgAdminContenedorDetener',
@@ -1600,6 +1630,13 @@ describe('registrarIpc', () => {
         'limpiezaDisco.limpiar',
         'limpiezaDisco.cancelar',
         'limpiezaDisco.abrirRegistros',
+        'appsWindows.listar',
+        'appsWindows.desinstalar',
+        'appsWindows.abrirTienda',
+        'dnsSistema.listar',
+        'dnsSistema.aplicar',
+        'dnsSistema.deshacer',
+        'dnsSistema.hayEstado',
         'editorCodigo.elegir',
         'editorCodigo.abrir',
         'editorCodigo.guardar',
@@ -1637,6 +1674,15 @@ describe('registrarIpc', () => {
         'miRed.carpetas',
         'miRed.dejarDeCompartir',
         'terminalRemota.hosts',
+        'terminalRemota.abrirEscritorio',
+        'terminalRemota.archivos',
+        'terminalRemota.crearCarpeta',
+        'terminalRemota.renombrarArchivo',
+        'terminalRemota.borrarArchivo',
+        'terminalRemota.bajarArchivo',
+        'terminalRemota.elegirSubida',
+        'terminalRemota.subirArchivo',
+        'terminalRemota.cancelarTransferencia',
         'terminalRemota.guardarHost',
         'terminalRemota.borrarHost',
         'terminalRemota.sesionesPutty',
@@ -1731,6 +1777,16 @@ describe('registrarIpc', () => {
         'miRed.abrirRecurso',
         'miRed.medirVelocidad',
         'miRed.cancelarVelocidad',
+        'miRed.marcarConocido',
+        'miRed.olvidarConocido',
+        'miRed.abrirRouter',
+        'acme.preparar',
+        'acme.terminos',
+        'acme.estado',
+        'acme.finalizar',
+        'acme.cancelar',
+        'acme.listar',
+        'acme.borrar',
         'clavesSsh.estado',
         'clavesSsh.crear',
         'crearScripts.estado',
@@ -1928,6 +1984,8 @@ describe('registrarIpc', () => {
         'mcp.configuracion',
         'mcp.regenerarToken',
         'mcp.permitirSinPreguntar',
+        'permiso.pendientes',
+        'permiso.responder',
         'mcp.responderConfirmacion',
         'agentes.estado',
         'agentes.version',
@@ -1970,6 +2028,42 @@ describe('registrarIpc', () => {
         'php.xdebug',
         'php.xdebugCambiar',
         'php.xdebugCopiarLaunch',
+        // Ronda 1.0.2: WireGuard, explorador local, copia entre paneles y recursos de red (SMB).
+        'wireguard.listar',
+        'wireguard.detalle',
+        'wireguard.estado',
+        'wireguard.revisarImportado',
+        'wireguard.crear',
+        'wireguard.importar',
+        'wireguard.activar',
+        'wireguard.desactivar',
+        'wireguard.borrar',
+        'wireguard.instalar',
+        'wireguard.programaInstalado',
+        'optimizar.vistaPrevia',
+        'optimizar.pendiente',
+        'optimizar.aplicar',
+        'optimizar.deshacer',
+        'optimizar.reiniciarExplorador',
+        'archivosLocales.unidades',
+        'archivosLocales.listar',
+        'archivosLocales.crearCarpeta',
+        'archivosLocales.renombrar',
+        'archivosLocales.borrar',
+        'archivosRed.agregar',
+        'archivosRed.quitar',
+        'archivosRed.agregados',
+        'archivosRed.listar',
+        'archivosRed.crearCarpeta',
+        'archivosRed.renombrar',
+        'archivosRed.conectar',
+        'terminalRemota.copiarARemoto',
+        'terminalRemota.copiarALocal',
+        // P8 D3a: gestor de «Programas de inicio» (StartupApproved).
+        'inicio.listar',
+        'inicio.aplicar',
+        'inicio.deshacer',
+        'inicio.pendiente',
       ].sort(),
     );
   });
@@ -2590,6 +2684,8 @@ describe('IPC de la Etapa B', () => {
         ['herramientas.emitirCertificado', [['a.test'], path.join(carpeta, 'a.crt')]],
         ['herramientas.emitirCertificado', [[], path.join(carpeta, 'a.crt')]],
         ['mcp.cambiarPuerto', [80]],
+        ['permiso.responder', ['', true]],
+        ['permiso.responder', ['abc', 'si']],
         ['mcp.responderConfirmacion', ['', true]],
         ['mcp.responderConfirmacion', ['abc', 'si']],
         ['sistema.guardarArchivo', [largo]],

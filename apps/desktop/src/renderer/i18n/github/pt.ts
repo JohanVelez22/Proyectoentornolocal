@@ -129,6 +129,8 @@ export const githubPt = {
       porTraer: (n: number) => plural(n, 'commit a trazer', 'commits a trazer'),
       desaparecida: 'a ramificação remota já não existe',
       actual: 'atual',
+      ramasRemotasTitulo: 'Ramos só no remoto',
+      soloRemota: 'só no remoto',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Sem alterações: tudo está salvo.',
       zonas: {

@@ -8,9 +8,9 @@ const plural = (n: number, one: string, few: string, many: string): string => {
 
 export const terminalRemotaUk: TextosTerminalRemota = {
   lista: {
-    nombre: 'Віддалений термінал (SSH і Telnet)',
+    nombre: 'Віддалене підключення (SSH, робочий стіл і файли)',
     descripcion:
-      'Підключайтеся до сервера через SSH (або Telnet), як у PuTTY: кілька вкладок, перевірений відбиток, запис .cast і програвач.',
+      'Підключайтеся до сервера або VPS за IP, іменем і паролем: термінал SSH, файли сервера та робочий стіл Windows, зі збереженими серверами за групами.',
   },
   codigos: {
     'terminal.host_invalido': "Сервер не є допустимим ім'ям або IP-адресою.",
@@ -86,7 +86,6 @@ export const terminalRemotaUk: TextosTerminalRemota = {
     contrasenaAyuda:
       "Використовується для цього підключення і не зберігається, якщо не позначити «Запам'ятати».",
     recordar: "Запам'ятати пароль на цьому комп'ютері (у зашифрованому вигляді)",
-    recordarSoloGuardado: "Щоб запам'ятати пароль, спочатку збережіть сервер.",
     contrasenaGuardada: "Для цього сервера запам'ятовано пароль.",
     olvidarContrasena: 'Забути пароль',
     contrasenaOlvidada: 'Пароль забуто',

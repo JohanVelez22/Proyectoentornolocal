@@ -21,6 +21,9 @@ import { r23En } from './r23';
 import { r24En } from './r24';
 import { r25En } from './r25';
 import { r26En } from './r26';
+import { r27En } from './r27';
+import { r28En } from './r28';
+import { r29En } from './r29';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -152,6 +155,10 @@ export const en: Textos = {
       'sintaxis.falta_llave': 'missing “}”',
     },
     codigos: {
+      'acme.fallo': 'Could not complete the request to Let’s Encrypt.',
+      'acme.dns_sin_verificar':
+        'Let’s Encrypt can’t see the “_acme-challenge” TXT record yet. Make sure you created it in your domain’s DNS and try again in a few minutes.',
+      'acme.pedido_caducado': 'The Let’s Encrypt request expired. Start again.',
       ...terminalRemotaEn.codigos,
       ...agendaEn.codigos,
       ...p7En.codigos,
@@ -160,6 +167,7 @@ export const en: Textos = {
       ...p11dEn.codigos,
       ...r20En.codigos,
       ...r21En.codigos,
+      ...r28En.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
       ...exportarProyectoEn.codigos,
@@ -518,6 +526,11 @@ export const en: Textos = {
       'git.sin_upstream':
         'The current branch does not track any remote branch: there is nothing to pull from.',
       'git.sin_rama': 'The repository is on a detached commit (no branch): nothing was touched.',
+      'git.traer_fallo': 'The changes could not be fetched: {detalle}',
+      'git.traer_sin_red':
+        'The changes could not be fetched: there seems to be no connection. Check your internet and try again.',
+      'github.sin_sesion':
+        'There is no GitHub session with access to this repository. Sign in to GitHub and try again.',
       'git.no_repositorio': 'The folder is not a git repository.',
       'git.destino_no_vacio': 'The destination folder is not empty.',
       'git.destino_es_archivo': 'The destination is a file, not a folder.',
@@ -692,6 +705,8 @@ export const en: Textos = {
         'Expose is not installed. On Windows it only works with expose.phar: put it in {carpeta}.',
       'tuneles.expose_datos_reales':
         'Expose is not used with sites that have real data: its request inspector is visible on the whole local network. Use another provider.',
+      'tuneles.datos_reales':
+        '{dominio}: has client data; turn off "real data" on its card before exposing it.',
       'tuneles.confirmacion_requerida_tailnet':
         'Sharing {dominio} with your tailnet must be confirmed in WolfCore Dev.',
       'tuneles.tailscale_estado_ilegible':
@@ -798,6 +813,9 @@ export const en: Textos = {
       'red.ocupado': 'Another My network operation is already running: wait for it to finish.',
       'red.equipo_no_valido': 'Only private IPv4 addresses of the local network are accepted.',
       'red.equipo_desconocido': 'That device is not in the list: read the network again.',
+      'red.mac_invalida': 'That MAC address is not valid.',
+      'red.alias_invalido': 'That device name is not valid.',
+      'red.conocidos_llenos': 'There are too many saved devices.',
       'red.recurso_no_valido': 'That resource is not in the device’s list.',
       'red.carpeta_no_valida': 'That shared folder cannot be removed from here.',
       'red.lectura_fallo': 'Could not read this computer’s network.',
@@ -896,6 +914,11 @@ export const en: Textos = {
       'sitios.subdominio_ocupado': '{dominio} is already a domain of the site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirm the hosts file change before saving the subdomains.',
+      'sitios.datos_reales_sin_confirmar':
+        'Turning off "real data" for "{nombre}" must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_borrar_sin_confirmar':
+        'Deleting "{nombre}", which has client data, must be confirmed in WolfCore Dev.',
+      'sitios.datos_reales_cancelado': '"Real data" was left enabled for "{nombre}".',
       'sandbox.no_disponible': 'Windows Sandbox is not available on this computer.',
       'sandbox.cambio':
         'The configuration or the project changed since they were shown. Click “Open in Windows Sandbox” again.',
@@ -1089,6 +1112,8 @@ export const en: Textos = {
         'Read mode allows only queries (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN, TABLE or VALUES). Use write mode to change data.',
       'bd.lector_no_disponible': 'Cannot open read mode: the read-only user is unavailable.',
       'bd.pgadmin_no_disponible': 'pgAdmin can’t be opened from here.',
+      'bd.pgadmin_no_reparado':
+        'pgAdmin couldn’t be repaired. If it’s open, close it and try again.',
       'bd.pgadmin_clave_perdida':
         'The pgAdmin password was lost. Use “Reset pgAdmin” to start over.',
       'bd.pgadmin_restablecer_innecesario':
@@ -1187,6 +1212,11 @@ export const en: Textos = {
       'disco.sin_analisis': 'Analyze again before cleaning: the analysis expired or is missing.',
       'disco.ocupada': 'An analysis or cleanup is already running.',
       'disco.sin_registro': 'The cleanup log could not be created; nothing was deleted.',
+      'apps.sin_confirmar': 'Confirm the uninstall in the dialog before continuing.',
+      'apps.id_invalido': 'That app is not on the list of apps that can be uninstalled.',
+      'dns.sin_confirmar': 'Confirm the DNS change in the dialog before continuing.',
+      'dns.id_invalido': 'That network connection is not valid.',
+      'dns.proveedor_invalido': 'That DNS provider is not available.',
       'editor.sin_confirmar': 'Confirm the save before continuing.',
       'editor.confirmacion_reforzada':
         'This file looks like it holds secrets or belongs to a site with real data: confirm with the extra check to save it.',
@@ -2766,6 +2796,7 @@ export const en: Textos = {
     },
   },
   tunel: {
+    datosReales: 'Has customer data: never published',
     tokenCambiar: 'Change',
     tokenGuardadoOk: 'Token saved on this computer (encrypted).',
     guardarSinToken: 'The token is missing: paste it to be able to save.',
@@ -3074,6 +3105,7 @@ export const en: Textos = {
       instalar: 'Install authority',
       reinstalar: 'Reinstall',
       quitar: 'Remove',
+      aisladoNoDisponible: 'Not available in isolated mode',
       instaladaOk: 'HTTPS authority installed',
       quitadaOk: 'HTTPS authority removed',
       cancelado: 'The Windows confirmation was canceled. Nothing was changed.',
@@ -3175,6 +3207,25 @@ export const en: Textos = {
         .replace('{pred}', pred)
         .replace('{usado}', usado),
     error: 'Could not open the editor',
+  },
+  dominiosSitio: {
+    etiqueta: 'Domains',
+    mostrar: 'View domains',
+    ocultar: 'Hide',
+    localTitulo: 'Local domain',
+    localAyuda: (dominio: string) =>
+      `${dominio} resolves to 127.0.0.1 on this computer (hosts file). HTTPS via the local authority; it never leaves this machine.`,
+    copiar: 'Copy the domain',
+    realesAviso: 'This project has customer data: it cannot be published to the internet.',
+    irCertificados: 'HTTPS certificates',
+    irTuneles: 'Share on the internet',
+    guiaTitulo: 'How do domains work?',
+    guiaLocal:
+      'Local (.test): works only on this computer, with no setup, using HTTPS from the local authority.',
+    guiaSubdominios:
+      'Wildcard subdomains *.domain for APIs, dashboards or versions: set them up right here.',
+    guiaPublico:
+      'Your own public domain: to open it to the internet with real HTTPS, issue a Let’s Encrypt certificate from Certificates (DNS validation) and publish it with a named tunnel.',
   },
   subdominiosSitio: {
     etiqueta: 'Subdomains',
@@ -4498,6 +4549,8 @@ export const en: Textos = {
       dominio: 'Domain',
       puertoProxy: 'Local port',
       puertoPlaceholder: '8000',
+      puertoAyuda:
+        'The port your app listens on (e.g. your “npm run dev” or Vite port: 8000, 5173…); the site forwards requests to it.',
       receta: 'Steps',
       recetaAyuda:
         'They run in order. Turn off the ones you do not want; optional ones can be moved.',
@@ -6104,6 +6157,11 @@ export const en: Textos = {
         nombre: 'Certificates',
         descripcion: 'Issue with the WolfCore Dev CA for any name.',
       },
+      wireguard: r28En.ficha,
+      optimizarWindows: r29En.ficha,
+      inicioWindows: r29En.fichaInicio,
+      appsWindows: r29En.fichaApps,
+      servidoresDns: r29En.fichaServidoresDns,
       cripto: {
         nombre: 'Crypto',
         descripcion: 'Hash, base64, URL, UUID, passwords and JWT.',
@@ -6242,6 +6300,10 @@ export const en: Textos = {
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnels',
       guiaGit: 'Git',
+      optimizarWindows: 'Settings',
+      inicioWindows: 'Startup programs',
+      appsWindows: 'Windows apps',
+      servidoresDns: 'DNS servers',
     },
     grabar: {
       ayuda:
@@ -7111,6 +7173,8 @@ export const en: Textos = {
           soloArp: 'Seen in the ARP table',
           esteEquipo: 'This computer',
           puerta: 'Gateway',
+          desconocido: 'Unknown',
+          suyo: 'Yours',
           ayudaSoloArp:
             'This computer talked to it recently, but it did not answer the ping: it may be off or not reply.',
         },
@@ -7150,6 +7214,30 @@ export const en: Textos = {
         },
         ping: 'Ping',
         verCarpetas: 'View folders',
+        ayudaDesconocido:
+          'You haven’t marked it as yours: it could be an intruder on your network.',
+        esMio: 'It’s mine',
+        quitarConocido: 'Remove from my devices',
+        alias: 'Alias',
+        aliasTitulo: 'Give this device a name',
+        aliasAyuda:
+          'A name to recognize it in the list (e.g. “Ana’s phone” or “Living-room TV”). Only you see it, on this computer.',
+        bloquear: 'Block on my router',
+        guiaBloqueo: {
+          titulo: 'Block this device on your router',
+          intro:
+            'The reliable way to remove an intruder is from your router’s panel, which is yours: that keeps it out for good, not only while your computer is on. WolfCore Dev does not cut off other devices (that would be an attack); the real block is done by the router.',
+          pasos: [
+            'Copy the device’s MAC address with the button below.',
+            'Open your router’s panel. It usually asks for a username and password, found on a sticker on the router itself.',
+            'Look for “Access control”, “MAC filtering” or the list of connected devices.',
+            'Add that MAC to the block list, or change the Wi-Fi password (WPA2/WPA3) so unknown devices stop getting in.',
+          ],
+          abrir: 'Open the router',
+          copiarMac: 'Copy the MAC',
+          sinRouter: 'This network’s router isn’t in the list. Read the network again.',
+          cerrar: 'Got it',
+        },
         confirmar: {
           nombres:
             'To find the names, a name lookup (DNS, NetBIOS and mDNS) is sent only to the computers found. It goes 16 at a time and at most 40 addresses per second.',
@@ -8059,6 +8147,11 @@ export const en: Textos = {
       disco_desgaste: 'Wear of {desgaste}% (threshold: {umbral}%).',
       disco_temperatura: 'Temperature of {temperatura} °C (limit: {limite} °C).',
       disco_corregidos: 'Corrected read errors went up ({cantidad} in total).',
+      disco_repuesto:
+        'The NVMe available spare dropped to {repuesto} % (the manufacturer alarm is at {umbralRepuesto} %).',
+      disco_medio: 'The NVMe drive records {medio} media and data integrity errors.',
+      disco_nvme:
+        'The NVMe drive raised its own critical warning (low spare, temperature, degraded reliability or read-only).',
       vcredist_ausente: 'Microsoft Visual C++ 2015-2022 (x64) is not installed.',
       firewall_no_comprobado: 'The firewall rules could not be read (administrator may be needed).',
       firewall_reglas: 'WolfCore Dev: {propias} · Leftovers from WolfCore tests: {pruebas}',
@@ -9692,6 +9785,10 @@ export const en: Textos = {
         ayuda:
           'Optional. Windows regenerates it, but it needs WolfCore Dev to run as administrator.',
       },
+      papelera: {
+        nombre: 'Recycle Bin',
+        ayuda: 'Empties the Recycle Bin on all drives. This cannot be undone.',
+      },
     },
     bloqueos: {
       'navegador-abierto':
@@ -9702,6 +9799,7 @@ export const en: Textos = {
         'The TEMP variable points to a folder that is not the user temporary folder (Documents, a whole drive, a network path…): not cleaned',
     },
     borradoDefinitivo: 'Deleted permanently (they regenerate on their own)',
+    borradoPapeleraVaciar: 'Deleted permanently: cannot be recovered',
     borradoPapelera: 'Sent to the system recycle bin',
     archivos: (n: number) => (n === 1 ? '1 file' : `${n} files`),
     carpetas: 'By folder',
@@ -9715,6 +9813,7 @@ export const en: Textos = {
     limpiar: 'Clean selected',
     confirmarTitulo: 'Clean these categories?',
     confirmarTexto: (n: number) => `${n} categories will be cleaned.`,
+    vaciarPapeleraAviso: 'Emptying the Recycle Bin cannot be undone.',
     confirmarDefinitivo: 'TEMP and caches are deleted permanently (they regenerate on their own).',
     confirmarPapelera: 'WolfCore Dev logs and downloads go to the recycle bin.',
     confirmarPrefetch:
@@ -10623,6 +10722,8 @@ export const en: Textos = {
     },
     empezar: {
       titulo: 'How do you want to start?',
+      texto:
+        'Choose how to get your first project going: from scratch, by importing from another program, or by restoring a profile.',
       cero: 'Start from scratch',
       ceroTexto: 'We install only what you choose.',
       importar: 'Bring my projects',
@@ -10899,6 +11000,13 @@ export const en: Textos = {
     viaLocal: (modelo: string) => `${modelo} answered on this computer`,
     viaNube: (nombre: string) => `${nombre} answered (your question left this computer)`,
     nuevaConversacion: 'New conversation',
+    ocultar: {
+      boton: 'Hide the assistant',
+      ayuda: 'Hide Zen-Pas. It comes back when you press “Ask Zen-Pas for help” or from Settings.',
+      mostrar: 'Show the Zen-Pas assistant',
+      descripcion:
+        'The floating wolf that explains the app and its errors. If you would rather not see it, you can hide it; it returns when you ask Zen-Pas for help or turn it on here.',
+    },
     pensando: 'Thinking…',
     dondeSeProcesa: 'Where it is processed',
     local: 'On this computer (Ollama)',
@@ -12572,6 +12680,9 @@ export const en: Textos = {
   r24: r24En,
   r25: r25En,
   r26: r26En,
+  r27: r27En,
+  r28: r28En,
+  r29: r29En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

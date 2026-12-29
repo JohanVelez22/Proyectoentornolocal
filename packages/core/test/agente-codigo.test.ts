@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   aplicarReemplazos,
   archivoEnCurso,
+  archivosRelevantes,
+  extracto,
+  sinBucle,
   interpretar,
   separarPlan,
   leerLineaAsistente,
@@ -436,6 +439,140 @@ describe('proponer y decidir', () => {
     const s = await pedir(m, pet('x'), ctl.signal);
     expect(s.turnos[0]!.aMedias).toBe(true);
     expect(s.archivos).toHaveLength(1);
+  });
+});
+
+describe('modelos pequeños del equipo', () => {
+  const grande = async (): Promise<void> => {
+    for (let i = 0; i < 60; i++) await poner(`app/Modelo${i}.php`, `<?php\n// modelo ${i}\n`);
+    await poner(
+      'css/app.css',
+      '.boton { color: blue; }\n' + '.relleno { margin: 1px; }\n'.repeat(900),
+    );
+  };
+  const CAMBIO =
+    '<edit path="css/app.css">\n<<<<<<< SEARCH\n.boton { color: blue; }\n=======\n.boton { color: green; }\n>>>>>>> REPLACE\n</edit>\nListo.';
+
+  it('en un proyecto grande recibe ya el archivo que tiene que ver', async () => {
+    await grande();
+    const m = modelo([CAMBIO]);
+    await pedir(m, pet('Cambie el color del botón a verde'));
+    expect(m.recibido[0]).toContain('FILE css/app.css');
+    expect(m.recibido).toHaveLength(1);
+  });
+
+  it('si anuncia lo que hará y se para, se insiste hasta que lo hace', async () => {
+    await grande();
+    const m = modelo(['Voy a buscar primero el botón.', 'Voy a buscar primero el botón.', CAMBIO]);
+    const r = await pedir(m, pet('Cambie el color del botón a verde'));
+    expect(m.recibido).toHaveLength(3);
+    // La última vez empieza limpio: sin repetirle su propia charla, que es lo que copiaba.
+    expect(m.recibido[2]).not.toContain('Voy a buscar primero');
+    expect(m.recibido[2]).toContain('FILE css/app.css');
+    expect(JSON.stringify(r)).toContain('css/app.css');
+  });
+
+  it('nunca insiste sin fin', async () => {
+    await grande();
+    const m = modelo(Array.from({ length: 20 }, () => 'Voy a buscar primero.'));
+    await pedir(m, pet('Cambie el color del botón a verde'));
+    expect(m.recibido).toHaveLength(4);
+  });
+
+  it('reconoce que se quedó repitiendo lo mismo, y no confunde un texto normal', () => {
+    const bloque = Array.from({ length: 12 }, (_, i) => `linea ${i} del mismo bloque\n`).join('');
+    expect(sinBucle(`Hola\n${bloque.repeat(6)}`)).toBe(`Hola\n${bloque}`);
+    expect(sinBucle(`Hola\n${bloque.repeat(3)}`)).toBeNull();
+    expect(sinBucle(Array.from({ length: 300 }, (_, i) => `fila ${i}\n`).join(''))).toBeNull();
+    // Varias tarjetas iguales dentro de un archivo que se está creando son normales.
+    expect(sinBucle(`<create path="a.html">\n${bloque.repeat(6)}`)).toBeNull();
+  });
+
+  it('corta la respuesta que se repite y vuelve a pedir el cambio', async () => {
+    await grande();
+    const bloque = Array.from({ length: 12 }, (_, i) => `linea ${i} del mismo bloque\n`).join('');
+    let vuelta = 0;
+    let cortada = false;
+    const chat = {
+      prepararMotor: async (): Promise<MotorPreparado> => ({
+        nombre: 'Prueba',
+        modelo: 'mini',
+        local: true,
+        conversar: async (_m, x) => {
+          if (vuelta++ > 0) {
+            x.alTexto(CAMBIO);
+            return { texto: CAMBIO };
+          }
+          for (let i = 0; i < 500; i++) {
+            x.alTexto(bloque);
+            if (x.senal?.aborted) {
+              cortada = true;
+              throw new DOMException('cortada', 'AbortError');
+            }
+          }
+          return { texto: '' };
+        },
+      }),
+    };
+    const r = await pedir({ recibido: [], chat }, pet('Cambie el color del botón a verde'));
+    expect(cortada).toBe(true);
+    expect(JSON.stringify(r)).toContain('css/app.css');
+  });
+
+  it('elige por palabras (sin tildes ni plurales) y deja lo generado para el final', async () => {
+    const textos: Record<string, string> = {
+      'vistas/pago.php': 'botón de pago',
+      'dist/app.min.js': 'boton boton boton',
+      'app/otro.php': 'nada',
+    };
+    const r = await archivosRelevantes(
+      'los botones de pago',
+      Object.keys(textos),
+      async (x) => textos[x]!,
+      2,
+    );
+    expect(r[0]).toEqual({ ruta: 'vistas/pago.php', lineas: [1] });
+  });
+
+  it('de un archivo largo enseña lo buscado tal cual y dice qué falta', () => {
+    const t = Array.from({ length: 500 }, (_, i) => `linea ${i + 1}`).join('\n');
+    const x = extracto(t, [300], 600);
+    expect(x).toContain('linea 300\n');
+    expect(x).toContain('not shown');
+    expect(x.length).toBeLessThan(800);
+    expect(extracto('corto', [], 600)).toBe('corto');
+  });
+});
+
+describe('un hallazgo que se quiere arreglar', () => {
+  const origen = { seccion: 'seguridad', clave: 'env_versionado', titulo: '.env' } as const;
+
+  it('de un archivo largo enseña la línea del hallazgo, y guarda de dónde venía', async () => {
+    const lineas = Array.from({ length: 3000 }, (_, i) => `// linea ${i + 1}`);
+    lineas[2499] = '$db->query("SELECT " . $_GET["id"]);';
+    await poner('app/x.php', lineas.join('\n'));
+    for (let i = 0; i < 50; i++) await poner(`o/a${i}.php`, '<?php\n');
+    const m = modelo(['ANSWERED', 'ANSWERED']);
+    const o = { ...origen, clave: 'inyeccion_sql' };
+    await pedir(m, pet('Corrija:\n- app/x.php:2500', { adjuntos: ['app/x.php'], origen: o }));
+    expect(m.recibido[0]).toContain('$db->query("SELECT ');
+    expect((await servicio.sesiones.lista('s'))[0]!.origenes).toEqual([o]);
+  });
+
+  it('añade .env a .gitignore como propuesta: no escribe hasta aceptarla', async () => {
+    await poner('.gitignore', 'vendor');
+    const s = await servicio.ignorarEnv('s', origen, 'nota');
+    expect(s.archivos[0]).toMatchObject({ ruta: '.gitignore', pendientes: 1 });
+    expect(await leer('.gitignore')).toBe('vendor');
+    await servicio.sesiones.decidir(s.id, '.gitignore', 'aceptar');
+    expect(await leer('.gitignore')).toBe('vendor\n.env\n');
+    expect((await servicio.ignorarEnv('s', origen, '')).archivos).toEqual([]);
+  });
+
+  it('sin .gitignore, lo crea', async () => {
+    const s = await servicio.ignorarEnv('s', origen, '');
+    await servicio.sesiones.decidir(s.id, '.gitignore', 'aceptar');
+    expect(await leer('.gitignore')).toBe('.env\n');
   });
 });
 

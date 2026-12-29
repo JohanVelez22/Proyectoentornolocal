@@ -156,6 +156,86 @@ describe('.ics: lectura', () => {
     expect(r.eventos[0]!.titulo.length).toBeLessThanOrEqual(LIMITES_AGENDA.titulo);
   });
 
+  const dias = (inicio: string, regla: string): string[] =>
+    analizarIcs(calendario(evento(`DTSTART:${inicio}`, `RRULE:${regla}`)), {
+      zona: 'UTC',
+      ventana: VENTANA,
+    }).eventos.map((e) => new Date(e.inicio).toISOString().slice(0, 10));
+
+  it.each([
+    [
+      'segundo martes',
+      '20261208T140000Z',
+      'FREQ=MONTHLY;BYDAY=2TU;COUNT=3',
+      '2026-12-08 2027-01-12 2027-02-09',
+    ],
+    [
+      'último viernes',
+      '20261225T140000Z',
+      'FREQ=MONTHLY;BYDAY=-1FR;COUNT=3',
+      '2026-12-25 2027-01-29 2027-02-26',
+    ],
+    [
+      'quinto lunes, solo si lo hay',
+      '20261130T140000Z',
+      'FREQ=MONTHLY;BYDAY=5MO;COUNT=2',
+      '2026-11-30 2027-03-29',
+    ],
+    [
+      'último día del mes',
+      '20261231T140000Z',
+      'FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3',
+      '2026-12-31 2027-01-31 2027-02-28',
+    ],
+    [
+      'días 1 y 15',
+      '20261215T140000Z',
+      'FREQ=MONTHLY;BYMONTHDAY=1,15;COUNT=3',
+      '2026-12-15 2027-01-01 2027-01-15',
+    ],
+    [
+      'cuarto jueves de noviembre',
+      '20261126T140000Z',
+      'FREQ=YEARLY;BYMONTH=11;BYDAY=4TH;COUNT=2',
+      '2026-11-26 2027-11-25',
+    ],
+    [
+      'entre semana, diaria',
+      '20261211T140000Z',
+      'FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;COUNT=3',
+      '2026-12-11 2026-12-14 2026-12-15',
+    ],
+    [
+      'otro mes que el de inicio: no se inventa',
+      '20261208T140000Z',
+      'FREQ=YEARLY;BYMONTH=3',
+      '2026-12-08',
+    ],
+  ])('repeticiones: %s', (_n, inicio, regla, esperado) => {
+    expect(dias(inicio, regla).join(' ')).toBe(esperado);
+  });
+
+  it('una serie exportada conserva todas sus ocurrencias', () => {
+    const base = {
+      titulo: 'Clase',
+      duracionMin: 60,
+      todoElDia: false,
+      notas: '',
+      uidIcs: 'serie@x',
+    };
+    const texto = generarIcs(
+      [0, 7].map((n) => ({ ...base, id: `e${n}`, inicio: AHORA + n * 86_400_000 })),
+      { ahora: AHORA, zona: BOG },
+    );
+    expect(texto.match(/^RECURRENCE-ID:/gm)).toHaveLength(2);
+    expect(analizarIcs(texto, op).eventos.map((e) => e.inicio)).toEqual([
+      AHORA,
+      AHORA + 7 * 86_400_000,
+    ]);
+    const sola = generarIcs([{ ...base, id: 'a', inicio: AHORA }], { ahora: AHORA, zona: BOG });
+    expect(sola).not.toContain('RECURRENCE-ID');
+  });
+
   it('un RRULE que no se entiende deja solo la primera ocurrencia', () => {
     const r = analizarIcs(
       calendario(

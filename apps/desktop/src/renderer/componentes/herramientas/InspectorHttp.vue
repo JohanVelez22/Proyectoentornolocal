@@ -10,6 +10,7 @@ import {
   Settings,
   Stop,
   TrashBin,
+  ChevronDown,
 } from '@vicons/ionicons5';
 import type { ParHttp, RespuestaHttp } from '@pel/core';
 import {
@@ -441,7 +442,8 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
             <template #icon
               ><NIcon><Download /></NIcon
             ></template>
-            {{ t.exportar }} ▾
+            {{ t.exportar }}
+            <NIcon class="wc-icono-texto" aria-hidden="true"><ChevronDown /></NIcon>
           </NButton>
         </MenuDesplegable>
         <NButton

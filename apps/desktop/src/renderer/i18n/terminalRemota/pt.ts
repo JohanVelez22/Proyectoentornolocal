@@ -4,9 +4,9 @@ const plural = (n: number, uno: string, varios: string): string => `${n} ${n ===
 
 export const terminalRemotaPt: TextosTerminalRemota = {
   lista: {
-    nombre: 'Terminal remoto (SSH e Telnet)',
+    nombre: 'Conexão remota (SSH, área de trabalho e arquivos)',
     descripcion:
-      'Conecte-se a um servidor por SSH (ou Telnet) como no PuTTY: várias abas, impressão digital verificada, gravação .cast e player.',
+      'Conecte-se a um servidor ou VPS com IP, usuário e senha: terminal SSH, arquivos do servidor e área de trabalho do Windows, com seus servidores salvos em grupos.',
   },
   codigos: {
     'terminal.host_invalido': 'O servidor não é um nome ou endereço IP válido.',
@@ -81,7 +81,6 @@ export const terminalRemotaPt: TextosTerminalRemota = {
     contrasena: 'Senha',
     contrasenaAyuda: 'É usada nesta conexão e não é salva, a menos que você marque «Lembrar».',
     recordar: 'Lembrar a senha neste computador (criptografada)',
-    recordarSoloGuardado: 'Para lembrar a senha, salve o servidor antes.',
     contrasenaGuardada: 'Há uma senha lembrada para este servidor.',
     olvidarContrasena: 'Esquecer a senha',
     contrasenaOlvidada: 'Senha esquecida',

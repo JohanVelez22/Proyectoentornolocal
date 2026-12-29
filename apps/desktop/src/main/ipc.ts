@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { existsSync } from 'node:fs';
 import type { ArranqueSistema } from './arranqueSistema';
 import type { PedidoExportarAyuda } from './ayudaExportar';
@@ -5,6 +6,10 @@ import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from '.
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
+  APPS_DESINSTALABLES,
+  CATEGORIAS_LIMPIEZA,
+  type CategoriaLimpieza,
+  PROVEEDORES_DNS,
   esTipoScript,
   MAX_ADAPTAR_IA,
   MAX_BYTES_ICONO,
@@ -101,6 +106,9 @@ import {
   nombreExportacion,
   MAX_CONTEXTO_IA,
   MAX_ARCHIVO_AGENTE,
+  carpetaDbeaver,
+  herramientasPgAdmin,
+  conPermisoExplicado,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -201,6 +209,8 @@ import {
   idPeticionChat,
   idsProveedorChat,
   peticionChat,
+  notaAgente,
+  origenAgente,
   peticionAgente,
   peticionExplicacion,
   peticionTraducir,
@@ -461,6 +471,110 @@ function opcionesCrear(
     ...(o['usuario'] === undefined ? {} : { usuario: nombreBase(motor, o['usuario'], 'usuario') }),
     ...(o['clave'] === undefined ? {} : { clave: textoAcotado(o['clave'], 1, 128, 'clave') }),
     ...(o['cambiarClave'] === true ? { cambiarClave: true } : {}),
+  };
+}
+
+const CATS_LIMPIEZA = new Set<string>(CATEGORIAS_LIMPIEZA);
+
+/**
+ * Categorías de limpieza: LISTA CERRADA (`CATEGORIAS_LIMPIEZA`), sin duplicados. Cualquier valor
+ * fuera del enum rechaza el lote entero (defensa en profundidad; el núcleo vuelve a validar).
+ */
+function categoriasLimpieza(v: unknown): CategoriaLimpieza[] {
+  const lista = listaTextos(v, 16, 40, 'categorias');
+  const res: CategoriaLimpieza[] = [];
+  for (const c of lista) {
+    if (!CATS_LIMPIEZA.has(c)) {
+      throw new ErrorWolf('disco.categoria_invalida', 'Categoría de limpieza desconocida.');
+    }
+    if (!res.includes(c as CategoriaLimpieza)) res.push(c as CategoriaLimpieza);
+  }
+  return res;
+}
+
+const IDS_APPS = new Set<string>(APPS_DESINSTALABLES.map((a) => a.id));
+
+/**
+ * Ids de apps a desinstalar (Bloque F): LISTA CERRADA (`APPS_DESINSTALABLES`), como máximo 50, sin
+ * duplicados. Cualquier id fuera del enum rechaza el LOTE entero (defensa en profundidad; el núcleo
+ * revalida y vuelve a aplicar las exclusiones).
+ */
+function idsApps(v: unknown): string[] {
+  const lista = listaTextos(v, 50, 80, 'apps');
+  const res: string[] = [];
+  for (const id of lista) {
+    if (!IDS_APPS.has(id)) throw new ErrorWolf('apps.id_invalido', 'App desconocida.');
+    if (!res.includes(id)) res.push(id);
+  }
+  return res;
+}
+
+/** Un id de app de la lista cerrada (para abrir su ficha en la Store). */
+function idApp(v: unknown): string {
+  const id = textoAcotado(v, 1, 80, 'app');
+  if (!IDS_APPS.has(id)) throw new ErrorWolf('apps.id_invalido', 'App desconocida.');
+  return id;
+}
+
+const IDS_PROVEEDOR_DNS = new Set<string>(PROVEEDORES_DNS.map((p) => p.id));
+
+/** Un id de proveedor DNS de la lista CERRADA (Bloque G): nunca una IP libre del renderer. */
+function proveedorDns(v: unknown): string {
+  const id = textoAcotado(v, 1, 40, 'proveedor');
+  if (!IDS_PROVEEDOR_DNS.has(id)) {
+    throw new ErrorWolf('dns.proveedor_invalido', 'Proveedor DNS desconocido.');
+  }
+  return id;
+}
+
+/**
+ * Ids (GUID) de interfaces de red a las que aplicar DNS (Bloque G): como máximo 16, sin duplicados.
+ * El formato GUID y el que sean interfaces usables lo revalida el núcleo con la enumeración en vivo.
+ */
+function idsInterfacesDns(v: unknown): string[] {
+  const lista = listaTextos(v, 16, 80, 'interfaces');
+  const res: string[] = [];
+  for (const id of lista) if (!res.includes(id)) res.push(id);
+  return res;
+}
+
+/** Lista de textos acotados (p. ej. direcciones CIDR o DNS de un túnel); el núcleo revalida a fondo. */
+function listaTextosWg(v: unknown, nombre: string, maxItems = 20): string[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > maxItems) throw new Error(`Argumento no válido: ${nombre}`);
+  return v.map((x) => textoAcotado(x, 1, 256, nombre));
+}
+
+/**
+ * Datos para crear un túnel de WireGuard. Validación de FORMA (tipos y largos); el núcleo valida a
+ * fondo cada campo (CIDR, endpoint, claves) y rechaza cualquier inyección al generar el `.conf`.
+ */
+function datosCrearWireguard(v: unknown): {
+  nombre: string;
+  address: string[];
+  dns: string[];
+  listenPort?: number;
+  peer: { publicKey: string; endpoint?: string; allowedIPs: string[]; presharedKey?: string };
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'datos');
+  const p = objetoPlano<Record<string, unknown>>(o['peer'], 'peer');
+  return {
+    nombre: textoAcotado(o['nombre'], 1, 32, 'nombre'),
+    address: listaTextosWg(o['address'], 'address'),
+    dns: listaTextosWg(o['dns'], 'dns'),
+    ...(o['listenPort'] === undefined
+      ? {}
+      : { listenPort: enteroEn(o['listenPort'], 1, 65535, 'listenPort') }),
+    peer: {
+      publicKey: textoAcotado(p['publicKey'], 1, 64, 'publicKey'),
+      allowedIPs: listaTextosWg(p['allowedIPs'], 'allowedIPs'),
+      ...(p['endpoint'] === undefined
+        ? {}
+        : { endpoint: textoAcotado(p['endpoint'], 1, 256, 'endpoint') }),
+      ...(p['presharedKey'] === undefined
+        ? {}
+        : { presharedKey: textoAcotado(p['presharedKey'], 1, 64, 'presharedKey') }),
+    },
   };
 }
 
@@ -962,6 +1076,11 @@ export interface VentanaRevision {
 export type SistemaPrincipal = Omit<ApiSistema, 'mostrarEnCarpeta'> & {
   /** Diálogo nativo antes de subir un archivo a VirusTotal (solo del proceso principal). */
   confirmarSubidaVirusTotal?(nombre: string): Promise<boolean>;
+  /**
+   * Abre la ficha de una app en Microsoft Store (Bloque F). La URL la ARMA el proceso principal a
+   * partir del id (nunca se acepta una URL del renderer); sin enlace verificado no hace nada.
+   */
+  abrirTiendaApps?(id: string): Promise<void>;
 };
 
 type Contexto = SistemaPrincipal & {
@@ -1378,8 +1497,9 @@ async function claveBdGuardada(s: Contexto, sitioId: string): Promise<string | n
   }
 }
 
-/** Carpeta de proyectos por defecto si no hay carpeta vigilada (si existe). */
-export const CARPETA_PROYECTOS_POR_DEFECTO = 'C:\\Proyectos';
+/** Carpeta de proyectos por defecto si no hay carpeta vigilada: `C:\\Proyectos` o `~/Proyectos`. */
+export const CARPETA_PROYECTOS_POR_DEFECTO =
+  process.platform === 'win32' ? 'C:\\Proyectos' : join(homedir(), 'Proyectos');
 
 const mismaRuta = (a: string, b: string): boolean => {
   const k = (r: string): string =>
@@ -1405,7 +1525,8 @@ async function destinoClon(n: NucleoIpc, s: Contexto, v: unknown): Promise<strin
   const base = vigilada ?? (existsSync(defecto) ? defecto : null);
   const permitida = (base !== null && mismaRuta(padre, base)) || s.elegidas.tiene(padre, 'abrir');
   if (!permitida) {
-    throw new Error(
+    throw new ErrorWolf(
+      'proyectos.destino_no_elegido',
       'Clone dentro de la carpeta de proyectos o de una carpeta elegida con "Elegir carpeta".',
     );
   }
@@ -1413,7 +1534,10 @@ async function destinoClon(n: NucleoIpc, s: Contexto, v: unknown): Promise<strin
   try {
     const st = await stat(destino);
     if (!st.isDirectory() || (await readdir(destino)).length > 0) {
-      throw new Error('La carpeta de destino ya existe y no está vacía.');
+      throw new ErrorWolf(
+        'proyectos.carpeta_no_vacia',
+        'La carpeta de destino ya existe y no está vacía.',
+      );
     }
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
@@ -1804,9 +1928,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'sitios.borrar': (n, s, id) => {
     const sitioId = idNoVacio(id);
     s.seguimientos.dejarSitio(sitioId);
-    return n.borrarSitio(sitioId).then(async () => {
+    return n.borrarSitio(sitioId).then(async (nginx) => {
       // La clave del usuario propio de su base ya no sirve a nadie.
       await s.secretos.borrar(`bd:${sitioId}`).catch(() => undefined);
+      return nginx;
     });
   },
   'sitios.aplicar': (n) => n.sitios.aplicar(),
@@ -1853,6 +1978,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return ss.publica(await ss.obtener(idSesionAgente(id)));
   },
   'agente.borrarSesion': (n, _s, id) => n.agenteCodigo.sesiones.borrar(idSesionAgente(id)),
+  'agente.ignorarEnv': (n, _s, sitioId, origen, nota) =>
+    n.agenteCodigo.ignorarEnv(idSitioTarea(sitioId), origenAgente(origen), notaAgente(nota)),
   'agente.proponer': async (n, s, peticion) => {
     const p = peticionAgente(peticion);
     const ctl = new AbortController();
@@ -2138,7 +2265,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   // P1: el asistente y el Sandbox de Herramientas. La carpeta solo puede salir del diálogo.
   'sandbox.estadoGuiado': (n) => n.sandboxGuiadoEstado(),
-  'sandbox.activar': (n, _s, confirmacion) => n.sandboxActivar(confirmadoExacto(confirmacion)),
+  'sandbox.activar': (n, _s, confirmacion) =>
+    conPermisoExplicado(() => n.sandboxActivar(confirmadoExacto(confirmacion))),
   'sandbox.reiniciar': (n, _s, confirmacion) => n.sandboxReiniciar(confirmadoExacto(confirmacion)),
   'sandbox.cancelarReinicio': (n) => n.sandboxCancelarReinicio(),
   'sandbox.vistaPreviaCarpeta': (n, s, carpeta, red, escritura) =>
@@ -2359,9 +2487,37 @@ const TABLA: Record<RutaIpc, Manejador> = {
     exigirPostgres(motor);
     const pg = await n.instalacionPostgresPgAdmin();
     const estado = await resolverEstadoPgAdmin(pg?.dir ?? null);
+    // Sus servidores quedan ya registrados. Si no se puede, pgAdmin se abre igual y se añaden a mano.
+    let configuradas = true;
+    if (estado.estado === 'listo' || estado.estado === 'sistema') {
+      await n
+        .configurarPgAdmin(herramientasPgAdmin(process.platform, estado.ruta))
+        .catch((e: unknown) => {
+          configuradas = false;
+          console.error('No se pudieron registrar los servidores en pgAdmin:', e);
+        });
+    }
     if (!abrirPgAdmin(estado)) {
       throw new ErrorWolf('bd.pgadmin_no_disponible', 'pgAdmin no se puede abrir desde aquí.');
     }
+    return { configuradas };
+  },
+  // Repara y COMPRUEBA: la ventana solo dice «reparado» si de verdad quedó listo para abrir.
+  'bd.pgAdminReparar': async (n, _s, motor) => {
+    exigirPostgres(motor);
+    const fallo = (e?: unknown): ErrorWolf =>
+      new ErrorWolf(
+        'bd.pgadmin_no_reparado',
+        `No se pudo reparar pgAdmin${e instanceof Error ? `: ${e.message}` : '.'}`,
+      );
+    try {
+      await n.repararPgAdmin();
+    } catch (e) {
+      // Los errores con código (sin red, huella, versión) ya se explican solos.
+      throw e instanceof ErrorWolf ? e : fallo(e);
+    }
+    const pg = await n.instalacionPostgresPgAdmin();
+    if ((await resolverEstadoPgAdmin(pg?.dir ?? null)).estado !== 'listo') throw fallo();
   },
   // pgAdmin en contenedor (Linux/macOS, 1.0.1): cuando no está el del sistema pero hay Docker/Podman.
   // La contraseña va por --env-file (nunca por la línea de órdenes) y se le muestra al dueño aquí.
@@ -2381,12 +2537,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'dbeaver.abrir': async (n) => {
     const i = await n.instalacionDbeaver();
     const estado = resolverEstadoDbeaver(i?.dir ?? null);
+    // `null` = no se pudieron escribir (DBeaver se abre igual); 0 = no hay ninguna base encendida.
+    const conexiones = await n
+      .configurarDbeaver(carpetaDbeaver(process.platform, homedir(), process.env))
+      .catch((e: unknown) => {
+        console.error('No se pudieron preparar las conexiones de DBeaver:', e);
+        return null;
+      });
     if (!abrirDbeaver(estado)) {
       throw new ErrorWolf(
         'herramienta.dbeaver_no_disponible',
         'DBeaver no se puede abrir desde aquí.',
       );
     }
+    return { conexiones };
   },
   // Exportar el diagrama (F5): el proceso principal valida el contenido, abre el diálogo de
   // guardar y escribe; la ventana no elige la ruta y la ruta no vuelve como «permitida».
@@ -4210,13 +4374,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // de la interfaz.
   'herramientas.finalizarProcesoElevado': (n, _s, p, confirmacion, opciones) => {
     const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
-    return n.finalizarProcesoElevado(pid(p), textoAcotado(confirmacion, 1, 260, 'confirmación'), {
-      creado:
-        o['creado'] === undefined || o['creado'] === null
-          ? null
-          : textoAcotado(o['creado'], 1, 40, 'creado'),
-      confirmado: confirmadoExacto(o['confirmado']),
-    });
+    return conPermisoExplicado(() =>
+      n.finalizarProcesoElevado(pid(p), textoAcotado(confirmacion, 1, 260, 'confirmación'), {
+        creado:
+          o['creado'] === undefined || o['creado'] === null
+            ? null
+            : textoAcotado(o['creado'], 1, 40, 'creado'),
+        confirmado: confirmadoExacto(o['confirmado']),
+      }),
+    );
   },
   'herramientas.limpiarBom': async (n, s, rutas, simular) => {
     const lista = listaTextos(rutas, 1000, 260, 'rutas').map((r) =>
@@ -4317,9 +4483,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.wslDistrosOfrecidas': (n) => n.wslDistrosOfrecidas(),
   'herramientas.wslAbrirCaracteristicas': (n) => n.abrirCaracteristicasWindows(),
   'herramientas.wslInstalar': (n, _s, distro, confirmacion) =>
-    n.wslInstalar(
-      distro === null ? null : textoAcotado(distro, 1, 64, 'distribucion'),
-      confirmado(confirmacion),
+    conPermisoExplicado(() =>
+      n.wslInstalar(
+        distro === null ? null : textoAcotado(distro, 1, 64, 'distribucion'),
+        confirmado(confirmacion),
+      ),
     ),
   'herramientas.wslReiniciar': (n, _s, confirmacion) => n.wslReiniciar(confirmado(confirmacion)),
   'herramientas.wslCancelarReinicio': (n) => n.wslCancelarReinicio(),
@@ -4328,9 +4496,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'herramientas.edicionProteccion': (n) => n.edicionProteccion(),
   'herramientas.edicionAbrirProteccion': (n) => n.edicionAbrirProteccion(),
   'herramientas.edicionPuntoRestauracion': (n, _s, confirmacion) =>
-    n.edicionPuntoRestauracion(confirmado(confirmacion)),
+    conPermisoExplicado(() => n.edicionPuntoRestauracion(confirmado(confirmacion))),
   'herramientas.edicionCambiarAPro': (n, _s, confirmacion, entiende) =>
-    n.edicionCambiarAPro(confirmado(confirmacion), confirmado(entiende)),
+    conPermisoExplicado(() => n.edicionCambiarAPro(confirmado(confirmacion), confirmado(entiende))),
   'herramientas.ohMyPoshEstado': (n) => n.ohMyPoshEstado(),
   'herramientas.ohMyPoshInstalar': (n) => n.ohMyPoshInstalar(),
   'herramientas.ohMyPoshVista': (n, _s, perfil, accion, tema) => {
@@ -5001,21 +5169,42 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Profundo exige la confirmación exactamente `true` (pide el UAC); los demás niveles, solo el clic.
   'memoria.liberar': (n, _s, nivel, confirmacion) => {
     const elegido = unoDe(nivel, NIVELES_MEMORIA, 'nivel');
-    return n.liberarMemoria(
-      elegido,
-      elegido === 'profundo' ? confirmado(confirmacion) : confirmacion === true,
+    return conPermisoExplicado(() =>
+      n.liberarMemoria(
+        elegido,
+        elegido === 'profundo' ? confirmado(confirmacion) : confirmacion === true,
+      ),
     );
   },
   // ---- Limpieza de disco (D37): análisis visible primero, y solo se limpia con confirmación ----
   'limpiezaDisco.analizar': (n, _s, categorias, breve) =>
-    n.analizarLimpieza(
-      categorias === undefined ? [] : listaTextos(categorias, 8, 40, 'categorias'),
-      { breve: breve === true },
-    ),
+    n.analizarLimpieza(categorias === undefined ? [] : categoriasLimpieza(categorias), {
+      breve: breve === true,
+    }),
+  // Los NOMBRES del diálogo nativo salen de main/textos.ts (por id), nunca del renderer.
   'limpiezaDisco.limpiar': (n, _s, categorias, confirmacion) =>
-    n.limpiarDisco(listaTextos(categorias, 8, 40, 'categorias'), confirmado(confirmacion)),
+    n.limpiarDisco(categoriasLimpieza(categorias), confirmado(confirmacion)),
   'limpiezaDisco.cancelar': async (n) => n.cancelarLimpieza(),
   'limpiezaDisco.abrirRegistros': async (n, s) => s.abrirCarpeta(await n.carpetaRegistroLimpieza()),
+  // ---- Aplicaciones de Windows (F): apps de la Store del usuario; desinstala con confirmación ----
+  // Los NOMBRES del diálogo nativo salen de main/textos.ts (por id), nunca del renderer.
+  'appsWindows.listar': (n) => n.listarAppsWindows(),
+  'appsWindows.desinstalar': (n, _s, ids, confirmacion) =>
+    n.desinstalarAppsWindows(idsApps(ids), confirmado(confirmacion)),
+  // El renderer solo manda el id; la URL de la Store la arma el proceso principal (idApp lo valida).
+  'appsWindows.abrirTienda': async (_n, s, id) => {
+    await s.abrirTiendaApps?.(idApp(id));
+  },
+  // ---- Servidores DNS del sistema (Bloque G): proveedor de lista cerrada; aplicar exige confirmado ----
+  'dnsSistema.listar': (n) => n.listarDnsSistema(),
+  'dnsSistema.aplicar': (n, _s, proveedor, interfaces, confirmacion) =>
+    n.aplicarDnsSistema(
+      proveedorDns(proveedor),
+      idsInterfacesDns(interfaces),
+      confirmado(confirmacion),
+    ),
+  'dnsSistema.deshacer': (n) => n.deshacerDnsSistema(),
+  'dnsSistema.hayEstado': (n) => n.hayEstadoDnsSistema(),
   // ---- Editor de código (D43): la ruta sale de un diálogo; guardar exige confirmado === true ----
   // Su propio diálogo: la ruta queda registrada con el propósito 'editor' (nada más la abre). D44
   // registra así los resultados de Buscar: lo hace este proceso, nunca la ventana.
@@ -5194,10 +5383,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // a validar IP privadas, recursos y la red activa. Nada llega al sistema sin el clic de la persona.
   'miRed.carpetas': (n) => n.miRed.carpetas(),
   'miRed.dejarDeCompartir': (n, _s, nombre, ruta, confirmacion) =>
-    n.miRed.dejarDeCompartir(
-      textoAcotado(nombre, 1, 80, 'carpeta'),
-      textoAcotado(ruta, 1, 1000, 'ruta'),
-      confirmado(confirmacion),
+    conPermisoExplicado(() =>
+      n.miRed.dejarDeCompartir(
+        textoAcotado(nombre, 1, 80, 'carpeta'),
+        textoAcotado(ruta, 1, 1000, 'ruta'),
+        confirmado(confirmacion),
+      ),
     ),
   ...MANEJADORES_TERMINAL_REMOTA,
   ...MANEJADORES_GRABADOR_TERMINAL,
@@ -5403,6 +5594,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),
   'miRed.ping': (n, _s, ip) => n.miRed.ping(textoAcotado(ip, 7, 15, 'ip')),
   'miRed.carpetasDeEquipo': (n, _s, ip) => n.miRed.carpetasDeEquipo(textoAcotado(ip, 7, 15, 'ip')),
+  'miRed.marcarConocido': (n, _s, mac, etiqueta) =>
+    n.miRed.marcarConocido(
+      textoAcotado(mac, 11, 20, 'mac'),
+      typeof etiqueta === 'string' ? etiqueta.slice(0, 80) : undefined,
+    ),
+  'miRed.olvidarConocido': (n, _s, mac) =>
+    n.miRed.olvidarConocido(textoAcotado(mac, 11, 20, 'mac')),
+  'miRed.abrirRouter': async (n, s) => {
+    const url = await n.miRed.urlRouter();
+    if (url) await s.abrirUrl(urlAbrible(url));
+  },
   'miRed.abrirRecurso': async (n, s, ip, recurso) => {
     if (!s.abrirRecursoRed) throw new Error('No disponible');
     await s.abrirRecursoRed(
@@ -5414,6 +5616,115 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'miRed.medirVelocidad': (n, _s, confirmacion) => n.miRed.medirVelocidad(confirmado(confirmacion)),
   'miRed.cancelarVelocidad': (n) => n.miRed.cancelarVelocidad(),
+  // ---- Let's Encrypt (ACME DNS-01 comodín): certificados reales para un dominio propio ----
+  'acme.preparar': (n, _s, dominios, pruebas) => {
+    if (!Array.isArray(dominios) || dominios.some((d) => typeof d !== 'string'))
+      throw new Error('Argumento no válido: dominios');
+    return n.acme.preparar(
+      (dominios as string[]).slice(0, 20).map((d) => d.slice(0, 253)),
+      pruebas === true,
+    );
+  },
+  'acme.terminos': (n, _s, pruebas) => n.acme.terminos(pruebas === true),
+  'acme.estado': (n) => Promise.resolve(n.acme.estadoPreparacion()),
+  'acme.finalizar': (n) => n.acme.finalizar(),
+  'acme.cancelar': (n) => {
+    n.acme.cancelar();
+    return Promise.resolve();
+  },
+  'acme.listar': (n) => n.acme.listar(),
+  'acme.borrar': (n, _s, id) => n.acme.borrar(textoAcotado(id, 1, 253, 'id')),
+  // ---- WireGuard asistido: túneles como servicio de Windows; la clave privada nunca sale del equipo.
+  // La clave se genera en MAIN (crear) y nunca vuelve al renderer; al importar, los comandos del .conf
+  // se muestran pero no se aplican; activar/desactivar piden administrador en la capa Plataforma.
+  'wireguard.listar': (n) => n.wireguard.listar(),
+  'wireguard.detalle': (n, _s, nombre) =>
+    n.wireguard.detalle(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.estado': (n, _s, nombre) => n.wireguard.estado(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.revisarImportado': (n, _s, texto) =>
+    Promise.resolve(n.wireguard.revisarImportado(textoAcotado(texto, 1, 100_000, 'configuración'))),
+  'wireguard.crear': (n, _s, datos) => n.wireguard.crear(datosCrearWireguard(datos)),
+  'wireguard.importar': (n, _s, nombre, texto) =>
+    n.wireguard.importar(
+      textoAcotado(nombre, 1, 32, 'nombre'),
+      textoAcotado(texto, 1, 100_000, 'configuración'),
+    ),
+  'wireguard.activar': (n, _s, nombre) =>
+    n.wireguard.activar(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.desactivar': (n, _s, nombre) =>
+    n.wireguard.desactivar(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.borrar': (n, _s, nombre) => n.wireguard.borrar(textoAcotado(nombre, 1, 32, 'nombre')),
+  'wireguard.instalar': (n) => n.wireguardInstalador.instalar(),
+  'wireguard.programaInstalado': (n) => n.wireguardInstalador.programaInstalado(),
+  'optimizar.vistaPrevia': (n) => n.optimizacion.vistaPrevia(),
+  'optimizar.pendiente': (n) => n.optimizacion.idsGuardados(),
+  'optimizar.aplicar': (n, _s, ids, crearPunto) =>
+    n.optimizacion.aplicar(Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : [], {
+      crearPunto: crearPunto === true,
+    }),
+  'optimizar.deshacer': (n) => n.optimizacion.deshacer(),
+  'optimizar.reiniciarExplorador': (n) => n.optimizacion.reiniciarExplorador(),
+  // ---- Gestor de programas de inicio (ronda 1.0.2, HKCU): enumerar, aplicar y deshacer ----
+  // El renderer manda SIEMPRE IDs de la enumeración viva (nunca nombres); el núcleo revalida.
+  'inicio.listar': (n) => n.inicio.listar(),
+  'inicio.aplicar': (n, _s, ids, accion) => {
+    // Lote acotado: más de 200 ids se rechaza ENTERO (no se trunca); se descartan los > 600 chars.
+    if (!Array.isArray(ids) || ids.length > 200) throw new Error('inicio.aplicar: lote inválido');
+    // La acción es un enum exacto; cualquier otra cosa se rechaza (no se normaliza a un valor).
+    if (accion !== 'habilitar' && accion !== 'deshabilitar')
+      throw new Error('inicio.aplicar: acción inválida');
+    const limpios = ids.filter((x) => typeof x === 'string' && x.length <= 600);
+    return n.inicio.aplicar(limpios, accion);
+  },
+  'inicio.deshacer': (n) => n.inicio.deshacer(),
+  'inicio.pendiente': (n) => n.inicio.idsGuardados(),
+  // ---- Gestor de archivos local (ronda 1.0.2): panel izquierdo del gestor de dos paneles ----
+  // Navega el disco del usuario; borra SIEMPRE a la papelera. El núcleo revalida rutas y nombres.
+  'archivosLocales.unidades': (n) => n.archivosLocales.unidades(),
+  'archivosLocales.listar': (n, _s, ruta) =>
+    n.archivosLocales.listar(ruta == null ? null : textoAcotado(ruta, 1, 4096, 'ruta')),
+  'archivosLocales.crearCarpeta': (n, _s, carpeta, nombre) =>
+    n.archivosLocales.crearCarpeta(
+      textoAcotado(carpeta, 1, 4096, 'carpeta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosLocales.renombrar': (n, _s, ruta, nombre) =>
+    n.archivosLocales.renombrar(
+      textoAcotado(ruta, 1, 4096, 'ruta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosLocales.borrar': (n, _s, ruta, confirmado) =>
+    n.archivosLocales.borrar(
+      textoAcotado(ruta, 1, 4096, 'ruta'),
+      booleano(confirmado, 'confirmado'),
+    ),
+  // ---- Recursos de red SMB/Samba (ronda 1.0.2, camino 3): el SISTEMA autentica, la app nunca ve
+  // la contraseña. Se navega una ruta UNC con node:fs; «conectar» abre el recurso en el Explorador
+  // (o Finder) para que Windows pida las credenciales. El núcleo revalida la ruta UNC y los nombres.
+  // `agregar` muestra la confirmación NATIVA «Conectar a \\host\recurso» en el main y, solo si se
+  // acepta, apunta la raíz en la lista blanca; el resto de operaciones fallan con red.no_agregado si
+  // la raíz no está, sin tocar la red. Así un renderer comprometido no filtra el hash NTLM.
+  'archivosRed.agregar': (n, _s, ruta) =>
+    n.archivosRed.agregar(textoAcotado(ruta, 3, 4096, 'ruta')),
+  'archivosRed.quitar': (n, _s, ruta) => {
+    n.archivosRed.quitar(textoAcotado(ruta, 3, 4096, 'ruta'));
+  },
+  'archivosRed.agregados': (n) => n.archivosRed.agregados(),
+  'archivosRed.listar': (n, _s, ruta) => n.archivosRed.listar(textoAcotado(ruta, 3, 4096, 'ruta')),
+  'archivosRed.crearCarpeta': (n, _s, carpeta, nombre) =>
+    n.archivosRed.crearCarpeta(
+      textoAcotado(carpeta, 3, 4096, 'carpeta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosRed.renombrar': (n, _s, ruta, nombre) =>
+    n.archivosRed.renombrar(
+      textoAcotado(ruta, 3, 4096, 'ruta'),
+      textoAcotado(nombre, 1, 255, 'nombre'),
+    ),
+  'archivosRed.conectar': async (n, s, ruta) => {
+    if (!s.abrirRecursoSmb) throw new Error('No disponible');
+    await s.abrirRecursoSmb(n.archivosRed.rutaParaConectar(textoAcotado(ruta, 3, 4096, 'ruta')));
+  },
   // ---- Compartir carpeta o archivo (D52): publica en internet; la ruta solo sale del diálogo ----
   // `recibir` (G5a): la carpeta de DESTINO de una página de subida; se registra aparte y solo
   // sirve para recibir (una carpeta elegida para compartir no vale de destino, ni al revés).
@@ -5569,6 +5880,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'mcp.regenerarToken': (n) => n.regenerarTokenMcp(),
   // «Permitir sin preguntar»: solo un booleano exacto cambia el ajuste.
   'mcp.permitirSinPreguntar': (n, _s, valor) => n.permitirMcpSinPreguntar(booleano(valor, 'valor')),
+  // La ventana que anuncia el permiso de administrador antes que la del sistema.
+  'permiso.pendientes': (n) => n.permisos.lista(),
+  'permiso.responder': (n, _s, id, aceptado) =>
+    n.permisos.responder(idCorto(id, 'permiso', 64), booleano(aceptado, 'aceptado')),
   'mcp.responderConfirmacion': (n, _s, id, aprobado) =>
     n.responderConfirmacionMcp(idCorto(id, 'confirmación', 64), booleano(aprobado, 'aprobado')),
 
@@ -5856,9 +6171,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const alternativa = alternativaDoctor(reparacionId);
     const marcadas = seleccionDoctor(seleccion);
     // Sin selección, la llamada es la de siempre (solo tres argumentos).
-    return marcadas === undefined
-      ? n.doctor.reparar(hallazgo, conf, alternativa)
-      : n.doctor.reparar(hallazgo, conf, alternativa, marcadas);
+    // El diálogo del Doctor ya explicó el permiso: no se vuelve a anunciar.
+    return conPermisoExplicado(() =>
+      marcadas === undefined
+        ? n.doctor.reparar(hallazgo, conf, alternativa)
+        : n.doctor.reparar(hallazgo, conf, alternativa, marcadas),
+    );
   },
   'doctor.ultimo': (n) => n.doctor.ultimo(),
   'doctor.revisado': (n) => n.doctor.revisado(),

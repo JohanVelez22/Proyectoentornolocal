@@ -108,6 +108,7 @@ async function capturar(modo: ModoCaptura): Promise<void> {
           <NButton
             v-for="m in MODOS"
             :key="m.id"
+            type="primary"
             class="modo"
             ghost
             :loading="ocupado('captura-' + m.id)"

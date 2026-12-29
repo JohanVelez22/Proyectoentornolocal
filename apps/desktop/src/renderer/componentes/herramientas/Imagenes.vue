@@ -238,6 +238,7 @@ onBeforeUnmount(() => {
       <NButton
         :type="origen ? 'default' : 'primary'"
         :ghost="!!origen"
+        :class="{ 'wc-boton-herramienta': origen }"
         :loading="ocupado('elegir')"
         @click="elegir"
         >{{ t.elegir }}</NButton

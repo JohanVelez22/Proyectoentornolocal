@@ -43,6 +43,30 @@ export { HORA_VALIDA as HORA_COPIA_VALIDA } from './copias/programa';
 export * from './rutas';
 export * from './rutas/nombreDeRuta';
 export * from './almacen';
+export {
+  ClienteAcme,
+  generarClaveCuentaAcme,
+  ACME_LETSENCRYPT,
+  ACME_LETSENCRYPT_PRUEBAS,
+  type RetoDns,
+  type PreparadoAcme,
+  type CertificadoAcme,
+  type DepsAcme,
+} from './tls/acme';
+export {
+  AlmacenAcme,
+  comandoProteccionWindows,
+  idDeDominios,
+  DIAS_RENOVAR,
+  type CertificadoGuardado,
+  type DepsAlmacenAcme,
+} from './tls/almacen';
+export {
+  ServicioAcme,
+  type CertificadoVista,
+  type PreparacionVista,
+  type DepsServicioAcme,
+} from './tls/servicio';
 export * from './eventos';
 export * from './sitios/confianza';
 export * from './sitios/detectar';
@@ -60,6 +84,8 @@ export * from './plataforma/index';
 export * from './sistema/memoria';
 export * from './sistema/liberarMemoria';
 export * from './sistema/limpiezaDisco';
+export * from './sistema/desinstalarApps';
+export * from './sistema/servidoresDns';
 export * from './herramientas/editorCodigo';
 export * from './herramientas/editorPdf';
 export { BYTES_TEXTO_DIFF, LIMITES_EDITOR_PDF, MAX_BYTES_EDITOR } from './constantesUi';
@@ -115,13 +141,16 @@ export type {
   ResultadoEscrituraExplorador,
 } from './bd/explorador';
 export { OPERADORES_FILTRO, MAX_TAMANO_PAGINA, TAMANO_PAGINA_POR_DEFECTO } from './bd/explorador';
+export type { ResultadoEscritura } from './plataforma/tipos';
 export * from './sitios/urlbase';
 export * from './tuneles/url';
 export * from './tuneles/tuneles';
 export * from './nucleo';
 export * from './doctor/doctor';
 export type { RutasPgAdmin, EstadoPgAdmin, DepsEstadoPgAdmin } from './bd/pgadmin';
-export { rutasPgAdmin, estadoPgAdmin } from './bd/pgadmin';
+export { CARPETA_PGADMIN, rutasPgAdmin, estadoPgAdmin } from './bd/pgadmin';
+export type { ConexionCliente, HerramientasPgAdmin } from './bd/clientesVisuales';
+export { carpetaDbeaver, herramientasPgAdmin, servidoresPgAdmin } from './bd/clientesVisuales';
 export {
   IMAGEN_PGADMIN,
   VERSION_PGADMIN,
@@ -130,6 +159,8 @@ export {
   CORREO_PGADMIN,
   contenidoEnvPgAdmin,
   puertoPgAdminPublicado,
+  redPgAdmin,
+  ETIQUETA_PUERTO_PGADMIN,
 } from './bd/pgadminContenedor';
 export * from './bd/formato';
 export * from './bd/respaldos';
@@ -182,6 +213,101 @@ export * from './herramientas/adminer';
 export * from './herramientas/phpmyadmin';
 export type { EstadoDbeaver, DepsEstadoDbeaver } from './herramientas/dbeaver';
 export { estadoDbeaver, rutaDbeaverWin, EXE_DBEAVER_WIN } from './herramientas/dbeaver';
+export type {
+  ParWireGuard,
+  InterfazWg,
+  ParWg,
+  ConfWireGuard,
+  ComandoConf,
+  ResultadoParseoConf,
+} from './herramientas/wireguard';
+export {
+  generarParDeClaves,
+  publicaDesdePrivada,
+  claveValida,
+  parsearConf,
+  generarConf,
+  textoConfSeguro,
+  enmascararClaveWg,
+  nombreTunelWgValido,
+} from './herramientas/wireguard';
+export type {
+  ResumenTunel,
+  DetalleTunel,
+  RevisionImportado,
+  ParImportado,
+  DatosCrearTunel,
+  DatosConfirmarActivar,
+  DatosConfirmarBorrar,
+  DepsServicioWireguard,
+} from './herramientas/wireguardServicio';
+export { ServicioWireguard } from './herramientas/wireguardServicio';
+export type {
+  DatosConfirmarInstalarWg,
+  ArquitecturaWireguard,
+  DepsInstaladorWireguard,
+  PinMsiWireguard,
+} from './herramientas/wireguardInstalador';
+export {
+  InstaladorWireguard,
+  VERSION_WIREGUARD,
+  PIN_WIREGUARD,
+} from './herramientas/wireguardInstalador';
+export type {
+  Ajuste,
+  FilaVistaPrevia,
+  ResultadoOptimizacion,
+  EstadoOptimizacion,
+  EstadoAjuste,
+  DatosConfirmarOptimizar,
+  DepsOptimizacion,
+} from './herramientas/optimizacionWin';
+export {
+  ServicioOptimizacion,
+  AJUSTES_OPTIMIZACION,
+  INICIOS_SERVICIO,
+  GUID_PLAN,
+  ajustePorId,
+  pasosAplicar,
+  pasosDeshacer,
+  validarRegistroGuardado,
+  validarInicioGuardado,
+  inicioASc,
+} from './herramientas/optimizacionWin';
+export type {
+  DepsInicio,
+  EstadoInicio,
+  EntradaEstadoInicio,
+  ResultadoInicio,
+  AccionInicio,
+  DatosConfirmarInicio,
+} from './herramientas/inicioOptimizar';
+export { ServicioInicio } from './herramientas/inicioOptimizar';
+export type { EntradaInicio, UbicacionInicio, AvisoInicio } from './plataforma/tipos';
+export {
+  CLAVE_ESTADO_INICIO,
+  BIN_HABILITAR,
+  BIN_DESHABILITAR,
+  esBinarioInicioValido,
+  estaHabilitadoBin,
+  nombreInicioValido,
+  idInicio,
+  construirEntradasInicio,
+  opInicioValida,
+} from './plataforma/inicioWin';
+export type { CrudoInicio, OpInicio } from './plataforma/inicioWin';
+export {
+  SALIDA_WG,
+  scriptActivarTunel,
+  scriptDesactivarTunel,
+  scriptEstadoTunel,
+  scriptInstalarWireguard,
+  scriptVerificarFirmaInstalador,
+  validarInstaladorWg,
+  interpretarEstadoTunel,
+  validarRutaConf,
+  validarNombreTunel,
+} from './plataforma/wireguardWin';
 export type { CredencialesAcceso, HerramientaBd } from './herramientas/accesoBd';
 export { HERRAMIENTAS_BD } from './herramientas/accesoBd';
 export * from './ftp/servidorFtp';
@@ -393,6 +519,23 @@ export * from './herramientas/diffCarpetas';
 export * from './herramientas/diffCarpetasServicio';
 export * from './herramientas/usoDisco';
 export * from './herramientas/usoDiscoServicio';
+export {
+  ServicioArchivosLocales,
+  nombreLocalValido,
+  rutaLocalValida,
+  type CarpetaLocal,
+  type EntradaLocal,
+} from './archivosLocales/servicio';
+export { puedeExponerse, type SitioExponible } from './sitios/exposicion';
+export {
+  ServicioArchivosRed,
+  fijarConfirmadorRecursoRed,
+  partirUnc,
+  unirUnc,
+  type RutaUnc,
+  type ConfirmadorRed,
+  type DatosConfirmarRed,
+} from './archivosRed/servicio';
 export * from './compartir/compartir';
 export {
   CompartirFtp,
@@ -687,7 +830,13 @@ export {
   type ResumenPeticionInspector,
   type TipoCuerpo,
 } from './inspector/captura';
-export { TerminalRemota, type DepsTerminalRemota } from './terminalRemota/servicio';
+export type { ClienteEscritorio, ResultadoEscritorio } from './plataforma/escritorioRemoto';
+export {
+  TerminalRemota,
+  type DepsTerminalRemota,
+  type DatosConfirmarCopia,
+  type ResultadoCopiaArchivos,
+} from './terminalRemota/servicio';
 export {
   Agenda,
   finalDeDireccion,
@@ -742,6 +891,8 @@ export {
   ID_SESION,
   LIMITES_TERMINAL,
   METODOS_AUTH_SSH,
+  PANTALLAS_ESCRITORIO,
+  PROTOCOLOS_CONEXION,
   PROTOCOLOS_TERMINAL,
   VISIBILIDADES_ASCIINEMA,
   mismaIdentidad,
@@ -749,11 +900,13 @@ export {
   puertoValido,
   rutaClaveAdmisible,
   type AgenteSsh,
+  type CarpetaRemota,
   type CastLeido,
   type ConfigTerminalRemota,
   type DatosTerminal,
   type ConsolaDisponible,
   type EnlaceGrabacion,
+  type EntradaRemota,
   type EstadoTerminal,
   type FaseTerminal,
   type Grabacion,
@@ -763,6 +916,8 @@ export {
   type HuellaServidor,
   type MetodoAuthSsh,
   type OpcionesConexionTerminal,
+  type PantallaEscritorio,
+  type ProtocoloConexion,
   type ProtocoloSesion,
   type ProtocoloTerminal,
   type ResultadoSubidaAsciinema,
@@ -770,6 +925,7 @@ export {
   type RevisionCast,
   type SecretosConexion,
   type SesionPutty,
+  type TransferenciaRemota,
   type VisibilidadAsciinema,
 } from './terminalRemota/tipos';
 export {

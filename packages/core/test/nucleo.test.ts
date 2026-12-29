@@ -1331,12 +1331,12 @@ describe('Nucleo (Etapa B)', () => {
     };
     await n.tuneles.elegirProveedor('demo', tunel);
     expect((await n.sitios.listar())[0]!.tunel).toEqual(tunel);
-    // Camino de la interfaz sin confirmación reforzada: el núcleo lo rechaza antes de nada.
+    // Con datos de clientes el núcleo lo rechaza antes de nada, ni con confirmación (bloqueo duro).
     await expect(n.tuneles.abrir('demo')).rejects.toMatchObject({
-      codigo: 'tuneles.confirmacion_requerida',
+      codigo: 'tuneles.datos_reales',
     });
-    await expect(n.tuneles.abrir('demo', { confirmado: false })).rejects.toMatchObject({
-      codigo: 'tuneles.confirmacion_requerida',
+    await expect(n.tuneles.abrir('demo', { confirmado: true })).rejects.toMatchObject({
+      codigo: 'tuneles.datos_reales',
     });
     // Guardar el sitio desde la interfaz no cambia el proveedor.
     await n.guardarSitio(

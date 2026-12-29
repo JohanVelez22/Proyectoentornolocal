@@ -536,6 +536,9 @@ export const r19En: TextosR19 = {
     traerPrimero:
       "Nothing was pushed: the remote repository has commits you don't have. Pull the changes and push again.",
     sinRemoto: 'This project is not on GitHub yet. Publish it from its card.',
+    sinCommits:
+      'Nothing was pushed: this project has no commits yet. Make at least one and push again.',
+    nadaQueSubir: 'There is nothing new to push.',
     bloqueadoSubir:
       'Nothing was pushed: these files contain keys or private data that would become visible.',
     bloqueadoPreparar: 'Left out for safety: they seem to contain keys or data backups.',
@@ -569,7 +572,7 @@ export const r19En: TextosR19 = {
     deshacerGrupoAyuda: 'Returns these files to how they were in the last commit',
     deshacerTitulo: 'Undo the changes?',
     deshacerTexto: (n: number, l: string): string =>
-      `They go back to how they were in the last commit; any new file is removed. Files: ${n} (${l}). A copy is kept first, which you can get back with «Restore what was undone».`,
+      `They go back to how they were in the last commit; any new file is removed. Files: ${n} (${l}). A copy is kept first, which you can get back with "Restore what was undone".`,
     deshecho: (n: number): string => `Changes undone: ${n}`,
     recuperar: (n: number): string => `Restore what was undone (${n})`,
     recuperarAyuda: 'Some undone changes are kept in a copy.',

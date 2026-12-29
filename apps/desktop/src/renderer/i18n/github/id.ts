@@ -125,6 +125,8 @@ export const githubId = {
       porTraer: (n: number) => `${n} commit menunggu ditarik`,
       desaparecida: 'cabang jarak jauh sudah tidak ada',
       actual: 'saat ini',
+      ramasRemotasTitulo: 'Cabang yang hanya ada di remote',
+      soloRemota: 'hanya di remote',
       commitDe: (autor: string, fecha: string) => `${autor} · ${fecha}`,
       sinCambios: 'Tidak ada perubahan: semuanya sudah tersimpan.',
       zonas: {

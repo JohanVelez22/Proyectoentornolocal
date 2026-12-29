@@ -106,7 +106,7 @@ function montar(google: object) {
   });
   app.use(pinia);
   useAgenda(pinia).estado = {
-    eventos: [],
+    eventos: [{ id: 'e1' }],
     recordatorios: [],
     notas: [],
     pendientes: [],
