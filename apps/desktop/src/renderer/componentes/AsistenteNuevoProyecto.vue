@@ -246,7 +246,7 @@ function borrarPlantilla(pl: Plantilla): void {
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     onPositiveClick: async () => {
       d.loading = true;
       const ok = await ejecutar(

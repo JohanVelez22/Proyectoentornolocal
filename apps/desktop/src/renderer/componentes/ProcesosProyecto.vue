@@ -284,7 +284,7 @@ function quitar(p: ProcesoProyectoPublico): void {
     content: t.quitarTexto,
     positiveText: textos.acciones.quitar,
     negativeText: textos.acciones.cancelar,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     autoFocus: false,
     onPositiveClick: async () => {
       try {

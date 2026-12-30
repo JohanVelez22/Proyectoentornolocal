@@ -247,7 +247,8 @@ function borrar(x: EntradaRemota): void {
     content: ta.borrarTexto,
     positiveText: t.borrar,
     negativeText: t.cancelar,
-    positiveButtonProps: { type: 'error' },
+    autoFocus: false,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     onPositiveClick: async () => {
       try {
         await api().terminalRemota.borrarArchivo(props.sesion, destino, true);

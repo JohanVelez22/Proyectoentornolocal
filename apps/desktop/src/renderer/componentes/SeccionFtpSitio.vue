@@ -100,7 +100,7 @@ function confirmarDesactivar(): void {
     positiveText: t.desactivar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     onPositiveClick: async () => {
       await ejecutar(
         'desactivar',

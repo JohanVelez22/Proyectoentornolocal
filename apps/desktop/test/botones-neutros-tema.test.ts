@@ -38,12 +38,10 @@ describe('botones de salida con su propio color', () => {
     ).toBeGreaterThan(3);
     const [hs, ss] = aHsl(salida);
     expect(ss).toBeGreaterThan(0.2); // no es gris
-    const [ha, sa] = aHsl(r.primario);
-    // «Cerrar» se lee como salir: naranja, o rojo coral si el tema ya es naranja.
-    expect(Math.min(distancia(hs, 20), distancia(hs, 28), distancia(hs, 352))).toBeLessThanOrEqual(
-      6,
-    );
-    if (sa > 0.15) expect(distancia(hs, ha)).toBeGreaterThanOrEqual(15);
+    // «Cancelar/Cerrar» va en el rojo de error del tema (el mismo que las destructivas en contorno),
+    // no en el acento: se distinguen por icono, verbo y posición, no por color (29-dic).
+    const [he] = aHsl(r.textoEstado.error);
+    expect(distancia(hs, he)).toBeLessThanOrEqual(12);
   });
 
   it('el tema de Naive los incluye en Button', () => {
@@ -97,7 +95,7 @@ describe('botones de solo icono, neutros', () => {
 });
 
 /**
- * El naranja de salida es solo para salir. Un botón sin `type` que no sea Cancelar, Cerrar, Volver…
+ * El rojo de salida es solo para salir. Un botón sin `type` que no sea Cancelar, Cerrar, Volver…
  * lleva el color de su función, o `wc-boton-herramienta` si es un ajuste, un número o un icono.
  */
 describe('el color de salida solo lo llevan los botones de salida', () => {

@@ -574,7 +574,7 @@ function pedirBorrar(): void {
     content: tp.value.confirmarBorrar(p.nombre),
     positiveText: tp.value.borrarSi,
     negativeText: textos.acciones.cancelar,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     autoFocus: false,
     onPositiveClick: () => {
       void borrarPropia(p);

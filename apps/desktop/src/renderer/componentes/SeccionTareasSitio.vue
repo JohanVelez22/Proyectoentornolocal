@@ -158,7 +158,7 @@ function confirmarBorrar(v: VistaTarea): void {
     positiveText: t.borrar.confirmar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     onPositiveClick: async () => {
       await ejecutar(
         `borrar-${v.tarea.id}`,

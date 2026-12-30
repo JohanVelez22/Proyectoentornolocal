@@ -302,7 +302,7 @@ async function pedirBorrado(p: ProveedorIaPublico, que: 'clave' | 'proveedor'): 
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     onPositiveClick: async () => {
       const conCopias = limpiar.value;
       if (que === 'clave') {
@@ -426,7 +426,7 @@ function confirmarBorrar(m: ModeloOllama): void {
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
     onPositiveClick: async () => {
       await ejecutar(`borrar-${m.nombre}`, () => ia.borrar(m.nombre), {
         exito: t.borrado(m.nombre),
