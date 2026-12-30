@@ -3,7 +3,7 @@
  * Historial de Zen-Pas (P4b): las conversaciones guardadas en el equipo, con búsqueda, cambio de
  * nombre y borrado (con confirmación aquí mismo). Abrir una la retoma donde quedó.
  */
-import { RefreshOutline } from '@vicons/ionicons5';
+import { RefreshOutline, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { textos } from '../i18n';
@@ -83,6 +83,9 @@ onMounted(() => void lobo.cargarHistorial());
           data-testid="zenpas-borrar-si"
           @click="borrar"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrar }}
         </NButton>
         <NButton ghost size="small" data-testid="zenpas-borrar-no" @click="porBorrar = null">

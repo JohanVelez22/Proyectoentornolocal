@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Wifi, Refresh, Search, Speedometer } from '@vicons/ionicons5';
+import { Copy, Wifi, Refresh, Search, Speedometer, CloseOutline } from '@vicons/ionicons5';
 import { PLAN_VELOCIDAD } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NIcon, NInput, NModal, NTag } from 'naive-ui';
 import AvisoPlegable from '../AvisoPlegable.vue';
@@ -367,6 +367,8 @@ const perfilTexto = (p: string | null): string =>
                   :disabled="ocupado('quitar')"
                   data-testid="mi-red-dejar"
                   @click="pedirQuitar(c)"
+                  ><template #icon
+                    ><NIcon><CloseOutline /></NIcon></template
                   >{{ t.carpetas.dejar }}</NButton
                 >
               </td>
@@ -587,6 +589,8 @@ const perfilTexto = (p: string | null): string =>
                     :loading="ocupado(`conocido-${e.mac}`)"
                     data-testid="mi-red-quitar-conocido"
                     @click="quitarMio(e)"
+                    ><template #icon
+                      ><NIcon><CloseOutline /></NIcon></template
                     >{{ t.equipos.quitarConocido }}</NButton
                   >
                 </div>
@@ -743,6 +747,8 @@ const perfilTexto = (p: string | null): string =>
             :disabled="!entiendeUac"
             data-testid="mi-red-quitar-confirmar"
             @click="quitar"
+            ><template #icon
+              ><NIcon><CloseOutline /></NIcon></template
             >{{ t.carpetas.dejar }}</NButton
           >
         </div>

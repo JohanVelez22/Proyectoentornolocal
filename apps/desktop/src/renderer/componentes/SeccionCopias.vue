@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudUploadOutline, LockClosed } from '@vicons/ionicons5';
+import { CloudUploadOutline, LockClosed, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCard, NIcon, NSkeleton, NTag, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ItemCopia, ResultadoCopia } from '../../shared/api';
@@ -279,6 +279,9 @@ const fecha = (iso: string): string =>
                 :loading="ocupado('olvidar')"
                 @click="olvidar"
               >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
                 {{ t.olvidar }}
               </NButton>
               <NButton type="warning" ghost size="small" @click="abrirAsistente(3)">{{

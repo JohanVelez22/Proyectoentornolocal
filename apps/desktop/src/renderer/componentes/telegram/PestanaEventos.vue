@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CopyOutline, ListOutline } from '@vicons/ionicons5';
+import { CopyOutline, ListOutline, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, useDialog, useNotification } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -157,6 +157,9 @@ const duracion = (ms: number | null): string =>
           data-testid="telegram-borrar-eventos"
           @click="borrar"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrar }}
         </NButton>
       </div>

@@ -13,7 +13,9 @@ import {
   NTag,
   useDialog,
   useMessage,
+  NIcon,
 } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
   PrefijoRuta,
@@ -607,9 +609,11 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
             v-if="a.codigo === 'ca_reemplazada' && a.datos?.huella && !caQuitada"
             class="acciones-aviso"
           >
-            <NButton type="error" size="small" @click="quitarCaAnterior(a.datos.huella)">{{
-              t.resultado.quitarCa.boton
-            }}</NButton>
+            <NButton type="error" size="small" @click="quitarCaAnterior(a.datos.huella)"
+              ><template #icon
+                ><NIcon><CloseOutline /></NIcon></template
+              >{{ t.resultado.quitarCa.boton }}</NButton
+            >
           </div></NAlert
         >
 

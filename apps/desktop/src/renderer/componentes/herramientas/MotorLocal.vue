@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NProgress, useDialog } from 'naive-ui';
+import { NButton, NProgress, useDialog, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
@@ -116,9 +117,11 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
         >
           {{ t.instalar }}
         </NButton>
-        <NButton v-else size="small" ghost type="error" @click="confirmarQuitar">{{
-          t.quitar
-        }}</NButton>
+        <NButton v-else size="small" ghost type="error" @click="confirmarQuitar"
+          ><template #icon
+            ><NIcon><CloseOutline /></NIcon></template
+          >{{ t.quitar }}</NButton
+        >
       </template>
     </div>
   </div>

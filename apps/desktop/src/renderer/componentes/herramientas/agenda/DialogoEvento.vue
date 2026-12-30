@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NInput, NInputNumber, NModal, NSwitch } from 'naive-ui';
+import { NButton, NInput, NInputNumber, NModal, NSwitch, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed, ref, watch } from 'vue';
 import type { Evento } from '../../../../shared/api';
 import { api } from '../../../api';
@@ -200,9 +201,11 @@ async function eliminar(): Promise<void> {
       <div class="pie">
         <div class="herr-fila">
           <template v-if="!confirmando">
-            <NButton v-if="evento" ghost type="error" @click="confirmando = true">{{
-              c.eliminar
-            }}</NButton>
+            <NButton v-if="evento" ghost type="error" @click="confirmando = true"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ c.eliminar }}</NButton
+            >
             <NButton
               ghost
               type="info"
@@ -214,9 +217,11 @@ async function eliminar(): Promise<void> {
             >
           </template>
           <template v-else-if="evento">
-            <NButton ghost type="error" :loading="ocupado('evento-borrar')" @click="eliminar">{{
-              t.confirmarSi
-            }}</NButton>
+            <NButton ghost type="error" :loading="ocupado('evento-borrar')" @click="eliminar"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ t.confirmarSi }}</NButton
+            >
             <NButton ghost @click="confirmando = false">{{ t.confirmarNo }}</NButton>
           </template>
         </div>

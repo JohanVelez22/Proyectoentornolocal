@@ -20,7 +20,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
-import { Mic, Pause, Play, Refresh, Stop } from '@vicons/ionicons5';
+import { Mic, Pause, Play, Refresh, Stop, CloseOutline } from '@vicons/ionicons5';
 import {
   computed,
   nextTick,
@@ -740,6 +740,9 @@ onBeforeUnmount(() => {
               data-testid="gv-quitar"
               @click="quitar"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ g.quitar }}
             </NButton>
           </BotonConMotivo>
@@ -832,6 +835,9 @@ onBeforeUnmount(() => {
               :disabled="bloqueo !== null"
               @click="descartar"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ g.descartar }}
             </NButton>
           </BotonConMotivo>

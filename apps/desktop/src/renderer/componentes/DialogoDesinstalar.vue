@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton, NCheckbox, NInput, NModal } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NInput, NModal, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed, ref, watch } from 'vue';
 import { useAccion } from '../composables/useAccion';
 import { useCronometroSegun } from '../composables/useCronometro';
@@ -111,6 +112,9 @@ async function desinstalar(): Promise<void> {
           :loading="ocupado('desinstalar')"
           @click="desinstalar"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ borrarDatos ? t.desinstalarYBorrar : t.desinstalar }}
         </NButton>
       </div>

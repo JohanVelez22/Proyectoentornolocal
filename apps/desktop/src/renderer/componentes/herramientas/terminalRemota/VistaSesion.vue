@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ellipse } from '@vicons/ionicons5';
+import { Ellipse, TrashOutline } from '@vicons/ionicons5';
 import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
 import ArchivosRemotos from './ArchivosRemotos.vue';
 /**
@@ -390,6 +390,9 @@ function cerrar(): void {
       </dl>
       <div class="herr-fila separado">
         <NButton size="small" type="error" ghost @click="borrarHuella">
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrarHuella }}
         </NButton>
       </div>

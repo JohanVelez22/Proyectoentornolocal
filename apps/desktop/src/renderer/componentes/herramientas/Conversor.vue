@@ -8,6 +8,7 @@ import {
   EaselOutline,
   GridOutline,
   ImageOutline,
+  CloseOutline,
 } from '@vicons/ionicons5';
 import { nombreDeRuta } from '@pel/core';
 import AvisoPlegable from '../AvisoPlegable.vue';
@@ -379,9 +380,11 @@ function quitarMotor(): void {
                 ><NIcon><ArrowDown /></NIcon
               ></template>
             </NButton>
-            <NButton type="error" text size="tiny" @click="pdfs = pdfs.filter((x) => x !== p)">{{
-              tc.quitar
-            }}</NButton>
+            <NButton type="error" text size="tiny" @click="pdfs = pdfs.filter((x) => x !== p)"
+              ><template #icon
+                ><NIcon><CloseOutline /></NIcon></template
+              >{{ tc.quitar }}</NButton
+            >
           </span>
         </li>
       </ul>
@@ -461,6 +464,9 @@ function quitarMotor(): void {
         :disabled="ocupado('motor')"
         @click="quitarMotor"
       >
+        <template #icon
+          ><NIcon><CloseOutline /></NIcon
+        ></template>
         {{ t.motorQuitar }}
       </NButton>
     </div>

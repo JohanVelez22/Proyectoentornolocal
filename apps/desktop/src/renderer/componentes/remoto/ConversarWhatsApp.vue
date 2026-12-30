@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyOutline, LogoWhatsapp } from '@vicons/ionicons5';
+import { KeyOutline, LogoWhatsapp, CloseOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NIcon,
@@ -351,6 +351,8 @@ export const MB_WAHA = 760;
           :loading="ocupado('desvincular')"
           data-testid="whatsapp-desvincular-conversacion"
           @click="desvincular"
+          ><template #icon
+            ><NIcon><CloseOutline /></NIcon></template
           >{{ t.desvincular }}</NButton
         >
       </div>

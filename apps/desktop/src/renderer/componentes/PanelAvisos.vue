@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Notifications, Warning } from '@vicons/ionicons5';
+import { Notifications, TrashOutline, Warning } from '@vicons/ionicons5';
 import { NButton, NDrawer, NDrawerContent, NIcon, NTag, useDialog, useMessage } from 'naive-ui';
 import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
@@ -188,6 +188,9 @@ function ver(a: Aviso): void {
           data-testid="avisos-filtro"
         />
         <NButton type="error" size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.limpiar }}
         </NButton>
         <NButton

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NTag, useDialog, useMessage } from 'naive-ui';
+import { NButton, NTag, useDialog, useMessage, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed } from 'vue';
 import type { Workspace } from '../../shared/api';
 import { useAccion } from '../composables/useAccion';
@@ -158,6 +159,9 @@ function confirmarBorrar(): void {
         :disabled="ocupado(workspace.id)"
         @click="confirmarBorrar"
       >
+        <template #icon
+          ><NIcon><TrashOutline /></NIcon
+        ></template>
         {{ t.acciones.borrar }}
       </NButton>
     </footer>

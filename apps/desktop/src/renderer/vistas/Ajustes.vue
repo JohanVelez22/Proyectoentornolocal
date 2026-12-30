@@ -6,6 +6,8 @@ import {
   LockClosedOutline,
   ServerOutline,
   TerminalOutline,
+  CloseOutline,
+  RemoveCircleOutline,
 } from '@vicons/ionicons5';
 import {
   NButton,
@@ -719,6 +721,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
                           :disabled="autoridad.ocupada()"
                           @click="autoridad.quitar"
                         >
+                          <template #icon
+                            ><NIcon><CloseOutline /></NIcon
+                          ></template>
                           {{ th.quitar }}
                         </NButton>
                       </template>
@@ -862,6 +867,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
                         :loading="ocupado('path')"
                         @click="cambiarPath"
                       >
+                        <template v-if="enPath" #icon
+                          ><NIcon><RemoveCircleOutline /></NIcon
+                        ></template>
                         {{ enPath ? tt.pathQuitar : tt.pathAgregar }}
                       </NButton>
                       <NButton

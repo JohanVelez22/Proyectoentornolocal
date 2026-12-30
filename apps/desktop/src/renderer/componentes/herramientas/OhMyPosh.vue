@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EstadoOhMyPosh, IdPerfilPowerShell, VistaOhMyPosh } from '@pel/core';
-import { NAlert, NButton, NRadioButton, NRadioGroup, NTag } from 'naive-ui';
+import { NAlert, NButton, NRadioButton, NRadioGroup, NTag, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -352,6 +353,9 @@ function abrirTerminal(): void {
               data-testid="omp-quitar"
               @click="previsualizar('quitar')"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ t.quitar }}
             </NButton>
           </div>
@@ -373,6 +377,9 @@ function abrirTerminal(): void {
               data-testid="omp-aplicar"
               @click="aplicar"
             >
+              <template v-if="accionVista === 'quitar'" #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ accionVista === 'quitar' ? t.quitar : t.poner }}
             </NButton>
             <NButton ghost @click="limpiar">{{ textos.acciones.cancelar }}</NButton>

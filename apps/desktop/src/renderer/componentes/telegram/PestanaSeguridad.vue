@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyOutline } from '@vicons/ionicons5';
+import { KeyOutline, CloseOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NInput,
@@ -8,6 +8,7 @@ import {
   NSkeleton,
   useDialog,
   useNotification,
+  NIcon,
 } from 'naive-ui';
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
@@ -433,6 +434,9 @@ function quitarCorreo(): void {
               {{ tp.recCrear }}
             </NButton>
             <NButton type="error" size="small" ghost :disabled="ocupado" @click="abrir('quitar')">
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ t.quitar }}
             </NButton>
           </div>
@@ -508,6 +512,9 @@ function quitarCorreo(): void {
                 :loading="ocupado"
                 :disabled="ocupado || !formatoBien(actual)"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitar }}
               </NButton>
               <NButton ghost :disabled="ocupado" @click="modo = 'ninguno'">
@@ -692,6 +699,9 @@ function quitarCorreo(): void {
                 :disabled="ocupado"
                 @click="abrirCorreo('quitar')"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitarCorreo }}
               </NButton>
             </div>
@@ -738,6 +748,9 @@ function quitarCorreo(): void {
             </label>
             <div v-if="modoCorreo === 'quitar'" class="acciones">
               <NButton type="error" :disabled="ocupado || !autorizado" @click="quitarCorreo">
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitarCorreo }}
               </NButton>
               <NButton ghost :disabled="ocupado" @click="abrirCorreo('quitar')">

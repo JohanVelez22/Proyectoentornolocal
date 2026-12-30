@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { LIMITES_AGENDA } from '@pel/core';
-import { NButton, NInput } from 'naive-ui';
+import { NButton, NInput, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, ref } from 'vue';
 import type { ResultadoImportacion } from '../../../../shared/api';
 import { api } from '../../../api';
@@ -203,13 +204,19 @@ const mensajeError = computed(() => {
                 @click="actualizar"
                 >{{ t.actualizar }}</NButton
               >
-              <NButton ghost type="error" @click="confirmandoQuitar = true">{{ t.quitar }}</NButton>
+              <NButton ghost type="error" @click="confirmandoQuitar = true"
+                ><template #icon
+                  ><NIcon><CloseOutline /></NIcon></template
+                >{{ t.quitar }}</NButton
+              >
             </template>
             <template v-else>
               <span class="herr-tenue">{{ t.confirmarQuitar }}</span>
-              <NButton ghost type="error" :loading="ocupado('google-quitar')" @click="quitar">{{
-                t.quitarSi
-              }}</NButton>
+              <NButton ghost type="error" :loading="ocupado('google-quitar')" @click="quitar"
+                ><template #icon
+                  ><NIcon><CloseOutline /></NIcon></template
+                >{{ t.quitarSi }}</NButton
+              >
               <NButton ghost @click="confirmandoQuitar = false">{{ t.quitarNo }}</NButton>
             </template>
           </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NotificationsOutline, OpenOutline } from '@vicons/ionicons5';
+import { NotificationsOutline, OpenOutline, TrashOutline, CloseOutline } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NSkeleton, NSwitch, useDialog } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { CambiosWhatsApp, EstadoWhatsApp, TipoAviso } from '@pel/core';
@@ -404,6 +404,8 @@ watch(
                 :loading="ocupado('quitar')"
                 data-testid="whatsapp-borrar-token"
                 @click="borrarToken"
+                ><template #icon
+                  ><NIcon><TrashOutline /></NIcon></template
                 >{{ t.borrarToken }}</NButton
               >
             </div>
@@ -568,6 +570,8 @@ watch(
             :loading="ocupado('quitar')"
             data-testid="whatsapp-desvincular"
             @click="desvincular"
+            ><template #icon
+              ><NIcon><CloseOutline /></NIcon></template
             >{{ t.desvincular }}</NButton
           >
         </div>

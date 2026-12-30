@@ -361,6 +361,9 @@ function copiarPhpStorm(): void {
               :loading="ocupado('quitar')"
               @click="confirmarQuitarXdebug"
             >
+              <template #icon
+                ><NIcon><Trash /></NIcon
+              ></template>
               {{ t.quitarXdebug }}
             </NButton>
           </div>

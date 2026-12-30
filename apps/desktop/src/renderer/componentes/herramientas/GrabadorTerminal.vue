@@ -4,7 +4,7 @@
  * formato asciicast, la guarda en «Mis grabaciones» y, solo si se pide, la sube a asciinema.
  */
 import '@xterm/xterm/css/xterm.css';
-import { FilmOutline } from '@vicons/ionicons5';
+import { FilmOutline, TrashOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -16,6 +16,7 @@ import {
   NTag,
   useDialog,
   useMessage,
+  NIcon,
 } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ConsolaDisponible, Grabacion } from '@pel/core';
@@ -316,7 +317,11 @@ watch(vista, (v) => {
             <NButton size="small" type="warning" ghost @click="pedirNombre(x)">
               {{ g.renombrar }}
             </NButton>
-            <NButton size="small" type="error" ghost @click="borrar(x)">{{ g.borrar }}</NButton>
+            <NButton size="small" type="error" ghost @click="borrar(x)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ g.borrar }}</NButton
+            >
           </div>
         </li>
       </ul>

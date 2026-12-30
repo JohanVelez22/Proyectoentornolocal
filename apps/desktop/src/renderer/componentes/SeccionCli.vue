@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { CodeSlashOutline } from '@vicons/ionicons5';
+import { CodeSlashOutline, RemoveCircleOutline } from '@vicons/ionicons5';
 import TituloSeccion from './TituloSeccion.vue';
-import { NButton, NCard, NSkeleton, useDialog, useNotification } from 'naive-ui';
+import { NButton, NCard, NSkeleton, useDialog, useNotification, NIcon } from 'naive-ui';
 import { onMounted, ref } from 'vue';
 import type { EstadoCliPath } from '../../shared/api';
 import { api } from '../api';
@@ -108,6 +108,9 @@ async function aplicar(agregar: boolean): Promise<void> {
           :loading="ocupado('cli-path')"
           @click="cambiar"
         >
+          <template v-if="estado?.enPath && estado.instalado" #icon
+            ><NIcon><RemoveCircleOutline /></NIcon
+          ></template>
           {{ estado?.enPath ? (estado.instalado ? t.quitarBoton : t.reparar) : t.agregarBoton }}
         </NButton>
       </div>

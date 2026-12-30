@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { conEj } from '../utilidades/ejemplo';
 import InstalarConWinget from './InstalarConWinget.vue';
-import { FolderOpen, Warning } from '@vicons/ionicons5';
+import { FolderOpen, Warning, CloseOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -293,6 +293,9 @@ function alCambiarVisible(v: boolean): void {
               :disabled="ocupado('vigilar')"
               @click="dejarDeVigilar"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ t.carpeta.dejarDeVigilar }}
             </NButton>
           </div>

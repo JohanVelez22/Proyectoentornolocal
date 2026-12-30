@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pin, PinOutline, DocumentText } from '@vicons/ionicons5';
+import { Pin, PinOutline, DocumentText, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NInput, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { Nota } from '../../../../shared/api';
@@ -300,14 +300,18 @@ onBeforeUnmount(() => {
           />
         </div>
         <div class="herr-fila">
-          <NButton v-if="!confirmando" ghost type="error" @click="confirmando = true">{{
-            c.eliminar
-          }}</NButton>
+          <NButton v-if="!confirmando" ghost type="error" @click="confirmando = true"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
+            >{{ c.eliminar }}</NButton
+          >
           <template v-else>
             <span class="herr-tenue">{{ t.confirmarEliminar }}</span>
-            <NButton ghost type="error" @click="eliminar">{{
-              textos.agenda.evento.confirmarSi
-            }}</NButton>
+            <NButton ghost type="error" @click="eliminar"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ textos.agenda.evento.confirmarSi }}</NButton
+            >
             <NButton ghost @click="confirmando = false">{{
               textos.agenda.evento.confirmarNo
             }}</NButton>

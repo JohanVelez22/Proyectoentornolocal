@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckmarkCircle, Copy, Key, LogoGithub } from '@vicons/ionicons5';
+import { CheckmarkCircle, Copy, Key, LogoGithub, CloseOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NInput, NInputGroup, NSpin, useDialog, useMessage } from 'naive-ui';
 import { ACUERDOS_WINGET_GH, PERMISOS_GH } from '@pel/core';
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -262,6 +262,9 @@ async function quitarToken(): Promise<void> {
           :loading="ocupado('quitarToken')"
           @click="quitarToken"
         >
+          <template #icon
+            ><NIcon><CloseOutline /></NIcon
+          ></template>
           {{ tg.quitarToken }}
         </NButton>
         <NButton

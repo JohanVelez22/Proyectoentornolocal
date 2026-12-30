@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NPopconfirm } from 'naive-ui';
+import { NButton, NPopconfirm, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, ref } from 'vue';
 import type { ResultadoBom } from '../../../shared/api';
@@ -88,7 +89,11 @@ const limpiados = computed(() => limpieza.value?.filter((r) => r.teniaBom && !r.
         @positive-click="limpiar"
       >
         <template #trigger>
-          <NButton type="error" :loading="ocupado('limpiar')">{{ t.limpiar }}</NButton>
+          <NButton type="error" :loading="ocupado('limpiar')"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
+            >{{ t.limpiar }}</NButton
+          >
         </template>
         {{ t.confirmar(conBom.length) }}
       </NPopconfirm>

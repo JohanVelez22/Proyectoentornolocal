@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton } from 'naive-ui';
+import { NButton, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
@@ -101,11 +102,9 @@ async function agregar(): Promise<void> {
         <time class="hora-media">{{ fmt(z, { timeStyle: 'medium' }) }}</time>
         <span class="herr-tenue">{{ relativoDia(z) }} · {{ etiquetaDesfase(z) }}</span>
         <div class="herr-fila acciones">
-          <NButton
-            type="error"
-            ghost
-            size="small"
-            @click="guardar(elegidas.filter((x) => x !== z))"
+          <NButton type="error" ghost size="small" @click="guardar(elegidas.filter((x) => x !== z))"
+            ><template #icon
+              ><NIcon><CloseOutline /></NIcon></template
             >{{ t.quitar }}</NButton
           >
         </div>

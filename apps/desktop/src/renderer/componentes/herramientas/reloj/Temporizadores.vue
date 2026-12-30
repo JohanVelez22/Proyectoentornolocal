@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NInput, NInputNumber, NProgress } from 'naive-ui';
+import { NButton, NInput, NInputNumber, NProgress, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import type { SonidoReloj } from '@pel/core';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Temporizador } from '../../../../shared/api';
@@ -153,6 +154,8 @@ const accion = (clave: string, fn: () => Promise<unknown>): Promise<unknown> => 
             ghost
             size="small"
             @click="accion('tmp', () => api().reloj.borrarTemporizador(x.id))"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
             >{{ t.quitar }}</NButton
           >
         </div>

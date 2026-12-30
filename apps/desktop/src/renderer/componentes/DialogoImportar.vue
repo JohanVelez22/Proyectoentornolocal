@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EyeOutline, InformationCircle } from '@vicons/ionicons5';
+import { EyeOutline, InformationCircle, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NForm, NFormItem, NIcon, NInput, NInputNumber, NModal, NSpin } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { IdInstancia, MotorSql, OrigenImportar } from '../../shared/api';
@@ -285,6 +285,9 @@ function cerrar(): void {
             :disabled="!confirmacionValida(destino, escrito) || bd.enCurso"
             @click="confirmarReemplazo"
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
             {{ textos.bd.reemplazo.confirmar }}
           </NButton>
         </template>

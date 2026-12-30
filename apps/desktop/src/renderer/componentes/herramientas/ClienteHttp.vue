@@ -10,7 +10,7 @@ import {
   type PeticionHttp,
   type RespuestaHttp,
 } from '@pel/core';
-import { Archive, Time, ChevronDown } from '@vicons/ionicons5';
+import { Archive, Time, ChevronDown, TrashOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -457,9 +457,11 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
                 <NButton type="primary" size="small" ghost @click="abrir(p)">{{
                   t.coleccion.abrir
                 }}</NButton>
-                <NButton size="small" ghost type="error" @click="borrarPeticion(p.id)">{{
-                  t.coleccion.borrar
-                }}</NButton>
+                <NButton size="small" ghost type="error" @click="borrarPeticion(p.id)"
+                  ><template #icon
+                    ><NIcon><TrashOutline /></NIcon></template
+                  >{{ t.coleccion.borrar }}</NButton
+                >
               </span>
             </li>
           </ul>
@@ -476,9 +478,11 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
           />
           <template v-else>
             <div class="herr-fila">
-              <NButton type="error" size="small" quaternary @click="limpiarHistorial">{{
-                t.historial.limpiar
-              }}</NButton>
+              <NButton type="error" size="small" quaternary @click="limpiarHistorial"
+                ><template #icon
+                  ><NIcon><TrashOutline /></NIcon></template
+                >{{ t.historial.limpiar }}</NButton
+              >
             </div>
             <ul class="lista" data-testid="http-historial">
               <li v-for="h in estado.historial" :key="h.id">

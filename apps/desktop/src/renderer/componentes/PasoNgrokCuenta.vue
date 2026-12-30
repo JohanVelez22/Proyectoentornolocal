@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { tokenTunelValido } from '@pel/core';
-import { NButton, NInput } from 'naive-ui';
+import { NButton, NInput, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed, onMounted, ref } from 'vue';
 import type { EstadoClaveIa } from '../../shared/api';
 import { api } from '../api';
@@ -128,6 +129,9 @@ onMounted(() => void leer());
             :loading="ocupado('ngrok-token-borrar')"
             @click="borrar"
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
             {{ t.borrar }}
           </NButton>
         </div>

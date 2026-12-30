@@ -256,12 +256,9 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       }}</NButton>
     </div>
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton
-        type="error"
-        size="small"
-        ghost
-        :disabled="!inexistentes"
-        @click="quitarInexistentes"
+      <NButton type="error" size="small" ghost :disabled="!inexistentes" @click="quitarInexistentes"
+        ><template #icon
+          ><NIcon><Trash /></NIcon></template
         >{{ rellenar(t.quitarInexistentes, { n: inexistentes }) }}</NButton
       >
       <NButton type="warning" size="small" ghost :disabled="!repetidas" @click="quitarRepetidas">{{

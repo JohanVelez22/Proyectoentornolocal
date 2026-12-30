@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { Add, Sparkles } from '@vicons/ionicons5';
+import { Add, Sparkles, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSkeleton, NTag, useDialog } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import type { ComboIa, ResultadoCombo } from '../../shared/api';
@@ -179,7 +179,11 @@ function pedirPrueba(c: ComboIa): void {
             >{{ t.salud.medir }}</NButton
           >
           <NButton size="small" type="warning" ghost @click="editar(c)">{{ t.editar }}</NButton>
-          <NButton type="error" size="small" ghost @click="pedirBorrado(c)">{{ t.borrar }}</NButton>
+          <NButton type="error" size="small" ghost @click="pedirBorrado(c)"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
+            >{{ t.borrar }}</NButton
+          >
         </div>
         <div v-if="resultados[c.id]" class="resultado" aria-live="polite">
           <NAlert

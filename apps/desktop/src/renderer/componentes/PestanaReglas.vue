@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NAlert, NButton, NIcon, NInput, NTag, useDialog, useMessage } from 'naive-ui';
-import { Add, Refresh, SaveOutline } from '@vicons/ionicons5';
+import { Add, Refresh, SaveOutline, CloseOutline } from '@vicons/ionicons5';
 import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import { computed, ref, watch } from 'vue';
 import type {
@@ -305,6 +305,9 @@ function pedirEscritura(): void {
           data-quitar
           @click="verVistaPrevia('quitar')"
         >
+          <template #icon
+            ><NIcon><CloseOutline /></NIcon
+          ></template>
           {{ tr.quitar }}
         </NButton>
       </div>
@@ -332,6 +335,9 @@ function pedirEscritura(): void {
               data-confirmar
               @click="pedirEscritura"
             >
+              <template v-if="modo === 'quitar'" #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ modo === 'quitar' ? tr.quitar : t.escribir }}
             </NButton>
             <NButton ghost @click="cerrar">{{ textos.acciones.cancelar }}</NButton>

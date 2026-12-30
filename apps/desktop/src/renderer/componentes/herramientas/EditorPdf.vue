@@ -1012,6 +1012,9 @@ const textoAvisosPdf = computed(() => {
             data-testid="pdf-cambiado-reemplazar"
             @click="reemplazarOriginal(true)"
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
             {{ tr.cambiadoReemplazar }}
           </NButton>
           <NButton size="small" ghost @click="panelCambiado = false">{{ t.cancelar }}</NButton>

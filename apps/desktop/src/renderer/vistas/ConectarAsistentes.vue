@@ -4,6 +4,7 @@ import {
   FolderOpenOutline,
   InformationCircleOutline,
   Refresh,
+  CloseOutline,
 } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NSkeleton, NSpin, NTag, useMessage } from 'naive-ui';
 import { computed, nextTick, onMounted, ref } from 'vue';
@@ -212,6 +213,9 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
             :loading="ocupado(`aplicar:${a.id}`)"
             @click="pedir(a, 'quitar')"
           >
+            <template #icon
+              ><NIcon><CloseOutline /></NIcon
+            ></template>
             {{ t.quitar }}
           </NButton>
           <!-- Registro antiguo por HTTP: se cambia al puente con su vista previa. -->

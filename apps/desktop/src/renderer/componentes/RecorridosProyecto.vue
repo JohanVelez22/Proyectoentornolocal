@@ -604,6 +604,9 @@ function cerrar(): void {
           <li v-for="c in credsPrueba" :key="c">
             <code>{{ c }}</code>
             <NButton size="tiny" type="error" ghost :data-cred="c" @click="borrarCredPrueba(c)">
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
               {{ textos.acciones.quitar }}
             </NButton>
           </li>

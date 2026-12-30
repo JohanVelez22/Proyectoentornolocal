@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EstadoFuentesNerd } from '@pel/core';
-import { Search } from '@vicons/ionicons5';
+import { Search, CloseOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NIcon,
@@ -170,6 +170,9 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
             :data-testid="`quitar-${f.id}`"
             @click="pedirQuitar(f.id, f.nombre, f.verificada)"
           >
+            <template #icon
+              ><NIcon><CloseOutline /></NIcon
+            ></template>
             {{ t.quitar }}
           </NButton>
           <NButton

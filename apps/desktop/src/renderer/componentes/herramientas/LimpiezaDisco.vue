@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
-import { CheckmarkCircleOutline } from '@vicons/ionicons5';
-import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
+import { CheckmarkCircleOutline, TrashOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag, NIcon } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from '@pel/core';
 import type {
@@ -387,6 +387,9 @@ const motivos = computed(() =>
               :disabled="marcadas.length === 0 || total === 0"
               @click="limpiar"
             >
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
               {{ t.limpiar }}
             </NButton>
           </div>

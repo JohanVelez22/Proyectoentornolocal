@@ -20,8 +20,9 @@ import {
   NTag,
   useDialog,
   useMessage,
+  NIcon,
 } from 'naive-ui';
-import { ServerOutline } from '@vicons/ionicons5';
+import { ServerOutline, TrashOutline } from '@vicons/ionicons5';
 import { computed, onMounted, reactive, ref } from 'vue';
 import type {
   HostGuardado,
@@ -483,7 +484,11 @@ const opcionesAgente = computed(() => [
             <NButton size="small" type="primary" ghost @click="conectar(h)">
               {{ t.conectar }}
             </NButton>
-            <NButton type="error" size="small" ghost @click="borrar(h)">{{ t.borrar }}</NButton>
+            <NButton type="error" size="small" ghost @click="borrar(h)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ t.borrar }}</NButton
+            >
           </li>
         </ul>
       </div>
@@ -576,7 +581,10 @@ const opcionesAgente = computed(() => [
           <p class="herr-tenue">{{ t.contrasenaAyuda }}</p>
           <div v-if="guardadaAplica" class="herr-fila">
             <span class="herr-tenue">{{ t.contrasenaGuardada }}</span>
-            <NButton type="error" size="tiny" quaternary @click="olvidarContrasena">
+            <NButton type="error" size="small" quaternary @click="olvidarContrasena">
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
               {{ t.olvidarContrasena }}
             </NButton>
           </div>
