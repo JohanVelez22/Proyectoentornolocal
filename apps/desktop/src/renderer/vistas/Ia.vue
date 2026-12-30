@@ -783,6 +783,7 @@ const filasConexion = computed(() => [
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="small"
@@ -853,6 +854,7 @@ const filasConexion = computed(() => [
                 <NTooltip>
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle
@@ -963,6 +965,7 @@ const filasConexion = computed(() => [
                 <NTooltip v-if="f.valor">
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle

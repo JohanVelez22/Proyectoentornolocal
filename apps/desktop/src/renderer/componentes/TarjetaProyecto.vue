@@ -944,6 +944,7 @@ function abrirCarpeta(): void {
         </NButton>
         <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
           <NButton
+            class="wc-boton-herramienta"
             size="small"
             quaternary
             :aria-label="textos.acciones.masAcciones"

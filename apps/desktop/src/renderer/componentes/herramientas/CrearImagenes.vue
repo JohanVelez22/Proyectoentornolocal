@@ -352,7 +352,13 @@ function borrar(im: ImagenGenerada): void {
             >
               <template #icon><NIcon :component="CopyOutline" /></template>
             </NButton>
-            <NButton quaternary size="tiny" :title="t.descargar" @click="descargar(im)">
+            <NButton
+              class="wc-boton-herramienta"
+              quaternary
+              size="tiny"
+              :title="t.descargar"
+              @click="descargar(im)"
+            >
               <template #icon><NIcon :component="DownloadOutline" /></template>
             </NButton>
             <NButton

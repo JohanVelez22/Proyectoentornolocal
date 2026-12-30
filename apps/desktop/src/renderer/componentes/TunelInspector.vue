@@ -103,6 +103,7 @@ function volver(): void {
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 size="small"
                 quaternary
                 circle

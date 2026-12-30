@@ -520,6 +520,7 @@ const perfilTexto = (p: string | null): string =>
               <td class="acc">
                 <div class="herr-fila fin">
                   <NButton
+                    class="wc-boton-herramienta"
                     size="small"
                     quaternary
                     :aria-label="`${t.equipos.copiarIp} ${e.ip}`"

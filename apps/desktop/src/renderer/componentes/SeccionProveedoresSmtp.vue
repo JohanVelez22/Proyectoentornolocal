@@ -252,7 +252,13 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
           <NButton size="tiny" type="primary" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
-          <NButton size="tiny" quaternary :aria-label="t.tarjeta.editar" @click="editar(p)">
+          <NButton
+            class="wc-boton-herramienta"
+            size="tiny"
+            quaternary
+            :aria-label="t.tarjeta.editar"
+            @click="editar(p)"
+          >
             <template #icon
               ><NIcon><CreateOutline /></NIcon
             ></template>

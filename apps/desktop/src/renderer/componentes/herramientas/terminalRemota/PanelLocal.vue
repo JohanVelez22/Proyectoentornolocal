@@ -355,6 +355,7 @@ defineExpose({
           <span class="herr-tenue fecha">{{ fecha(x.modificado) }}</span>
           <span class="acciones">
             <NButton
+              class="wc-boton-herramienta"
               size="tiny"
               quaternary
               :title="ta.renombrar"

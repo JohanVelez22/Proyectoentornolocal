@@ -150,6 +150,7 @@ async function alternarFirewall(): Promise<void> {
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"
@@ -166,6 +167,7 @@ async function alternarFirewall(): Promise<void> {
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"
@@ -181,7 +183,14 @@ async function alternarFirewall(): Promise<void> {
             </NTooltip>
             <NTooltip>
               <template #trigger>
-                <NButton quaternary circle size="tiny" :aria-label="t.verQr" @click="verQr = true">
+                <NButton
+                  class="wc-boton-herramienta"
+                  quaternary
+                  circle
+                  size="tiny"
+                  :aria-label="t.verQr"
+                  @click="verQr = true"
+                >
                   <template #icon
                     ><NIcon><QrCode /></NIcon
                   ></template>
@@ -192,6 +201,7 @@ async function alternarFirewall(): Promise<void> {
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"

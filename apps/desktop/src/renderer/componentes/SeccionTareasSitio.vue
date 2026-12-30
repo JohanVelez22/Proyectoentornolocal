@@ -320,6 +320,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 <NTooltip>
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle
@@ -338,6 +339,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 <NTooltip>
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle
@@ -354,6 +356,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 <NTooltip>
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle

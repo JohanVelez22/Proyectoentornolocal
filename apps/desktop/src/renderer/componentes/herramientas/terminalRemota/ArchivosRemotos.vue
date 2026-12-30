@@ -421,6 +421,7 @@ function borrar(x: EntradaRemota): void {
             <span class="acciones">
               <NButton
                 v-if="!x.carpeta"
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :title="ta.bajar"
@@ -433,6 +434,7 @@ function borrar(x: EntradaRemota): void {
                 ></template>
               </NButton>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :title="ta.renombrar"

@@ -104,6 +104,7 @@ const notas = computed(() => {
           <dt class="herr-tenue">{{ f.nombre }}</dt>
           <dd class="herr-mono valor" :data-testid="`bases-${f.base}`">{{ f.visible }}</dd>
           <NButton
+            class="wc-boton-herramienta"
             quaternary
             size="small"
             :aria-label="textos.p8.colores.copiarValor(f.valor)"

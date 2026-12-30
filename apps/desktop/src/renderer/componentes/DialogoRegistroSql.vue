@@ -355,6 +355,7 @@ const hora = (f: string | null): string => {
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 size="small"
                 quaternary
                 circle

@@ -153,6 +153,7 @@ function fuera(): void {
         ></template>
       </NButton>
       <NButton
+        class="wc-boton-herramienta"
         size="small"
         quaternary
         circle

@@ -571,6 +571,7 @@ const donde = computed(() => chat.uso.usando);
             <NTooltip placement="top-start">
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   :disabled="chat.enCurso"
@@ -598,7 +599,7 @@ const donde = computed(() => chat.uso.usando);
                 <NButton
                   quaternary
                   circle
-                  class="pensar"
+                  class="pensar wc-boton-herramienta"
                   :class="{ activo: chat.pensar }"
                   :aria-label="textos.r19.ia.pensar"
                   :aria-pressed="chat.pensar"

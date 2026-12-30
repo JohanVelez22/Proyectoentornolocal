@@ -294,6 +294,7 @@ const filas = computed(() => {
             <NTooltip v-if="f.secreto">
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   size="tiny"
                   quaternary
                   circle
@@ -310,6 +311,7 @@ const filas = computed(() => {
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   size="tiny"
                   quaternary
                   circle
@@ -333,7 +335,14 @@ const filas = computed(() => {
         <code class="url">{{ urlFtp }}</code>
         <NTooltip>
           <template #trigger>
-            <NButton size="tiny" quaternary circle :aria-label="t.abrirUrl" @click="abrirCliente">
+            <NButton
+              class="wc-boton-herramienta"
+              size="tiny"
+              quaternary
+              circle
+              :aria-label="t.abrirUrl"
+              @click="abrirCliente"
+            >
               <template #icon
                 ><NIcon><Open /></NIcon
               ></template>
@@ -344,6 +353,7 @@ const filas = computed(() => {
         <NTooltip>
           <template #trigger>
             <NButton
+              class="wc-boton-herramienta"
               size="tiny"
               quaternary
               circle
@@ -359,7 +369,14 @@ const filas = computed(() => {
         </NTooltip>
         <NTooltip>
           <template #trigger>
-            <NButton size="tiny" quaternary circle :aria-label="t.verQr" @click="verQr = true">
+            <NButton
+              class="wc-boton-herramienta"
+              size="tiny"
+              quaternary
+              circle
+              :aria-label="t.verQr"
+              @click="verQr = true"
+            >
               <template #icon
                 ><NIcon><QrCode /></NIcon
               ></template>

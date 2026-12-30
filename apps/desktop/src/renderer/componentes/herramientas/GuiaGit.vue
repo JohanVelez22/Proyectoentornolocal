@@ -101,7 +101,7 @@ const temas = computed(() =>
             <NButton
               size="tiny"
               quaternary
-              class="copiar"
+              class="copiar wc-boton-herramienta"
               :aria-label="t.copiarEjemplo"
               :title="t.copiarEjemplo"
               @click="copiar(textoEn(x, idioma).texto.ejemplo)"

@@ -200,7 +200,7 @@ function abrirSitio(url: string): void {
               <NButton
                 size="tiny"
                 quaternary
-                class="copiar"
+                class="copiar wc-boton-herramienta"
                 :aria-label="textos.acciones.copiar"
                 :title="textos.acciones.copiar"
                 @click="copiar(c)"
@@ -217,7 +217,7 @@ function abrirSitio(url: string): void {
                 <NButton
                   size="tiny"
                   quaternary
-                  class="copiar"
+                  class="copiar wc-boton-herramienta"
                   :aria-label="textos.acciones.copiar"
                   :title="textos.acciones.copiar"
                   @click="copiar(c)"

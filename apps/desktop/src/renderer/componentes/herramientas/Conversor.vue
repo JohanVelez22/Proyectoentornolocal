@@ -359,6 +359,7 @@ function quitarMotor(): void {
           <span :title="p">{{ nombreDe(p) }}</span>
           <span v-if="op === 'unir'" class="mini">
             <NButton
+              class="wc-boton-herramienta"
               text
               size="tiny"
               :disabled="i === 0"
@@ -370,6 +371,7 @@ function quitarMotor(): void {
               ></template>
             </NButton>
             <NButton
+              class="wc-boton-herramienta"
               text
               size="tiny"
               :disabled="i === pdfs.length - 1"

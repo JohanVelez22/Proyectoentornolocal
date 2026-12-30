@@ -546,6 +546,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
                 @select="(k: AccionExtra) => alElegirAccion(k, r)"
               >
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   size="tiny"
                   data-testid="buscar-mas-acciones"
@@ -624,6 +625,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
                   @select="(k: AccionExtra) => alElegirAccion(k, r)"
                 >
                   <NButton
+                    class="wc-boton-herramienta"
                     quaternary
                     size="tiny"
                     :aria-label="`${ta.mas}: ${relativa(r.archivo)}`"

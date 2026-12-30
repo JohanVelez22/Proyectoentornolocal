@@ -146,3 +146,59 @@ describe('el color de salida solo lo llevan los botones de salida', () => {
     expect(malos).toEqual([]);
   });
 });
+
+/**
+ * Regresiones del repaso de botones 1.0.2 (30-dic, QA sobre las capturas): un botón de icono sin
+ * `type` hereda el rojo de «Cancelar» del tema, así que los iconos de acción neutros han de llevar
+ * `wc-boton-herramienta`; y las acciones que no son de riesgo no van en ámbar (`type="warning"`).
+ */
+describe('color por acción: regresiones del repaso 1.0.2', () => {
+  const RAIZ2 = path.join(__dirname, '..', 'src', 'renderer');
+  const leer = (rel: string): string => readFileSync(path.join(RAIZ2, rel), 'utf8');
+  const vistasTodas = (readdirSync(RAIZ2, { recursive: true }) as string[]).filter((f) =>
+    f.endsWith('.vue'),
+  );
+
+  // Desde que el texto por defecto va en el rojo de «Cancelar» en reposo, un botón de SOLO ICONO
+  // sin `type` y sin `wc-boton-herramienta` sale rojo aunque no sea una salida. El guard de arriba
+  // mira la etiqueta visible y estos no tienen texto, así que se escapaban: aquí se cazan aparte.
+  it('un botón de solo icono sin type lleva wc-boton-herramienta (salvo salida o cerrar)', () => {
+    const SALIDA_ICONO =
+      /cerrar|close|volver|salir|cancelar|descartar|atras|quitar|omitir|saltar|rechazar|dismiss|back/i;
+    const soloIcono = (inner: string): boolean => {
+      let x = inner.replace(/<template\b[^>]*#icon[\s\S]*?<\/template\s*>/g, ' ');
+      x = x.replace(/<NIcon\b[\s\S]*?<\/NIcon\s*>/g, ' ');
+      x = x.replace(/<[^>]*>/g, ' ');
+      return !/\{\{/.test(x) && !/[\p{L}\p{N}]/u.test(x);
+    };
+    const malos: string[] = [];
+    for (const f of vistasTodas) {
+      const s = readFileSync(path.join(RAIZ2, f), 'utf8');
+      for (const m of s.matchAll(/<NButton\b((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/NButton\s*>/g)) {
+        const a = m[1] ?? '';
+        if (!soloIcono(m[2] ?? '')) continue;
+        if (/\btype=/.test(a) || /wc-boton-herramienta/.test(a)) continue;
+        const aria = (a.match(/aria-label="([^"]*)"/)?.[1] ?? '') + ' ' + a;
+        if (SALIDA_ICONO.test(aria)) continue;
+        malos.push(`${f.replace(/\\/g, '/')}:${s.slice(0, m.index).split('\n').length}`);
+      }
+    }
+    expect(malos).toEqual([]);
+  });
+
+  it('los iconos de acción de Túneles son neutros salvo el destructivo', () => {
+    // `botonIcono` crea botones quaternary; sin `type` saldrían en el rojo de salida del tema, así
+    // que los neutros (abrir, copiar, renovar) llevan la clase de icono; solo «cerrar» va en rojo.
+    expect(leer('vistas/Tuneles.vue')).toMatch(
+      /class:\s*o\.tipo\s*\?\s*undefined\s*:\s*'wc-boton-herramienta'/,
+    );
+  });
+
+  it('«Personalizar lista» de la galería de temas no es ámbar', () => {
+    const tag = leer('componentes/GaleriaTemas.vue').match(
+      /<NButton[^>]*data-personalizar-temas[^>]*>/,
+    );
+    expect(tag).not.toBeNull();
+    expect(tag![0]).not.toMatch(/type="warning"/);
+  });
+});

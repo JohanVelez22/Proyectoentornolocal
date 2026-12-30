@@ -192,6 +192,7 @@ function copiarEnv(): void {
             <NTooltip v-if="f.secreto">
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   size="tiny"
                   quaternary
                   circle
@@ -208,6 +209,7 @@ function copiarEnv(): void {
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   size="tiny"
                   quaternary
                   circle

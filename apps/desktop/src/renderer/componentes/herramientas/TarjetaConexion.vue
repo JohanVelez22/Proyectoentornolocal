@@ -197,6 +197,7 @@ const asignacion = (i: InterfazConexion): string | null => {
           <template v-if="publica">
             <span class="mono" data-testid="mi-red-ip-publica">{{ publica.ip }}</span>
             <NButton
+              class="wc-boton-herramienta"
               size="tiny"
               quaternary
               :aria-label="`${t.copiarIp} ${publica.ip}`"

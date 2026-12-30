@@ -109,6 +109,7 @@ function copiar(texto: string): void {
         <NTooltip>
           <template #trigger>
             <NButton
+              class="wc-boton-herramienta"
               quaternary
               circle
               size="small"

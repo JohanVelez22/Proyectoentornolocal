@@ -105,7 +105,12 @@ function finalizar(a: AlertaPanel): void {
             :options="opcionesFila"
             @select="() => p.alerta && finalizar(p.alerta)"
           >
-            <NButton size="small" quaternary :aria-label="t.alertas.masAcciones">
+            <NButton
+              class="wc-boton-herramienta"
+              size="small"
+              quaternary
+              :aria-label="t.alertas.masAcciones"
+            >
               <template #icon
                 ><NIcon><EllipsisHorizontal /></NIcon
               ></template>

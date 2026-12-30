@@ -360,6 +360,7 @@ function quitar(p: ProcesoProyectoPublico): void {
             {{ abierto === p.id ? t.ocultarLog : t.verLog }}
           </NButton>
           <NButton
+            class="wc-boton-herramienta"
             size="tiny"
             quaternary
             :aria-label="t.editar"

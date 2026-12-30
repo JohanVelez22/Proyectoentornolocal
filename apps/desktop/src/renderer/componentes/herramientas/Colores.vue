@@ -203,6 +203,7 @@ const combinaciones = computed(() => {
               <li v-for="f in formatosDe(campo)" :key="f.id">
                 <code :data-testid="`color-${campo}-${f.id}`">{{ f.valor }}</code>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   size="tiny"
                   :aria-label="t.copiarValor(f.valor)"

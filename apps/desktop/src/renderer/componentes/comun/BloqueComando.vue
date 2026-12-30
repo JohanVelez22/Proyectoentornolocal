@@ -53,7 +53,7 @@ onBeforeUnmount(() => clearTimeout(temporizador));
           <NButton
             quaternary
             size="small"
-            class="copiar"
+            class="copiar wc-boton-herramienta"
             :aria-label="textos.acciones.copiar"
             data-copiar-comando
             @click="copiar"

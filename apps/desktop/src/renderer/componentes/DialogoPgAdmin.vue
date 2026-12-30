@@ -204,7 +204,13 @@ onBeforeUnmount(pararReloj);
         <div class="campo">
           <span class="etq">{{ t.contCorreo }}</span>
           <NInput :value="cred.correo" readonly size="small" />
-          <NButton quaternary size="small" :title="t.copiar" @click="copiar(cred.correo)">
+          <NButton
+            class="wc-boton-herramienta"
+            quaternary
+            size="small"
+            :title="t.copiar"
+            @click="copiar(cred.correo)"
+          >
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>
@@ -219,7 +225,13 @@ onBeforeUnmount(pararReloj);
             readonly
             size="small"
           />
-          <NButton quaternary size="small" :title="t.copiar" @click="copiar(cred.clave)">
+          <NButton
+            class="wc-boton-herramienta"
+            quaternary
+            size="small"
+            :title="t.copiar"
+            @click="copiar(cred.clave)"
+          >
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>

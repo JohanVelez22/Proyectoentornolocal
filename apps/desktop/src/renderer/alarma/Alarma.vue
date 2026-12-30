@@ -154,6 +154,7 @@ onBeforeUnmount(() => {
         <span v-if="mas > 0" class="mas" data-testid="alarma-mas">{{ t.mas(mas) }}</span>
         <NButton
           v-if="!silenciada && alarmas.length > 0"
+          class="wc-boton-herramienta"
           quaternary
           circle
           size="small"

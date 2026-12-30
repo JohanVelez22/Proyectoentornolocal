@@ -315,6 +315,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
             </template>
             <template v-else>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :aria-label="t.subir"
@@ -324,6 +325,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
                 ><NIcon><ArrowUp /></NIcon
               ></NButton>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :aria-label="t.bajar"
@@ -333,6 +335,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
                 ><NIcon><ArrowDown /></NIcon
               ></NButton>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :aria-label="t.editar"
@@ -341,6 +344,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
                 ><NIcon><Create /></NIcon
               ></NButton>
               <NButton
+                type="error"
                 size="tiny"
                 quaternary
                 :aria-label="t.borrar"

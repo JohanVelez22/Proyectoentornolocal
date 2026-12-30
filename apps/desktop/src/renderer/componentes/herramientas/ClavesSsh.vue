@@ -307,6 +307,7 @@ onMounted(cargar);
           <span class="orden">
             <code class="herr-mono">{{ DIRECCION_GITHUB_SSH }}</code>
             <NButton
+              class="wc-boton-herramienta"
               quaternary
               circle
               size="tiny"
@@ -326,6 +327,7 @@ onMounted(cargar);
           <span class="orden">
             <code class="herr-mono">{{ ORDEN_PROBAR_GITHUB }}</code>
             <NButton
+              class="wc-boton-herramienta"
               quaternary
               circle
               size="tiny"
