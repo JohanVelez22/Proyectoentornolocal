@@ -3881,7 +3881,7 @@ export const zh: TextosParciales = {
           `因 Firefox 正在运行，已跳过 ${plural(n, '个配置文件')}。请关闭后重试。`,
         resultadoError: (n: number) => `有 ${plural(n, '个配置文件')} 无法修改。`,
       },
-      confirmar: '确认',
+      confirmar: '信任',
       cancelar: '取消',
     },
   },

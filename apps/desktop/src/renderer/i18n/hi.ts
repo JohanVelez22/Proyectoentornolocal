@@ -4128,7 +4128,7 @@ export const hi: TextosParciales = {
         resultadoError: (n: number) =>
           `${plural(n, 'प्रोफ़ाइल बदला नहीं जा सका', 'प्रोफ़ाइल बदले नहीं जा सके')}।`,
       },
-      confirmar: 'पुष्टि करें',
+      confirmar: 'भरोसा करें',
       cancelar: 'रद्द करें',
     },
   },

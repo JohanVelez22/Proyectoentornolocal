@@ -4288,7 +4288,7 @@ export const it: TextosParciales = {
           `${plural(n, 'profilo è stato saltato', 'profili sono stati saltati')} perché Firefox è aperto. Lo chiuda e riprovi.`,
         resultadoError: (n: number) => `Impossibile modificare ${plural(n, 'profilo', 'profili')}.`,
       },
-      confirmar: 'Conferma',
+      confirmar: 'Autorizza',
       cancelar: 'Annulla',
     },
   },

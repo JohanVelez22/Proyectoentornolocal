@@ -4241,7 +4241,7 @@ export const ja: TextosParciales = {
           `Firefox が起動中のため ${plural(n, '件のプロファイル')}をスキップしました。閉じて再試行してください。`,
         resultadoError: (n: number) => `${plural(n, '件のプロファイル')}を変更できませんでした。`,
       },
-      confirmar: '確認',
+      confirmar: '信頼する',
       cancelar: 'キャンセル',
     },
   },

@@ -4198,7 +4198,7 @@ export const tr: TextosParciales = {
           `Firefox açık olduğu için ${n} profil atlandı. Kapatıp tekrar deneyin.`,
         resultadoError: (n: number) => `${n} profil değiştirilemedi.`,
       },
-      confirmar: 'Onayla',
+      confirmar: 'Güven',
       cancelar: 'İptal',
     },
   },

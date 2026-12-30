@@ -4252,7 +4252,7 @@ export const uk: TextosParciales = {
         resultadoError: (n: number) =>
           `${plural(n, 'профіль не вдалося', 'профілі не вдалося', 'профілів не вдалося')} змінити.`,
       },
-      confirmar: 'Підтвердити',
+      confirmar: 'Довіряти',
       cancelar: 'Скасувати',
     },
   },

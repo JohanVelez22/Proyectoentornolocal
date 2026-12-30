@@ -743,7 +743,7 @@ const perfilTexto = (p: string | null): string =>
             :disabled="!entiendeUac"
             data-testid="mi-red-quitar-confirmar"
             @click="quitar"
-            >{{ t.carpetas.confirmar.boton }}</NButton
+            >{{ t.carpetas.dejar }}</NButton
           >
         </div>
       </template>

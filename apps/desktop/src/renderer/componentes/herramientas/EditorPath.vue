@@ -313,7 +313,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
           <td v-if="!soloLectura" class="acciones">
             <template v-if="filaEnEdicion === i">
               <NButton type="success" ghost size="tiny" @click="aceptarEdicion">{{
-                t.aceptar
+                textos.acciones.guardar
               }}</NButton>
             </template>
             <template v-else>
