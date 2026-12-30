@@ -106,4 +106,19 @@ describe('conda-forge: filtro de 48 h por retardo del CDN', () => {
     expect(vs[0]!.sha256).toBe(shaFirme);
     expect(vs[0]!.huella!.valor).toBe(shaFirme);
   });
+
+  it('lee el formato real de conda-forge (espacio, microsegundos, +00:00) y salta el reciente', async () => {
+    // Guardia de regresión: si el runtime dejara de parsear este formato, upload_time contaría como
+    // NaN → «firme» y el build reciente volvería a colarse en silencio.
+    const vs = await listar([
+      archivo({ version: '0.17.1', build: 'h0_2', build_number: 2, upload_time: hace(72) }),
+      archivo({
+        version: '0.17.1',
+        build: 'h0_3',
+        build_number: 3,
+        upload_time: '2026-12-30 03:46:39.959000+00:00', // ~1 h antes de AHORA (04:46Z)
+      }),
+    ]);
+    expect(vs[0]!.url).toContain('0.17.1-h0_2.conda'); // el build 3 (formato real, reciente) se descarta
+  });
 });
