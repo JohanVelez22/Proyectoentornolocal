@@ -1779,7 +1779,7 @@ const fecha = (f: string): string =>
         />
         <small>{{ tr.comentariosNota }}</small>
         <div class="acciones-comentario">
-          <NButton size="small" type="error" ghost @click="comentando = null">{{
+          <NButton size="small" ghost @click="comentando = null">{{
             textos.acciones.cancelar
           }}</NButton>
           <BotonConMotivo :motivo="!textoComentario.trim() ? tr.comentarMarcador : null">

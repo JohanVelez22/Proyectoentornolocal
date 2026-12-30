@@ -461,9 +461,7 @@ async function optimizar(): Promise<void> {
       </div>
 
       <div class="herr-fila pie">
-        <NButton v-if="paso > 0 && !comprimiendo" type="info" ghost @click="atras">{{
-          tp.atras
-        }}</NButton>
+        <NButton v-if="paso > 0 && !comprimiendo" ghost @click="atras">{{ tp.atras }}</NButton>
         <BotonConMotivo v-if="paso < 2" :motivo="motivo">
           <NButton
             type="primary"

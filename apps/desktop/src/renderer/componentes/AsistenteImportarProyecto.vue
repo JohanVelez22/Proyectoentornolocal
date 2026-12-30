@@ -575,7 +575,7 @@ function textoPendiente(p: ResultadoImportarProyecto['pendientes'][number]): str
           >
         </template>
         <template v-else-if="paso === 'archivos'">
-          <NButton type="info" ghost @click="paso = 'archivo'">{{ t.atras }}</NButton>
+          <NButton ghost @click="paso = 'archivo'">{{ t.atras }}</NButton>
           <NButton
             type="primary"
             :disabled="bloqueoPasoArchivos !== null"
@@ -586,7 +586,7 @@ function textoPendiente(p: ResultadoImportarProyecto['pendientes'][number]): str
           >
         </template>
         <template v-else-if="paso === 'dominio'">
-          <NButton type="info" ghost @click="paso = 'archivos'">{{ t.atras }}</NButton>
+          <NButton ghost @click="paso = 'archivos'">{{ t.atras }}</NButton>
           <NButton
             type="primary"
             :disabled="bloqueoPasoDominio !== null"
@@ -614,7 +614,7 @@ function textoPendiente(p: ResultadoImportarProyecto['pendientes'][number]): str
           >
         </template>
         <template v-else-if="paso === 'opciones'">
-          <NButton type="info" ghost @click="paso = 'requisitos'">{{ t.atras }}</NButton>
+          <NButton ghost @click="paso = 'requisitos'">{{ t.atras }}</NButton>
           <NButton
             type="primary"
             :disabled="bloqueoPasoOpciones !== null"

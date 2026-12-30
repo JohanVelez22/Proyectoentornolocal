@@ -268,7 +268,7 @@ function limpiar(): void {
             :placeholder="t.buscar"
             class="buscar"
           />
-          <NPopconfirm @positive-click="limpiar">
+          <NPopconfirm :positive-text="t.limpiar" @positive-click="limpiar">
             <template #trigger>
               <NButton type="warning" size="small" ghost :loading="ocupado('limpiar')">
                 <template #icon

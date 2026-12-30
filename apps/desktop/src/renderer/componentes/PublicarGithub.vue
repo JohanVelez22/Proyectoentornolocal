@@ -446,7 +446,7 @@ function abrir(): void {
           >
         </template>
         <template v-else-if="paso === 'confirmar'">
-          <NButton type="info" ghost @click="paso = 'revisar'">{{ t.volver }}</NButton>
+          <NButton ghost @click="paso = 'revisar'">{{ t.volver }}</NButton>
           <NButton type="primary" data-testid="publicar-ahora" @click="publicar">
             <template #icon
               ><NIcon><CloudUpload /></NIcon
