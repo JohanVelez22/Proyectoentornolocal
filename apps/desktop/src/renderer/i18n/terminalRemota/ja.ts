@@ -159,6 +159,9 @@ export const terminalRemotaJa: TextosTerminalRemota = {
     frase: 'パスフレーズ',
     contrasenaTitulo: (destino: string) => `${destino} のパスワード`,
     aceptar: 'OK',
+    renombrar: '名前を変更',
+    desbloquear: 'ロック解除',
+    agregar: '追加',
     cancelar: 'キャンセル',
     pegarTitulo: '複数行を貼り付け',
     pegarTexto: (n: number) =>

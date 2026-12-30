@@ -3,6 +3,7 @@ import type { ResultadoCA } from '../../shared/api';
 import { api } from '../api';
 import { textos } from '../i18n';
 import { useAccion } from './useAccion';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Instalar y quitar la autoridad local, con sus avisos: lo mismo en Ajustes y en Certificados. El
@@ -44,6 +45,11 @@ export function useAutoridad(releer: () => Promise<unknown>): {
         title: th.quitarTitulo,
         content: th.quitarTexto,
         positiveText: th.quitar,
+        positiveButtonProps: {
+          type: 'error',
+          class: 'wc-boton-destructivo',
+        } as PropsBotonDestructivo,
+        autoFocus: false,
         negativeText: textos.acciones.cancelar,
         onPositiveClick: () => hacer(() => api().https.quitarCA(), th.quitadaOk),
       });

@@ -32,6 +32,7 @@ import {
 import { rellenar } from '../../utilidades/equipo';
 import { destinoInstalar, NOMBRES_EDITOR } from '../../utilidades/retosGuiados';
 import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Área de juego de código (G2e; P7 añade SQL, Go, Java y Bash, y los retos guiados). El fragmento se ejecuta en ESTE equipo, con los permisos del
@@ -189,6 +190,11 @@ async function confirmarReemplazo(): Promise<boolean> {
       title: te.descartar.titulo,
       content: te.descartar.texto,
       positiveText: te.descartar.confirmar,
+      positiveButtonProps: {
+        type: 'error',
+        class: 'wc-boton-destructivo',
+      } as PropsBotonDestructivo,
+      autoFocus: false,
       negativeText: te.descartar.seguir,
       onPositiveClick: () => resolver(true),
       onNegativeClick: () => resolver(false),

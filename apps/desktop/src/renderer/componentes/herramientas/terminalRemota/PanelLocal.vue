@@ -16,6 +16,7 @@ import {
   TrashOutline,
 } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NModal, NSpin, useDialog } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 import { computed, onMounted, reactive, ref } from 'vue';
 import type { CarpetaLocal, EntradaLocal, UnidadDisco } from '@pel/core';
 import BotonConMotivo from '../../comun/BotonConMotivo.vue';
@@ -201,7 +202,8 @@ function borrar(x: EntradaLocal): void {
     content: dp.aPapelera,
     positiveText: t.borrar,
     negativeText: t.cancelar,
-    positiveButtonProps: { type: 'error' },
+    autoFocus: false,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       try {
         await api().archivosLocales.borrar(destino, true);
@@ -353,6 +355,7 @@ defineExpose({
           <span class="herr-tenue fecha">{{ fecha(x.modificado) }}</span>
           <span class="acciones">
             <NButton
+              class="wc-boton-herramienta"
               size="tiny"
               quaternary
               :title="ta.renombrar"
@@ -365,6 +368,7 @@ defineExpose({
             </NButton>
             <NButton
               v-if="!enRed"
+              type="error"
               size="tiny"
               quaternary
               :title="t.borrar"
@@ -408,7 +412,7 @@ defineExpose({
               data-testid="tr-local-nombre-aceptar"
               @click="aceptarNombre"
             >
-              {{ t.aceptar }}
+              {{ textos.acciones.guardar }}
             </NButton>
           </BotonConMotivo>
         </div>
@@ -461,7 +465,7 @@ defineExpose({
               data-testid="tr-local-red-aceptar"
               @click="aceptarRed"
             >
-              {{ t.aceptar }}
+              {{ t.agregar }}
             </NButton>
           </BotonConMotivo>
         </div>

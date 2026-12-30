@@ -1,3 +1,5 @@
+import type { ButtonProps } from 'naive-ui';
+
 /**
  * Guía de botones (D54, hallazgo I2; aplicada en F2). Es la referencia de las pantallas y la que lee
  * `test/guia-botones.test.ts`. Tres roles, tres tamaños y un icono por verbo.
@@ -33,3 +35,11 @@ export const GUIA_BOTONES = {
 } as const;
 
 export type VerboBoton = keyof (typeof GUIA_BOTONES)['iconos'];
+
+/**
+ * Props del botón que confirma una acción destructiva (`positiveButtonProps` de `dialog.warning/error`):
+ * rojo (`type="error"`) y con la clase `wc-boton-destructivo` (borde 2px + negrita, para distinguirse de
+ * «Cancelar»). El tipo de Naive para esos props no declara `class` aunque el botón la acepta en tiempo de
+ * ejecución; por eso se castea el literal a este alias, asignable a `positiveButtonProps`.
+ */
+export type PropsBotonDestructivo = ButtonProps & { class: string };

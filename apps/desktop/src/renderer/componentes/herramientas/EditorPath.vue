@@ -256,12 +256,9 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       }}</NButton>
     </div>
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton
-        type="error"
-        size="small"
-        ghost
-        :disabled="!inexistentes"
-        @click="quitarInexistentes"
+      <NButton type="error" size="small" ghost :disabled="!inexistentes" @click="quitarInexistentes"
+        ><template #icon
+          ><NIcon><Trash /></NIcon></template
         >{{ rellenar(t.quitarInexistentes, { n: inexistentes }) }}</NButton
       >
       <NButton type="warning" size="small" ghost :disabled="!repetidas" @click="quitarRepetidas">{{
@@ -313,11 +310,12 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
           <td v-if="!soloLectura" class="acciones">
             <template v-if="filaEnEdicion === i">
               <NButton type="success" ghost size="tiny" @click="aceptarEdicion">{{
-                t.aceptar
+                textos.acciones.guardar
               }}</NButton>
             </template>
             <template v-else>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :aria-label="t.subir"
@@ -327,6 +325,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
                 ><NIcon><ArrowUp /></NIcon
               ></NButton>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :aria-label="t.bajar"
@@ -336,6 +335,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
                 ><NIcon><ArrowDown /></NIcon
               ></NButton>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :aria-label="t.editar"
@@ -344,6 +344,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
                 ><NIcon><Create /></NIcon
               ></NButton>
               <NButton
+                type="error"
                 size="tiny"
                 quaternary
                 :aria-label="t.borrar"

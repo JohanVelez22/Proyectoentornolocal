@@ -390,6 +390,7 @@ function cambiarRedLocal(valor: boolean): void {
         @select="elegir"
       >
         <NButton
+          class="wc-boton-herramienta"
           size="small"
           quaternary
           circle

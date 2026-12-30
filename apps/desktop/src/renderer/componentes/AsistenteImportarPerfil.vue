@@ -13,7 +13,9 @@ import {
   NTag,
   useDialog,
   useMessage,
+  NIcon,
 } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
   PrefijoRuta,
@@ -42,6 +44,7 @@ import {
   type EstadoImportar,
 } from '../utilidades/perfiles';
 import PasoReasignarRutas from './PasoReasignarRutas.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Asistente "Importar un perfil": archivo (de un diálogo) → vista previa de todo lo que se
@@ -284,6 +287,8 @@ function quitarCaAnterior(huella: string): void {
     title: t.resultado.quitarCa.titulo,
     content: t.resultado.quitarCa.texto,
     positiveText: t.resultado.quitarCa.si,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       try {
@@ -604,9 +609,11 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
             v-if="a.codigo === 'ca_reemplazada' && a.datos?.huella && !caQuitada"
             class="acciones-aviso"
           >
-            <NButton type="error" size="small" @click="quitarCaAnterior(a.datos.huella)">{{
-              t.resultado.quitarCa.boton
-            }}</NButton>
+            <NButton type="error" size="small" @click="quitarCaAnterior(a.datos.huella)"
+              ><template #icon
+                ><NIcon><CloseOutline /></NIcon></template
+              >{{ t.resultado.quitarCa.boton }}</NButton
+            >
           </div></NAlert
         >
 

@@ -4258,7 +4258,7 @@ export const id: TextosParciales = {
           `${plural(n, 'profil dilewati')} karena Firefox sedang terbuka. Tutup lalu coba lagi.`,
         resultadoError: (n: number) => `${plural(n, 'profil tidak dapat diubah')}.`,
       },
-      confirmar: 'Konfirmasi',
+      confirmar: 'Percayai',
       cancelar: 'Batal',
     },
   },

@@ -27,8 +27,13 @@ describe('botones de salida con su propio color', () => {
     const r = resolverTema(id, null);
     const salida = colorSalida(r);
     const n = botonesNeutros(r);
+    // En REPOSO, no solo al hover: el texto (y por tanto el borde `currentColor`) del botón default
+    // ya es rojo. Antes solo se fijaba `textColorGhost`/hover y el Cancelar default (negativeText de
+    // dialog.warning/error) salía neutro en reposo (29-dic, QA).
+    expect(n.textColor).toBe(salida);
     expect(n.textColorGhost).toBe(salida);
     for (const e of ['Hover', 'Pressed', 'Focus']) {
+      expect(n[`textColor${e}`]).toBe(salida);
       expect(n[`textColorGhost${e}`]).toBe(salida);
       expect(n[`border${e}`]).not.toContain(r.primario);
     }
@@ -38,12 +43,10 @@ describe('botones de salida con su propio color', () => {
     ).toBeGreaterThan(3);
     const [hs, ss] = aHsl(salida);
     expect(ss).toBeGreaterThan(0.2); // no es gris
-    const [ha, sa] = aHsl(r.primario);
-    // «Cerrar» se lee como salir: naranja, o rojo coral si el tema ya es naranja.
-    expect(Math.min(distancia(hs, 20), distancia(hs, 28), distancia(hs, 352))).toBeLessThanOrEqual(
-      6,
-    );
-    if (sa > 0.15) expect(distancia(hs, ha)).toBeGreaterThanOrEqual(15);
+    // «Cancelar/Cerrar» va en el rojo de error del tema (el mismo que las destructivas en contorno),
+    // no en el acento: se distinguen por icono, verbo y posición, no por color (29-dic).
+    const [he] = aHsl(r.textoEstado.error);
+    expect(distancia(hs, he)).toBeLessThanOrEqual(12);
   });
 
   it('el tema de Naive los incluye en Button', () => {
@@ -97,7 +100,7 @@ describe('botones de solo icono, neutros', () => {
 });
 
 /**
- * El naranja de salida es solo para salir. Un botón sin `type` que no sea Cancelar, Cerrar, Volver…
+ * El rojo de salida es solo para salir. Un botón sin `type` que no sea Cancelar, Cerrar, Volver…
  * lleva el color de su función, o `wc-boton-herramienta` si es un ajuste, un número o un icono.
  */
 describe('el color de salida solo lo llevan los botones de salida', () => {
@@ -107,6 +110,23 @@ describe('el color de salida solo lo llevan los botones de salida', () => {
   );
   const SALIDA =
     /cancelar|cerrar|volver|descartar|omitir|saltar|salir|noConfiar|confirmarNo|quitarNo|\bno\b|ahoraNo|luego|despu[eé]s|anterior|ninguno|rechazar|ignorar|esperar|atras|mastarde/i;
+  // La palabra de salida ha de aparecer en la ETIQUETA VISIBLE del botón: el texto literal o el
+  // ÚLTIMO segmento de su clave i18n ({{ textos.acciones.cancelar }} → «cancelar»), nunca en la
+  // ruta completa ni en los atributos (handler @click, data-…). Así «seguir» no queda excusado
+  // porque su ruta contenga «salir» en un tramo intermedio (30-dic, QA endurece el guard).
+  const etiqueta = (dentro: string): string => {
+    const trozos = [dentro.replace(/\{\{[\s\S]*?\}\}/g, ' ').replace(/<[^>]*>/g, ' ')];
+    for (const interp of dentro.matchAll(/\{\{([\s\S]*?)\}\}/g)) {
+      for (const id of interp[1]!.matchAll(/[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g)) {
+        trozos.push(id[0].split('.').pop()!);
+      }
+    }
+    return trozos.join(' ');
+  };
+  // Un marcador `data-<salida>` explícito (data-volver, data-cerrar…) también identifica un botón
+  // de salida: es deliberado, no una coincidencia en una ruta, así que un botón cuya etiqueta es
+  // dinámica (p. ej. «‹ nombre-del-repo») sigue reconociéndose sin reabrir el falso positivo.
+  const MARCA_SALIDA = /\bdata-(?:volver|salir|cerrar|atras|descartar|cancelar|omitir|saltar)\b/i;
   it('ningún otro botón en contorno queda sin color', () => {
     const malos: string[] = [];
     for (const f of vistas) {
@@ -115,10 +135,70 @@ describe('el color de salida solo lo llevan los botones de salida', () => {
         const [, a = '', dentro = ''] = m;
         if (!/\bghost\b/.test(a) || /wc-boton-herramienta|quaternary/.test(a)) continue;
         const apagable = /\? ('primary' : 'default'|'default' : 'primary')/.test(a);
-        if (!apagable && (/\btype=/.test(a) || SALIDA.test(dentro + a))) continue;
+        if (
+          !apagable &&
+          (/\btype=/.test(a) || SALIDA.test(etiqueta(dentro)) || MARCA_SALIDA.test(a))
+        )
+          continue;
         malos.push(`${f.replace(/\\/g, '/')}:${s.slice(0, m.index).split('\n').length}`);
       }
     }
     expect(malos).toEqual([]);
+  });
+});
+
+/**
+ * Regresiones del repaso de botones 1.0.2 (30-dic, QA sobre las capturas): un botón de icono sin
+ * `type` hereda el rojo de «Cancelar» del tema, así que los iconos de acción neutros han de llevar
+ * `wc-boton-herramienta`; y las acciones que no son de riesgo no van en ámbar (`type="warning"`).
+ */
+describe('color por acción: regresiones del repaso 1.0.2', () => {
+  const RAIZ2 = path.join(__dirname, '..', 'src', 'renderer');
+  const leer = (rel: string): string => readFileSync(path.join(RAIZ2, rel), 'utf8');
+  const vistasTodas = (readdirSync(RAIZ2, { recursive: true }) as string[]).filter((f) =>
+    f.endsWith('.vue'),
+  );
+
+  // Desde que el texto por defecto va en el rojo de «Cancelar» en reposo, un botón de SOLO ICONO
+  // sin `type` y sin `wc-boton-herramienta` sale rojo aunque no sea una salida. El guard de arriba
+  // mira la etiqueta visible y estos no tienen texto, así que se escapaban: aquí se cazan aparte.
+  it('un botón de solo icono sin type lleva wc-boton-herramienta (salvo salida o cerrar)', () => {
+    const SALIDA_ICONO =
+      /cerrar|close|volver|salir|cancelar|descartar|atras|quitar|omitir|saltar|rechazar|dismiss|back/i;
+    const soloIcono = (inner: string): boolean => {
+      let x = inner.replace(/<template\b[^>]*#icon[\s\S]*?<\/template\s*>/g, ' ');
+      x = x.replace(/<NIcon\b[\s\S]*?<\/NIcon\s*>/g, ' ');
+      x = x.replace(/<[^>]*>/g, ' ');
+      return !/\{\{/.test(x) && !/[\p{L}\p{N}]/u.test(x);
+    };
+    const malos: string[] = [];
+    for (const f of vistasTodas) {
+      const s = readFileSync(path.join(RAIZ2, f), 'utf8');
+      for (const m of s.matchAll(/<NButton\b((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/NButton\s*>/g)) {
+        const a = m[1] ?? '';
+        if (!soloIcono(m[2] ?? '')) continue;
+        if (/\btype=/.test(a) || /wc-boton-herramienta/.test(a)) continue;
+        const aria = (a.match(/aria-label="([^"]*)"/)?.[1] ?? '') + ' ' + a;
+        if (SALIDA_ICONO.test(aria)) continue;
+        malos.push(`${f.replace(/\\/g, '/')}:${s.slice(0, m.index).split('\n').length}`);
+      }
+    }
+    expect(malos).toEqual([]);
+  });
+
+  it('los iconos de acción de Túneles son neutros salvo el destructivo', () => {
+    // `botonIcono` crea botones quaternary; sin `type` saldrían en el rojo de salida del tema, así
+    // que los neutros (abrir, copiar, renovar) llevan la clase de icono; solo «cerrar» va en rojo.
+    expect(leer('vistas/Tuneles.vue')).toMatch(
+      /class:\s*o\.tipo\s*\?\s*undefined\s*:\s*'wc-boton-herramienta'/,
+    );
+  });
+
+  it('«Personalizar lista» de la galería de temas no es ámbar', () => {
+    const tag = leer('componentes/GaleriaTemas.vue').match(
+      /<NButton[^>]*data-personalizar-temas[^>]*>/,
+    );
+    expect(tag).not.toBeNull();
+    expect(tag![0]).not.toMatch(/type="warning"/);
   });
 });

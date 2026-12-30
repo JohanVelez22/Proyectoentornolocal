@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyOutline } from '@vicons/ionicons5';
+import { KeyOutline, CloseOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NInput,
@@ -8,6 +8,7 @@ import {
   NSkeleton,
   useDialog,
   useNotification,
+  NIcon,
 } from 'naive-ui';
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
@@ -21,6 +22,7 @@ import BloqueComando from '../comun/BloqueComando.vue';
 import Desplegable from '../Desplegable.vue';
 import SeccionPlegable from '../SeccionPlegable.vue';
 import TituloSeccion from '../TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Telegram › Seguridad (PIN) (P9b). El PIN se crea, cambia, quita y restablece SOLO aquí: Telegram
@@ -198,6 +200,8 @@ function quitar(): void {
     title: t.quitarTitulo,
     content: t.quitarTexto,
     positiveText: t.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       if (await envolver(() => api().telegram.quitarPin(a), t.quitado)) modo.value = 'ninguno';
@@ -226,6 +230,8 @@ function restablecer(): void {
     title: t.restablecerTitulo,
     content: t.restablecerTexto,
     positiveText: t.restablecer,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () =>
       envolver(async () => {
@@ -316,6 +322,8 @@ function quitarCorreo(): void {
     title: t.quitarCorreoTitulo,
     content: tp.quitarCorreoTexto,
     positiveText: t.quitarCorreo,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       if (await envolver(() => api().telegram.quitarCorreo(aut, true))) {
@@ -426,6 +434,9 @@ function quitarCorreo(): void {
               {{ tp.recCrear }}
             </NButton>
             <NButton type="error" size="small" ghost :disabled="ocupado" @click="abrir('quitar')">
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ t.quitar }}
             </NButton>
           </div>
@@ -501,6 +512,9 @@ function quitarCorreo(): void {
                 :loading="ocupado"
                 :disabled="ocupado || !formatoBien(actual)"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitar }}
               </NButton>
               <NButton ghost :disabled="ocupado" @click="modo = 'ninguno'">
@@ -685,6 +699,9 @@ function quitarCorreo(): void {
                 :disabled="ocupado"
                 @click="abrirCorreo('quitar')"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitarCorreo }}
               </NButton>
             </div>
@@ -731,6 +748,9 @@ function quitarCorreo(): void {
             </label>
             <div v-if="modoCorreo === 'quitar'" class="acciones">
               <NButton type="error" :disabled="ocupado || !autorizado" @click="quitarCorreo">
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitarCorreo }}
               </NButton>
               <NButton ghost :disabled="ocupado" @click="abrirCorreo('quitar')">

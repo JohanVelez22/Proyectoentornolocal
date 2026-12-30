@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { Add, Sparkles } from '@vicons/ionicons5';
+import { Add, Sparkles, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSkeleton, NTag, useDialog } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import type { ComboIa, ResultadoCombo } from '../../shared/api';
@@ -15,6 +15,7 @@ import DialogoAplicarCombo from './DialogoAplicarCombo.vue';
 import DialogoCombo from './DialogoCombo.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import IndicadorSalud from './IndicadorSalud.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Combos de IA: proveedor + modelo + agente (y hasta 3 proveedores de respaldo). Se aplican de una
@@ -68,6 +69,7 @@ function pedirBorrado(c: ComboIa): void {
     title: t.borrarTitulo(c.nombre),
     content: t.borrarTexto,
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {
@@ -177,7 +179,11 @@ function pedirPrueba(c: ComboIa): void {
             >{{ t.salud.medir }}</NButton
           >
           <NButton size="small" type="warning" ghost @click="editar(c)">{{ t.editar }}</NButton>
-          <NButton type="error" size="small" ghost @click="pedirBorrado(c)">{{ t.borrar }}</NButton>
+          <NButton type="error" size="small" ghost @click="pedirBorrado(c)"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
+            >{{ t.borrar }}</NButton
+          >
         </div>
         <div v-if="resultados[c.id]" class="resultado" aria-live="polite">
           <NAlert

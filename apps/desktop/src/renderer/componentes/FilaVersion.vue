@@ -7,6 +7,7 @@ import {
   Star,
   StarOutline,
   Warning,
+  TrashOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NInputNumber, NProgress, NSwitch, NTooltip } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
@@ -227,6 +228,9 @@ const huellaTexto = computed(() =>
           :aria-label="`${t.desinstalar} ${f.version}`"
           @click="emit('desinstalar')"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.desinstalar }}
         </NButton>
       </div>

@@ -137,6 +137,10 @@ function botonIcono(o: {
       h(
         NButton,
         {
+          // Los iconos de acción (abrir, copiar, renovar) son neutros: sin `type` heredarían el
+          // rojo de «Cancelar» del tema, así que llevan la clase de icono neutro. Solo «cerrar»
+          // (destructivo) va con `type: 'error'` y sin clase, para quedar en rojo.
+          class: o.tipo ? undefined : 'wc-boton-herramienta',
           quaternary: true,
           circle: true,
           size: 'small',

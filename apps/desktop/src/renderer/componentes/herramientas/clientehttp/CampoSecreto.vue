@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NInput, useMessage } from 'naive-ui';
+import { NButton, NInput, useMessage, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { ref } from 'vue';
 import { api } from '../../../api';
 import { textos } from '../../../i18n';
@@ -52,7 +53,11 @@ function quitar(): void {
       <NButton v-else size="small" type="info" ghost @click="revelado = null">{{
         t.ocultar
       }}</NButton>
-      <NButton type="error" size="small" ghost @click="quitar">{{ t.quitar }}</NButton>
+      <NButton type="error" size="small" ghost @click="quitar"
+        ><template #icon
+          ><NIcon><CloseOutline /></NIcon></template
+        >{{ t.quitar }}</NButton
+      >
     </template>
   </div>
   <code v-if="revelado !== null" class="revelado">{{ revelado }}</code>

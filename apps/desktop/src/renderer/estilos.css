@@ -884,6 +884,36 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 }
 
 /*
+ * Sin relleno (29-dic, «todos con el mismo estilo»), el BORDE identifica cada botón: se pinta con su
+ * propio color de texto (`currentColor`), que ya llega a 4,5:1 sobre la tarjeta y a 3:1 sobre el
+ * diálogo y el menú en los 31 temas (prueba `botones-borde-contraste`). Antes Naive tomaba el color
+ * crudo del tipo y algunos —una primary de acento claro, por ejemplo— quedaban muy tenues. No toca los
+ * de solo icono (regla propia abajo), ni los de texto, secundarios o desactivados. Naive pone
+ * `--n-border*` en el estilo en línea; por eso `!important`.
+ */
+.n-button:not(.n-button--text-type):not(.n-button--disabled):not(.n-button--secondary):not(
+    .wc-boton-herramienta
+  ) {
+  --n-border: 1px solid currentColor !important;
+  --n-border-hover: 1px solid currentColor !important;
+  --n-border-pressed: 1px solid currentColor !important;
+  --n-border-focus: 1px solid currentColor !important;
+}
+
+/*
+ * Acción DESTRUCTIVA (Borrar, Vaciar, Quitar, Bloquear): el mismo rojo en contorno que «Cancelar», pero
+ * con el borde más marcado (2px) y el texto en negrita, además de su icono y un verbo concreto. Así se
+ * distingue de «Cancelar» por más que el icono (29-dic, QA). Se pone con la clase sobre `type="error"`.
+ */
+.n-button.wc-boton-destructivo:not(.n-button--disabled) {
+  --n-border: 2px solid currentColor !important;
+  --n-border-hover: 2px solid currentColor !important;
+  --n-border-pressed: 2px solid currentColor !important;
+  --n-border-focus: 2px solid currentColor !important;
+  font-weight: 700;
+}
+
+/*
  * Botones de solo icono (accesos de cada proyecto, memoria, disco…): el color del texto del tema.
  * No son de salida, así que no llevan el naranja de «Cancelar» (25-dic, pedido del usuario).
  * Naive pone estas variables en el estilo en línea; por eso `!important`.

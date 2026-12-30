@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Notifications } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NInput, NModal, NSwitch, NTag } from 'naive-ui';
+import { Notifications, TrashOutline } from '@vicons/ionicons5';
+import { NButton, NCheckbox, NInput, NModal, NSwitch, NTag, NIcon } from 'naive-ui';
 import { computed, ref } from 'vue';
 import { AVISOS_PREVIOS_MIN, LIMITES_AGENDA, type SonidoReloj } from '@pel/core';
 import type { Recordatorio } from '../../../../shared/api';
@@ -199,9 +199,11 @@ const descartar = (id?: string): Promise<unknown> =>
             <NButton type="warning" ghost size="small" @click="abrirForm(r)">{{
               c.editar
             }}</NButton>
-            <NButton ghost size="small" type="error" @click="borrando = r.id">{{
-              c.eliminar
-            }}</NButton>
+            <NButton ghost size="small" type="error" @click="borrando = r.id"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ c.eliminar }}</NButton
+            >
           </template>
           <template v-else>
             <span class="herr-tenue">{{ t.confirmarEliminar }}</span>
@@ -211,6 +213,8 @@ const descartar = (id?: string): Promise<unknown> =>
               type="error"
               :loading="ocupado('rec-borrar')"
               @click="borrar(r.id)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
               >{{ textos.agenda.evento.confirmarSi }}</NButton
             >
             <NButton ghost size="small" @click="borrando = null">{{

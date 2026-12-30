@@ -195,7 +195,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         </NButton>
         <NButton
           v-if="!editando"
-          type="warning"
+          type="info"
           size="small"
           ghost
           data-personalizar-temas
@@ -353,7 +353,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
           <NButton
             v-if="esTemaPropio(c.id)"
             text
-            class="editar-tema"
+            class="editar-tema wc-boton-herramienta"
             :aria-label="textos.r19.temas.editar(c.nombre)"
             :title="textos.r19.temas.editar(c.nombre)"
             :data-editar-tema="c.id"

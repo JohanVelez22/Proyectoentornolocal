@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FirmaGuardada } from '@pel/core';
-import { NAlert, NButton, NCheckbox, NInput, NModal, NTab, NTabs } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NInput, NModal, NTab, NTabs, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
@@ -293,6 +294,9 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           :disabled="!hayTrazos"
           @click="borrarTrazos"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrar }}
         </NButton>
       </div>
@@ -308,9 +312,11 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
             <NButton size="small" type="primary" ghost @click="usarGuardada(f)">{{
               t.usarGuardada
             }}</NButton>
-            <NButton type="error" size="small" ghost @click="borrarGuardada(f)">{{
-              t.borrarGuardada
-            }}</NButton>
+            <NButton type="error" size="small" ghost @click="borrarGuardada(f)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ t.borrarGuardada }}</NButton
+            >
           </li>
         </ul>
       </section>

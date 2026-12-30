@@ -8,7 +8,7 @@ import { NTooltip } from 'naive-ui';
  * recibe el ratón, por eso el globo se engancha al `span` que lo rodea; el motivo también va en un
  * texto oculto a la vista para los lectores de pantalla.
  *
- * Uso: `<BotonConMotivo :motivo="motivo"><NButton :disabled="!!motivo">…</NButton></BotonConMotivo>`.
+ * Uso: `<BotonConMotivo :motivo="motivo"><NButton class="wc-boton-herramienta" :disabled="!!motivo">…</NButton></BotonConMotivo>`.
  */
 defineProps<{ motivo?: string | null }>();
 </script>

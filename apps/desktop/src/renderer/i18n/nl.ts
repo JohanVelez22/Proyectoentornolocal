@@ -4326,7 +4326,7 @@ export const nl: TextosParciales = {
         resultadoError: (n: number) =>
           `${plural(n, 'profiel kon niet worden', 'profielen konden niet worden')} gewijzigd.`,
       },
-      confirmar: 'Bevestigen',
+      confirmar: 'Vertrouwen',
       cancelar: 'Annuleren',
     },
   },

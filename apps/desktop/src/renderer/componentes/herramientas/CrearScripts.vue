@@ -32,6 +32,7 @@ import {
   parametrosPorDefectoScript,
 } from '@pel/core';
 import { NAlert, NButton, NIcon, NInput, NInputNumber, useDialog, useMessage } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { routerKey } from 'vue-router';
 import type {
@@ -574,7 +575,7 @@ function pedirBorrar(): void {
     content: tp.value.confirmarBorrar(p.nombre),
     positiveText: tp.value.borrarSi,
     negativeText: textos.acciones.cancelar,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     autoFocus: false,
     onPositiveClick: () => {
       void borrarPropia(p);

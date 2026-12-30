@@ -186,6 +186,7 @@ const MAX = 500;
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 size="small"
                 quaternary
                 circle
@@ -309,6 +310,7 @@ const MAX = 500;
                   <NTooltip>
                     <template #trigger>
                       <NButton
+                        class="wc-boton-herramienta"
                         size="tiny"
                         quaternary
                         circle

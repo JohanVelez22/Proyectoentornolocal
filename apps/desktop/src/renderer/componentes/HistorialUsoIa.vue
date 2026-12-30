@@ -12,6 +12,7 @@ import type { MetricaUso } from '../utilidades/graficaUso';
 import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import GraficaUsoIa from './GraficaUsoIa.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 const { avisarGuardado } = useAvisoGuardado();
 
@@ -132,6 +133,7 @@ function pedirBorrar(): void {
     title: t.borrarTitulo,
     content: t.borrarTexto,
     positiveText: t.borrarConfirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {

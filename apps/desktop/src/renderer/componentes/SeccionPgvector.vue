@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Build, Construct, Sparkles } from '@vicons/ionicons5';
+import { Build, Construct, Sparkles, CloseOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSpin, NTag, useDialog, useNotification } from 'naive-ui';
 import { ACUERDOS_WINGET_BUILDTOOLS } from '@pel/core';
 import { computed, h, onMounted, ref, watch } from 'vue';
@@ -289,6 +289,9 @@ function instalar(): void {
                 :loading="ocupado('plantilla')"
                 @click="pedirPlantilla(false)"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.plantilla.quitar }}
               </NButton>
             </div>

@@ -394,6 +394,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 size="small"
                 quaternary
                 circle
@@ -447,7 +448,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           </NButton>
         </MenuDesplegable>
         <NButton
-          type="warning"
+          type="error"
           size="small"
           ghost
           :disabled="!lista.length"

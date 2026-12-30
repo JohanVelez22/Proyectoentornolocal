@@ -3,7 +3,13 @@ import { useAyudaBoton } from '../composables/useAyudaBoton';
 import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NTooltip } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { LayersOutline, PieChartOutline, PulseOutline, SparklesOutline } from '@vicons/ionicons5';
+import {
+  LayersOutline,
+  PieChartOutline,
+  PulseOutline,
+  SparklesOutline,
+  TrashOutline,
+} from '@vicons/ionicons5';
 import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from '@pel/core';
 import type { CategoriaLimpieza, ResultadoLimpiezaDisco, ResumenCategoria } from '../../shared/api';
 import { api } from '../api';
@@ -417,12 +423,15 @@ const enlaces = [
           </template>
           <div class="acciones">
             <NButton
-              type="primary"
+              type="error"
               size="small"
               :disabled="marcadas.length === 0 || totalMarcado === 0"
               data-limpiar
               @click="pedirConfirmacion"
             >
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
               {{ tp.limpiarX(formatoBytes(totalMarcado)) }}
             </NButton>
             <NButton size="small" type="info" ghost @click="analizar({ forzar: true })">{{

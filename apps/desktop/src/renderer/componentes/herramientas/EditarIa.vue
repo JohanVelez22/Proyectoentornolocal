@@ -84,6 +84,7 @@ import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import Desplegable from '../Desplegable.vue';
 import Segmentos from '../Segmentos.vue';
 import SelectorModeloIa from '../SelectorModeloIa.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * «Editar con IA»: se pide un cambio, el agente lo propone y la persona lo acepta o lo rechaza viendo
@@ -393,6 +394,8 @@ function borrarSesion(s: ResumenSesionAgente): void {
     title: s.titulo,
     content: t.borrarTexto,
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () =>
       void ejecutar('borrar', async () => {
@@ -1779,7 +1782,7 @@ const fecha = (f: string): string =>
         />
         <small>{{ tr.comentariosNota }}</small>
         <div class="acciones-comentario">
-          <NButton size="small" type="error" ghost @click="comentando = null">{{
+          <NButton size="small" ghost @click="comentando = null">{{
             textos.acciones.cancelar
           }}</NButton>
           <BotonConMotivo :motivo="!textoComentario.trim() ? tr.comentarMarcador : null">

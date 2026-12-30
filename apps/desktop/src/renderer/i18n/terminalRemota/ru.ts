@@ -164,6 +164,9 @@ export const terminalRemotaRu: TextosTerminalRemota = {
     frase: 'Парольная фраза',
     contrasenaTitulo: (destino: string) => `Пароль для ${destino}`,
     aceptar: 'ОК',
+    renombrar: 'Переименовать',
+    desbloquear: 'Разблокировать',
+    agregar: 'Добавить',
     cancelar: 'Отмена',
     pegarTitulo: 'Вставка нескольких строк',
     pegarTexto: (n: number) =>

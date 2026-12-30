@@ -34,6 +34,7 @@ import DialogoDesbloquear from './DialogoDesbloquear.vue';
 import DialogoDesinstalar from './DialogoDesinstalar.vue';
 import DialogoSinHuella from './DialogoSinHuella.vue';
 import GrupoRama from './GrupoRama.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Pestaña "Versiones" de un servicio (como FlyEnv o ServBay): la lista en línea agrupada por
@@ -210,6 +211,8 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
     title: t.respaldos.confirmarTitulo,
     content: t.respaldos.confirmar(claveRespaldo(r), formatearTamano(r.bytes)),
     positiveText: t.respaldos.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       borrando.value = claveRespaldo(r);
@@ -364,6 +367,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
           <NTooltip>
             <template #trigger>
               <NButton
+                type="error"
                 size="tiny"
                 quaternary
                 circle

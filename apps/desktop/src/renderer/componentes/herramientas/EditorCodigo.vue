@@ -59,6 +59,7 @@ import {
 import { mensajeDeError } from '../../utilidades/errores';
 import { migasDe } from '../../utilidades/editorArbol';
 import { COLORES_EDITOR } from '../../utilidades/coloresEditor';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Editor de código (D43, P7): varias pestañas, «Nuevo archivo», «Guardar como…», barra de estado
@@ -393,6 +394,11 @@ async function cerrarPestana(id: string, forzar = false): Promise<void> {
         title: x.descartarArchivo.titulo,
         content: x.descartarArchivo.texto(p.nombre),
         positiveText: x.descartarArchivo.confirmar,
+        positiveButtonProps: {
+          type: 'error',
+          class: 'wc-boton-destructivo',
+        } as PropsBotonDestructivo,
+        autoFocus: false,
         negativeText: x.descartarArchivo.seguir,
         onPositiveClick: () => resolver(true),
         onNegativeClick: () => resolver(false),
@@ -546,6 +552,11 @@ async function confirmarDescartarActiva(): Promise<boolean> {
       title: t.descartar.titulo,
       content: t.descartar.texto,
       positiveText: t.descartar.confirmar,
+      positiveButtonProps: {
+        type: 'error',
+        class: 'wc-boton-destructivo',
+      } as PropsBotonDestructivo,
+      autoFocus: false,
       negativeText: t.descartar.seguir,
       onPositiveClick: () => resolver(true),
       onNegativeClick: () => resolver(false),

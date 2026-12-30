@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudUploadOutline, LockClosed } from '@vicons/ionicons5';
+import { CloudUploadOutline, LockClosed, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCard, NIcon, NSkeleton, NTag, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ItemCopia, ResultadoCopia } from '../../shared/api';
@@ -15,6 +15,7 @@ import DialogoRestaurarCopia from './DialogoRestaurarCopia.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import TituloSeccion from './TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Ajustes → Copias de seguridad (G3d): estado (última, próxima, resultado), destino, qué incluir,
@@ -145,6 +146,8 @@ function olvidar(): void {
     title: t.olvidar,
     content: t.recordarAyuda,
     positiveText: t.olvidar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => void ejecutar('olvidar', () => api().copias.olvidarContrasena()),
   });
@@ -276,6 +279,9 @@ const fecha = (iso: string): string =>
                 :loading="ocupado('olvidar')"
                 @click="olvidar"
               >
+                <template #icon
+                  ><NIcon><TrashOutline /></NIcon
+                ></template>
                 {{ t.olvidar }}
               </NButton>
               <NButton type="warning" ghost size="small" @click="abrirAsistente(3)">{{

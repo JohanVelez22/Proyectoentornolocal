@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nombreDeRuta } from '@pel/core';
-import { DocumentAttach, ShieldCheckmark, Warning } from '@vicons/ionicons5';
+import { DocumentAttach, ShieldCheckmark, Warning, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NForm, NFormItem, NIcon, NInput, NModal, NSpin, NTag } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { FormatoRespaldo, IdInstancia, MotorSql } from '../../shared/api';
@@ -237,6 +237,9 @@ function cerrar(): void {
             :disabled="!confirmacionValida(base, escrito) || bd.enCurso"
             @click="confirmarReemplazo"
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
             {{ textos.bd.reemplazo.confirmar }}
           </NButton>
         </template>

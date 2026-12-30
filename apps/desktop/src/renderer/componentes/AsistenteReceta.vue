@@ -735,6 +735,7 @@ function alCambiarVisible(v: boolean): void {
               </NCheckbox>
               <template v-if="sePuedeMover(p.paso)">
                 <NButton
+                  class="wc-boton-herramienta"
                   size="tiny"
                   quaternary
                   :disabled="i === 0"
@@ -747,6 +748,7 @@ function alCambiarVisible(v: boolean): void {
                   ></template>
                 </NButton>
                 <NButton
+                  class="wc-boton-herramienta"
                   size="tiny"
                   quaternary
                   :disabled="i === pasos.length - 1"

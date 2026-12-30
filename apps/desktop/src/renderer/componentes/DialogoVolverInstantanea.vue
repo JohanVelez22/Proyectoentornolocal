@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Warning } from '@vicons/ionicons5';
+import { Warning, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NForm, NFormItem, NIcon, NInput, NModal, NSkeleton, NSpin } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { Instantanea } from '@pel/core';
@@ -238,6 +238,9 @@ function cerrar(): void {
             :loading="trabajando"
             @click="volver(true)"
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
             {{ t.sinGuardarBoton }}
           </NButton>
           <NButton
@@ -248,6 +251,9 @@ function cerrar(): void {
             :loading="trabajando"
             @click="volver(false)"
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
             {{ t.confirmar }}
           </NButton>
         </template>

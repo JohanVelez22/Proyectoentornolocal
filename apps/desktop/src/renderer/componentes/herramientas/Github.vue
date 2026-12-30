@@ -14,6 +14,7 @@ import {
   Refresh,
   Search,
   StarOutline,
+  CloseOutline,
 } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -449,9 +450,11 @@ onMounted(() => {
       </NAlert>
       <NAlert v-for="p in tablero?.perdidos ?? []" :key="p" type="warning" :show-icon="true">
         {{ t.perdido(p) }}
-        <NButton size="small" type="error" ghost class="en-aviso" @click="dejar(p)">{{
-          t.dejar
-        }}</NButton>
+        <NButton size="small" type="error" ghost class="en-aviso" @click="dejar(p)"
+          ><template #icon
+            ><NIcon><CloseOutline /></NIcon></template
+          >{{ t.dejar }}</NButton
+        >
       </NAlert>
       <Segmentos
         v-if="(tablero?.repos.length ?? 0) > 0"
@@ -592,6 +595,8 @@ onMounted(() => {
             type="error"
             ghost
             @click="dejar(repo)"
+            ><template #icon
+              ><NIcon><CloseOutline /></NIcon></template
             >{{ t.dejar }}</NButton
           >
           <NButton

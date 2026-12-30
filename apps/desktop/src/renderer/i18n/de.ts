@@ -4357,7 +4357,7 @@ export const de: TextosParciales = {
         resultadoError: (n: number) =>
           `${plural(n, 'Profil konnte nicht', 'Profile konnten nicht')} geändert werden.`,
       },
-      confirmar: 'Bestätigen',
+      confirmar: 'Vertrauen',
       cancelar: 'Abbrechen',
     },
   },

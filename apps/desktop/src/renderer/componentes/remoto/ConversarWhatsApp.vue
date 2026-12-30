@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { KeyOutline, LogoWhatsapp } from '@vicons/ionicons5';
+import { KeyOutline, LogoWhatsapp, CloseOutline } from '@vicons/ionicons5';
 import {
   NButton,
   NIcon,
@@ -29,6 +29,7 @@ import { motoresInstalados } from '../../utilidades/motoresInstalados';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import EleccionMotor from '../comun/EleccionMotor.vue';
 import TituloSeccion from '../TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * «Conversar por WhatsApp»: la vía (WAHA con un QR, o la oficial de Meta), el número con el que se
@@ -134,6 +135,8 @@ function desvincular(): void {
     title: t.desvincularTitulo,
     content: t.desvincularTexto,
     positiveText: t.desvincular,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () =>
       void hacer('desvincular', () => api().whatsapp.desvincularConversacion(true)),
@@ -348,6 +351,8 @@ export const MB_WAHA = 760;
           :loading="ocupado('desvincular')"
           data-testid="whatsapp-desvincular-conversacion"
           @click="desvincular"
+          ><template #icon
+            ><NIcon><CloseOutline /></NIcon></template
           >{{ t.desvincular }}</NButton
         >
       </div>

@@ -72,6 +72,7 @@ function irTuneles(): void {
             <code class="dominio">{{ sitio.dominio }}</code>
           </div>
           <NButton
+            class="wc-boton-herramienta"
             quaternary
             circle
             size="tiny"

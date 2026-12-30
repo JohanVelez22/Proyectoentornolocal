@@ -161,6 +161,9 @@ export const terminalRemotaTr: TextosTerminalRemota = {
     frase: 'Parola ifadesi',
     contrasenaTitulo: (destino: string) => `${destino} için parola`,
     aceptar: 'Tamam',
+    renombrar: 'Yeniden adlandır',
+    desbloquear: 'Kilidi aç',
+    agregar: 'Ekle',
     cancelar: 'İptal',
     pegarTitulo: 'Birden çok satır yapıştır',
     pegarTexto: (n: number) =>

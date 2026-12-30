@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NInput } from 'naive-ui';
+import { NButton, NInput, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { ref, watch } from 'vue';
 import type { VistaEnv } from '../../shared/api';
 import { textos } from '../i18n';
@@ -144,6 +145,9 @@ function empezarCambio(): void {
         :aria-label="t.quitarEtiqueta(fila.clave)"
         @click="emit('quitar')"
       >
+        <template #icon
+          ><NIcon><CloseOutline /></NIcon
+        ></template>
         {{ t.quitar }}
       </NButton>
     </div>

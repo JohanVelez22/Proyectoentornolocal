@@ -131,15 +131,21 @@ describe.each(temas)('tema %s: AA en todas las combinaciones', (id) => {
     expect(t.common?.bodyColor).toBe(r.pagina);
     expect(t.common?.textColor2).toBe(r.texto2);
     expect(t.common?.primaryColor).toBe(r.primario);
-    // La principal es cristal teñido, nunca color sólido, y su texto se lee en todos sus estados.
+    // La acción principal va SIN relleno (29-dic): transparente SOLO en reposo, y un tinte tenue al
+    // pasar el ratón, con el foco o al pulsar; su texto se lee sobre la superficie (la tarjeta) en
+    // todos sus estados.
     const b = t.Button as Record<string, string>;
+    const tarjeta = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#171a2a' : '#fcfcfd';
     for (const tipo of ['Primary', 'Info', 'Success', 'Warning', 'Error'])
       for (const e of ['', 'Hover', 'Focus', 'Pressed']) {
-        const fondo = b[`color${e}${tipo}`]!;
+        const bruto = b[`color${e}${tipo}`]!;
+        const fondo = bruto === 'transparent' ? tarjeta : bruto;
         expect(contraste(b[`textColor${e}${tipo}`]!, fondo), `${tipo}${e}`).toBeGreaterThanOrEqual(
           AA,
         );
-        expect(contraste(fondo, r.tarjeta), `${tipo}${e} sólido`).toBeLessThan(3);
+        // En reposo no hay relleno; el tinte de hover, foco y pulsado es apenas perceptible.
+        if (bruto !== 'transparent')
+          expect(contraste(fondo, tarjeta), `${tipo}${e} sólido`).toBeLessThan(3);
       }
     expect(t.Input?.border).toBe(`1px solid ${bordeDeCampo(r)}`);
     const v = variablesDe(r);

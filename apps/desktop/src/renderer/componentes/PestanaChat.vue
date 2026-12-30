@@ -52,6 +52,7 @@ import {
   respuestaChatConDocumentos,
 } from '../utilidades/lecturaNubeDocumentos';
 import SelectorModeloIa from './SelectorModeloIa.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 const { avisarGuardado } = useAvisoGuardado();
 
@@ -319,6 +320,8 @@ function pedirBorrar(id: string): void {
     title: t.borrarTitulo,
     content: t.borrarTexto.replace('{titulo}', titulo),
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () => chat.borrar(id),
   });
@@ -328,6 +331,8 @@ function pedirBorrarTodo(): void {
     title: t.borrarTodoTitulo,
     content: t.borrarTodoTexto,
     positiveText: t.borrarTodo,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () => chat.borrarTodo(),
   });
@@ -566,6 +571,7 @@ const donde = computed(() => chat.uso.usando);
             <NTooltip placement="top-start">
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   :disabled="chat.enCurso"
@@ -593,7 +599,7 @@ const donde = computed(() => chat.uso.usando);
                 <NButton
                   quaternary
                   circle
-                  class="pensar"
+                  class="pensar wc-boton-herramienta"
                   :class="{ activo: chat.pensar }"
                   :aria-label="textos.r19.ia.pensar"
                   :aria-pressed="chat.pensar"

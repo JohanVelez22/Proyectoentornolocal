@@ -10,6 +10,7 @@ import {
   RocketOutline,
   ShieldCheckmark,
   ShieldCheckmarkOutline,
+  CloseOutline,
 } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -196,6 +197,9 @@ function confirmarConfianza(): void {
             :loading="autoridad.ocupada()"
             @click="autoridad.quitar"
           >
+            <template #icon
+              ><NIcon><CloseOutline /></NIcon
+            ></template>
             {{ th.quitar }}
           </NButton>
         </div>
@@ -255,6 +259,9 @@ function confirmarConfianza(): void {
             :loading="ocupado('firefox')"
             @click="pedirConfianza({ tipo: 'firefox', activar: false })"
           >
+            <template #icon
+              ><NIcon><CloseOutline /></NIcon
+            ></template>
             {{ tc.firefox.quitar }}
           </NButton>
         </NSpace>

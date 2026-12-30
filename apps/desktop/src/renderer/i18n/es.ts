@@ -8474,7 +8474,7 @@ export const es = {
         resultadoError: (n: number) =>
           `${plural(n, 'perfil no se pudo', 'perfiles no se pudieron')} cambiar.`,
       },
-      confirmar: 'Confirmar',
+      confirmar: 'Confiar',
       cancelar: 'Cancelar',
     },
   },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { Warning } from '@vicons/ionicons5';
+import { Warning, TrashOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NRadio, NRadioGroup, NSpin } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
@@ -285,11 +285,15 @@ const saltadas = computed(() =>
         </NButton>
         <NButton
           size="small"
-          type="primary"
+          type="error"
+          class="wc-boton-destructivo"
           :disabled="!puede"
           :loading="ocupado('limpiarVersiones')"
           @click="confirmar"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.confirmar(elegidas.length) }}
         </NButton>
       </div>

@@ -20,7 +20,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
-import { Mic, Pause, Play, Refresh, Stop } from '@vicons/ionicons5';
+import { Mic, Pause, Play, Refresh, Stop, CloseOutline } from '@vicons/ionicons5';
 import {
   computed,
   nextTick,
@@ -65,6 +65,7 @@ import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import Desplegable from '../Desplegable.vue';
 import Segmentos from '../Segmentos.vue';
 import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 const g = textos.r21.voz;
 const { ejecutar, ocupado } = useAccion();
@@ -477,6 +478,8 @@ function descartar(): void {
     title: g.descartarTitulo,
     content: g.descartarTexto,
     positiveText: g.descartar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.terminalRemota.cancelar,
     onPositiveClick: () => {
       pararEscucha();
@@ -737,6 +740,9 @@ onBeforeUnmount(() => {
               data-testid="gv-quitar"
               @click="quitar"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ g.quitar }}
             </NButton>
           </BotonConMotivo>
@@ -829,6 +835,9 @@ onBeforeUnmount(() => {
               :disabled="bloqueo !== null"
               @click="descartar"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ g.descartar }}
             </NButton>
           </BotonConMotivo>

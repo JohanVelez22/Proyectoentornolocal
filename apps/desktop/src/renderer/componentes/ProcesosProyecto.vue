@@ -23,6 +23,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { EstadoProcesoPublico, ResultadoAplicar, Sitio } from '../../shared/api';
 import { api, plano } from '../api';
@@ -284,7 +285,7 @@ function quitar(p: ProcesoProyectoPublico): void {
     content: t.quitarTexto,
     positiveText: textos.acciones.quitar,
     negativeText: textos.acciones.cancelar,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     autoFocus: false,
     onPositiveClick: async () => {
       try {
@@ -359,6 +360,7 @@ function quitar(p: ProcesoProyectoPublico): void {
             {{ abierto === p.id ? t.ocultarLog : t.verLog }}
           </NButton>
           <NButton
+            class="wc-boton-herramienta"
             size="tiny"
             quaternary
             :aria-label="t.editar"

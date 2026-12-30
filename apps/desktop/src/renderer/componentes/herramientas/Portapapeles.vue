@@ -103,15 +103,24 @@ onBeforeUnmount(() => baja?.());
       <NButton type="info" ghost data-testid="portapapeles-abrir" @click="abrirVentana">{{
         t.abrirVentana
       }}</NButton>
-      <NPopconfirm v-if="elementos.length" @positive-click="vaciar">
+      <NPopconfirm
+        v-if="elementos.length"
+        :positive-text="t.vaciar"
+        :positive-button-props="{ type: 'error' }"
+        @positive-click="vaciar"
+      >
         <template #trigger>
           <NButton
             type="error"
             ghost
             :loading="ocupado('vaciar')"
             data-testid="portapapeles-vaciar"
-            >{{ t.vaciar }}</NButton
           >
+            <template #icon
+              ><NIcon><TrashOutline /></NIcon
+            ></template>
+            {{ t.vaciar }}
+          </NButton>
         </template>
         <strong>{{ t.vaciarTitulo }}</strong>
         <br />

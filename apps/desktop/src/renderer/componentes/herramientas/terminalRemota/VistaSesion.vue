@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ellipse } from '@vicons/ionicons5';
+import { Ellipse, TrashOutline } from '@vicons/ionicons5';
 import BotonPedirAyuda from '../../comun/BotonPedirAyuda.vue';
 import ArchivosRemotos from './ArchivosRemotos.vue';
 /**
@@ -34,6 +34,7 @@ import {
 } from './sesiones';
 import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 import TraducirExplicar from '../../comun/TraducirExplicar.vue';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 
 const props = defineProps<{ clave: number }>();
 const emit = defineEmits<{ reproducir: [ruta: string]; subir: [ruta: string] }>();
@@ -204,6 +205,8 @@ function borrarHuella(): void {
     title: t.borrarHuellaTitulo,
     content: t.borrarHuellaTexto,
     positiveText: t.borrarHuella,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       try {
@@ -387,6 +390,9 @@ function cerrar(): void {
       </dl>
       <div class="herr-fila separado">
         <NButton size="small" type="error" ghost @click="borrarHuella">
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrarHuella }}
         </NButton>
       </div>

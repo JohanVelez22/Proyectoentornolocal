@@ -9,7 +9,9 @@ import {
   NStep,
   NSteps,
   type SelectOption,
+  NIcon,
 } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
   FormatoCompresion,
@@ -316,7 +318,11 @@ async function optimizar(): Promise<void> {
         <ul v-if="origenes.length" class="lista" data-testid="comprimir-origenes">
           <li v-for="r in origenes" :key="r">
             <span class="nombre" :title="r">{{ nombreDe(r) }}</span>
-            <NButton type="error" text size="tiny" @click="quitar(r)">{{ t.quitar }}</NButton>
+            <NButton type="error" text size="tiny" @click="quitar(r)"
+              ><template #icon
+                ><NIcon><CloseOutline /></NIcon></template
+              >{{ t.quitar }}</NButton
+            >
           </li>
         </ul>
         <p v-else class="herr-tenue">{{ t.vacio }}</p>
@@ -461,9 +467,7 @@ async function optimizar(): Promise<void> {
       </div>
 
       <div class="herr-fila pie">
-        <NButton v-if="paso > 0 && !comprimiendo" type="info" ghost @click="atras">{{
-          tp.atras
-        }}</NButton>
+        <NButton v-if="paso > 0 && !comprimiendo" ghost @click="atras">{{ tp.atras }}</NButton>
         <BotonConMotivo v-if="paso < 2" :motivo="motivo">
           <NButton
             type="primary"

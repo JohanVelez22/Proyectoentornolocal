@@ -15,6 +15,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import type { TerminalDisponible } from '../../shared/api';
 import { useRouter } from 'vue-router';
@@ -246,7 +247,7 @@ function borrarPlantilla(pl: Plantilla): void {
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       d.loading = true;
       const ok = await ejecutar(

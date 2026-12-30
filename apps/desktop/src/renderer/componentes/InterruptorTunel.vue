@@ -91,6 +91,7 @@ function cambiar(valor: boolean): void {
       <NTooltip>
         <template #trigger>
           <NButton
+            class="wc-boton-herramienta"
             quaternary
             circle
             size="tiny"
@@ -128,6 +129,7 @@ function cambiar(valor: boolean): void {
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 quaternary
                 circle
                 size="tiny"
@@ -144,6 +146,7 @@ function cambiar(valor: boolean): void {
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 quaternary
                 circle
                 size="tiny"
@@ -159,7 +162,14 @@ function cambiar(valor: boolean): void {
           </NTooltip>
           <NTooltip>
             <template #trigger>
-              <NButton quaternary circle size="tiny" :aria-label="t.verQr" @click="verQr = true">
+              <NButton
+                class="wc-boton-herramienta"
+                quaternary
+                circle
+                size="tiny"
+                :aria-label="t.verQr"
+                @click="verQr = true"
+              >
                 <template #icon
                   ><NIcon><QrCode /></NIcon
                 ></template>
@@ -170,6 +180,7 @@ function cambiar(valor: boolean): void {
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 quaternary
                 circle
                 size="tiny"

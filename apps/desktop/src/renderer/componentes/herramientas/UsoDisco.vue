@@ -379,6 +379,7 @@ function irAVersiones(): void {
               <span class="nombre" :style="{ paddingLeft: `${f.nivel * 16}px` }">
                 <NButton
                   v-if="f.nodo.hijos?.length"
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"
@@ -420,6 +421,7 @@ function irAVersiones(): void {
               <span class="acciones">
                 <template v-if="f.nodo.tipo !== 'otros'">
                   <NButton
+                    class="wc-boton-herramienta"
                     quaternary
                     circle
                     size="tiny"
@@ -432,6 +434,7 @@ function irAVersiones(): void {
                     ></template>
                   </NButton>
                   <NButton
+                    class="wc-boton-herramienta"
                     quaternary
                     circle
                     size="tiny"
@@ -475,6 +478,7 @@ function irAVersiones(): void {
               <span class="num peso">{{ formatoBytes(c.tamano) }}</span>
               <span class="acciones">
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"
@@ -487,6 +491,7 @@ function irAVersiones(): void {
                   ></template>
                 </NButton>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"
@@ -527,6 +532,7 @@ function irAVersiones(): void {
               <span class="num peso">{{ formatoBytes(a.tamano) }}</span>
               <span class="acciones">
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"
@@ -539,6 +545,7 @@ function irAVersiones(): void {
                   ></template>
                 </NButton>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="tiny"

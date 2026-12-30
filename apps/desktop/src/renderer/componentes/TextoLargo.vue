@@ -108,7 +108,7 @@ async function copiar(): Promise<void> {
       size="tiny"
       quaternary
       circle
-      class="copiar"
+      class="copiar wc-boton-herramienta"
       :aria-label="textos.acciones.copiarCompleto"
       :title="textos.acciones.copiarCompleto"
       @click="copiar"

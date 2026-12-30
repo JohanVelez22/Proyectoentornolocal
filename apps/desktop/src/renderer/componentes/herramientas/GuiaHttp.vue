@@ -126,7 +126,7 @@ const total = computed(() =>
             <NButton
               size="tiny"
               quaternary
-              class="copiar"
+              class="copiar wc-boton-herramienta"
               :aria-label="t.copiarEjemplo"
               :title="t.copiarEjemplo"
               @click="copiar(textoEn(c, idioma).texto.ejemplo)"
@@ -174,7 +174,7 @@ const total = computed(() =>
             <NButton
               size="tiny"
               quaternary
-              class="copiar"
+              class="copiar wc-boton-herramienta"
               :aria-label="t.copiarEjemplo"
               :title="t.copiarEjemplo"
               @click="copiar(textoEn(m, idioma).texto.ejemplo)"

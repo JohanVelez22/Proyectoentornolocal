@@ -4,7 +4,7 @@ import { SUPERFICIES } from '../shared/superficies';
 import { materialDe, variablesMaterial } from './material';
 import { popupDe, popupsNaive, variablesPopup } from './popups';
 import { resolverTema, type TemaResuelto } from './temas';
-import { aHsl, asegurar, contraste, deHsl, fundir, mezclar, rgba } from './utilidades/colores';
+import { asegurar, contraste, fundir, mezclar, rgba } from './utilidades/colores';
 
 export { SUPERFICIES };
 export { contraste, mezclar, rgba, textoSobre } from './utilidades/colores';
@@ -133,47 +133,56 @@ export function textoBotonesSinRelleno(r: TemaResuelto): Record<string, string> 
 }
 
 /**
- * La acción principal de un bloque (`type` sin `ghost`): cristal teñido de su color en vez de color
- * sólido (19-dic). Un relleno vivo cansaba la vista y desentonaba con los botones en contorno de su
- * fila; aquí comparten borde y texto, y la principal se distingue por el tinte. El texto se aclara u
- * oscurece lo justo para llegar a 4,5:1 sobre el tinte más fuerte (pulsado), en todos los temas.
+ * La acción principal de un bloque (`type` sin `ghost`): desde el 29-dic (pedido del usuario, «todos
+ * con el mismo estilo»), SIN relleno, igual que los botones en contorno de su fila; se distingue solo
+ * por su color. Antes llevaba un cristal teñido (19-dic) para destacar; ahora el fondo es transparente
+ * en reposo, con un tinte tenue al pasar el ratón y con el foco, y un poco más al pulsar, y el texto es
+ * el del tipo en contorno (ya en 4,5:1 sobre la tarjeta y sobre el tinte, en los 31 temas).
  */
 export function botonesPrincipales(r: TemaResuelto): Record<string, string> {
   const res: Record<string, string> = {};
   const base = tarjetaSolida(r);
   const sinRelleno = textoBotonesSinRelleno(r);
-  const tipos: [string, string, string][] = [
-    ['Primary', r.primario, r.primario],
-    ['Info', r.estado.info, sinRelleno['textColorGhostInfo']!],
-    ['Success', r.estado.ok, r.textoEstado.ok],
-    ['Warning', r.estado.aviso, r.textoEstado.aviso],
-    ['Error', r.estado.error, r.textoEstado.error],
-  ];
+  // El texto de cada tipo en contorno (AA sobre la tarjeta en los 31 temas): el mismo que usa el botón
+  // ghost del mismo tipo.
+  const textoTipo: Record<string, string> = {
+    Primary: asegurar(r.primario, [base], 4.5, r.oscuro),
+    Info: sinRelleno['textColorGhostInfo']!,
+    Success: sinRelleno['textColorGhostSuccess']!,
+    Warning: sinRelleno['textColorGhostWarning']!,
+    Error: sinRelleno['textColorGhostError']!,
+  };
+  const color: Record<string, string> = {
+    Primary: r.primario,
+    Info: r.estado.info,
+    Success: r.estado.ok,
+    Warning: r.estado.aviso,
+    Error: r.estado.error,
+  };
+  // Tinte tenue al pasar el ratón y con el foco, y un poco más al pulsar, como el de los botones en
+  // contorno (`estilos.css`); se rebaja si hiciera falta para que el texto siga a 4,6:1 sobre él.
   const tinte: [string, number][] = r.oscuro
     ? [
-        ['', 0.2],
-        ['Focus', 0.2],
-        ['Hover', 0.28],
-        ['Pressed', 0.34],
+        ['Hover', 0.18],
+        ['Focus', 0.18],
+        ['Pressed', 0.24],
       ]
     : [
-        ['', 0.12],
-        ['Focus', 0.12],
-        ['Hover', 0.18],
-        ['Pressed', 0.24],
+        ['Hover', 0.11],
+        ['Focus', 0.11],
+        ['Pressed', 0.16],
       ];
-  for (const [t, color, inicial] of tipos) {
-    const fuerte = fundir(color, tinte[3]![1], base);
-    let texto = inicial;
-    for (let i = 0; i < 24 && contraste(texto, fuerte) < 4.6; i++)
-      texto = mezclar(texto, r.oscuro ? 0.06 : -0.06);
-    // Con un acento muy claro ni el blanco basta: se rebaja el tinte pulsado.
+  for (const t of ['Primary', 'Info', 'Success', 'Warning', 'Error']) {
+    const txt = textoTipo[t]!;
+    const col = color[t]!;
+    // En reposo, sin relleno; el tinte sale al pasar el ratón, con el foco y al pulsar.
+    res[`color${t}`] = 'transparent';
     for (const [e, q] of tinte) {
       let p = q;
-      while (p > 0.1 && contraste(texto, fundir(color, p, base)) < 4.6) p -= 0.02;
-      res[`color${e}${t}`] = fundir(color, p, base);
-      res[`textColor${e}${t}`] = texto;
+      while (p > 0.03 && contraste(txt, fundir(col, p, base)) < 4.6) p -= 0.02;
+      res[`color${e}${t}`] = fundir(col, p, base);
     }
+    for (const e of ['', 'Hover', 'Pressed', 'Focus']) res[`textColor${e}${t}`] = txt;
     res[`colorDisabled${t}`] = 'transparent';
   }
   return res;
@@ -197,21 +206,14 @@ export function variablesSinRelleno(r: TemaResuelto): Record<string, string> {
 }
 
 /**
- * Color de los botones de salida (Cancelar, Cerrar, Volver, Descartar): naranja, que se entiende como
- * «salir de aquí» (25-dic, pedido del usuario: el turquesa de antes no decía nada de la acción). Está
- * entre el ámbar de «cambiar» y el rojo de «quitar», sin ser ninguno de los dos. Si el acento del tema
- * ya es de esa gama, se aparta: a un coral o a un naranja más claro. Llega a 4,6:1 sobre la tarjeta en los 31 temas.
+ * Color de los botones de salida (Cancelar, Cerrar, Volver, Descartar): rojo, que la persona asocia a
+ * «cancelar/salir» (29-dic, pedido del usuario; antes era naranja, que no decía bien la acción). Es el
+ * mismo rojo que las acciones destructivas en contorno: se distinguen por el icono, el verbo concreto y
+ * la posición (Cancelar a la izquierda, la destructiva a la derecha), no por el color. Usa el texto de
+ * estado de error del tema, asegurado a 4,6:1 sobre la tarjeta en los 31 temas.
  */
 export function colorSalida(r: TemaResuelto): string {
-  const distancia = (a: number, b: number): number => {
-    const d = Math.abs(a - b) % 360;
-    return Math.min(d, 360 - d);
-  };
-  const [hAcento, sAcento] = aHsl(r.primario);
-  const lejos = (t: number): number => (sAcento > 0.15 ? distancia(hAcento, t) : 180);
-  const tono = [20, 352, 28].find((t) => lejos(t) >= 24) ?? (lejos(352) > lejos(28) ? 352 : 28);
-  const base = deHsl(tono, r.oscuro ? 0.9 : 0.8, r.oscuro ? 0.66 : 0.36);
-  return asegurar(base, [tarjetaSolida(r)], 4.6, r.oscuro);
+  return asegurar(r.textoEstado.error, [tarjetaSolida(r)], 4.6, r.oscuro);
 }
 
 /**
@@ -225,11 +227,17 @@ export function botonesNeutros(r: TemaResuelto): Record<string, string> {
   const salida = colorSalida(r);
   const base = tarjetaSolida(r);
   const res: Record<string, string> = {
+    // Rojo (salida) YA EN REPOSO, no solo al hover: estos botones default son Cancelar/Cerrar/Volver
+    // (el `negativeText` de dialog.warning/error incluido). Como el borde se pinta con `currentColor`
+    // (estilos.css), fijar `textColor` en reposo también deja el borde rojo en reposo, no neutro.
+    textColor: salida,
     textColorGhost: salida,
     border: `1px solid ${fundir(salida, r.oscuro ? 0.55 : 0.6, base)}`,
   };
   for (const e of ['Hover', 'Pressed', 'Focus']) {
-    res[`textColor${e}`] = r.texto;
+    // El texto sigue rojo (salida) al pasar el ratón, al pulsar y con el foco: no vuelve al neutro del
+    // tema (29-dic), para que Cancelar/Cerrar no pierdan su color sobre el tinte rojo de `estilos.css`.
+    res[`textColor${e}`] = salida;
     res[`textColorGhost${e}`] = salida;
     res[`border${e}`] = `1px solid ${salida}`;
   }

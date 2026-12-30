@@ -168,6 +168,7 @@ onMounted(async () => {
                 <span>{{ v.valor }}</span>
                 <NButton
                   v-if="v.valor"
+                  class="wc-boton-herramienta"
                   quaternary
                   size="tiny"
                   :title="textos.acciones.copiar"

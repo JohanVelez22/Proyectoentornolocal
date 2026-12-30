@@ -4209,7 +4209,7 @@ export const ko: TextosParciales = {
           `Firefox가 열려 있어 프로필 ${plural(n, '개')}를 건너뛰었습니다. Firefox를 닫고 다시 시도해 주세요.`,
         resultadoError: (n: number) => `프로필 ${plural(n, '개')}를 변경할 수 없었습니다.`,
       },
-      confirmar: '확인',
+      confirmar: '신뢰',
       cancelar: '취소',
     },
   },

@@ -30,6 +30,7 @@ import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useRouter } from 'vue-router';
 import VistaDiff from './VistaDiff.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 const props = defineProps<{ sitio: Sitio }>();
 const emit = defineEmits<{ aplicado: [resultado: ResultadoAplicar] }>();
@@ -155,6 +156,7 @@ function confirmarQuitarXdebug(): void {
     title: t.quitarXdebugTitulo,
     content: t.quitarXdebugTexto,
     positiveText: t.quitarXdebug,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {
@@ -359,6 +361,9 @@ function copiarPhpStorm(): void {
               :loading="ocupado('quitar')"
               @click="confirmarQuitarXdebug"
             >
+              <template #icon
+                ><NIcon><Trash /></NIcon
+              ></template>
               {{ t.quitarXdebug }}
             </NButton>
           </div>

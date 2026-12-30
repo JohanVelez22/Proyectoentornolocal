@@ -8,6 +8,7 @@ import {
   EaselOutline,
   GridOutline,
   ImageOutline,
+  CloseOutline,
 } from '@vicons/ionicons5';
 import { nombreDeRuta } from '@pel/core';
 import AvisoPlegable from '../AvisoPlegable.vue';
@@ -30,6 +31,7 @@ import {
 } from '../../utilidades/conversor';
 import { formatoBytes } from '../../utilidades/metricas';
 import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Conversor de documentos y operaciones de PDF (D34, G1d), al estilo de las webs de PDF pero todo
@@ -228,6 +230,7 @@ function quitarMotor(): void {
     title: t.motorQuitar,
     content: t.motorOficial,
     positiveText: tc.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {
@@ -356,6 +359,7 @@ function quitarMotor(): void {
           <span :title="p">{{ nombreDe(p) }}</span>
           <span v-if="op === 'unir'" class="mini">
             <NButton
+              class="wc-boton-herramienta"
               text
               size="tiny"
               :disabled="i === 0"
@@ -367,6 +371,7 @@ function quitarMotor(): void {
               ></template>
             </NButton>
             <NButton
+              class="wc-boton-herramienta"
               text
               size="tiny"
               :disabled="i === pdfs.length - 1"
@@ -377,9 +382,11 @@ function quitarMotor(): void {
                 ><NIcon><ArrowDown /></NIcon
               ></template>
             </NButton>
-            <NButton type="error" text size="tiny" @click="pdfs = pdfs.filter((x) => x !== p)">{{
-              tc.quitar
-            }}</NButton>
+            <NButton type="error" text size="tiny" @click="pdfs = pdfs.filter((x) => x !== p)"
+              ><template #icon
+                ><NIcon><CloseOutline /></NIcon></template
+              >{{ tc.quitar }}</NButton
+            >
           </span>
         </li>
       </ul>
@@ -459,6 +466,9 @@ function quitarMotor(): void {
         :disabled="ocupado('motor')"
         @click="quitarMotor"
       >
+        <template #icon
+          ><NIcon><CloseOutline /></NIcon
+        ></template>
         {{ t.motorQuitar }}
       </NButton>
     </div>

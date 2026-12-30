@@ -7,7 +7,8 @@ import type {
   RetoTablero,
   TableroJuego,
 } from '@pel/core';
-import { NAlert, NButton, NSwitch, NTag, useDialog, useMessage } from 'naive-ui';
+import { NAlert, NButton, NSwitch, NTag, useDialog, useMessage, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import BotonConMotivo from '../comun/BotonConMotivo.vue';
@@ -607,6 +608,8 @@ onBeforeUnmount(() => {
             :loading="ocupado('reiniciar')"
             data-testid="reiniciar-juego"
             @click="reiniciar"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
             >{{ t.reiniciar.boton }}</NButton
           >
         </BotonConMotivo>

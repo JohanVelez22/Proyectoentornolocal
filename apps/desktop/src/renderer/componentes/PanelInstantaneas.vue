@@ -179,6 +179,7 @@ async function recuperar(id: string): Promise<void> {
           >
             <template #trigger>
               <NButton
+                type="error"
                 size="small"
                 quaternary
                 circle

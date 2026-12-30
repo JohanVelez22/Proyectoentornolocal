@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { CloudDownloadOutline, CubeOutline, FolderOpenOutline, Warning } from '@vicons/ionicons5';
+import {
+  CloudDownloadOutline,
+  CubeOutline,
+  FolderOpenOutline,
+  Warning,
+  TrashOutline,
+} from '@vicons/ionicons5';
 import {
   NButton,
   NIcon,
@@ -311,6 +317,8 @@ async function abrir(): Promise<void> {
                   size="small"
                   :loading="ocupado(`borrar-${elegida}`)"
                   data-testid="desechable-borrar"
+                  ><template #icon
+                    ><NIcon><TrashOutline /></NIcon></template
                   >{{ textos.acciones.borrar }}</NButton
                 >
               </template>

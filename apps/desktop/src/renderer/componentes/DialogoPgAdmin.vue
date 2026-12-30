@@ -7,6 +7,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import ProgresoInstalacion from './ProgresoInstalacion.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * pgAdmin (1.0.1). Tres usos:
@@ -88,6 +89,8 @@ function restablecerContenedor(): void {
     title: t.contResetTitulo,
     content: t.contResetAviso,
     positiveText: t.contRestablecer,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       const r = await ejecutar('pgadmin-cont', () => api().bd.pgAdminContenedorRestablecer());
@@ -201,7 +204,13 @@ onBeforeUnmount(pararReloj);
         <div class="campo">
           <span class="etq">{{ t.contCorreo }}</span>
           <NInput :value="cred.correo" readonly size="small" />
-          <NButton quaternary size="small" :title="t.copiar" @click="copiar(cred.correo)">
+          <NButton
+            class="wc-boton-herramienta"
+            quaternary
+            size="small"
+            :title="t.copiar"
+            @click="copiar(cred.correo)"
+          >
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>
@@ -216,7 +225,13 @@ onBeforeUnmount(pararReloj);
             readonly
             size="small"
           />
-          <NButton quaternary size="small" :title="t.copiar" @click="copiar(cred.clave)">
+          <NButton
+            class="wc-boton-herramienta"
+            quaternary
+            size="small"
+            :title="t.copiar"
+            @click="copiar(cred.clave)"
+          >
             <template #icon
               ><NIcon><CopyOutline /></NIcon
             ></template>

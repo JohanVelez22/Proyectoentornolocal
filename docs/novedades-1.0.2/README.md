@@ -22,6 +22,7 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 - [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
 - [Diseño y velocidad](#diseño-y-velocidad)
+- [Botones que dicen lo que hacen](#botones-que-dicen-lo-que-hacen)
 - [Correcciones](#correcciones)
 
 ## Crear un proyecto nuevo
@@ -259,6 +260,39 @@ La consola de prueba de **Crear scripts** es negra, sin el azul ni los tres punt
 | Tema oscuro | Tema claro |
 | --- | --- |
 | ![Consola de prueba de Crear scripts, oscuro](capturas/crear-scripts-consola-oscuro.png) | ![Consola de prueba de Crear scripts, claro](capturas/crear-scripts-consola-claro.png) |
+
+## Botones que dicen lo que hacen
+
+Un repaso a toda la interfaz para que el color y el icono de cada botón digan lo que hace, sin tener que leer la etiqueta:
+
+- **Cancelar, Cerrar y Volver van en rojo** (el mismo rojo de un error), separados de la acción principal por su verbo, su icono y su posición.
+- **Las acciones destructivas** (borrar, vaciar, olvidar, desinstalar, quitar) van también en rojo, **con su icono** —una papelera para borrar o vaciar, una «X» para quitar o desvincular— **y un verbo concreto**, nunca un relleno de color: solo el contorno, y el matiz aparece al pasar el cursor.
+- **El botón destructivo nunca queda bajo el cursor** al abrirse una confirmación, para que no se pulse sin querer.
+- **Los iconos neutros** (ajustes, números, accesos) van en el gris del tema, sin robar la atención.
+
+En **Limpieza de disco**, «Limpiar lo marcado» es rojo con una papelera; nada se borra hasta confirmarlo en un diálogo aparte.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Limpieza de disco: «Limpiar lo marcado» en rojo con papelera, oscuro](capturas/papelera-oscuro.png) | ![Limpieza de disco: «Limpiar lo marcado» en rojo con papelera, claro](capturas/papelera-claro.png) |
+
+En **Túneles**, cada fila tiene sus accesos en iconos neutros —abrir, copiar, renovar— y solo la **«X» de cerrar** va en rojo.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Túneles: iconos de acción neutros y la «X» roja para cerrar, oscuro](capturas/botones-tuneles-oscuro.png) | ![Túneles: iconos de acción neutros y la «X» roja para cerrar, claro](capturas/botones-tuneles-claro.png) |
+
+Al pasar el cursor por un botón destructivo, el rojo se tiñe un poco para avisar de lo que hará.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![El botón «Limpiar lo marcado» con el cursor encima, oscuro](capturas/botones-hover-oscuro.png) | ![El botón «Limpiar lo marcado» con el cursor encima, claro](capturas/botones-hover-claro.png) |
+
+En **Ajustes** y en el resto de la app, los botones de cada sección siguen la misma regla: el color es la función.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Ajustes con los botones en su color, oscuro](capturas/botones-ajustes-oscuro.png) | ![Ajustes con los botones en su color, claro](capturas/botones-ajustes-claro.png) |
 
 ## Correcciones
 

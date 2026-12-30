@@ -324,9 +324,11 @@ async function copiar(texto: string): Promise<void> {
       <template #footer>
         <NSpace justify="end">
           <NButton ghost @click="borrarId = null">{{ acc.cancelar }}</NButton>
-          <NButton type="error" data-testid="le-borrar-ok" @click="borrar">{{
-            acc.borrar
-          }}</NButton>
+          <NButton type="error" data-testid="le-borrar-ok" @click="borrar"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
+            >{{ acc.borrar }}</NButton
+          >
         </NSpace>
       </template>
     </NModal>

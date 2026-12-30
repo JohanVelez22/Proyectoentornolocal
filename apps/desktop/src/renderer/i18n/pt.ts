@@ -8485,7 +8485,7 @@ export const pt: Textos = {
         resultadoError: (n: number) =>
           `${plural(n, 'perfil não pôde ser alterado', 'perfis não puderam ser alterados')}.`,
       },
-      confirmar: 'Confirmar',
+      confirmar: 'Confiar',
       cancelar: 'Cancelar',
     },
   },

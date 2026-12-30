@@ -4,7 +4,7 @@
  * formato asciicast, la guarda en «Mis grabaciones» y, solo si se pide, la sube a asciinema.
  */
 import '@xterm/xterm/css/xterm.css';
-import { FilmOutline } from '@vicons/ionicons5';
+import { FilmOutline, TrashOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -16,6 +16,7 @@ import {
   NTag,
   useDialog,
   useMessage,
+  NIcon,
 } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ConsolaDisponible, Grabacion } from '@pel/core';
@@ -35,6 +36,7 @@ import ReproductorCast from './terminalRemota/ReproductorCast.vue';
 import { abrirLocal, estadoTerminales } from './terminalRemota/sesiones';
 import VistaLocal from './terminalRemota/VistaLocal.vue';
 import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 const t = textos.terminalRemota;
 const g = textos.r21.terminal;
@@ -128,6 +130,8 @@ function borrar(x: Grabacion): void {
     title: g.borrarTitulo,
     content: g.borrarTexto(x.titulo),
     positiveText: g.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       await ejecutar('borrar', () => api().grabadorTerminal.borrar(x.archivo, true));
@@ -313,7 +317,11 @@ watch(vista, (v) => {
             <NButton size="small" type="warning" ghost @click="pedirNombre(x)">
               {{ g.renombrar }}
             </NButton>
-            <NButton size="small" type="error" ghost @click="borrar(x)">{{ g.borrar }}</NButton>
+            <NButton size="small" type="error" ghost @click="borrar(x)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ g.borrar }}</NButton
+            >
           </div>
         </li>
       </ul>
@@ -361,7 +369,7 @@ watch(vista, (v) => {
               :loading="ocupado('nombre')"
               @click="renombrar"
             >
-              {{ t.aceptar }}
+              {{ t.renombrar }}
             </NButton>
           </BotonConMotivo>
         </div>

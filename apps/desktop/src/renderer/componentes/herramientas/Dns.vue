@@ -233,6 +233,7 @@ const todo = computed(() => (resultado.value ? textoZona(resultado.value) : ''))
                   <span class="herr-mono valor">{{ x.valor }}</span>
                   <span v-if="detalle(x)" class="herr-tenue detalle">{{ detalle(x) }}</span>
                   <NButton
+                    class="wc-boton-herramienta"
                     quaternary
                     size="tiny"
                     :aria-label="textos.p8.colores.copiarValor(x.valor)"
@@ -273,6 +274,7 @@ const todo = computed(() => (resultado.value ? textoZona(resultado.value) : ''))
             <div v-if="r.registro" class="registro">
               <span class="herr-mono valor">{{ r.registro }}</span>
               <NButton
+                class="wc-boton-herramienta"
                 quaternary
                 size="tiny"
                 :aria-label="textos.p8.colores.copiarValor(r.nombre)"

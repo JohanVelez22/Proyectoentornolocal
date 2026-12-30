@@ -36,6 +36,7 @@ import {
   useNotification,
   type DropdownOption,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import MenuDesplegable from './MenuDesplegable.vue';
 import { computed, h, onBeforeUnmount, onMounted, ref, type Component } from 'vue';
 import { useRouter } from 'vue-router';
@@ -281,7 +282,7 @@ function confirmarBorrar(): void {
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       d.loading = true;
       try {
@@ -730,6 +731,24 @@ function abrirCarpeta(): void {
             </template>
             {{ th.sinConfianzaAyuda }}
           </NTooltip>
+          <!--
+            Arreglo de un clic: cuando falta la autoridad (no creada o no instalada), este botón la
+            instala en el almacén del usuario (sin administrador) y el aviso desaparece solo. Va junto a
+            la insignia «Autoridad sin instalar», en verde (instalar), no suelto en su propia línea. En
+            modo aislado `httpsReparableCa` es falso y no aparece (instalar la CA se denegaría).
+          -->
+          <NButton
+            v-if="httpsReparableCa"
+            size="small"
+            type="success"
+            ghost
+            :loading="autoridad.ocupada()"
+            data-testid="https-instalar-ca"
+            class="instalar-ca"
+            @click="autoridad.instalar"
+          >
+            {{ textos.ajustes.https.instalar }}
+          </NButton>
         </div>
         <div class="datos">
           <div class="linea secundaria">
@@ -767,23 +786,6 @@ function abrirCarpeta(): void {
               {{ estadoHttps.pendiente }}
               <span class="tenue">{{ th.pendienteAyuda }}</span>
             </span>
-          </p>
-          <!--
-            Arreglo de un clic del HTTPS pendiente: cuando falta la autoridad (no creada o no
-            instalada), un botón la instala en el almacén del usuario (sin administrador) y el aviso
-            desaparece solo. El puerto ocupado no sale aquí: ese no lo arregla instalar la CA.
-          -->
-          <p v-if="httpsReparableCa" class="https-arreglo">
-            <NButton
-              size="tiny"
-              type="primary"
-              ghost
-              :loading="autoridad.ocupada()"
-              data-testid="https-instalar-ca"
-              @click="autoridad.instalar"
-            >
-              {{ textos.ajustes.https.instalar }}
-            </NButton>
           </p>
           <p v-if="sitio.nota" class="nota">{{ sitio.nota }}</p>
           <ul
@@ -942,6 +944,7 @@ function abrirCarpeta(): void {
         </NButton>
         <MenuDesplegable trigger="click" :options="opciones" alinear-fin @select="elegir">
           <NButton
+            class="wc-boton-herramienta"
             size="small"
             quaternary
             :aria-label="textos.acciones.masAcciones"
@@ -1146,8 +1149,8 @@ function abrirCarpeta(): void {
 .candado {
   font-size: var(--wc-texto-xs);
 }
-.https-arreglo {
-  margin: var(--wc-esp-1) 0 0;
+.instalar-ca {
+  flex: none;
 }
 .https-pendiente {
   display: flex;

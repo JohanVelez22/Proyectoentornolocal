@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, useMessage } from 'naive-ui';
+import { NButton, useMessage, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { onMounted } from 'vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -55,6 +56,8 @@ async function cambiar(dar: boolean): Promise<void> {
         data-quitar-permiso
         :loading="ocupado('permiso')"
         @click="cambiar(false)"
+        ><template #icon
+          ><NIcon><CloseOutline /></NIcon></template
         >{{ t.quitar }}</NButton
       >
     </div>

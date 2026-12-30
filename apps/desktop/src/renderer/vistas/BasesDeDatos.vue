@@ -1079,6 +1079,7 @@ const textoSinMotor = computed(() =>
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 circle
@@ -1215,6 +1216,7 @@ const textoSinMotor = computed(() =>
                     @select="(k: string | number) => accionFila(String(k), b.nombre)"
                   >
                     <NButton
+                      class="wc-boton-herramienta"
                       size="small"
                       quaternary
                       circle

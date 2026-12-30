@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Alarm } from '@vicons/ionicons5';
-import { NButton, NInput, NModal, NSwitch } from 'naive-ui';
+import { Alarm, TrashOutline } from '@vicons/ionicons5';
+import { NButton, NInput, NModal, NSwitch, NIcon } from 'naive-ui';
 import type { SonidoReloj } from '@pel/core';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Alarma } from '../../../../shared/api';
@@ -156,9 +156,11 @@ const suena = (a: Alarma): string =>
             <NButton type="warning" ghost size="small" @click="abrirForm(a)">{{
               textos.agenda.comunes.editar
             }}</NButton>
-            <NButton ghost size="small" type="error" @click="borrando = a.id">{{
-              textos.agenda.comunes.eliminar
-            }}</NButton>
+            <NButton ghost size="small" type="error" @click="borrando = a.id"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ textos.agenda.comunes.eliminar }}</NButton
+            >
           </template>
           <template v-else>
             <span class="herr-tenue">{{ t.confirmarEliminar }}</span>
@@ -168,6 +170,8 @@ const suena = (a: Alarma): string =>
               type="error"
               :loading="ocupado('alarma-borrar')"
               @click="borrar(a.id)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
               >{{ textos.agenda.evento.confirmarSi }}</NButton
             >
             <NButton ghost size="small" @click="borrando = null">{{

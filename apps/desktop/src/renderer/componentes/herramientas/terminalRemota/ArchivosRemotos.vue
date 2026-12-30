@@ -26,6 +26,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { CarpetaRemota, EntradaRemota, TransferenciaRemota } from '@pel/core';
 import { api } from '../../../api';
@@ -247,7 +248,8 @@ function borrar(x: EntradaRemota): void {
     content: ta.borrarTexto,
     positiveText: t.borrar,
     negativeText: t.cancelar,
-    positiveButtonProps: { type: 'error' },
+    autoFocus: false,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       try {
         await api().terminalRemota.borrarArchivo(props.sesion, destino, true);
@@ -419,6 +421,7 @@ function borrar(x: EntradaRemota): void {
             <span class="acciones">
               <NButton
                 v-if="!x.carpeta"
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :title="ta.bajar"
@@ -431,6 +434,7 @@ function borrar(x: EntradaRemota): void {
                 ></template>
               </NButton>
               <NButton
+                class="wc-boton-herramienta"
                 size="tiny"
                 quaternary
                 :title="ta.renombrar"
@@ -442,6 +446,7 @@ function borrar(x: EntradaRemota): void {
                 ></template>
               </NButton>
               <NButton
+                type="error"
                 size="tiny"
                 quaternary
                 :title="t.borrar"
@@ -487,7 +492,7 @@ function borrar(x: EntradaRemota): void {
               data-testid="tr-nombre-aceptar"
               @click="aceptarNombre"
             >
-              {{ t.aceptar }}
+              {{ textos.acciones.guardar }}
             </NButton>
           </div>
         </template>

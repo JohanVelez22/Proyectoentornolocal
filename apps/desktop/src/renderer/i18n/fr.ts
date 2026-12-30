@@ -8693,7 +8693,7 @@ export const fr: Textos = {
         resultadoError: (n: number) =>
           `${plural(n, 'profil n’a pas pu être modifié', 'profils n’ont pas pu être modifiés')}.`,
       },
-      confirmar: 'Confirmer',
+      confirmar: 'Approuver',
       cancelar: 'Annuler',
     },
   },

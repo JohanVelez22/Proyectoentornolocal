@@ -8426,7 +8426,7 @@ export const en: Textos = {
           `${plural(n, 'profile was', 'profiles were')} skipped because Firefox is open. Close it and try again.`,
         resultadoError: (n: number) => `${plural(n, 'profile', 'profiles')} could not be changed.`,
       },
-      confirmar: 'Confirm',
+      confirmar: 'Trust',
       cancelar: 'Cancel',
     },
   },

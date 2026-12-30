@@ -5,6 +5,7 @@ import {
   OpenOutline,
   PaperPlaneOutline,
   WarningOutline,
+  CloseOutline,
 } from '@vicons/ionicons5';
 import {
   NButton,
@@ -27,6 +28,7 @@ import { rellenarIdentidad } from '../../utilidades/telegramTexto';
 import EstadoPunto from '../EstadoPunto.vue';
 import DetallesAmpliables from '../DetallesAmpliables.vue';
 import TituloSeccion from '../TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Telegram › Conexión (G3t, P9a): configuración guiada del bot. El token se pega una vez; la
@@ -217,6 +219,8 @@ function quitarToken(): void {
     title: t.quitarTitulo,
     content: t.quitarTexto,
     positiveText: t.quitarConfirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () =>
       envolver(async () => {
@@ -242,6 +246,8 @@ function quitarWebhook(): void {
     title: tq.webhook.confirmarTitulo,
     content: tq.webhook.confirmarTexto,
     positiveText: tq.webhook.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () =>
       envolver(async () => {
@@ -286,6 +292,8 @@ function desvincular(): void {
     title: t.desvincularTitulo,
     content: t.desvincularTexto,
     positiveText: t.desvincularConfirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () => envolver(() => api().telegram.desvincular(true)),
   });
@@ -367,6 +375,9 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           <span>{{ tq.webhook.texto }}</span>
           <span class="acciones">
             <NButton size="small" type="error" :disabled="ocupado" @click="quitarWebhook">
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ tq.webhook.quitar }}
             </NButton>
           </span>
@@ -449,6 +460,9 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
               {{ tq.enviarPrueba }}
             </NButton>
             <NButton size="small" type="error" ghost :disabled="ocupado" @click="quitarToken">
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ t.quitar }}
             </NButton>
           </span>
@@ -472,9 +486,11 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
         <template v-if="e.chat">
           <div class="fila">
             <span class="nombre">{{ quien(e.chat) }}</span>
-            <NButton type="error" ghost size="small" :disabled="ocupado" @click="desvincular">{{
-              t.desvincular
-            }}</NButton>
+            <NButton type="error" ghost size="small" :disabled="ocupado" @click="desvincular"
+              ><template #icon
+                ><NIcon><CloseOutline /></NIcon></template
+              >{{ t.desvincular }}</NButton
+            >
           </div>
         </template>
         <template v-else>

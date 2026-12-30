@@ -26,6 +26,7 @@ import {
   useMessage,
   type SelectOption,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, h, onMounted, ref, watch } from 'vue';
@@ -302,7 +303,7 @@ async function pedirBorrado(p: ProveedorIaPublico, que: 'clave' | 'proveedor'): 
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       const conCopias = limpiar.value;
       if (que === 'clave') {
@@ -426,7 +427,7 @@ function confirmarBorrar(m: ModeloOllama): void {
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       await ejecutar(`borrar-${m.nombre}`, () => ia.borrar(m.nombre), {
         exito: t.borrado(m.nombre),
@@ -782,6 +783,7 @@ const filasConexion = computed(() => [
             <NTooltip>
               <template #trigger>
                 <NButton
+                  class="wc-boton-herramienta"
                   quaternary
                   circle
                   size="small"
@@ -852,6 +854,7 @@ const filasConexion = computed(() => [
                 <NTooltip>
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle
@@ -869,6 +872,7 @@ const filasConexion = computed(() => [
                 <NTooltip v-if="!externo">
                   <template #trigger>
                     <NButton
+                      type="error"
                       size="tiny"
                       quaternary
                       circle
@@ -961,6 +965,7 @@ const filasConexion = computed(() => [
                 <NTooltip v-if="f.valor">
                   <template #trigger>
                     <NButton
+                      class="wc-boton-herramienta"
                       size="tiny"
                       quaternary
                       circle

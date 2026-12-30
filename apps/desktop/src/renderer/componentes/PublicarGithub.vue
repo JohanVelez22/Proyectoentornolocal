@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
-import { CheckmarkCircle, CloudUpload, Refresh, Warning } from '@vicons/ionicons5';
+import { CheckmarkCircle, CloudUpload, Refresh, Warning, CloseOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -311,6 +311,8 @@ function abrir(): void {
                   size="tiny"
                   ghost
                   @click="quitarDeLaSeleccion(h.ruta)"
+                  ><template #icon
+                    ><NIcon><CloseOutline /></NIcon></template
                   >{{ textos.acciones.quitar }}</NButton
                 >
               </li>
@@ -363,9 +365,11 @@ function abrir(): void {
                   @click="elegidos = analisis.archivos.map((a) => a.ruta)"
                   >{{ t.elegirTodo }}</NButton
                 >
-                <NButton type="error" size="tiny" ghost @click="elegidos = []">{{
-                  t.quitarTodo
-                }}</NButton>
+                <NButton type="error" size="tiny" ghost @click="elegidos = []"
+                  ><template #icon
+                    ><NIcon><CloseOutline /></NIcon></template
+                  >{{ t.quitarTodo }}</NButton
+                >
               </template>
               <NButton
                 size="tiny"
@@ -446,7 +450,7 @@ function abrir(): void {
           >
         </template>
         <template v-else-if="paso === 'confirmar'">
-          <NButton type="info" ghost @click="paso = 'revisar'">{{ t.volver }}</NButton>
+          <NButton ghost @click="paso = 'revisar'">{{ t.volver }}</NButton>
           <NButton type="primary" data-testid="publicar-ahora" @click="publicar">
             <template #icon
               ><NIcon><CloudUpload /></NIcon

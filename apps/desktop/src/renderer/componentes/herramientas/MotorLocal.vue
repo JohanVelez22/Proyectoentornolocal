@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { NButton, NProgress, useDialog } from 'naive-ui';
+import { NButton, NProgress, useDialog, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { formatoBytes } from '../../utilidades/metricas';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Una pieza opcional que se descarga del catálogo (programa, modelo, voz o idioma): nombre,
@@ -65,6 +67,7 @@ function confirmarQuitar(): void {
     title: rellenar(t.quitarTitulo, { nombre: props.nombre }),
     content: t.quitarTexto,
     positiveText: t.quitarSi,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: () => emit('quitar'),
@@ -114,9 +117,11 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
         >
           {{ t.instalar }}
         </NButton>
-        <NButton v-else size="small" ghost type="error" @click="confirmarQuitar">{{
-          t.quitar
-        }}</NButton>
+        <NButton v-else size="small" ghost type="error" @click="confirmarQuitar"
+          ><template #icon
+            ><NIcon><CloseOutline /></NIcon></template
+          >{{ t.quitar }}</NButton
+        >
       </template>
     </div>
   </div>

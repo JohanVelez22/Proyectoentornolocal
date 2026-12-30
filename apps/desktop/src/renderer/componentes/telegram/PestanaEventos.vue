@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CopyOutline, ListOutline } from '@vicons/ionicons5';
+import { CopyOutline, ListOutline, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, useDialog, useNotification } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -9,6 +9,7 @@ import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import TituloSeccion from '../TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 const { avisarGuardado } = useAvisoGuardado();
 
@@ -80,6 +81,8 @@ function borrar(): void {
     title: deWhatsApp ? textos.p11d.remoto.secciones.borrarEventosTitulo : t.borrarTitulo,
     content: deWhatsApp ? textos.p11d.remoto.secciones.borrarEventosTexto : t.borrarTexto,
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: ts.cancelar,
     onPositiveClick: async () => {
       try {
@@ -154,6 +157,9 @@ const duracion = (ms: number | null): string =>
           data-testid="telegram-borrar-eventos"
           @click="borrar"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrar }}
         </NButton>
       </div>

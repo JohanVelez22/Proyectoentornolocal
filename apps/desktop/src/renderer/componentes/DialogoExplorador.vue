@@ -342,7 +342,12 @@ watch(mostrar, (v) => {
                   :style="{ width: '200px' }"
                   @keyup.enter="aplicarFiltros"
                 />
-                <NButton size="small" quaternary @click="filtros.splice(i, 1)">
+                <NButton
+                  class="wc-boton-herramienta"
+                  size="small"
+                  quaternary
+                  @click="filtros.splice(i, 1)"
+                >
                   <template #icon
                     ><NIcon><TrashOutline /></NIcon
                   ></template>
@@ -418,6 +423,7 @@ watch(mostrar, (v) => {
 
               <div class="pie">
                 <NButton
+                  class="wc-boton-herramienta"
                   size="small"
                   quaternary
                   :disabled="pagina === 0 || ocupado('filas')"
@@ -431,6 +437,7 @@ watch(mostrar, (v) => {
                 </NButton>
                 <span class="tenue">{{ rr(t.pagina, { n: pagina + 1 }) }}</span>
                 <NButton
+                  class="wc-boton-herramienta"
                   size="small"
                   quaternary
                   :disabled="!datos.hayMas || ocupado('filas')"

@@ -6,6 +6,7 @@ import {
   CheckmarkDoneOutline,
   InformationCircleOutline,
   MicOutline,
+  TrashOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSwitch, useNotification } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -342,6 +343,9 @@ function barras(r: EntradaRegistroTelegram): number[] {
 
     <div v-if="registro.length > 0" class="acciones">
       <NButton size="small" type="error" ghost :disabled="ocupado" @click="borrar">
+        <template #icon
+          ><NIcon><TrashOutline /></NIcon
+        ></template>
         {{ ts.registroBorrar }}
       </NButton>
     </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { esNombreSecreto, type EntornoHttp, type VariableHttp } from '@pel/core';
-import { Add, Close, Earth } from '@vicons/ionicons5';
+import { Add, Close, Earth, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NTag, useMessage } from 'naive-ui';
 import { ref, watch } from 'vue';
 import { api, plano } from '../../../api';
@@ -167,7 +167,11 @@ async function usar(): Promise<void> {
             @click="usar"
             >{{ t.usar }}</NButton
           >
-          <NButton size="small" ghost type="error" @click="borrar">{{ t.borrar }}</NButton>
+          <NButton size="small" ghost type="error" @click="borrar"
+            ><template #icon
+              ><NIcon><TrashOutline /></NIcon></template
+            >{{ t.borrar }}</NButton
+          >
         </div>
       </div>
     </template>

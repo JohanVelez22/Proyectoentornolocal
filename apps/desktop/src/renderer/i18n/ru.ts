@@ -4261,7 +4261,7 @@ export const ru: TextosParciales = {
         resultadoError: (n: number) =>
           `Не удалось изменить ${plural(n, 'профиль', 'профиля', 'профилей')}.`,
       },
-      confirmar: 'Подтвердить',
+      confirmar: 'Доверять',
       cancelar: 'Отмена',
     },
   },

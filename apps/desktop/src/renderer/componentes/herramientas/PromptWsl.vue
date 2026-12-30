@@ -7,7 +7,7 @@ import type {
   VistaDeshacerWsl,
   VistaTemaWsl,
 } from '@pel/core';
-import { ArrowUndoOutline } from '@vicons/ionicons5';
+import { ArrowUndoOutline, CloseOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NRadioButton, NRadioGroup, NTag, useDialog } from 'naive-ui';
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
@@ -375,6 +375,9 @@ function textoVolver(v: VistaTemaWsl | VistaDeshacerWsl): string {
                 data-testid="wsl-quitar"
                 @click="verTema(null)"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitar }}
               </NButton>
             </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
-import { CheckmarkCircleOutline } from '@vicons/ionicons5';
-import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
+import { CheckmarkCircleOutline, TrashOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag, NIcon } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from '@pel/core';
 import type {
@@ -381,12 +381,15 @@ const motivos = computed(() =>
           <!-- Mientras limpia, el avance ocupa el sitio del botón: nada salta de lugar. -->
           <div v-if="!limpiando" class="acciones">
             <NButton
-              type="warning"
+              type="error"
               ghost
               size="small"
               :disabled="marcadas.length === 0 || total === 0"
               @click="limpiar"
             >
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
               {{ t.limpiar }}
             </NButton>
           </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NTag, useDialog, useMessage } from 'naive-ui';
+import { NButton, NTag, useDialog, useMessage, NIcon } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed } from 'vue';
 import type { Workspace } from '../../shared/api';
 import { useAccion } from '../composables/useAccion';
@@ -15,6 +16,7 @@ import {
   textoItem,
 } from '../utilidades/workspaces';
 import EstadoPunto from './EstadoPunto.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Un workspace de arranque: su estado, los elementos que lleva y, tras encender o apagar, lo que
@@ -70,6 +72,8 @@ function confirmarBorrar(): void {
     title: t.borrar.titulo(props.workspace.nombre),
     content: t.borrar.texto,
     positiveText: t.borrar.confirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       let borrado = false;
@@ -155,6 +159,9 @@ function confirmarBorrar(): void {
         :disabled="ocupado(workspace.id)"
         @click="confirmarBorrar"
       >
+        <template #icon
+          ><NIcon><TrashOutline /></NIcon
+        ></template>
         {{ t.acciones.borrar }}
       </NButton>
     </footer>

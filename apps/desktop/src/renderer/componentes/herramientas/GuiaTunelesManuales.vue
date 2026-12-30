@@ -130,7 +130,7 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
             <NButton
               size="tiny"
               quaternary
-              class="copiar"
+              class="copiar wc-boton-herramienta"
               :aria-label="tg.copiar"
               :title="tg.copiar"
               :data-copiar="o.texto"
@@ -164,7 +164,7 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
       <NButton
         size="tiny"
         quaternary
-        class="copiar"
+        class="copiar wc-boton-herramienta"
         :aria-label="tg.copiar"
         :title="tg.copiar"
         @click="copiar(COMANDOS_FTP.ngrokTcp)"

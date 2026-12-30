@@ -20,8 +20,9 @@ import {
   NTag,
   useDialog,
   useMessage,
+  NIcon,
 } from 'naive-ui';
-import { ServerOutline } from '@vicons/ionicons5';
+import { ServerOutline, TrashOutline } from '@vicons/ionicons5';
 import { computed, onMounted, reactive, ref } from 'vue';
 import type {
   HostGuardado,
@@ -37,6 +38,7 @@ import { textos } from '../../../i18n';
 import { mensajeDeError } from '../../../utilidades/errores';
 import { PUERTO_POR_DEFECTO } from '../../../utilidades/terminalRemota';
 import { abrirSesion } from './sesiones';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 
 const t = textos.terminalRemota;
 const tc = textos.r27.conexion;
@@ -241,6 +243,8 @@ function borrar(h: HostGuardado): void {
     title: t.borrarTitulo,
     content: t.borrarTexto(h.nombre),
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       try {
@@ -480,7 +484,11 @@ const opcionesAgente = computed(() => [
             <NButton size="small" type="primary" ghost @click="conectar(h)">
               {{ t.conectar }}
             </NButton>
-            <NButton type="error" size="small" ghost @click="borrar(h)">{{ t.borrar }}</NButton>
+            <NButton type="error" size="small" ghost @click="borrar(h)"
+              ><template #icon
+                ><NIcon><TrashOutline /></NIcon></template
+              >{{ t.borrar }}</NButton
+            >
           </li>
         </ul>
       </div>
@@ -573,7 +581,10 @@ const opcionesAgente = computed(() => [
           <p class="herr-tenue">{{ t.contrasenaAyuda }}</p>
           <div v-if="guardadaAplica" class="herr-fila">
             <span class="herr-tenue">{{ t.contrasenaGuardada }}</span>
-            <NButton size="tiny" quaternary @click="olvidarContrasena">
+            <NButton type="error" size="small" quaternary @click="olvidarContrasena">
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
               {{ t.olvidarContrasena }}
             </NButton>
           </div>
@@ -679,7 +690,7 @@ const opcionesAgente = computed(() => [
         <div class="herr-fila fin">
           <NButton ghost @click="cerrarFrase(null)">{{ t.cancelar }}</NButton>
           <NButton type="primary" :disabled="!frase.valor" @click="cerrarFrase(frase.valor)">
-            {{ t.aceptar }}
+            {{ t.desbloquear }}
           </NButton>
         </div>
       </template>

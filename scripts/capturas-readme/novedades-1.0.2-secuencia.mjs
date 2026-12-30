@@ -662,6 +662,17 @@ const abrirZenPas = async (pag) => {
   await pag.waitForTimeout(1000);
 };
 
+// ───────── Repaso de botones 1.0.2: color, icono y verbo según la acción ─────────
+// Hover sobre el botón destructivo «Limpiar lo marcado» para enseñar el matiz al pasar el cursor.
+const abrirHoverLimpieza = async (pag) => {
+  await abrirPapelera(pag);
+  const b = pag.locator('button', { hasText: 'Limpiar lo marcado' }).first();
+  if (await b.count()) {
+    await b.hover();
+    await pag.waitForTimeout(500);
+  }
+};
+
 export const NOVEDADES = [
   {
     archivo: 'mi-red-oscuro',
@@ -844,5 +855,41 @@ export const NOVEDADES = [
     claro: true,
     datos: datosPapelera('es', true),
     antes: abrirPapelera,
+  },
+  // ── Repaso de botones 1.0.2 ──
+  {
+    archivo: 'botones-hover-oscuro',
+    ruta: '/herramientas',
+    datos: datosPapelera('es', false),
+    antes: abrirHoverLimpieza,
+  },
+  {
+    archivo: 'botones-hover-claro',
+    ruta: '/herramientas',
+    claro: true,
+    datos: datosPapelera('es', true),
+    antes: abrirHoverLimpieza,
+  },
+  {
+    archivo: 'botones-tuneles-oscuro',
+    ruta: '/tuneles',
+    datos: prefs('es', false),
+  },
+  {
+    archivo: 'botones-tuneles-claro',
+    ruta: '/tuneles',
+    claro: true,
+    datos: prefs('es', true),
+  },
+  {
+    archivo: 'botones-ajustes-oscuro',
+    ruta: '/ajustes',
+    datos: prefs('es', false),
+  },
+  {
+    archivo: 'botones-ajustes-claro',
+    ruta: '/ajustes',
+    claro: true,
+    datos: prefs('es', true),
   },
 ];

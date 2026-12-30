@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Add } from '@vicons/ionicons5';
+import { Add, CloseOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NInput, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
@@ -251,6 +251,9 @@ async function quitar(): Promise<void> {
           data-testid="voz-lectura-quitar"
           @click="quitar"
         >
+          <template #icon
+            ><NIcon><CloseOutline /></NIcon
+          ></template>
           {{ t.quitarVozNube }}
         </NButton>
         <NButton

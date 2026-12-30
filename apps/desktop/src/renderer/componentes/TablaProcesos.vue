@@ -139,7 +139,13 @@ function verRegistros(f: Fila): void {
           <td class="acciones">
             <NTooltip>
               <template #trigger>
-                <NButton size="tiny" quaternary :aria-label="t.registros" @click="verRegistros(f)">
+                <NButton
+                  class="wc-boton-herramienta"
+                  size="tiny"
+                  quaternary
+                  :aria-label="t.registros"
+                  @click="verRegistros(f)"
+                >
                   <template #icon
                     ><NIcon><DocumentText /></NIcon
                   ></template>

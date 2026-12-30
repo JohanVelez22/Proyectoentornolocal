@@ -143,7 +143,7 @@ onMounted(() => void comprobar());
             quaternary
             circle
             size="small"
-            class="empuja"
+            class="empuja wc-boton-herramienta"
             :aria-label="t.comprobar"
             :loading="ocupado('comprobar')"
             @click="comprobar"

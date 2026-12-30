@@ -16,7 +16,7 @@ describe('el verde nunca va relleno; la confirmación es la principal (H-03, P2)
       path.join(__dirname, '..', '..', '..', 'docs', 'convencion-botones.md'),
       'utf8',
     );
-    expect(doc).toContain('El verde nunca va relleno');
+    expect(doc).toContain('El verde nunca destaca sobre el resto');
   });
 
   it('«Instalar» de Personalizar terminal y «PowerShell 7» van en verde sin relleno; su confirmación es la principal', () => {

@@ -161,6 +161,9 @@ export const terminalRemotaId: TextosTerminalRemota = {
     frase: 'Frasa sandi',
     contrasenaTitulo: (destino: string) => `Kata sandi untuk ${destino}`,
     aceptar: 'OK',
+    renombrar: 'Ganti nama',
+    desbloquear: 'Buka kunci',
+    agregar: 'Tambah',
     cancelar: 'Batal',
     pegarTitulo: 'Tempel beberapa baris',
     pegarTexto: (n: number) =>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NotificationsOutline, OpenOutline } from '@vicons/ionicons5';
+import { NotificationsOutline, OpenOutline, TrashOutline, CloseOutline } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NSkeleton, NSwitch, useDialog } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { CambiosWhatsApp, EstadoWhatsApp, TipoAviso } from '@pel/core';
@@ -10,6 +10,7 @@ import type { PasoAsistente } from '../../utilidades/asistentePasos';
 import AsistentePasos from '../comun/AsistentePasos.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 import ConversarWhatsApp from './ConversarWhatsApp.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Control remoto › WhatsApp (P11): avisos por la API oficial de Meta (WhatsApp Cloud API), con un
@@ -152,6 +153,8 @@ function borrarToken(): void {
     title: t.borrarToken,
     content: t.borrarTokenTexto,
     positiveText: t.borrarToken,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => void hacer('quitar', () => api().whatsapp.borrarToken(true)),
   });
@@ -221,6 +224,8 @@ function desvincular(): void {
     title: t.desvincular,
     content: t.desvincularTexto,
     positiveText: t.desvincular,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       const x = await ejecutar('quitar', () => api().whatsapp.desvincular(true));
@@ -399,6 +404,8 @@ watch(
                 :loading="ocupado('quitar')"
                 data-testid="whatsapp-borrar-token"
                 @click="borrarToken"
+                ><template #icon
+                  ><NIcon><TrashOutline /></NIcon></template
                 >{{ t.borrarToken }}</NButton
               >
             </div>
@@ -563,6 +570,8 @@ watch(
             :loading="ocupado('quitar')"
             data-testid="whatsapp-desvincular"
             @click="desvincular"
+            ><template #icon
+              ><NIcon><CloseOutline /></NIcon></template
             >{{ t.desvincular }}</NButton
           >
         </div>

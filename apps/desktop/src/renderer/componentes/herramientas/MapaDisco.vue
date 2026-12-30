@@ -298,7 +298,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
             quaternary
             circle
             size="tiny"
-            class="barra-abrir"
+            class="barra-abrir wc-boton-herramienta"
             :aria-label="`${t.abrir}: ${nombreDe(n)}`"
             :title="t.abrir"
             @click="emit('abrir', n.id)"

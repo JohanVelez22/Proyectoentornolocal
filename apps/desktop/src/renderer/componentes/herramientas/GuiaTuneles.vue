@@ -56,7 +56,7 @@ function alPulsar(e: MouseEvent): void {
         <NButton
           size="tiny"
           quaternary
-          class="copiar"
+          class="copiar wc-boton-herramienta"
           :aria-label="t.copiar"
           :title="t.copiar"
           @click.stop="copiar(p.texto)"

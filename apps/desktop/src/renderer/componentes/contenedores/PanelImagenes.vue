@@ -74,6 +74,7 @@ function confirmar(): void {
                 <template #trigger>
                   <span class="envoltorio">
                     <NButton
+                      type="error"
                       size="small"
                       quaternary
                       :aria-label="ti.quitar"
@@ -99,7 +100,8 @@ function confirmar(): void {
       preset="dialog"
       type="warning"
       :title="ti.confirmarTitulo"
-      :positive-text="t.confirmar"
+      :positive-text="t.borrar"
+      :positive-button-props="{ type: 'error' }"
       :negative-text="t.cancelar"
       @positive-click="confirmar"
       @negative-click="pedido = null"

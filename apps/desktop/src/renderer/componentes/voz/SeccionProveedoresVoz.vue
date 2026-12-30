@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EstadoProveedorVoz } from '@pel/core';
-import { NButton, NCheckbox, NInput, NPopconfirm, useMessage } from 'naive-ui';
+import { NButton, NCheckbox, NInput, NPopconfirm, useMessage, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -202,6 +203,9 @@ watch(proveedores, () => {
                 :loading="ocupado(`quitar-${p.id}`)"
                 data-testid="proveedor-voz-quitar"
               >
+                <template #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ t.quitar }}
               </NButton>
             </template>

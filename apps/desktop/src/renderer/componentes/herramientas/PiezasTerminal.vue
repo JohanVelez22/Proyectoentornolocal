@@ -10,7 +10,8 @@ import {
   type IdPieza,
   type VistaIntegracion,
 } from '@pel/core';
-import { NAlert, NButton, NRadioButton, NRadioGroup, NTag } from 'naive-ui';
+import { NAlert, NButton, NRadioButton, NRadioGroup, NTag, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { mensajeDeError, useAccion } from '../../composables/useAccion';
@@ -656,6 +657,9 @@ async function aplicar(): Promise<void> {
               size="small"
               @click="previsualizar(i.id, archivoElegido(i.id, i.opciones), 'quitar')"
             >
+              <template #icon
+                ><NIcon><CloseOutline /></NIcon
+              ></template>
               {{ t.quitar }}
             </NButton>
           </div>
@@ -679,6 +683,9 @@ async function aplicar(): Promise<void> {
                 data-testid="piezas-aplicar"
                 @click="aplicar"
               >
+                <template v-if="accionVista === 'quitar'" #icon
+                  ><NIcon><CloseOutline /></NIcon
+                ></template>
                 {{ accionVista === 'quitar' ? t.aplicarQuitar : t.aplicarPoner }}
               </NButton>
               <NButton ghost size="small" @click="vista = null">{{

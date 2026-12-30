@@ -22,7 +22,9 @@ import {
   NSwitch,
   NTooltip,
   useMessage,
+  NIcon,
 } from 'naive-ui';
+import { TrashOutline } from '@vicons/ionicons5';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { InfoPreprocesado } from '../../../shared/ocrPreprocesado';
 import { api } from '../../api';
@@ -737,6 +739,9 @@ onBeforeUnmount(() => {
           data-testid="ocr-borrar-historial"
           @click="borrarHistorialOcr"
         >
+          <template #icon
+            ><NIcon><TrashOutline /></NIcon
+          ></template>
           {{ t.borrarHistorial }}
         </NButton>
       </div>

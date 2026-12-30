@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play, Refresh, Reader, TrashBin, Warning } from '@vicons/ionicons5';
+import { Pause, Play, Refresh, Reader, TrashBin, Warning, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NInput, NInputNumber, NModal, NSkeleton, NTooltip } from 'naive-ui';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type {
@@ -281,6 +281,8 @@ const hora = (f: string | null): string => {
                 :loading="ocupado('cambiar')"
                 data-testid="registro-confirmar"
                 @click="confirmar"
+                ><template v-if="confirmando === 'borrar'" #icon
+                  ><NIcon><TrashOutline /></NIcon></template
                 >{{ confirmando === 'borrar' ? t.borrar : t.confirmarBoton }}</NButton
               >
               <NButton
@@ -353,6 +355,7 @@ const hora = (f: string | null): string => {
           <NTooltip>
             <template #trigger>
               <NButton
+                class="wc-boton-herramienta"
                 size="small"
                 quaternary
                 circle

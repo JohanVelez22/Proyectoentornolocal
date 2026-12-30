@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NButton, NModal } from 'naive-ui';
+import { NButton, NModal, NIcon } from 'naive-ui';
+import { CloseOutline } from '@vicons/ionicons5';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import type { EventosNucleo } from '@pel/core';
 import { api } from '../api';
@@ -62,6 +63,8 @@ const ESTILO = {
           :autofocus="i === (p.tipo === 'apagar' ? 0 : 1)"
           :data-testid="`salida-${i}`"
           @click="responder(i)"
+          ><template v-if="ESTILO[p.tipo][i]?.type === 'error'" #icon
+            ><NIcon><CloseOutline /></NIcon></template
           >{{ b }}</NButton
         >
       </div>

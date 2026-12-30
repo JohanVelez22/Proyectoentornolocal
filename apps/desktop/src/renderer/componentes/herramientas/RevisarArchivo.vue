@@ -532,6 +532,7 @@ onBeforeUnmount(() => {
           <dd class="huella">
             <code class="herr-mono" data-testid="revisar-huella">{{ archivo.sha256 }}</code>
             <NButton
+              class="wc-boton-herramienta"
               quaternary
               circle
               size="tiny"
@@ -548,6 +549,7 @@ onBeforeUnmount(() => {
           <dd class="huella">
             <code class="herr-mono ruta" data-testid="revisar-ruta">{{ archivo.ruta }}</code>
             <NButton
+              class="wc-boton-herramienta"
               quaternary
               circle
               size="tiny"
@@ -588,6 +590,7 @@ onBeforeUnmount(() => {
           <li v-for="o in av.instalar" :key="o" class="orden">
             <code class="herr-mono">{{ o }}</code>
             <NButton
+              class="wc-boton-herramienta"
               quaternary
               circle
               size="tiny"
