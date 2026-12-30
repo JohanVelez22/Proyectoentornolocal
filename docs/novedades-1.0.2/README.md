@@ -246,7 +246,7 @@ Cuando algo necesita permiso de administrador, WolfCore Dev lo pregunta primero 
 ## Diseño y velocidad
 
 - Los botones de detener vuelven a un **rojo vivo**.
-- Cada botón lleva el color de lo que hace. El naranja queda solo para cancelar, cerrar y volver.
+- Cada botón lleva el color de lo que hace. Cancelar, cerrar y volver van en rojo, con borde y sin relleno.
 - En la barra superior, notificaciones y tema tienen el mismo borde que memoria y disco.
 - Las capacidades de un modelo de IA llevan siempre el mismo emoji; las acciones, siempre icono.
 - Los apartados que tardaban entre 3 y 8 segundos muestran al momento lo último que se supo y se actualizan por detrás.
