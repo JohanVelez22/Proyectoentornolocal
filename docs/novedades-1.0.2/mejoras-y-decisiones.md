@@ -61,8 +61,8 @@ exactos y comprueba si quedó resuelto. **Volver a comprobar** revisa solo una t
 
 - **Cada botón lleva el color de su acción** (convención única en toda la app,
   [docs/convencion-botones.md](../convencion-botones.md)): detener en rojo, guardar/instalar en
-  verde, consultar/copiar en azul, cambiar/deshacer en ámbar, abrir/ir en acento; el naranja queda
-  solo para salir (Cancelar, Cerrar, Volver). Un botón desactivado **siempre dice por qué**.
+  verde, consultar/copiar en azul, cambiar/deshacer en ámbar, abrir/ir en acento; el rojo con borde
+  y sin relleno es para salir (Cancelar, Cerrar, Volver). Un botón desactivado **siempre dice por qué**.
 - **Carga optimista:** los apartados que tardaban entre 3 y 8 s muestran al momento lo último que se
   supo y se actualizan por detrás.
 
