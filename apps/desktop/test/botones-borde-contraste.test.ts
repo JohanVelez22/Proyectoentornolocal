@@ -44,8 +44,14 @@ describe.each(IDS_TEMAS as readonly IdTema[])('tema %s: borde de botón ≥ 3:1'
   });
 
   it('el borde de salida (Cancelar/Cerrar/Volver) se separa de la superficie', () => {
-    const contorno = b['textColorGhost']!;
-    for (const [nombre, fondo] of superficies)
-      expect(ratio(contorno, fondo), `salida en ${nombre}`).toBeGreaterThanOrEqual(GRANDE);
+    // `textColorGhost` = Cancelar en contorno; `textColor` = Cancelar default EN REPOSO (el
+    // negativeText de dialog.warning/error). Ambos son el borde vía `currentColor`, así que ambos ≥3:1.
+    for (const clave of ['textColorGhost', 'textColor']) {
+      const contorno = b[clave]!;
+      for (const [nombre, fondo] of superficies)
+        expect(ratio(contorno, fondo), `salida ${clave} en ${nombre}`).toBeGreaterThanOrEqual(
+          GRANDE,
+        );
+    }
   });
 });

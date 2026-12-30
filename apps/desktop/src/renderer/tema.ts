@@ -227,6 +227,10 @@ export function botonesNeutros(r: TemaResuelto): Record<string, string> {
   const salida = colorSalida(r);
   const base = tarjetaSolida(r);
   const res: Record<string, string> = {
+    // Rojo (salida) YA EN REPOSO, no solo al hover: estos botones default son Cancelar/Cerrar/Volver
+    // (el `negativeText` de dialog.warning/error incluido). Como el borde se pinta con `currentColor`
+    // (estilos.css), fijar `textColor` en reposo también deja el borde rojo en reposo, no neutro.
+    textColor: salida,
     textColorGhost: salida,
     border: `1px solid ${fundir(salida, r.oscuro ? 0.55 : 0.6, base)}`,
   };

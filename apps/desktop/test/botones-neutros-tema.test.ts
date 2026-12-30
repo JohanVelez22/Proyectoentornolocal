@@ -27,8 +27,13 @@ describe('botones de salida con su propio color', () => {
     const r = resolverTema(id, null);
     const salida = colorSalida(r);
     const n = botonesNeutros(r);
+    // En REPOSO, no solo al hover: el texto (y por tanto el borde `currentColor`) del botón default
+    // ya es rojo. Antes solo se fijaba `textColorGhost`/hover y el Cancelar default (negativeText de
+    // dialog.warning/error) salía neutro en reposo (29-dic, QA).
+    expect(n.textColor).toBe(salida);
     expect(n.textColorGhost).toBe(salida);
     for (const e of ['Hover', 'Pressed', 'Focus']) {
+      expect(n[`textColor${e}`]).toBe(salida);
       expect(n[`textColorGhost${e}`]).toBe(salida);
       expect(n[`border${e}`]).not.toContain(r.primario);
     }
