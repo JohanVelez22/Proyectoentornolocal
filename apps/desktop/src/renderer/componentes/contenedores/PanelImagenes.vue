@@ -101,6 +101,7 @@ function confirmar(): void {
       type="warning"
       :title="ti.confirmarTitulo"
       :positive-text="t.borrar"
+      :positive-button-props="{ type: 'error' }"
       :negative-text="t.cancelar"
       @positive-click="confirmar"
       @negative-click="pedido = null"

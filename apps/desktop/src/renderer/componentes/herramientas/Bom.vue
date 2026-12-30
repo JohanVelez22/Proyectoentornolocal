@@ -81,7 +81,12 @@ const limpiados = computed(() => limpieza.value?.filter((r) => r.teniaBom && !r.
         @click="analizar"
         >{{ t.analizar }}</NButton
       >
-      <NPopconfirm v-if="conBom.length" :positive-text="t.limpiar" @positive-click="limpiar">
+      <NPopconfirm
+        v-if="conBom.length"
+        :positive-text="t.limpiar"
+        :positive-button-props="{ type: 'error' }"
+        @positive-click="limpiar"
+      >
         <template #trigger>
           <NButton type="error" :loading="ocupado('limpiar')">{{ t.limpiar }}</NButton>
         </template>
