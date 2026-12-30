@@ -81,6 +81,7 @@ Se tomaron como referencia varias herramientas actuales y se construyó una apli
 - **Crear scripts:** .ps1, .bat y .cmd para Windows, .sh para Linux y .command para macOS, desde plantillas (propias o incluidas) o escritos por la IA, con una consola de prueba que simula lo que harían sin ejecutar nada; en Windows los convierte en un .exe con su icono.
 - **Revisar archivo:** arrastre un archivo y sepa si está limpio, es sospechoso o es malicioso, con el antivirus del equipo, VirusTotal (solo se envía la huella) y señales de engaño como «factura.pdf.exe».
 - **Conexión remota:** entre a sus servidores por SSH (terminal en pestañas y transferencia de archivos en dos paneles) o por Escritorio remoto en Windows; el panel local abre además carpetas de red `\\servidor\recurso`, con el acceso que concede Windows y sin que la aplicación vea su contraseña.
+- **Mi red:** vea los equipos de su red local y los posibles intrusos, marcados en rojo hasta que usted los reconozca; sin controlar ningún equipo y sin enviar nada a la red salvo que pida un barrido.
 - **Optimizar Windows:** ajustes reversibles de privacidad, apariencia, servicios y energía, con punto de restauración y nada aplicado sin confirmar; nunca toca la seguridad del sistema (Defender, Firewall, UAC, Windows Update…).
 - **Herramientas** sin conexión: editor de código, buscador, comparador, expresiones regulares, JSON, Markdown, cliente HTTP y WebSocket, puertos y procesos, certificados, terminal remota, editor de PDF, conversor de documentos, texto a voz, captura de pantalla, uso del disco y más.
 - **Doctor:** revisa puertos ocupados, certificados, el archivo `hosts`, el PATH, el antivirus y el cortafuegos, y propone reparaciones guiadas que solo corren con su confirmación.
@@ -130,6 +131,10 @@ También hay temas claros, y puede crear los suyos:
 </p>
 
 > Las capturas muestran datos de prueba inventados (sitios `.test` de ejemplo, un bot y claves que no existen).
+
+## Novedades
+
+Lo nuevo de la última versión está en **[Novedades 1.0.2](docs/novedades-1.0.2/README.md)**, con capturas en claro y oscuro; el historial completo de cada versión está en el **[CHANGELOG](CHANGELOG.md)**.
 
 ## Instalación
 
