@@ -1413,7 +1413,7 @@ const tituloPaso = computed(() => {
         <NButton type="primary" ghost size="small" data-seguir @click="alEsc">{{
           t.salir.seguir
         }}</NButton>
-        <NButton size="small" data-salir @click="cerrar">{{ t.salir.salir }}</NButton>
+        <NButton ghost size="small" data-salir @click="cerrar">{{ t.salir.salir }}</NButton>
       </div>
 
       <footer class="pie">

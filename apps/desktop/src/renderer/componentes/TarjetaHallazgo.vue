@@ -180,7 +180,6 @@ function pedirAyuda(): void {
           v-if="!rep.soloInforma"
           type="primary"
           ghost
-          size="small"
           :loading="aplicando"
           @click="emit('pedir', false)"
         >
