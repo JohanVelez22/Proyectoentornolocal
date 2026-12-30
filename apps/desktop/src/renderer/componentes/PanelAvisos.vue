@@ -15,6 +15,7 @@ import { textoAviso } from '../../shared/textosAvisos';
 import { useAvisos } from '../stores/avisos';
 import { useProblemas } from '../stores/problemas';
 import { argsDeAviso } from '../stores/versiones';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /** Historial de avisos en un panel lateral; cada aviso con acción lleva a su pantalla. */
 const visible = defineModel<boolean>('visible', { required: true });
@@ -95,6 +96,8 @@ function pedirLimpiar(): void {
     title: t.limpiar,
     content: t.limpiarConfirmar,
     positiveText: t.limpiar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => {
       avisos.limpiar().catch(() => undefined);

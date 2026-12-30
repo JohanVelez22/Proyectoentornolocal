@@ -15,6 +15,7 @@ import DialogoAplicarCombo from './DialogoAplicarCombo.vue';
 import DialogoCombo from './DialogoCombo.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import IndicadorSalud from './IndicadorSalud.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Combos de IA: proveedor + modelo + agente (y hasta 3 proveedores de respaldo). Se aplican de una
@@ -68,6 +69,7 @@ function pedirBorrado(c: ComboIa): void {
     title: t.borrarTitulo(c.nombre),
     content: t.borrarTexto,
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {

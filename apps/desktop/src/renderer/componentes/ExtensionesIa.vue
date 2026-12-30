@@ -30,6 +30,7 @@ import { textos } from '../i18n';
 import Desplegable from './Desplegable.vue';
 import AbrirPlugin from './AbrirPlugin.vue';
 import TituloSeccion from './TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Hooks y plugins de la IA. Es código ajeno: se enseña siempre lo que va a correr antes de aprobarlo,
@@ -89,6 +90,7 @@ function quitar(titulo: string, contenido: string, alSi: () => Promise<unknown>)
     title: titulo,
     content: contenido,
     positiveText: textos.acciones.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {

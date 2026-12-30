@@ -27,6 +27,7 @@ import { rellenarIdentidad } from '../../utilidades/telegramTexto';
 import EstadoPunto from '../EstadoPunto.vue';
 import DetallesAmpliables from '../DetallesAmpliables.vue';
 import TituloSeccion from '../TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Telegram › Conexión (G3t, P9a): configuración guiada del bot. El token se pega una vez; la
@@ -217,6 +218,8 @@ function quitarToken(): void {
     title: t.quitarTitulo,
     content: t.quitarTexto,
     positiveText: t.quitarConfirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () =>
       envolver(async () => {
@@ -242,6 +245,8 @@ function quitarWebhook(): void {
     title: tq.webhook.confirmarTitulo,
     content: tq.webhook.confirmarTexto,
     positiveText: tq.webhook.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () =>
       envolver(async () => {
@@ -286,6 +291,8 @@ function desvincular(): void {
     title: t.desvincularTitulo,
     content: t.desvincularTexto,
     positiveText: t.desvincularConfirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: () => envolver(() => api().telegram.desvincular(true)),
   });

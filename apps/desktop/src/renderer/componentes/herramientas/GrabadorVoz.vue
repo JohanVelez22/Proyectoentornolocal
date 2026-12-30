@@ -65,6 +65,7 @@ import BotonPedirAyuda from '../comun/BotonPedirAyuda.vue';
 import Desplegable from '../Desplegable.vue';
 import Segmentos from '../Segmentos.vue';
 import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 const g = textos.r21.voz;
 const { ejecutar, ocupado } = useAccion();
@@ -477,6 +478,8 @@ function descartar(): void {
     title: g.descartarTitulo,
     content: g.descartarTexto,
     positiveText: g.descartar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.terminalRemota.cancelar,
     onPositiveClick: () => {
       pararEscucha();

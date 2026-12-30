@@ -15,6 +15,7 @@ import DialogoRestaurarCopia from './DialogoRestaurarCopia.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import TituloSeccion from './TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Ajustes → Copias de seguridad (G3d): estado (última, próxima, resultado), destino, qué incluir,
@@ -145,6 +146,8 @@ function olvidar(): void {
     title: t.olvidar,
     content: t.recordarAyuda,
     positiveText: t.olvidar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => void ejecutar('olvidar', () => api().copias.olvidarContrasena()),
   });

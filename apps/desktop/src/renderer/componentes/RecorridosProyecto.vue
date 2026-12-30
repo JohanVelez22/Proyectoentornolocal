@@ -41,6 +41,7 @@ import BotonConMotivo from './comun/BotonConMotivo.vue';
 import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import SelectorModeloIa from './SelectorModeloIa.vue';
 import SolucionesAplicadas from './SolucionesAplicadas.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 const props = defineProps<{ sitio: Sitio | null; embebido?: boolean }>();
 const emit = defineEmits<{ cerrar: [] }>();
@@ -267,6 +268,8 @@ function borrar(nombre: string): void {
     title: t.value.borrar,
     content: fmt(t.value.confirmarBorrar, { nombre }),
     positiveText: t.value.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => {
       void (async () => {

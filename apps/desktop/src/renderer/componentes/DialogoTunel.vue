@@ -12,6 +12,7 @@ import {
 } from 'naive-ui';
 import { dominioPublicoValido, nombreTunelValido, tokenTunelValido } from '@pel/core';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import type { EstadoClaveIa, Sitio } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -68,6 +69,7 @@ function confirmarTunel(accion: 'olvidar' | 'recrear' | 'olvidar-aqui'): void {
           : t.olvidarAquiTexto(n),
     positiveText:
       accion === 'recrear' ? t.recrear : accion === 'olvidar' ? t.olvidar : t.olvidarAqui,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: () => {

@@ -30,6 +30,7 @@ import {
 } from '../../utilidades/conversor';
 import { formatoBytes } from '../../utilidades/metricas';
 import BotonAbrirCarpeta from '../BotonAbrirCarpeta.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Conversor de documentos y operaciones de PDF (D34, G1d), al estilo de las webs de PDF pero todo
@@ -228,6 +229,7 @@ function quitarMotor(): void {
     title: t.motorQuitar,
     content: t.motorOficial,
     positiveText: tc.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {

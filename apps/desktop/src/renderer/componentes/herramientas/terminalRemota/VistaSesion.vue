@@ -34,6 +34,7 @@ import {
 } from './sesiones';
 import BotonAbrirCarpeta from '../../BotonAbrirCarpeta.vue';
 import TraducirExplicar from '../../comun/TraducirExplicar.vue';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 
 const props = defineProps<{ clave: number }>();
 const emit = defineEmits<{ reproducir: [ruta: string]; subir: [ruta: string] }>();
@@ -204,6 +205,8 @@ function borrarHuella(): void {
     title: t.borrarHuellaTitulo,
     content: t.borrarHuellaTexto,
     positiveText: t.borrarHuella,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       try {

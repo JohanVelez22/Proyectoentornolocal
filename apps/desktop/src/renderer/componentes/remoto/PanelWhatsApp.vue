@@ -10,6 +10,7 @@ import type { PasoAsistente } from '../../utilidades/asistentePasos';
 import AsistentePasos from '../comun/AsistentePasos.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 import ConversarWhatsApp from './ConversarWhatsApp.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Control remoto › WhatsApp (P11): avisos por la API oficial de Meta (WhatsApp Cloud API), con un
@@ -152,6 +153,8 @@ function borrarToken(): void {
     title: t.borrarToken,
     content: t.borrarTokenTexto,
     positiveText: t.borrarToken,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => void hacer('quitar', () => api().whatsapp.borrarToken(true)),
   });
@@ -221,6 +224,8 @@ function desvincular(): void {
     title: t.desvincular,
     content: t.desvincularTexto,
     positiveText: t.desvincular,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       const x = await ejecutar('quitar', () => api().whatsapp.desvincular(true));

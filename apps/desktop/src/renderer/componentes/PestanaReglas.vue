@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { NAlert, NButton, NIcon, NInput, NTag, useDialog, useMessage } from 'naive-ui';
 import { Add, Refresh, SaveOutline } from '@vicons/ionicons5';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import { computed, ref, watch } from 'vue';
 import type {
   ArchivoReglas,
@@ -230,6 +231,9 @@ function pedirEscritura(): void {
     title: quitar ? t.confirmarQuitar(v.archivo) : t.confirmarEscribir(v.archivo),
     content: t.copia,
     positiveText: quitar ? tr.quitar : t.escribir,
+    positiveButtonProps: quitar
+      ? ({ type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo)
+      : undefined,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {

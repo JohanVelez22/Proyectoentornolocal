@@ -42,6 +42,7 @@ import {
   type EstadoImportar,
 } from '../utilidades/perfiles';
 import PasoReasignarRutas from './PasoReasignarRutas.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Asistente "Importar un perfil": archivo (de un diálogo) → vista previa de todo lo que se
@@ -284,6 +285,8 @@ function quitarCaAnterior(huella: string): void {
     title: t.resultado.quitarCa.titulo,
     content: t.resultado.quitarCa.texto,
     positiveText: t.resultado.quitarCa.si,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       try {

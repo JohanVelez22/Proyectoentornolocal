@@ -18,6 +18,7 @@ import { textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
 import { mensajeDeError } from '../../utilidades/errores';
 import Desplegable from '../Desplegable.vue';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 const t = textos.p8.crearImagenes;
 const sitios = useSitios();
@@ -201,6 +202,8 @@ function borrar(im: ImagenGenerada): void {
     title: t.borrar,
     content: t.borrarConfirmar,
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       try {

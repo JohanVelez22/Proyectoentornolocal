@@ -16,6 +16,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { formatoBytes } from '../../utilidades/metricas';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Selector de Nerd Fonts (G1d). La fuente se baja del release oficial con su huella SHA-256 (lo
@@ -79,6 +80,7 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
     // Sin nombres comprobados se quita todo lo de su raíz, también sus variantes Mono y Propo.
     content: verificada ? t.quitarTexto : `${t.quitarTexto} ${t.quitarVariantes}`,
     positiveText: t.quitar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {

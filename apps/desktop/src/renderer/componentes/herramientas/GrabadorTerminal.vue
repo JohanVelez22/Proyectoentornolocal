@@ -35,6 +35,7 @@ import ReproductorCast from './terminalRemota/ReproductorCast.vue';
 import { abrirLocal, estadoTerminales } from './terminalRemota/sesiones';
 import VistaLocal from './terminalRemota/VistaLocal.vue';
 import { useAvisoGuardado } from '../../composables/useAvisoGuardado';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 const t = textos.terminalRemota;
 const g = textos.r21.terminal;
@@ -128,6 +129,8 @@ function borrar(x: Grabacion): void {
     title: g.borrarTitulo,
     content: g.borrarTexto(x.titulo),
     positiveText: g.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       await ejecutar('borrar', () => api().grabadorTerminal.borrar(x.archivo, true));

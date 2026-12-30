@@ -5,6 +5,7 @@ import { api } from '../../api';
 import { textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { formatoBytes } from '../../utilidades/metricas';
+import type { PropsBotonDestructivo } from '../../utilidades/guiaBotones';
 
 /**
  * Una pieza opcional que se descarga del catálogo (programa, modelo, voz o idioma): nombre,
@@ -65,6 +66,7 @@ function confirmarQuitar(): void {
     title: rellenar(t.quitarTitulo, { nombre: props.nombre }),
     content: t.quitarTexto,
     positiveText: t.quitarSi,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: () => emit('quitar'),

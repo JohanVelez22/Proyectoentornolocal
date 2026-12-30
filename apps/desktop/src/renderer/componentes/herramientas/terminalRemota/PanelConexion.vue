@@ -37,6 +37,7 @@ import { textos } from '../../../i18n';
 import { mensajeDeError } from '../../../utilidades/errores';
 import { PUERTO_POR_DEFECTO } from '../../../utilidades/terminalRemota';
 import { abrirSesion } from './sesiones';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 
 const t = textos.terminalRemota;
 const tc = textos.r27.conexion;
@@ -241,6 +242,8 @@ function borrar(h: HostGuardado): void {
     title: t.borrarTitulo,
     content: t.borrarTexto(h.nombre),
     positiveText: t.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: t.cancelar,
     onPositiveClick: async () => {
       try {

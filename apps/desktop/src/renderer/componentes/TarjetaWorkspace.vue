@@ -15,6 +15,7 @@ import {
   textoItem,
 } from '../utilidades/workspaces';
 import EstadoPunto from './EstadoPunto.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Un workspace de arranque: su estado, los elementos que lleva y, tras encender o apagar, lo que
@@ -70,6 +71,8 @@ function confirmarBorrar(): void {
     title: t.borrar.titulo(props.workspace.nombre),
     content: t.borrar.texto,
     positiveText: t.borrar.confirmar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    autoFocus: false,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: async () => {
       let borrado = false;

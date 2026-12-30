@@ -42,6 +42,7 @@ import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import ExtensionesIa from './ExtensionesIa.vue';
 import TituloSeccion from './TituloSeccion.vue';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 
 /**
  * Habilidades de la IA (guías `SKILL.md`), contexto compartido y acceso a las herramientas MCP.
@@ -134,6 +135,7 @@ function borrar(h: Habilidad): void {
     title: t.borrarTitulo,
     content: h.nombre,
     positiveText: textos.acciones.borrar,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {
