@@ -233,7 +233,7 @@ function registros(p: ProyectoCompose): void {
       preset="dialog"
       type="warning"
       :title="pedido?.a === 'levantar' ? tc.confirmarLevantarTitulo : tc.confirmarBajarTitulo"
-      :positive-text="t.confirmar"
+      :positive-text="pedido?.a === 'levantar' ? tc.levantar : tc.bajar"
       :negative-text="t.cancelar"
       @positive-click="confirmar"
       @negative-click="pedido = null"

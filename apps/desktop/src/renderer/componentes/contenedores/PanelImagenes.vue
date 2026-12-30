@@ -99,7 +99,7 @@ function confirmar(): void {
       preset="dialog"
       type="warning"
       :title="ti.confirmarTitulo"
-      :positive-text="t.confirmar"
+      :positive-text="t.borrar"
       :negative-text="t.cancelar"
       @positive-click="confirmar"
       @negative-click="pedido = null"

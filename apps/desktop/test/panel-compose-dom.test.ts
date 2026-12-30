@@ -124,7 +124,12 @@ describe('PanelCompose: levantar con lo que se vio', () => {
     await tienda.cargarEstadoCompose('tienda');
     await esperar();
 
-    boton(textos.contenedores.confirmar)!.click();
+    // El botón de confirmar del diálogo lleva ahora el verbo de la acción («Levantar»); es el
+    // último con ese texto (el primero es el de la fila).
+    [...document.body.querySelectorAll<HTMLButtonElement>('button')]
+      .filter((b) => b.textContent?.includes(tc.levantar))
+      .at(-1)!
+      .click();
     await esperar();
     expect(contenedores.composeAccion).toHaveBeenCalledWith(
       'docker',
