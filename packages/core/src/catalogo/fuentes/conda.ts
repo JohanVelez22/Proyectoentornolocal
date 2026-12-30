@@ -11,6 +11,7 @@ const Archivos = z.array(
     version: z.string(),
     sha256: z.string().nullable().optional(),
     size: z.number().nullable().optional(),
+    upload_time: z.string().nullable().optional(),
     labels: z.array(z.string()),
     attrs: z.object({
       subdir: z.string(),
@@ -41,6 +42,42 @@ export interface OpcionesConda {
 /** Compilaciones que no se ofrecen: las de tarjetas NVIDIA (enormes), las de prueba y otra variante. */
 const DESCARTADA = /cuda|rocm|_cp\d+t(_|$)|(^|_)cgo(_|$)|debug/i;
 
+/** Margen (48 h) que dejamos pasar desde que se sube un build hasta fiarnos de él. */
+const MARGEN_CDN = 48 * 60 * 60 * 1000;
+
+/** Momento de subida del archivo en milisegundos, o NaN si falta o no se puede leer. */
+function subido(a: Archivo): number {
+  return a.upload_time == null ? NaN : Date.parse(a.upload_time);
+}
+
+/**
+ * Un archivo es «firme» si lleva ya ≥48 h subido. El repodata del CDN de conda-forge tarda horas
+ * en incluir un build recién subido, así que micromamba todavía no lo resuelve («unsupported
+ * request»); un usuario que instale justo tras la subida chocaría con el mismo error. Sin fecha o
+ * con fecha ilegible lo damos por firme (no podemos descartarlo sin motivo); una fecha futura
+ * (reloj desfasado) cuenta como reciente, para no fiarnos de ella.
+ */
+function firme(a: Archivo, ahora: Date): boolean {
+  const t = subido(a);
+  if (Number.isNaN(t)) return true;
+  return ahora.getTime() - t >= MARGEN_CDN;
+}
+
+/**
+ * De los builds de una versión elige el «firme» (≥48 h) con mayor `build_number`. Si ninguno es
+ * firme (toda la versión es reciente), cae al de fecha de subida más antigua —el más probable ya
+ * replicado en el CDN— para no quedarse sin nada. El SHA-256 del elegido se sigue verificando aguas
+ * abajo. `archivos` nunca viene vacío.
+ */
+function elegirBuild(archivos: Archivo[], ahora: Date): Archivo {
+  const firmes = archivos.filter((a) => firme(a, ahora));
+  if (firmes.length)
+    return firmes.reduce((m, a) =>
+      (a.attrs.build_number ?? 0) > (m.attrs.build_number ?? 0) ? a : m,
+    );
+  return archivos.reduce((m, a) => (subido(a) < subido(m) ? a : m));
+}
+
 function sirve(a: Archivo, subdir: string, nombre: string): boolean {
   if (a.attrs.subdir !== subdir && a.attrs.subdir !== 'noarch') return false;
   if (!a.labels.includes('main') || !a.basename.endsWith('.conda')) return false;
@@ -69,14 +106,18 @@ export function fuenteConda(o: OpcionesConda): FuenteVersiones {
         ),
       );
       if (!crudo.success) throw new IndiceMalformado(`conda-forge: ${o.paquete} con forma rara`);
-      const mejor = new Map<string, Archivo>();
+      const ahora = ctx.ahora ?? new Date();
+      const porVersion = new Map<string, Archivo[]>();
       for (const a of crudo.data) {
         if (!sirve(a, subdir, o.paquete)) continue;
-        const previo = mejor.get(a.version);
-        if (!previo || (a.attrs.build_number ?? 0) > (previo.attrs.build_number ?? 0))
-          mejor.set(a.version, a);
+        const lista = porVersion.get(a.version);
+        if (lista) lista.push(a);
+        else porVersion.set(a.version, [a]);
       }
-      const hoy = (ctx.ahora ?? new Date()).toISOString().slice(0, 10);
+      const mejor = new Map<string, Archivo>();
+      for (const [version, archivos] of porVersion)
+        mejor.set(version, elegirBuild(archivos, ahora));
+      const hoy = ahora.toISOString().slice(0, 10);
       const ramas = new Map<string, VersionDisponible[]>();
       for (const version of [...mejor.keys()].sort(compararVersionesDesc)) {
         const a = mejor.get(version)!;
