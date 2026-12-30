@@ -110,6 +110,23 @@ describe('el color de salida solo lo llevan los botones de salida', () => {
   );
   const SALIDA =
     /cancelar|cerrar|volver|descartar|omitir|saltar|salir|noConfiar|confirmarNo|quitarNo|\bno\b|ahoraNo|luego|despu[eé]s|anterior|ninguno|rechazar|ignorar|esperar|atras|mastarde/i;
+  // La palabra de salida ha de aparecer en la ETIQUETA VISIBLE del botón: el texto literal o el
+  // ÚLTIMO segmento de su clave i18n ({{ textos.acciones.cancelar }} → «cancelar»), nunca en la
+  // ruta completa ni en los atributos (handler @click, data-…). Así «seguir» no queda excusado
+  // porque su ruta contenga «salir» en un tramo intermedio (30-dic, QA endurece el guard).
+  const etiqueta = (dentro: string): string => {
+    const trozos = [dentro.replace(/\{\{[\s\S]*?\}\}/g, ' ').replace(/<[^>]*>/g, ' ')];
+    for (const interp of dentro.matchAll(/\{\{([\s\S]*?)\}\}/g)) {
+      for (const id of interp[1]!.matchAll(/[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g)) {
+        trozos.push(id[0].split('.').pop()!);
+      }
+    }
+    return trozos.join(' ');
+  };
+  // Un marcador `data-<salida>` explícito (data-volver, data-cerrar…) también identifica un botón
+  // de salida: es deliberado, no una coincidencia en una ruta, así que un botón cuya etiqueta es
+  // dinámica (p. ej. «‹ nombre-del-repo») sigue reconociéndose sin reabrir el falso positivo.
+  const MARCA_SALIDA = /\bdata-(?:volver|salir|cerrar|atras|descartar|cancelar|omitir|saltar)\b/i;
   it('ningún otro botón en contorno queda sin color', () => {
     const malos: string[] = [];
     for (const f of vistas) {
@@ -118,7 +135,11 @@ describe('el color de salida solo lo llevan los botones de salida', () => {
         const [, a = '', dentro = ''] = m;
         if (!/\bghost\b/.test(a) || /wc-boton-herramienta|quaternary/.test(a)) continue;
         const apagable = /\? ('primary' : 'default'|'default' : 'primary')/.test(a);
-        if (!apagable && (/\btype=/.test(a) || SALIDA.test(dentro + a))) continue;
+        if (
+          !apagable &&
+          (/\btype=/.test(a) || SALIDA.test(etiqueta(dentro)) || MARCA_SALIDA.test(a))
+        )
+          continue;
         malos.push(`${f.replace(/\\/g, '/')}:${s.slice(0, m.index).split('\n').length}`);
       }
     }
