@@ -39,6 +39,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - **Barra superior**: notificaciones y tema llevan el mismo borde que memoria y disco.
 - **Iconos y emojis**: cada cosa se ve igual en todas partes. Las acciones llevan siempre icono y las capacidades de un modelo de IA, siempre el mismo emoji, con su nombre al pasar el ratón.
 - **«Iniciar todo»** ya no dice que falló cuando Nginx ya estaba encendido.
+- **Túneles al salir**: al salir de WolfCore Dev los túneles se cierran siempre —también si deja los servicios encendidos— y el `.env` se restaura. Cerrar la ventana no los corta: la app sigue en la bandeja y el enlace funciona igual. Si la app se cae, el sistema los cierra con ella, y ninguno se reabre solo al iniciar.
 - **Doctor**: reconoce un servicio propio que quedó suelto y lo cierra, en vez de tomarlo por otro programa; no avisa del puerto 443 si usted no usa HTTPS; no dice que falta Visual C++ cuando solo no pudo mirarlo; al cambiar un puerto comprueba que Nginx haya arrancado; y explica por qué marca un disco NVMe.
 - **Revisar archivo**: si elige otro archivo mientras se revisa el primero, el resultado de uno ya no aparece sobre el otro.
 - **Chat**: al volver a una conversación, la imagen que pidió se muestra otra vez en lugar de crearse (y cobrarse) de nuevo.

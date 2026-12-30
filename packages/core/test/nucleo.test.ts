@@ -645,6 +645,15 @@ describe('Nucleo', () => {
     expect(orden).toEqual(['tuneles', 'servicios']);
   });
 
+  it('salir con «No apagar» cierra los túneles (y devuelve los .env) pero deja los servicios', async () => {
+    const n = await crear();
+    const tuneles = vi.spyOn(n.tuneles, 'cerrarTodos').mockImplementation(async () => []);
+    const servicios = vi.spyOn(n.servicios, 'detenerTodo').mockImplementation(async () => {});
+    await n.cerrar({ detenerServicios: false });
+    expect(tuneles).toHaveBeenCalledTimes(1);
+    expect(servicios).not.toHaveBeenCalled();
+  });
+
   describe('guardarAjustes', () => {
     it('guarda solo puerto y trabajadores y regenera los vhosts con el nuevo listen', async () => {
       const n = await crear();

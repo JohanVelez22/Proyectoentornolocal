@@ -11503,9 +11503,11 @@ export class Nucleo {
       }
     };
     try {
+      // Los túneles nunca sobreviven a la app (F8), tampoco con «No apagar»: se cierran aquí, con
+      // sus .env devueltos primero (lo crítico si el cierre se corta). Si no, el Job del sistema
+      // los mataría igual pero el APP_URL seguiría apuntando a una URL muerta hasta reabrir.
+      for (const e of await this.tuneles.cerrarTodos()) anotar(e);
       if (o.detenerServicios) {
-        // Primero los .env (lo crítico si el cierre se corta), luego los túneles en paralelo.
-        for (const e of await this.tuneles.cerrarTodos()) anotar(e);
         // `cerrado` ya impide encender más servicios; se espera el que esté arrancando para
         // detenerlo también.
         await this.arranqueAutomatico;

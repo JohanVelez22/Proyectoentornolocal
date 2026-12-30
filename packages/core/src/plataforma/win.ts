@@ -2858,7 +2858,19 @@ export class PlataformaWindows implements PlataformaCompleta {
   ): Promise<boolean> {
     this.jobApp ??= crearJobDeLaApp();
     const job = await this.jobApp;
-    return job !== null && job.asignar(pid, esperado);
+    this.jobListo = job;
+    if (job === null) return false;
+    return job.asignar(pid, esperado);
+  }
+
+  /** El Job ya creado (undefined mientras no se pidió ninguno; null si no se pudo crear). */
+  private jobListo: JobDeLaApp | null | undefined;
+
+  motivoSinAtar(pid: number): string | null {
+    if (this.jobListo === null) {
+      return 'no se pudo crear el Job de la app (koffi o kernel32 no cargaron)';
+    }
+    return this.jobListo?.motivo(pid) ?? null;
   }
 
   async abrirUrl(url: string): Promise<void> {

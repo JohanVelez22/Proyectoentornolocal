@@ -36,7 +36,7 @@ En la tarjeta del proyecto, abra **Opciones del túnel** para elegir proveedor:
 
 ### 3. Ver y administrar todos los túneles abiertos
 
-Abra **Túneles** en la barra lateral para ver la tabla de túneles activos con sus columnas **Sitio**, **Estado**, **Enlace** y **Acciones** (**Abrir**, **Copiar**, **Renovar** y **Cerrar túnel**). Si cierra WolfCore Dev eligiendo dejar los servicios encendidos, los túneles siguen activos hasta que apague el equipo o los cierre; al apagar el equipo o cerrar el túnel, el `.env` se restaura.
+Abra **Túneles** en la barra lateral para ver la tabla de túneles activos con sus columnas **Sitio**, **Estado**, **Enlace** y **Acciones** (**Abrir**, **Copiar**, **Renovar** y **Cerrar túnel**). Cerrar la ventana no cierra los túneles: WolfCore Dev sigue en la bandeja y el enlace sigue funcionando igual. Al **salir** de WolfCore Dev los túneles se cierran siempre, también si elige dejar los servicios encendidos, y el `.env` se restaura. Si la app se cae, el sistema cierra los túneles con ella. Ningún túnel se vuelve a abrir solo al iniciar la app: enciéndalo de nuevo cuando lo necesite. El túnel rápido de Cloudflare y ngrok sin dominio dan una dirección nueva cada vez; con **Cloudflare con nombre (su dominio)** la dirección es siempre la misma.
 
 ### 4. Compartir en la red local con código QR (probar en el móvil)
 

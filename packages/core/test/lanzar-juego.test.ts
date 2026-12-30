@@ -21,6 +21,7 @@ const jobFalso = (asigna = true): JobFalso => {
       j.asignados.push({ pid, ...esperado });
       return asigna;
     },
+    motivo: () => null,
     cerrar() {
       j.cierres++;
     },

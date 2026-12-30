@@ -142,6 +142,8 @@ interface RegistroEstado {
   env?: Record<string, string>;
   exigirInicio?: boolean;
   puertoInformativo?: number;
+  /** Debe morir con la app (túneles): al readoptarlo se vuelve a atar al ciclo de vida. */
+  moriConApp?: boolean;
   /**
    * Hora de creación del proceso. Se guarda siempre (P6b: registro de la sesión con PID, ruta y
    * hora), pero solo se EXIGE al readoptar con `exigirInicio` o si la plataforma la puede leer.
@@ -598,6 +600,7 @@ export class Supervisor {
           reiniciar: r.reiniciar ?? false,
           ...(r.exigirInicio ? { exigirInicio: true } : {}),
           ...(r.puertoInformativo === undefined ? {} : { puertoInformativo: r.puertoInformativo }),
+          ...(r.moriConApp === true ? { moriConApp: true } : {}),
         },
         estado: 'iniciando',
         pid: r.pid,
@@ -610,6 +613,7 @@ export class Supervisor {
         ultimoEmitido: '',
       };
       this.entradas.set(r.id, entrada);
+      await this.reatar(entrada);
       this.emitir(entrada);
     }
     await this.cerrarHuerfanosPropios(sinAdoptar);
@@ -688,7 +692,12 @@ export class Supervisor {
   }
 
   /** Mete el proceso en el Job de la app si lo pide (`moriConApp`); un fallo solo se anota en su log. */
-  private async atarAlCicloDeVida(entrada: Entrada, pid: number, fd: number): Promise<void> {
+  private async atarAlCicloDeVida(
+    entrada: Entrada,
+    pid: number,
+    fd: number,
+    desdeMs: number = entrada.inicio,
+  ): Promise<void> {
     entrada.sinAtar = false;
     if (!entrada.def.moriConApp || !this.plataforma.atarAlCicloDeVida) return;
     let atado = false;
@@ -696,18 +705,43 @@ export class Supervisor {
       // El PID por sí solo se puede reciclar: se comprueba la ruta y que nació tras el lanzamiento.
       atado = await this.plataforma.atarAlCicloDeVida(pid, {
         ruta: entrada.def.comando,
-        desdeMs: entrada.inicio,
+        desdeMs,
       });
     } catch {
       atado = false;
     }
     if (!atado) {
       entrada.sinAtar = true;
+      let motivo: string | null = null;
+      try {
+        motivo = this.plataforma.motivoSinAtar?.(pid) ?? null;
+      } catch {
+        motivo = null;
+      }
       writeSync(
         fd,
-        `--- no se pudo atar ${entrada.def.id} al ciclo de vida de WolfCore Dev: si la app se cae, el barrido de huérfanos lo cierra al volver a abrir ---
+        `--- no se pudo atar ${entrada.def.id} al ciclo de vida de WolfCore Dev${
+          motivo ? ` (${motivo})` : ''
+        }: si la app se cae, el barrido de huérfanos lo cierra al volver a abrir ---
 `,
       );
+    }
+  }
+
+  /** Al readoptar: el proceso sobrevivió a la app anterior; se ata a esta (su log lo anota si no). */
+  private async reatar(entrada: Entrada): Promise<void> {
+    if (!entrada.def.moriConApp || entrada.pid === null) return;
+    let fd: number | null = null;
+    try {
+      mkdirSync(path.dirname(entrada.def.log), { recursive: true });
+      fd = openSync(entrada.def.log, 'a');
+      // Ya se comprobó al readoptar que es el mismo proceso (ruta y, si se puede, hora): la hora
+      // de creación es anterior a esta sesión, así que no se exige ninguna mínima.
+      await this.atarAlCicloDeVida(entrada, entrada.pid, fd, 0);
+    } catch {
+      entrada.sinAtar = true;
+    } finally {
+      if (fd !== null) closeSync(fd);
     }
   }
 
@@ -1018,6 +1052,7 @@ export class Supervisor {
         ...(e.def.puertoInformativo === undefined
           ? {}
           : { puertoInformativo: e.def.puertoInformativo }),
+        ...(e.def.moriConApp ? { moriConApp: true } : {}),
       });
     }
     const destino = this.rutas.estado();

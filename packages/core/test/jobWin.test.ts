@@ -342,3 +342,70 @@ describe.skipIf(!esWindows)('PlataformaWindows.atarAlCicloDeVida (F8), solo Wind
     }
   });
 });
+
+describe('Job Object: si el Job compartido rechaza el proceso, se usa uno propio', () => {
+  const ESPERADO = { ruta: 'C:/bin/ngrok.exe', desdeMs: 1_000_000 };
+  const info = { ruta: 'C:\\bin\\ngrok.exe', creadoMs: 1_000_100 };
+
+  it('el compartido lo rechaza (otra jerarquía de Jobs): se crea un Job solo para él y queda atado', async () => {
+    let n = 0;
+    const cerrados: unknown[] = [];
+    const k: Kernel32Job = {
+      crearJob: () => ({ job: ++n }),
+      limitarAlCerrar: () => true,
+      abrirProceso: () => 'proc',
+      infoProceso: () => info,
+      // El primero (el compartido) lo rechaza; el nuevo, vacío, lo acepta.
+      asignarProceso: (j) => (j as { job: number }).job !== 1,
+      cerrarHandle: (h) => cerrados.push(h),
+      ultimoError: () => 5,
+    };
+    const j = (await crearJobDeLaApp({ plataforma: 'win32', cargar: async () => k }))!;
+    expect(j.asignar(8, ESPERADO)).toBe(true);
+    expect(n).toBe(2);
+    j.cerrar();
+    // Al cerrar se sueltan los dos Jobs (así el sistema mata también el del proceso).
+    expect(cerrados).toEqual(expect.arrayContaining([{ job: 1 }, { job: 2 }]));
+  });
+
+  it('si tampoco entra en uno propio, explica el motivo con el código de Windows', async () => {
+    const k: Kernel32Job = {
+      crearJob: () => ({ job: 1 }),
+      limitarAlCerrar: () => true,
+      abrirProceso: () => 'proc',
+      infoProceso: () => info,
+      asignarProceso: () => false,
+      cerrarHandle: () => undefined,
+      ultimoError: () => 5,
+    };
+    const j = (await crearJobDeLaApp({ plataforma: 'win32', cargar: async () => k }))!;
+    expect(j.asignar(8, ESPERADO)).toBe(false);
+    expect(j.motivo(8)).toMatch(/AssignProcessToJobObject.*5/);
+  });
+
+  it('explica cuándo no se pudo abrir el proceso o no era el lanzado', async () => {
+    const base = {
+      crearJob: () => ({ job: 1 }),
+      limitarAlCerrar: () => true,
+      asignarProceso: () => true,
+      cerrarHandle: () => undefined,
+      ultimoError: () => 87,
+    };
+    const sinAbrir = (await crearJobDeLaApp({
+      plataforma: 'win32',
+      cargar: async () => ({ ...base, abrirProceso: () => null, infoProceso: () => info }),
+    }))!;
+    expect(sinAbrir.asignar(8, ESPERADO)).toBe(false);
+    expect(sinAbrir.motivo(8)).toMatch(/OpenProcess.*87/);
+    const otro = (await crearJobDeLaApp({
+      plataforma: 'win32',
+      cargar: async () => ({
+        ...base,
+        abrirProceso: () => 'proc',
+        infoProceso: () => ({ ruta: 'C:\\otro.exe', creadoMs: 1_000_100 }),
+      }),
+    }))!;
+    expect(otro.asignar(8, ESPERADO)).toBe(false);
+    expect(otro.motivo(8)).toMatch(/C:\\otro\.exe/);
+  });
+});

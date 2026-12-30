@@ -980,6 +980,8 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * este sistema; nunca lanza. Solo para procesos propios, por PID.
    */
   atarAlCicloDeVida?(pid: number, esperado?: { ruta: string; desdeMs: number }): Promise<boolean>;
+  /** Por qué no se pudo atar ese PID (para su log); null o ausente si no se sabe. */
+  motivoSinAtar?(pid: number): string | null;
   abrirUrl(url: string): Promise<void>;
   ejecutable(nombre: 'nginx' | 'httpd' | 'php-cgi' | 'php' | 'cloudflared'): string;
   /** Carpeta "Documentos" del usuario (puede estar redirigida, p. ej. a OneDrive). */
