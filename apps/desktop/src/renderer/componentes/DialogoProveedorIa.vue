@@ -328,7 +328,7 @@ function borrarClave(): void {
     </NForm>
     <template #footer>
       <div class="pie">
-        <NButton v-if="enmascarada" ghost type="error" size="small" @click="borrarClave">
+        <NButton v-if="enmascarada" ghost type="error" @click="borrarClave">
           <template #icon
             ><NIcon><TrashOutline /></NIcon
           ></template>

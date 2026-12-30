@@ -369,7 +369,6 @@ function abrirDocumentacion(): void {
           v-if="proveedor?.clave.configurada"
           ghost
           type="error"
-          size="small"
           @click="emit('borrarClave', proveedor)"
         >
           <template #icon

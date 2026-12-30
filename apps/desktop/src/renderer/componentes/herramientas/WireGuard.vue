@@ -245,7 +245,13 @@ function abrirDescarga(): void {
           <template #icon><NIcon :component="ShieldCheckmarkOutline" /></template>
           {{ t.instalarVerificado }}
         </NButton>
-        <NButton size="tiny" type="success" ghost data-testid="wg-descargar" @click="abrirDescarga">
+        <NButton
+          size="small"
+          type="success"
+          ghost
+          data-testid="wg-descargar"
+          @click="abrirDescarga"
+        >
           <template #icon><NIcon :component="DownloadOutline" /></template>
           {{ t.enlaceDescarga }}
         </NButton>
