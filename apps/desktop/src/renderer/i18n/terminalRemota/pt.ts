@@ -158,6 +158,9 @@ export const terminalRemotaPt: TextosTerminalRemota = {
     frase: 'Frase secreta',
     contrasenaTitulo: (destino: string) => `Senha de ${destino}`,
     aceptar: 'OK',
+    renombrar: 'Renomear',
+    desbloquear: 'Desbloquear',
+    agregar: 'Adicionar',
     cancelar: 'Cancelar',
     pegarTitulo: 'Colar várias linhas',
     pegarTexto: (n: number) =>

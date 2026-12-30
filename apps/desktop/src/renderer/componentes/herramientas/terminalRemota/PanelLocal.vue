@@ -410,7 +410,7 @@ defineExpose({
               data-testid="tr-local-nombre-aceptar"
               @click="aceptarNombre"
             >
-              {{ t.aceptar }}
+              {{ textos.acciones.guardar }}
             </NButton>
           </BotonConMotivo>
         </div>
@@ -463,7 +463,7 @@ defineExpose({
               data-testid="tr-local-red-aceptar"
               @click="aceptarRed"
             >
-              {{ t.aceptar }}
+              {{ t.agregar }}
             </NButton>
           </BotonConMotivo>
         </div>

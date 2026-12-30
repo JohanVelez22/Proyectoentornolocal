@@ -166,6 +166,9 @@ export const terminalRemotaPl: TextosTerminalRemota = {
     frase: 'Hasło klucza',
     contrasenaTitulo: (destino: string) => `Hasło dla ${destino}`,
     aceptar: 'OK',
+    renombrar: 'Zmień nazwę',
+    desbloquear: 'Odblokuj',
+    agregar: 'Dodaj',
     cancelar: 'Anuluj',
     pegarTitulo: 'Wklejanie wielu wierszy',
     pegarTexto: (n: number) =>

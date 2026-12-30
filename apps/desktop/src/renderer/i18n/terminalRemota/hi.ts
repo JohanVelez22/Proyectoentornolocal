@@ -157,6 +157,9 @@ export const terminalRemotaHi: TextosTerminalRemota = {
     frase: 'पासफ़्रेज़',
     contrasenaTitulo: (destino: string) => `${destino} का पासवर्ड`,
     aceptar: 'ठीक है',
+    renombrar: 'नाम बदलें',
+    desbloquear: 'अनलॉक करें',
+    agregar: 'जोड़ें',
     cancelar: 'रद्द करें',
     pegarTitulo: 'कई पंक्तियाँ पेस्ट करें',
     pegarTexto: (n: number) =>

@@ -361,7 +361,7 @@ watch(vista, (v) => {
               :loading="ocupado('nombre')"
               @click="renombrar"
             >
-              {{ t.aceptar }}
+              {{ t.renombrar }}
             </NButton>
           </BotonConMotivo>
         </div>

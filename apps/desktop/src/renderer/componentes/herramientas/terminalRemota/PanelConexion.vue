@@ -679,7 +679,7 @@ const opcionesAgente = computed(() => [
         <div class="herr-fila fin">
           <NButton ghost @click="cerrarFrase(null)">{{ t.cancelar }}</NButton>
           <NButton type="primary" :disabled="!frase.valor" @click="cerrarFrase(frase.valor)">
-            {{ t.aceptar }}
+            {{ t.desbloquear }}
           </NButton>
         </div>
       </template>

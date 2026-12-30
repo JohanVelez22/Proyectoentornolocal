@@ -162,6 +162,9 @@ export const terminalRemotaIt: TextosTerminalRemota = {
     frase: 'Passphrase',
     contrasenaTitulo: (destino: string) => `Password per ${destino}`,
     aceptar: 'OK',
+    renombrar: 'Rinomina',
+    desbloquear: 'Sblocca',
+    agregar: 'Aggiungi',
     cancelar: 'Annulla',
     pegarTitulo: 'Incolla più righe',
     pegarTexto: (n: number) =>

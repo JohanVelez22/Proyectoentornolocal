@@ -164,6 +164,9 @@ export const terminalRemotaNl: TextosTerminalRemota = {
     frase: 'Wachtwoordzin',
     contrasenaTitulo: (destino: string) => `Wachtwoord voor ${destino}`,
     aceptar: 'OK',
+    renombrar: 'Hernoemen',
+    desbloquear: 'Ontgrendelen',
+    agregar: 'Toevoegen',
     cancelar: 'Annuleren',
     pegarTitulo: 'Meerdere regels plakken',
     pegarTexto: (n: number) =>

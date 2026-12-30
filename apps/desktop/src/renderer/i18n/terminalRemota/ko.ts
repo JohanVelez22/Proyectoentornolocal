@@ -158,6 +158,9 @@ export const terminalRemotaKo: TextosTerminalRemota = {
     frase: '암호 문구',
     contrasenaTitulo: (destino: string) => `${destino} 비밀번호`,
     aceptar: '확인',
+    renombrar: '이름 변경',
+    desbloquear: '잠금 해제',
+    agregar: '추가',
     cancelar: '취소',
     pegarTitulo: '여러 줄 붙여넣기',
     pegarTexto: (n: number) =>

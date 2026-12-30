@@ -163,6 +163,9 @@ export const terminalRemotaEs = {
     frase: 'Frase de paso',
     contrasenaTitulo: (destino: string) => `Contraseña de ${destino}`,
     aceptar: 'Aceptar',
+    renombrar: 'Renombrar',
+    desbloquear: 'Desbloquear',
+    agregar: 'Agregar',
     cancelar: 'Cancelar',
     pegarTitulo: 'Pegar varias líneas',
     pegarTexto: (n: number) =>

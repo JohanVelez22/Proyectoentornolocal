@@ -489,7 +489,7 @@ function borrar(x: EntradaRemota): void {
               data-testid="tr-nombre-aceptar"
               @click="aceptarNombre"
             >
-              {{ t.aceptar }}
+              {{ textos.acciones.guardar }}
             </NButton>
           </div>
         </template>
