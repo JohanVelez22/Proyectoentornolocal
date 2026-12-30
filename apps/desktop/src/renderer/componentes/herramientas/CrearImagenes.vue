@@ -356,6 +356,7 @@ function borrar(im: ImagenGenerada): void {
               <template #icon><NIcon :component="DownloadOutline" /></template>
             </NButton>
             <NButton
+              type="error"
               quaternary
               size="tiny"
               :title="t.borrar"

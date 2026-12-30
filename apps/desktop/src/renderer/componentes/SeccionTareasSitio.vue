@@ -370,6 +370,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 <NTooltip>
                   <template #trigger>
                     <NButton
+                      type="error"
                       size="tiny"
                       quaternary
                       circle

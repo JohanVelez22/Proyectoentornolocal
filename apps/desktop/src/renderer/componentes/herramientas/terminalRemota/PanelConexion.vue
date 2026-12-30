@@ -576,7 +576,7 @@ const opcionesAgente = computed(() => [
           <p class="herr-tenue">{{ t.contrasenaAyuda }}</p>
           <div v-if="guardadaAplica" class="herr-fila">
             <span class="herr-tenue">{{ t.contrasenaGuardada }}</span>
-            <NButton size="tiny" quaternary @click="olvidarContrasena">
+            <NButton type="error" size="tiny" quaternary @click="olvidarContrasena">
               {{ t.olvidarContrasena }}
             </NButton>
           </div>

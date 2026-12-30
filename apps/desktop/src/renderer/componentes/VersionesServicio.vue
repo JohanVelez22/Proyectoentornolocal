@@ -367,6 +367,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
           <NTooltip>
             <template #trigger>
               <NButton
+                type="error"
                 size="tiny"
                 quaternary
                 circle

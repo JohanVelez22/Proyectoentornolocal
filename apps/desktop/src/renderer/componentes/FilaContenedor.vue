@@ -152,6 +152,7 @@ const botones = computed<Boton[]>(() => [
           <template #trigger>
             <span class="envoltorio">
               <NButton
+                type="error"
                 size="small"
                 quaternary
                 :aria-label="t.borrar"

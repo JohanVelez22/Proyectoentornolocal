@@ -417,7 +417,7 @@ const enlaces = [
           </template>
           <div class="acciones">
             <NButton
-              type="primary"
+              type="error"
               size="small"
               :disabled="marcadas.length === 0 || totalMarcado === 0"
               data-limpiar

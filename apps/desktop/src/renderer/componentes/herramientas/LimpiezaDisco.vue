@@ -381,7 +381,7 @@ const motivos = computed(() =>
           <!-- Mientras limpia, el avance ocupa el sitio del botón: nada salta de lugar. -->
           <div v-if="!limpiando" class="acciones">
             <NButton
-              type="warning"
+              type="error"
               ghost
               size="small"
               :disabled="marcadas.length === 0 || total === 0"

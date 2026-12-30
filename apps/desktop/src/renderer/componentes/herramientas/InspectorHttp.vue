@@ -447,7 +447,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           </NButton>
         </MenuDesplegable>
         <NButton
-          type="warning"
+          type="error"
           size="small"
           ghost
           :disabled="!lista.length"

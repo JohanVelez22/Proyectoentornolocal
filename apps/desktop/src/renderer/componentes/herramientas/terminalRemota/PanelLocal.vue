@@ -367,6 +367,7 @@ defineExpose({
             </NButton>
             <NButton
               v-if="!enRed"
+              type="error"
               size="tiny"
               quaternary
               :title="t.borrar"

@@ -870,6 +870,7 @@ const filasConexion = computed(() => [
                 <NTooltip v-if="!externo">
                   <template #trigger>
                     <NButton
+                      type="error"
                       size="tiny"
                       quaternary
                       circle

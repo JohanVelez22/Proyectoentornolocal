@@ -187,7 +187,7 @@ function ver(a: Aviso): void {
           :aria-label="tf.filtrar"
           data-testid="avisos-filtro"
         />
-        <NButton type="warning" size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
+        <NButton type="error" size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
           {{ t.limpiar }}
         </NButton>
         <NButton

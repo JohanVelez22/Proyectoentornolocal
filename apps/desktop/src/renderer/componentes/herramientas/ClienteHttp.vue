@@ -476,7 +476,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
           />
           <template v-else>
             <div class="herr-fila">
-              <NButton size="small" quaternary @click="limpiarHistorial">{{
+              <NButton type="error" size="small" quaternary @click="limpiarHistorial">{{
                 t.historial.limpiar
               }}</NButton>
             </div>

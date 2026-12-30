@@ -285,7 +285,8 @@ const saltadas = computed(() =>
         </NButton>
         <NButton
           size="small"
-          type="primary"
+          type="error"
+          class="wc-boton-destructivo"
           :disabled="!puede"
           :loading="ocupado('limpiarVersiones')"
           @click="confirmar"

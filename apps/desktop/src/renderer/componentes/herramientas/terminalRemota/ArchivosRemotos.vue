@@ -444,6 +444,7 @@ function borrar(x: EntradaRemota): void {
                 ></template>
               </NButton>
               <NButton
+                type="error"
                 size="tiny"
                 quaternary
                 :title="t.borrar"

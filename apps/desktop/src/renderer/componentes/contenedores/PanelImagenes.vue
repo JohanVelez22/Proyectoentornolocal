@@ -74,6 +74,7 @@ function confirmar(): void {
                 <template #trigger>
                   <span class="envoltorio">
                     <NButton
+                      type="error"
                       size="small"
                       quaternary
                       :aria-label="ti.quitar"
