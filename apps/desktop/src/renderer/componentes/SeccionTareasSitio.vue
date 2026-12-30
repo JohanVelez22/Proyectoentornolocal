@@ -12,6 +12,7 @@ import {
   NTooltip,
   useDialog,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
   EjecucionTarea,
@@ -158,7 +159,7 @@ function confirmarBorrar(v: VistaTarea): void {
     positiveText: t.borrar.confirmar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       await ejecutar(
         `borrar-${v.tarea.id}`,

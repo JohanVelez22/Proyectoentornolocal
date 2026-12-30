@@ -12,6 +12,7 @@ import {
   Warning,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSwitch, NTooltip, useDialog } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { Credenciales, Sitio } from '../../shared/api';
@@ -100,7 +101,7 @@ function confirmarDesactivar(): void {
     positiveText: t.desactivar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       await ejecutar(
         'desactivar',

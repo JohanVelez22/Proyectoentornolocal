@@ -16,6 +16,7 @@ import {
   TrashOutline,
 } from '@vicons/ionicons5';
 import { NButton, NCheckbox, NIcon, NInput, NModal, NSpin, useDialog } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 import { computed, onMounted, reactive, ref } from 'vue';
 import type { CarpetaLocal, EntradaLocal, UnidadDisco } from '@pel/core';
 import BotonConMotivo from '../../comun/BotonConMotivo.vue';
@@ -202,7 +203,7 @@ function borrar(x: EntradaLocal): void {
     positiveText: t.borrar,
     negativeText: t.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       try {
         await api().archivosLocales.borrar(destino, true);

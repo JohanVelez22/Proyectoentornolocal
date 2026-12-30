@@ -26,6 +26,7 @@ import {
   useMessage,
   type SelectOption,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, h, onMounted, ref, watch } from 'vue';
@@ -302,7 +303,7 @@ async function pedirBorrado(p: ProveedorIaPublico, que: 'clave' | 'proveedor'): 
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       const conCopias = limpiar.value;
       if (que === 'clave') {
@@ -426,7 +427,7 @@ function confirmarBorrar(m: ModeloOllama): void {
     positiveText: textos.acciones.borrar,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       await ejecutar(`borrar-${m.nombre}`, () => ia.borrar(m.nombre), {
         exito: t.borrado(m.nombre),

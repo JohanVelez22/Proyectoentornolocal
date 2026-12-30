@@ -26,6 +26,7 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
+import type { PropsBotonDestructivo } from '../../../utilidades/guiaBotones';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { CarpetaRemota, EntradaRemota, TransferenciaRemota } from '@pel/core';
 import { api } from '../../../api';
@@ -248,7 +249,7 @@ function borrar(x: EntradaRemota): void {
     positiveText: t.borrar,
     negativeText: t.cancelar,
     autoFocus: false,
-    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' },
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
     onPositiveClick: async () => {
       try {
         await api().terminalRemota.borrarArchivo(props.sesion, destino, true);
