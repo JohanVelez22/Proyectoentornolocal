@@ -57,7 +57,7 @@ export const nl: TextosParciales = {
     },
     limitesTitulo: 'Limieten van het gratis Cloudflare-plan',
     limites:
-      'Gratis Cloudflare-plan: tot 200 subdomeinen per domein en 1000 tunnels per account. De exacte limieten en het gebruik van uw account staan in het Cloudflare-dashboard.',
+      'Tot 200 subdomeinen per domein en 1.000 tunnels per account. De exacte limieten en het gebruik van uw account staan in het Cloudflare-dashboard.',
     columnas: {
       proyecto: 'Project',
       subdominios: 'Subdomeinen',

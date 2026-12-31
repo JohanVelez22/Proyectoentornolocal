@@ -56,7 +56,7 @@ export const it: TextosParciales = {
     },
     limitesTitulo: 'Limiti del piano gratuito di Cloudflare',
     limites:
-      'Piano gratuito di Cloudflare: fino a 200 sottodomini per dominio e 1000 tunnel per account. I limiti esatti e l’uso del suo account si vedono nel pannello di Cloudflare.',
+      'Fino a 200 sottodomini per dominio e 1.000 tunnel per account. I limiti esatti e l’uso del suo account si vedono nel pannello di Cloudflare.',
     columnas: {
       proyecto: 'Progetto',
       subdominios: 'Sottodomini',

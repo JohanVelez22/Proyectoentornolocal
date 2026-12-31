@@ -83,7 +83,7 @@ export const en: Textos = {
     },
     limitesTitulo: 'Cloudflare free plan limits',
     limites:
-      'Cloudflare free plan: up to 200 subdomains per domain and 1000 tunnels per account. The exact limits and your account usage are shown in the Cloudflare dashboard.',
+      'Up to 200 subdomains per domain and 1,000 tunnels per account. The exact limits and your account usage are shown in the Cloudflare dashboard.',
     columnas: {
       proyecto: 'Project',
       subdominios: 'Subdomains',

@@ -67,7 +67,7 @@ export const es = {
     },
     limitesTitulo: 'Límites del plan gratuito de Cloudflare',
     limites:
-      'Plan gratuito de Cloudflare: hasta 200 subdominios por dominio y 1000 túneles por cuenta. Los límites exactos y el uso de su cuenta se consultan en el panel de Cloudflare.',
+      'Hasta 200 subdominios por dominio y 1.000 túneles por cuenta. Los límites exactos y el uso de su cuenta se consultan en el panel de Cloudflare.',
     columnas: {
       proyecto: 'Proyecto',
       subdominios: 'Subdominios',

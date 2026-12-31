@@ -55,7 +55,7 @@ export const zh: TextosParciales = {
     },
     limitesTitulo: 'Cloudflare 免费套餐限制',
     limites:
-      'Cloudflare 免费套餐：每个域名最多 200 个子域名，每个账户最多 1000 条隧道。确切限额和账户用量请在 Cloudflare 控制面板查看。',
+      '每个域名最多 200 个子域名，每个账户最多 1,000 条隧道。确切限额和账户用量请在 Cloudflare 控制面板查看。',
     columnas: {
       proyecto: '项目',
       subdominios: '子域名',
