@@ -516,6 +516,7 @@ import {
   type OpcionesCrearProyecto,
   type ResultadoCrearProyecto,
 } from './proyectos/crear';
+import { copiarParaCliente, type PedidoCopiaCliente } from './proyectos/copiaCliente';
 import { GestorEnv } from './proyectos/env/gestor';
 import { ID_PROCESO_REVERB, ReverbSitio, type EstadoReverb } from './proyectos/reverb';
 import { esUsuarioDeProyecto, generarClaveBd, usuarioDeProyecto } from './bd/usuarioProyecto';
@@ -9767,6 +9768,33 @@ export class Nucleo {
           }
           return avisos;
         },
+      },
+      p,
+      o,
+    );
+  }
+
+  /**
+   * «Nueva copia para un cliente»: crea un proyecto nuevo con el código de otro proyecto del equipo,
+   * una base vacía y un `.env` nuevo. Nunca copia datos ni secretos. La clave del usuario propio de la
+   * base la genera y la guarda el proceso principal (igual que en `crearProyecto`).
+   */
+  copiarParaCliente(
+    p: PedidoCopiaCliente,
+    o: OpcionesCrearProyecto = {},
+  ): Promise<ResultadoCrearProyecto> {
+    return copiarParaCliente(
+      {
+        rutas: this.rutas,
+        sitioOrigen: (id) => this.sitioPorId(id),
+        crearSitio: (datos, receta) => this.crearSitioProyecto(datos, receta),
+        ejecutarReceta: (id, receta, secretos?: SecretosReceta) =>
+          this.recetas.ejecutar(id, { receta, ...(secretos ? { secretos } : {}) }),
+        estadoReceta: (id) => this.recetas.estado(id),
+        sitios: () => this.sitios.listar(),
+        basesDe: async (objetivo) => (await this.bd.listar(objetivo)).map((b) => b.nombre),
+        phpInstaladas: () => this.instalador.instalados('php'),
+        confiar: (id) => this.confiarReceta(id),
       },
       p,
       o,

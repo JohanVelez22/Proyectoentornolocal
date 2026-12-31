@@ -63,6 +63,21 @@ export const fr: Textos = {
     lema: 'Votre environnement local, prêt à travailler',
     version: 'Version',
   },
+  copiaCliente: {
+    titulo: 'Nouvelle copie pour un client',
+    abrir: 'Nouvelle copie pour un client',
+    descripcion: (nombre: string): string =>
+      `Crée un nouveau projet avec le code de « ${nombre} », avec une base de données vide et un .env neuf.`,
+    origen: 'Projet source',
+    avisoDatos:
+      'Seul le code est copié. Ni les données, ni les téléversements, ni les secrets, ni le .env ne sont copiés : le client part de zéro.',
+    conBase: 'Créer une base de données neuve et vide',
+    sinBase: 'Sans base de données : configurez-la ensuite dans le gestionnaire de .env.',
+    instalarDependencias: 'Installer les dépendances (Composer, npm) après la copie',
+    crear: 'Créer la copie',
+    creando: 'Copie en cours…',
+    errorSinProyecto: 'Choisissez un projet source.',
+  },
   dominios: {
     descripcion:
       'Tous vos projets avec leur domaine, leurs sous-domaines, le fournisseur du tunnel et leur état. Depuis ici, vous pouvez activer « Ouvrir au démarrage » et gérer les sous-domaines. Les projets contenant des données réelles n’apparaissent pas ici : ils ne sont pas publiés.',

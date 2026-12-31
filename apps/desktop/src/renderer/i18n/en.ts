@@ -58,6 +58,21 @@ export const en: Textos = {
     lema: 'Your local stack, ready to work',
     version: 'Version',
   },
+  copiaCliente: {
+    titulo: 'New copy for a client',
+    abrir: 'New copy for a client',
+    descripcion: (nombre: string): string =>
+      `Creates a new project with the code from “${nombre}”, with an empty database and a new .env.`,
+    origen: 'Source project',
+    avisoDatos:
+      'Only the code is copied. No data, uploads, secrets or .env travel: the client starts fresh.',
+    conBase: 'Create a new, empty database',
+    sinBase: 'No database: set it up later in the .env manager.',
+    instalarDependencias: 'Install dependencies (Composer, npm) after copying',
+    crear: 'Create the copy',
+    creando: 'Copying…',
+    errorSinProyecto: 'Choose a source project.',
+  },
   dominios: {
     descripcion:
       'All your projects with their domain, subdomains, tunnel provider and status. From here you can turn on “Open on startup” and manage subdomains. Projects with real data never appear here: they are not published.',

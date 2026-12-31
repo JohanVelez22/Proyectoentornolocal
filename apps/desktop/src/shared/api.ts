@@ -366,6 +366,7 @@ import type {
   FinBusqueda,
   ResultadoReceta,
   PedidoProyecto,
+  PedidoCopiaCliente,
   Plantilla,
   OpcionesPlantilla,
   VistaPreviaPlantilla,
@@ -3426,6 +3427,12 @@ export interface ApiEntorno {
      * dice qué quedó creado.
      */
     crear(pedido: PedidoProyectoIpc): Promise<ResultadoCrearProyecto>;
+    /**
+     * «Nueva copia para un cliente»: un proyecto nuevo con el código de otro proyecto del equipo,
+     * una base vacía y un `.env` nuevo. Nunca copia datos ni secretos. Misma carpeta padre y mismo
+     * progreso por `receta:progreso` que `crear`.
+     */
+    copiarParaCliente(pedido: PedidoCopiaClienteIpc): Promise<ResultadoCrearProyecto>;
     /** Qué necesita la receta de un proyecto que ya existe y qué falta por instalar. Solo lee. */
     requisitosReceta(pedido: {
       receta: PasoReceta[];
@@ -6099,6 +6106,7 @@ export const RUTAS_IPC = [
   'proyectos.resumenReceta',
   'proyectos.crearSitio',
   'proyectos.crear',
+  'proyectos.copiarParaCliente',
   'proyectos.requisitos',
   'proyectos.requisitosReceta',
   'proyectos.huellaWordpress',
@@ -6746,6 +6754,7 @@ export const RUTAS_IPC = [
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };
+export type PedidoCopiaClienteIpc = Omit<PedidoCopiaCliente, 'carpeta'> & { carpetaPadre: string };
 
 export type {
   EstadoCapturaUi,

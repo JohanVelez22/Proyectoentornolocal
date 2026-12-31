@@ -6,6 +6,7 @@ import type { DepsPasos } from './comun';
 import { pasoComposerInstall } from './composer';
 import { pasoConfigBdCrear } from './configBd';
 import { pasoCopiarPlantillaInterna } from './copiarPlantillaInterna';
+import { pasoCopiarProyecto } from './copiarProyecto';
 import { pasoComposerRequerir, pasoCrearDesdeComposer } from './crearDesdeComposer';
 import { pasoDescargarPlantilla } from './descargarPlantilla';
 import { pasoGenerarConComando } from './generarConComando';
@@ -43,6 +44,7 @@ const FABRICAS: Record<TipoPaso, (d: DepsPasos) => ImplementacionPaso> = {
   'restaurar-plantilla-archivos': pasoRestaurarPlantillaArchivos,
   'restaurar-esquema-plantilla': pasoRestaurarEsquemaPlantilla,
   'generar-con-comando': pasoGenerarConComando,
+  'copiar-proyecto': pasoCopiarProyecto,
 };
 
 /** Registra las implementaciones reales de todos los tipos de paso y devuelve el registro. */

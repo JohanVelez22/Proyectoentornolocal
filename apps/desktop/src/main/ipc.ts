@@ -297,6 +297,7 @@ import {
   rutaAbsoluta,
   tipoRuntime,
   validarPedidoProyecto,
+  validarPedidoCopiaCliente,
   validarPedidoRequisitos,
   validarPedidoRequisitosReceta,
   validarExportarPerfil,
@@ -4082,6 +4083,25 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const claveBd = generarClaveBd();
     const r = await sinClave(claveBd, () =>
       n.crearProyecto(p, {
+        secretos: { claveBd },
+        alCrearSitio: (id) => s.secretos.guardar(`bd:${id}`, claveBd),
+      }),
+    );
+    if (JSON.stringify(r ?? null).includes(claveBd)) {
+      throw new ErrorWolf(
+        'proyectos.clave_bd_falta',
+        'La respuesta contenía la clave y no se envió.',
+      );
+    }
+    return r;
+  },
+  // «Nueva copia para un cliente»: mismo tratamiento de la clave del usuario propio que `crear`.
+  'proyectos.copiarParaCliente': async (n, s, pedido) => {
+    const p = validarPedidoCopiaCliente(pedido, s.elegidas);
+    if (!s.secretos.disponible()) return n.copiarParaCliente(p, { sinUsuarioPropio: true });
+    const claveBd = generarClaveBd();
+    const r = await sinClave(claveBd, () =>
+      n.copiarParaCliente(p, {
         secretos: { claveBd },
         alCrearSitio: (id) => s.secretos.guardar(`bd:${id}`, claveBd),
       }),

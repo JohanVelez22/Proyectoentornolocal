@@ -11121,6 +11121,22 @@ export const es = {
     preguntar: 'Preguntar',
     enmascarado: 'Se ocultó una parte de la respuesta porque parecía un secreto.',
   },
+  /** «Nueva copia para un cliente» (1.0.2): un proyecto nuevo con el código de otro, base vacía y .env nuevo. */
+  copiaCliente: {
+    titulo: 'Nueva copia para un cliente',
+    abrir: 'Nueva copia para un cliente',
+    descripcion: (nombre: string): string =>
+      `Crea un proyecto nuevo con el código de «${nombre}», con una base de datos vacía y un .env nuevo.`,
+    origen: 'Proyecto de origen',
+    avisoDatos:
+      'Se copia solo el código. No viajan los datos, las subidas, los secretos ni el .env: el cliente empieza en blanco.',
+    conBase: 'Crear una base de datos nueva y vacía',
+    sinBase: 'Sin base de datos: configúrela luego en el gestor de .env.',
+    instalarDependencias: 'Instalar las dependencias (Composer, npm) después de copiar',
+    crear: 'Crear la copia',
+    creando: 'Copiando…',
+    errorSinProyecto: 'Elija un proyecto de origen.',
+  },
   /** Copias de seguridad (G3d): Ajustes, asistente, restaurar y accesos. */
   copias: {
     titulo: 'Copias de seguridad',

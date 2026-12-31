@@ -35,6 +35,21 @@ export const pl: TextosParciales = {
     desplegableSinResultados: (q: string) => `Brak wyników dla „${q}”.`,
     version: 'Wersja',
   },
+  copiaCliente: {
+    titulo: 'Nowa kopia dla klienta',
+    abrir: 'Nowa kopia dla klienta',
+    descripcion: (nombre: string): string =>
+      `Tworzy nowy projekt z kodem „${nombre}”, z pustą bazą danych i nowym plikiem .env.`,
+    origen: 'Projekt źródłowy',
+    avisoDatos:
+      'Kopiowany jest tylko kod. Dane, przesłane pliki, sekrety ani .env nie są kopiowane: klient zaczyna od zera.',
+    conBase: 'Utwórz nową, pustą bazę danych',
+    sinBase: 'Bez bazy danych: skonfiguruj ją później w menedżerze .env.',
+    instalarDependencias: 'Zainstaluj zależności (Composer, npm) po skopiowaniu',
+    crear: 'Utwórz kopię',
+    creando: 'Kopiowanie…',
+    errorSinProyecto: 'Wybierz projekt źródłowy.',
+  },
   dominios: {
     descripcion:
       'Wszystkie projekty z ich domeną, subdomenami, dostawcą tunelu i stanem. Stąd możesz włączyć „Otwieraj przy starcie” i zarządzać subdomenami. Projekty z prawdziwymi danymi nigdy się tu nie pojawiają: nie są publikowane.',

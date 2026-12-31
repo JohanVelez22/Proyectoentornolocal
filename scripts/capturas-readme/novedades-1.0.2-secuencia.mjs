@@ -602,6 +602,23 @@ const abrirNuevoProyecto = async (pag) => {
   await pag.waitForTimeout(1100);
 };
 
+// ───────────────────── «Nueva copia para un cliente» (menú ⋯ de un proyecto, /proyectos) ─────────────────────
+const datosCopiaCliente = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'primerosPasos.carpeta': { existe: true, ruta: 'C:\\Proyectos\\demo' },
+});
+const abrirCopiaCliente = async (pag) => {
+  await pag.getByRole('button', { name: 'Más acciones' }).first().click();
+  await pag.waitForTimeout(500);
+  await pag.getByText('Nueva copia para un cliente').first().click();
+  await pag.waitForTimeout(1000);
+  const nombre = pag.locator('[data-nombre] input').first();
+  if (await nombre.count()) {
+    await nombre.fill('tienda-cliente-norte');
+    await pag.waitForTimeout(500);
+  }
+};
+
 // ───────────────────── Consola interactiva de «Crear scripts» (/herramientas) ─────────────────────
 // La consola es una SIMULACIÓN pura (no ejecuta nada). En modo interactivo se detiene en cada
 // `Read-Host`. Script demo con rutas ficticias (C:\Users\demo), sin tokens ni datos reales.
@@ -911,6 +928,19 @@ export const NOVEDADES = [
     claro: true,
     datos: datosDominios('es', true),
     antes: abrirDominios,
+  },
+  {
+    archivo: 'copia-cliente-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaCliente('es', false),
+    antes: abrirCopiaCliente,
+  },
+  {
+    archivo: 'copia-cliente-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaCliente('es', true),
+    antes: abrirCopiaCliente,
   },
   {
     archivo: 'smb-oscuro',

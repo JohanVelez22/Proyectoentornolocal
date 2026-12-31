@@ -82,6 +82,7 @@ import {
   TIPOS_SITIO,
   TIPOS_GENERADOR,
   type PedidoProyecto,
+  type PedidoCopiaCliente,
   type IdCaptador,
   type IdServicioDatos,
   type MotorBd,
@@ -2363,6 +2364,69 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
     pedido['opciones'] = acotadoJson(objetoPlano(o['opciones'], 'opciones'), 2048, 'opciones');
   }
   return pedido as unknown as PedidoProyecto;
+}
+
+const CLAVES_COPIA_CLIENTE = [
+  'origenSitioId',
+  'nombre',
+  'carpetaPadre',
+  'sufijo',
+  'dominioPublico',
+  'base',
+  'instalarDependencias',
+];
+
+/**
+ * Pedido de «Nueva copia para un cliente»: el proyecto de origen, el nombre y la carpeta padre (de un
+ * diálogo), con el dominio y la base nueva opcionales. La carpeta del proyecto la arma este proceso
+ * con el nombre; el detalle lo vuelve a validar el núcleo con códigos traducibles.
+ */
+export function validarPedidoCopiaCliente(
+  v: unknown,
+  elegidas: RutasElegidas,
+): PedidoCopiaCliente {
+  const o = objetoPlano<Record<string, unknown>>(v, 'copia');
+  for (const k of Object.keys(o)) {
+    if (!CLAVES_COPIA_CLIENTE.includes(k)) throw new Error('Argumento no válido: copia');
+  }
+  const origenSitioId = idCorto(o['origenSitioId'], 'sitio');
+  const nombre = textoAcotado(o['nombre'], 1, 64, 'nombre');
+  if (/[\\/:]/.test(nombre) || nombre.includes('..'))
+    throw new Error('Argumento no válido: nombre');
+  const padre = elegidas.exigir(o['carpetaPadre'], 'carpeta');
+  const pedido: Record<string, unknown> = {
+    origenSitioId,
+    nombre,
+    carpeta: join(padre, nombre),
+    base: null,
+  };
+  if (o['sufijo'] !== undefined) pedido['sufijo'] = textoAcotado(o['sufijo'], 1, 63, 'sufijo');
+  if (o['dominioPublico'] !== undefined) {
+    if (o['dominioPublico'] !== true) throw new Error('Argumento no válido: dominioPublico');
+    pedido['dominioPublico'] = true;
+  }
+  if (o['instalarDependencias'] !== undefined) {
+    if (typeof o['instalarDependencias'] !== 'boolean') {
+      throw new Error('Argumento no válido: instalarDependencias');
+    }
+    pedido['instalarDependencias'] = o['instalarDependencias'];
+  }
+  if (o['base'] !== undefined && o['base'] !== null) {
+    const b = objetoPlano<Record<string, unknown>>(o['base'], 'base');
+    for (const k of Object.keys(b)) {
+      if (!['instancia', 'nombre', 'motor'].includes(k)) throw new Error('Argumento no válido: base');
+    }
+    const motor = b['motor'];
+    if (motor !== undefined && (typeof motor !== 'string' || !MOTORES_PEDIDO.includes(motor))) {
+      throw new Error('Argumento no válido: motor');
+    }
+    pedido['base'] = {
+      instancia: b['instancia'] === null ? null : textoAcotado(b['instancia'], 1, 32, 'instancia'),
+      nombre: textoAcotado(b['nombre'], 1, 64, 'base'),
+      ...(motor !== undefined ? { motor } : {}),
+    };
+  }
+  return pedido as unknown as PedidoCopiaCliente;
 }
 
 const STARTER_KITS_PEDIDO = ['ninguno', 'react', 'vue', 'livewire'] as const;

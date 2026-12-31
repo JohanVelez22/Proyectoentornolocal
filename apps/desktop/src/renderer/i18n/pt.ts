@@ -62,6 +62,21 @@ export const pt: Textos = {
     lema: 'Seu ambiente local, pronto para trabalhar',
     version: 'Versão',
   },
+  copiaCliente: {
+    titulo: 'Nova cópia para um cliente',
+    abrir: 'Nova cópia para um cliente',
+    descripcion: (nombre: string): string =>
+      `Cria um projeto novo com o código de «${nombre}», com uma base de dados vazia e um .env novo.`,
+    origen: 'Projeto de origem',
+    avisoDatos:
+      'Copia-se apenas o código. Não vão os dados, os envios, os segredos nem o .env: o cliente começa do zero.',
+    conBase: 'Criar uma base de dados nova e vazia',
+    sinBase: 'Sem base de dados: configure-a depois no gestor de .env.',
+    instalarDependencias: 'Instalar as dependências (Composer, npm) depois de copiar',
+    crear: 'Criar a cópia',
+    creando: 'A copiar…',
+    errorSinProyecto: 'Escolha um projeto de origem.',
+  },
   dominios: {
     descripcion:
       'Todos os seus projetos com o seu domínio, subdomínios, fornecedor do túnel e estado. A partir daqui pode ligar «Abrir ao iniciar» e gerir os subdomínios. Os projetos com dados reais não aparecem aqui: não são publicados.',

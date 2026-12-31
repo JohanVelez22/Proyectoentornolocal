@@ -31,6 +31,20 @@ export const zh: TextosParciales = {
     desplegableSinResultados: (q: string) => `未找到与“${q}”匹配的结果。`,
     version: '版本',
   },
+  copiaCliente: {
+    titulo: '为客户新建副本',
+    abrir: '为客户新建副本',
+    descripcion: (nombre: string): string =>
+      `用「${nombre}」的代码创建一个新项目，数据库为空，并生成新的 .env。`,
+    origen: '源项目',
+    avisoDatos: '只复制代码。数据、上传文件、密钥和 .env 都不会复制：客户从空白开始。',
+    conBase: '新建一个空数据库',
+    sinBase: '不使用数据库：稍后在 .env 管理器中配置。',
+    instalarDependencias: '复制后安装依赖（Composer、npm）',
+    crear: '创建副本',
+    creando: '正在复制…',
+    errorSinProyecto: '请选择源项目。',
+  },
   dominios: {
     descripcion:
       '你的所有项目及其域名、子域名、隧道提供方和状态。在这里可以打开“启动时开启”并管理子域名。含真实数据的项目不会出现在这里：它们不会被发布。',

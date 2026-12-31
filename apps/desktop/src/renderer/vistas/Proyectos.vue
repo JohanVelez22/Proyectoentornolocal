@@ -17,6 +17,7 @@ import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.
 import DialogoRevisarProyecto from '../componentes/DialogoRevisarProyecto.vue';
 import DialogoExportarProyecto from '../componentes/DialogoExportarProyecto.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
+import AsistenteCopiaCliente from '../componentes/AsistenteCopiaCliente.vue';
 import AperturaSitio from '../componentes/AperturaSitio.vue';
 import AsistenteReceta from '../componentes/AsistenteReceta.vue';
 import AvisoHosts from '../componentes/AvisoHosts.vue';
@@ -93,6 +94,7 @@ const registros = ref<Sitio | null>(null);
 const plantillaDe = ref<Sitio | null>(null);
 /** Proyecto que se exporta a un `.wolfcore` (null: el diálogo está cerrado). */
 const exportando = ref<Sitio | null>(null);
+const copiandoCliente = ref<Sitio | null>(null);
 /** Asistente «Importar proyecto WolfCore» y, si se soltó un archivo, su ruta ya registrada. */
 const importandoProyecto = ref(false);
 const archivoSoltado = ref<string | null>(null);
@@ -370,6 +372,7 @@ onMounted(() => {
             @ver-registros="(x: Sitio) => (registros = x)"
             @guardar-plantilla="(x: Sitio) => (plantillaDe = x)"
             @exportar="(x: Sitio) => (exportando = x)"
+            @copia-cliente="(x: Sitio) => (copiandoCliente = x)"
             @ver-env="(x: Sitio) => ((propuestaEnv = null), (envDe = x))"
             @proponer-env="
               (x: Sitio, v: Record<string, string>) => ((propuestaEnv = v), (envDe = x))
@@ -401,6 +404,11 @@ onMounted(() => {
     <AsistenteImportar :show="importando" @cerrar="importando = false" />
     <DialogoGuardarPlantilla :sitio="plantillaDe" @cerrar="plantillaDe = null" />
     <DialogoExportarProyecto :sitio="exportando" @cerrar="exportando = null" />
+    <AsistenteCopiaCliente
+      :show="copiandoCliente !== null"
+      :origen="copiandoCliente"
+      @cerrar="copiandoCliente = null"
+    />
     <AsistenteImportarProyecto
       :show="importandoProyecto"
       :archivo-inicial="archivoSoltado"

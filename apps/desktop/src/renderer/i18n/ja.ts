@@ -31,6 +31,21 @@ export const ja: TextosParciales = {
     desplegableSinResultados: (q: string) => `「${q}」に一致する結果はありません。`,
     version: 'バージョン',
   },
+  copiaCliente: {
+    titulo: 'クライアント用の新しいコピー',
+    abrir: 'クライアント用の新しいコピー',
+    descripcion: (nombre: string): string =>
+      `「${nombre}」のコードで新しいプロジェクトを作成します（空のデータベースと新しい .env 付き）。`,
+    origen: 'コピー元のプロジェクト',
+    avisoDatos:
+      'コードだけをコピーします。データ・アップロード・機密情報・.env はコピーされません。クライアントはまっさらな状態から始まります。',
+    conBase: '空のデータベースを新規作成する',
+    sinBase: 'データベースなし: あとで .env マネージャーで設定してください。',
+    instalarDependencias: 'コピー後に依存関係（Composer、npm）をインストールする',
+    crear: 'コピーを作成',
+    creando: 'コピー中…',
+    errorSinProyecto: 'コピー元のプロジェクトを選んでください。',
+  },
   dominios: {
     descripcion:
       'すべてのプロジェクトのドメイン・サブドメイン・トンネルの提供元・状態をまとめて表示します。ここから「起動時に開く」を有効にしたり、サブドメインを管理できます。実データのあるプロジェクトはここには表示されません（公開しません）。',

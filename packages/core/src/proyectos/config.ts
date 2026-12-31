@@ -46,6 +46,7 @@ export const TIPOS_PASO = [
   'restaurar-plantilla-archivos',
   'restaurar-esquema-plantilla',
   'generar-con-comando',
+  'copiar-proyecto',
 ] as const;
 export type TipoPaso = (typeof TIPOS_PASO)[number];
 
@@ -65,6 +66,8 @@ export const PASOS_SOLO_GENERADOR: readonly TipoPaso[] = [
   'restaurar-esquema-plantilla',
   // Solo el id de una plantilla oficial y el índice de su comando: nunca un comando libre.
   'generar-con-comando',
+  // Copia el código de otro proyecto del equipo: la pone el núcleo, nunca un `wolfcore.yml`.
+  'copiar-proyecto',
 ];
 
 export const PasoRecetaSchema = z.object({

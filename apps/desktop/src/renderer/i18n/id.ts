@@ -31,6 +31,21 @@ export const id: TextosParciales = {
     desplegableSinResultados: (q: string) => `Tidak ada hasil untuk “${q}”.`,
     version: 'Versi',
   },
+  copiaCliente: {
+    titulo: 'Salinan baru untuk klien',
+    abrir: 'Salinan baru untuk klien',
+    descripcion: (nombre: string): string =>
+      `Membuat proyek baru dengan kode dari “${nombre}”, dengan basis data kosong dan .env baru.`,
+    origen: 'Proyek sumber',
+    avisoDatos:
+      'Hanya kode yang disalin. Data, unggahan, rahasia, dan .env tidak ikut: klien mulai dari nol.',
+    conBase: 'Buat basis data baru yang kosong',
+    sinBase: 'Tanpa basis data: atur nanti di pengelola .env.',
+    instalarDependencias: 'Pasang dependensi (Composer, npm) setelah menyalin',
+    crear: 'Buat salinan',
+    creando: 'Menyalin…',
+    errorSinProyecto: 'Pilih proyek sumber.',
+  },
   dominios: {
     descripcion:
       'Semua proyekmu dengan domain, subdomain, penyedia terowongan, dan statusnya. Dari sini kamu bisa menyalakan «Buka saat mulai» dan mengelola subdomain. Proyek dengan data asli tidak muncul di sini: tidak dipublikasikan.',

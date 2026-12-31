@@ -31,6 +31,21 @@ export const ko: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}”에 대한 결과가 없습니다.`,
     version: '버전',
   },
+  copiaCliente: {
+    titulo: '고객용 새 복사본',
+    abrir: '고객용 새 복사본',
+    descripcion: (nombre: string): string =>
+      `«${nombre}»의 코드로 빈 데이터베이스와 새 .env를 갖춘 새 프로젝트를 만듭니다.`,
+    origen: '원본 프로젝트',
+    avisoDatos:
+      '코드만 복사합니다. 데이터, 업로드, 비밀 정보, .env는 복사되지 않습니다: 고객은 처음부터 시작합니다.',
+    conBase: '비어 있는 새 데이터베이스 만들기',
+    sinBase: '데이터베이스 없음: 나중에 .env 관리자에서 설정하세요.',
+    instalarDependencias: '복사 후 의존성(Composer, npm) 설치',
+    crear: '복사본 만들기',
+    creando: '복사 중…',
+    errorSinProyecto: '원본 프로젝트를 선택하세요.',
+  },
   dominios: {
     descripcion:
       '모든 프로젝트의 도메인, 하위 도메인, 터널 제공자, 상태를 한눈에 봅니다. 여기서 “시작할 때 열기”를 켜고 하위 도메인을 관리할 수 있습니다. 실제 데이터가 있는 프로젝트는 여기에 나타나지 않습니다(게시되지 않음).',

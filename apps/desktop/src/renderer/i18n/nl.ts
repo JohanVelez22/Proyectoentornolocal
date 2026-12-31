@@ -32,6 +32,21 @@ export const nl: TextosParciales = {
     desplegableSinResultados: (q: string) => `Geen resultaten voor ‘${q}’.`,
     version: 'Versie',
   },
+  copiaCliente: {
+    titulo: 'Nieuwe kopie voor een klant',
+    abrir: 'Nieuwe kopie voor een klant',
+    descripcion: (nombre: string): string =>
+      `Maakt een nieuw project met de code van ‘${nombre}’, met een lege database en een nieuwe .env.`,
+    origen: 'Bronproject',
+    avisoDatos:
+      'Alleen de code wordt gekopieerd. Gegevens, uploads, geheimen en de .env gaan niet mee: de klant begint met een schone lei.',
+    conBase: 'Een nieuwe, lege database aanmaken',
+    sinBase: 'Zonder database: stel die later in via de .env-beheerder.',
+    instalarDependencias: 'Afhankelijkheden (Composer, npm) installeren na het kopiëren',
+    crear: 'Kopie maken',
+    creando: 'Bezig met kopiëren…',
+    errorSinProyecto: 'Kies een bronproject.',
+  },
   dominios: {
     descripcion:
       'Al je projecten met hun domein, subdomeinen, tunnelaanbieder en status. Hier kun je «Openen bij starten» inschakelen en subdomeinen beheren. Projecten met echte gegevens verschijnen hier nooit: ze worden niet gepubliceerd.',

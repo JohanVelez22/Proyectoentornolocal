@@ -32,6 +32,21 @@ export const tr: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}” için sonuç bulunamadı.`,
     version: 'Sürüm',
   },
+  copiaCliente: {
+    titulo: 'Bir müşteri için yeni kopya',
+    abrir: 'Bir müşteri için yeni kopya',
+    descripcion: (nombre: string): string =>
+      `«${nombre}» projesinin koduyla, boş bir veritabanı ve yeni bir .env ile yeni bir proje oluşturur.`,
+    origen: 'Kaynak proje',
+    avisoDatos:
+      'Yalnızca kod kopyalanır. Veriler, yüklemeler, gizli bilgiler ve .env kopyalanmaz: müşteri sıfırdan başlar.',
+    conBase: 'Yeni ve boş bir veritabanı oluştur',
+    sinBase: 'Veritabanı yok: daha sonra .env yöneticisinde ayarlayın.',
+    instalarDependencias: 'Kopyaladıktan sonra bağımlılıkları (Composer, npm) yükle',
+    crear: 'Kopyayı oluştur',
+    creando: 'Kopyalanıyor…',
+    errorSinProyecto: 'Bir kaynak proje seçin.',
+  },
   dominios: {
     descripcion:
       'Tüm projelerin; alan adı, alt alan adları, tünel sağlayıcısı ve durumuyla. Buradan «Başlangıçta aç» seçeneğini açabilir ve alt alan adlarını yönetebilirsin. Gerçek veri içeren projeler burada görünmez: yayımlanmaz.',
