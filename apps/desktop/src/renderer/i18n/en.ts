@@ -58,7 +58,70 @@ export const en: Textos = {
     lema: 'Your local stack, ready to work',
     version: 'Version',
   },
+  copiaCliente: {
+    titulo: 'New copy for a client',
+    abrir: 'New copy for a client',
+    descripcion: (nombre: string): string =>
+      `Creates a new project with the code from “${nombre}”, with an empty database and a new .env.`,
+    origen: 'Source project',
+    avisoDatos:
+      'Only the code is copied. No data, uploads, secrets or .env travel: the client starts fresh.',
+    conBase: 'Create a new, empty database',
+    sinBase: 'No database: set it up later in the .env manager.',
+    instalarDependencias: 'Install dependencies (Composer, npm) after copying',
+    crear: 'Create the copy',
+    creando: 'Copying…',
+    errorSinProyecto: 'Choose a source project.',
+    publicarSubdominio: 'Publish with a subdomain…',
+    corregir: 'Fix',
+    reanudar: 'Resume the copy',
+    deshacer: {
+      boton: 'Undo what was created',
+      titulo: 'Undo the copy?',
+      texto:
+        'The folder, database and project this copy created will be deleted. The source project is left untouched. This cannot be undone.',
+      confirmar: 'Undo what was created',
+      hecho: 'The copy was undone.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'All your projects with their domain, subdomains, tunnel provider and status. From here you can turn on “Open on startup” and manage subdomains. Projects with real data never appear here: they are not published.',
+    cuenta: {
+      conectada: 'Cloudflare account connected',
+      noConectada: 'No Cloudflare account connected',
+      gestionar: 'Manage in Tunnels',
+    },
+    limitesTitulo: 'Cloudflare free plan limits',
+    limites:
+      'Up to 200 subdomains per domain and 1,000 tunnels per account. The exact limits and your account usage are shown in the Cloudflare dashboard.',
+    columnas: {
+      proyecto: 'Project',
+      subdominios: 'Subdomains',
+      proveedor: 'Provider',
+      direccionPublica: 'Public address',
+      estado: 'Status',
+      abrirAlIniciar: 'Open on startup',
+      acciones: 'Actions',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (own domain)',
+      cloudflareRapido: 'Quick Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'No tunnel',
+    },
+    estadoApagado: 'Off',
+    abrirAlIniciar: 'Open on startup',
+    soloDominioPropio: 'Only for own-domain tunnels (named Cloudflare).',
+    configurarTunel: 'Configure the tunnel',
+    vacioTitulo: 'No domains yet',
+    vacio: 'Create a project with a domain to see it here and publish it through a tunnel.',
+    irAProyectos: 'Go to Projects',
+  },
   nav: {
+    dominios: 'Domains',
     ayuda: 'Help',
     inicio: 'Home',
     proyectos: 'Projects',
@@ -668,6 +731,8 @@ export const en: Textos = {
       'tuneles.cloudflare_conexiones_activas':
         'The tunnel {nombre} has active connections (cloudflared requires -f to delete it). Close it on every computer where it is open and try again, or use “Forget only here”.',
       'tuneles.nombre_en_uso': 'The tunnel {nombre} is already used by another site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Only named Cloudflare tunnels (your own domain) can open on startup.',
       'tuneles.dominio_en_uso': 'The domain {dominio} is already used by another site.',
       'tuneles.confirmacion_olvidar':
         'Forgetting or recreating the tunnel {nombre} must be confirmed.',
@@ -2830,6 +2895,18 @@ export const en: Textos = {
     confirmarPublicoTexto: (dominio: string) =>
       `A public Cloudflare tunnel will be opened for ${dominio}: anyone with the link can access it while it stays open. Publish?`,
     opciones: 'Tunnel options',
+    abrirAlIniciar: 'Open on startup',
+    abrirAlIniciarAyuda:
+      'Reopens this tunnel when WolfCore Dev starts, on the same domain, and retries it if it drops. Named tunnels only.',
+    abrirAlIniciarConfirmTitulo: 'Open this tunnel on startup?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} will be published to the internet every time you open WolfCore Dev, without asking again, until you turn this off here. Continue?`,
+    abrirAlIniciarConfirmar: 'Yes, open on startup',
+    abrirAlIniciarOk: 'It will open on startup.',
+    abrirAlIniciarApagadoOk: 'It will no longer open on startup.',
+    reintentoLento: 'Couldn’t reopen; retrying every 5 minutes.',
+    reintentoRapido: 'Couldn’t reopen; retrying…',
+    reintentarAhora: 'Retry now',
     opcionesDe: (dominio: string) => `Tunnel options for ${dominio}`,
     proveedor: 'Provider',
     proveedorRapido: 'Quick (no account)',
@@ -4396,6 +4473,7 @@ export const en: Textos = {
       'Create a project from scratch (Laravel, WordPress, a static site…) or use a folder or repository you already have. WolfCore Dev detects the type and sets it up step by step.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copy the source project code',
         'composer-install': 'Install PHP dependencies (composer install)',
         'env-crear': 'Create the .env file',
         'key-generate': 'Generate the application key',
@@ -10285,7 +10363,7 @@ export const en: Textos = {
       quedo: (partes: string) => `This was created: ${partes}.`,
       quedoCarpeta: 'the folder',
       quedoBase: (nombre: string) => `database ${nombre}`,
-      quedoSitio: 'the site',
+      quedoSitio: 'the project',
       avisos: 'Warnings',
       sinUsuarioPropio:
         'System encryption is not available: the project uses the database administrator connection. Once it is available, use "Use own user" in the .env manager.',

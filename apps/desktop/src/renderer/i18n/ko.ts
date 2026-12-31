@@ -31,7 +31,70 @@ export const ko: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}”에 대한 결과가 없습니다.`,
     version: '버전',
   },
+  copiaCliente: {
+    titulo: '고객용 새 복사본',
+    abrir: '고객용 새 복사본',
+    descripcion: (nombre: string): string =>
+      `«${nombre}»의 코드로 빈 데이터베이스와 새 .env를 갖춘 새 프로젝트를 만듭니다.`,
+    origen: '원본 프로젝트',
+    avisoDatos:
+      '코드만 복사합니다. 데이터, 업로드, 비밀 정보, .env는 복사되지 않습니다: 고객은 처음부터 시작합니다.',
+    conBase: '비어 있는 새 데이터베이스 만들기',
+    sinBase: '데이터베이스 없음: 나중에 .env 관리자에서 설정하세요.',
+    instalarDependencias: '복사 후 의존성(Composer, npm) 설치',
+    crear: '복사본 만들기',
+    creando: '복사 중…',
+    errorSinProyecto: '원본 프로젝트를 선택하세요.',
+    publicarSubdominio: '하위 도메인으로 게시…',
+    corregir: '수정',
+    reanudar: '복사 재개',
+    deshacer: {
+      boton: '만든 항목 되돌리기',
+      titulo: '복사를 되돌릴까요?',
+      texto:
+        '이 복사가 만든 폴더, 데이터베이스, 프로젝트가 삭제됩니다. 원본 프로젝트는 그대로 유지됩니다. 이 작업은 되돌릴 수 없습니다.',
+      confirmar: '만든 항목 되돌리기',
+      hecho: '복사를 되돌렸습니다.',
+    },
+  },
+  dominios: {
+    descripcion:
+      '모든 프로젝트의 도메인, 하위 도메인, 터널 제공자, 상태를 한눈에 봅니다. 여기서 “시작할 때 열기”를 켜고 하위 도메인을 관리할 수 있습니다. 실제 데이터가 있는 프로젝트는 여기에 나타나지 않습니다(게시되지 않음).',
+    cuenta: {
+      conectada: 'Cloudflare 계정 연결됨',
+      noConectada: 'Cloudflare 계정 연결 안 됨',
+      gestionar: '터널에서 관리',
+    },
+    limitesTitulo: 'Cloudflare 무료 요금제 한도',
+    limites:
+      '도메인당 하위 도메인 최대 200개, 계정당 터널 최대 1,000개. 정확한 한도와 계정 사용량은 Cloudflare 대시보드에서 확인하세요.',
+    columnas: {
+      proyecto: '프로젝트',
+      subdominios: '하위 도메인',
+      proveedor: '제공자',
+      direccionPublica: '공개 주소',
+      estado: '상태',
+      abrirAlIniciar: '시작할 때 열기',
+      acciones: '작업',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare(내 도메인)',
+      cloudflareRapido: '빠른 Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: '터널 없음',
+    },
+    estadoApagado: '꺼짐',
+    abrirAlIniciar: '시작할 때 열기',
+    soloDominioPropio: '내 도메인 터널(이름 있는 Cloudflare)에만 해당합니다.',
+    configurarTunel: '터널 설정',
+    vacioTitulo: '아직 도메인이 없습니다',
+    vacio: '도메인이 있는 프로젝트를 만들면 여기에 표시되고 터널로 게시할 수 있습니다.',
+    irAProyectos: '프로젝트로 이동',
+  },
   nav: {
+    dominios: '도메인',
     inicio: '홈',
     proyectos: '프로젝트',
     agentes: '에이전트',
@@ -269,6 +332,8 @@ export const ko: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         '터널 {nombre}에 활성 연결이 있습니다(삭제하려면 cloudflared에 -f 옵션이 필요합니다). 터널이 열린 모든 컴퓨터에서 연결을 닫고 다시 시도하거나 "여기서만 잊기"를 사용하십시오.',
       'tuneles.nombre_en_uso': '터널 {nombre}은(는) 이미 다른 사이트에서 사용 중입니다.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        '시작할 때 열 수 있는 것은 이름이 지정된 Cloudflare 터널(본인 도메인)뿐입니다.',
       'tuneles.dominio_en_uso': '도메인 {dominio}은(는) 이미 다른 사이트에서 사용 중입니다.',
       'tuneles.confirmacion_olvidar':
         '터널 {nombre}을(를) 잊거나 다시 생성하려면 확인이 필요합니다.',
@@ -1918,6 +1983,18 @@ export const ko: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio}용 공개 Cloudflare 터널이 열립니다. 터널이 열려 있는 동안 링크가 있는 누구나 접속할 수 있습니다. 게시하시겠습니까?`,
     opciones: '터널 옵션',
+    abrirAlIniciar: '시작할 때 열기',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev가 시작될 때 같은 도메인으로 이 터널을 다시 열고, 끊어지면 다시 시도합니다. 이름이 지정된 터널만 해당합니다.',
+    abrirAlIniciarConfirmTitulo: '시작할 때 이 터널을 열까요?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `WolfCore Dev를 열 때마다 ${dominio}이(가) 인터넷에 게시되며, 여기에서 끌 때까지 다시 묻지 않습니다. 계속할까요?`,
+    abrirAlIniciarConfirmar: '예, 시작할 때 열기',
+    abrirAlIniciarOk: '시작할 때 열립니다.',
+    abrirAlIniciarApagadoOk: '더 이상 시작할 때 열리지 않습니다.',
+    reintentoLento: '다시 열지 못했습니다. 5분마다 다시 시도합니다.',
+    reintentoRapido: '다시 열지 못했습니다. 다시 시도 중…',
+    reintentarAhora: '지금 다시 시도',
     opcionesDe: (dominio: string) => `${dominio} 터널 옵션`,
     proveedor: '공급자',
     proveedorRapido: '빠른 터널 (계정 불필요)',
@@ -2968,6 +3045,7 @@ export const ko: TextosParciales = {
       '처음부터 프로젝트를 만들거나(Laravel, WordPress, 정적 사이트 등) 이미 있는 폴더 또는 저장소를 사용하십시오. WolfCore Dev가 유형을 감지하고 단계별로 준비합니다.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': '원본 프로젝트의 코드 복사',
         'composer-install': 'PHP 의존성 설치 (composer install)',
         'env-crear': '.env 파일 생성',
         'key-generate': '애플리케이션 키 생성',
@@ -4960,7 +5038,7 @@ export const ko: TextosParciales = {
       quedo: (partes: string) => `생성된 항목: ${partes}.`,
       quedoCarpeta: '폴더',
       quedoBase: (nombre: string) => `데이터베이스 ${nombre}`,
-      quedoSitio: '사이트',
+      quedoSitio: '프로젝트',
       avisos: '알림',
       sinUsuarioPropio:
         '시스템 암호화를 사용할 수 없어 프로젝트가 데이터베이스 관리자 연결을 사용합니다. 사용 가능해지면 .env 관리자에서 "전용 사용자 사용"을 선택하십시오.',

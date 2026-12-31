@@ -366,6 +366,7 @@ import type {
   FinBusqueda,
   ResultadoReceta,
   PedidoProyecto,
+  PedidoCopiaCliente,
   Plantilla,
   OpcionesPlantilla,
   VistaPreviaPlantilla,
@@ -3355,6 +3356,13 @@ export interface ApiEntorno {
     recrearCloudflare(nombre: string, confirmado: boolean): Promise<void>;
     /** Crea el túnel, enruta el dominio y lo deja elegido para el sitio (no lo abre). */
     configurarCloudflare(sitioId: string, nombre: string, dominio: string): Promise<void>;
+    /**
+     * Enciende o apaga «Abrir al iniciar» de un túnel de Cloudflare con nombre. Encenderlo exige
+     * `confirmado === true` (el consentimiento de publicación que se guarda); apagarlo no.
+     */
+    fijarAbrirAlIniciar(sitioId: string, activo: boolean, confirmado?: boolean): Promise<void>;
+    /** «Reintentar ahora» un túnel de «Abrir al iniciar» caído: reinicia el backoff y reabre ya. */
+    reintentarAhora(sitioId: string): Promise<EstadoTunel>;
     /** Vuelve al túnel rápido (sin cuenta) en el sitio. */
     usarTunelRapido(sitioId: string): Promise<void>;
     /**
@@ -3419,6 +3427,17 @@ export interface ApiEntorno {
      * dice qué quedó creado.
      */
     crear(pedido: PedidoProyectoIpc): Promise<ResultadoCrearProyecto>;
+    /**
+     * «Nueva copia para un cliente»: un proyecto nuevo con el código de otro proyecto del equipo,
+     * una base vacía y un `.env` nuevo. Nunca copia datos ni secretos. Misma carpeta padre y mismo
+     * progreso por `receta:progreso` que `crear`.
+     */
+    copiarParaCliente(pedido: PedidoCopiaClienteIpc): Promise<ResultadoCrearProyecto>;
+    /**
+     * Deshace una copia a medias o recién hecha: retira SOLO lo que creó (su base nueva, el sitio y
+     * su carpeta). Nunca toca el origen.
+     */
+    deshacerCopia(pedido: PedidoDeshacerCopiaIpc): Promise<void>;
     /** Qué necesita la receta de un proyecto que ya existe y qué falta por instalar. Solo lee. */
     requisitosReceta(pedido: {
       receta: PasoReceta[];
@@ -6056,6 +6075,8 @@ export const RUTAS_IPC = [
   'tuneles.olvidarCloudflare',
   'tuneles.recrearCloudflare',
   'tuneles.configurarCloudflare',
+  'tuneles.fijarAbrirAlIniciar',
+  'tuneles.reintentarAhora',
   'tuneles.usarTunelRapido',
   'tuneles.usarProveedor',
   'tuneles.estadoToken',
@@ -6090,6 +6111,8 @@ export const RUTAS_IPC = [
   'proyectos.resumenReceta',
   'proyectos.crearSitio',
   'proyectos.crear',
+  'proyectos.copiarParaCliente',
+  'proyectos.deshacerCopia',
   'proyectos.requisitos',
   'proyectos.requisitosReceta',
   'proyectos.huellaWordpress',
@@ -6737,6 +6760,15 @@ export const RUTAS_IPC = [
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };
+export type PedidoCopiaClienteIpc = Omit<PedidoCopiaCliente, 'carpeta'> & { carpetaPadre: string };
+
+/**
+ * Pedido de «Deshacer lo creado» tal como lo manda el renderer: el sitio nuevo y, si la copia creó
+ * una base vacía, su instancia/motor y nombre (el proceso principal arma el objetivo de la base).
+ */
+export type PedidoDeshacerCopiaIpc = {
+  sitioId: string;
+};
 
 export type {
   EstadoCapturaUi,

@@ -31,7 +31,70 @@ export const it: TextosParciales = {
     desplegableSinResultados: (q: string) => `Nessun risultato per «${q}».`,
     version: 'Versione',
   },
+  copiaCliente: {
+    titulo: 'Nuova copia per un cliente',
+    abrir: 'Nuova copia per un cliente',
+    descripcion: (nombre: string): string =>
+      `Crea un nuovo progetto con il codice di «${nombre}», con un database vuoto e un .env nuovo.`,
+    origen: 'Progetto di origine',
+    avisoDatos:
+      'Viene copiato solo il codice. Non vengono copiati dati, caricamenti, segreti né il .env: il cliente parte da zero.',
+    conBase: 'Creare un database nuovo e vuoto',
+    sinBase: 'Senza database: configuralo poi nel gestore di .env.',
+    instalarDependencias: 'Installare le dipendenze (Composer, npm) dopo la copia',
+    crear: 'Crea la copia',
+    creando: 'Copia in corso…',
+    errorSinProyecto: 'Scegli un progetto di origine.',
+    publicarSubdominio: 'Pubblica con un sottodominio…',
+    corregir: 'Correggi',
+    reanudar: 'Riprendi la copia',
+    deshacer: {
+      boton: 'Annulla ciò che è stato creato',
+      titulo: 'Annullare la copia?',
+      texto:
+        'La cartella, il database e il progetto creati da questa copia verranno eliminati. Il progetto di origine non viene toccato. L’operazione non è reversibile.',
+      confirmar: 'Annulla ciò che è stato creato',
+      hecho: 'La copia è stata annullata.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Tutti i tuoi progetti con dominio, sottodomini, provider del tunnel e stato. Da qui puoi attivare «Apri all’avvio» e gestire i sottodomini. I progetti con dati reali non compaiono qui: non vengono pubblicati.',
+    cuenta: {
+      conectada: 'Account Cloudflare collegato',
+      noConectada: 'Nessun account Cloudflare collegato',
+      gestionar: 'Gestisci in Tunnel',
+    },
+    limitesTitulo: 'Limiti del piano gratuito di Cloudflare',
+    limites:
+      'Fino a 200 sottodomini per dominio e 1.000 tunnel per account. I limiti esatti e l’uso del suo account si vedono nel pannello di Cloudflare.',
+    columnas: {
+      proyecto: 'Progetto',
+      subdominios: 'Sottodomini',
+      proveedor: 'Provider',
+      direccionPublica: 'Indirizzo pubblico',
+      estado: 'Stato',
+      abrirAlIniciar: 'Apri all’avvio',
+      acciones: 'Azioni',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (dominio proprio)',
+      cloudflareRapido: 'Cloudflare rapido',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Nessun tunnel',
+    },
+    estadoApagado: 'Spento',
+    abrirAlIniciar: 'Apri all’avvio',
+    soloDominioPropio: 'Solo per tunnel con dominio proprio (Cloudflare con nome).',
+    configurarTunel: 'Configura il tunnel',
+    vacioTitulo: 'Ancora nessun dominio',
+    vacio: 'Crea un progetto con un dominio per vederlo qui e pubblicarlo con un tunnel.',
+    irAProyectos: 'Vai a Progetti',
+  },
   nav: {
+    dominios: 'Domini',
     inicio: 'Home',
     proyectos: 'Progetti',
     agentes: 'Agenti',
@@ -272,6 +335,8 @@ export const it: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Il tunnel {nombre} ha connessioni attive (cloudflared richiede -f per eliminarlo). Lo chiuda su tutti i computer in cui è aperto e riprovi, oppure usi «Dimenticare solo qui».',
       'tuneles.nombre_en_uso': 'Il tunnel {nombre} è già utilizzato da un altro sito.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Solo i tunnel Cloudflare con nome (il tuo dominio) possono aprirsi all’avvio.',
       'tuneles.dominio_en_uso': 'Il dominio {dominio} è già utilizzato da un altro sito.',
       'tuneles.confirmacion_olvidar':
         'Dimenticare o ricreare il tunnel {nombre} richiede una conferma.',
@@ -1973,6 +2038,18 @@ export const it: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Verrà aperto un tunnel pubblico Cloudflare per ${dominio}: chiunque abbia il link potrà accedere finché resta aperto. Pubblicare?`,
     opciones: 'Opzioni del tunnel',
+    abrirAlIniciar: 'Apri all’avvio',
+    abrirAlIniciarAyuda:
+      'Riapre questo tunnel all’avvio di WolfCore Dev, sullo stesso dominio, e riprova se cade. Solo per tunnel con nome.',
+    abrirAlIniciarConfirmTitulo: 'Aprire questo tunnel all’avvio?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} verrà pubblicato su internet ogni volta che apri WolfCore Dev, senza chiedere di nuovo, finché non lo disattivi qui. Continuare?`,
+    abrirAlIniciarConfirmar: 'Sì, apri all’avvio',
+    abrirAlIniciarOk: 'Si aprirà all’avvio.',
+    abrirAlIniciarApagadoOk: 'Non si aprirà più all’avvio.',
+    reintentoLento: 'Impossibile riaprire; nuovo tentativo ogni 5 minuti.',
+    reintentoRapido: 'Impossibile riaprire; nuovo tentativo…',
+    reintentarAhora: 'Riprova ora',
     opcionesDe: (dominio: string) => `Opzioni del tunnel di ${dominio}`,
     proveedor: 'Provider',
     proveedorRapido: 'Rapido (senza account)',
@@ -3032,6 +3109,7 @@ export const it: TextosParciales = {
       'Crei un progetto da zero (Laravel, WordPress, sito statico…) oppure usi una cartella o un repository che ha già. WolfCore Dev riconosce il tipo e lo prepara passo dopo passo.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copiare il codice del progetto di origine',
         'composer-install': 'Installare le dipendenze PHP (composer install)',
         'env-crear': 'Creare il file .env',
         'key-generate': "Generare la chiave dell'applicazione",
@@ -5048,7 +5126,7 @@ export const it: TextosParciales = {
       quedo: (partes: string) => `È stato creato: ${partes}.`,
       quedoCarpeta: 'la cartella',
       quedoBase: (nombre: string) => `il database ${nombre}`,
-      quedoSitio: 'il sito',
+      quedoSitio: 'il progetto',
       avisos: 'Avvisi',
       sinUsuarioPropio:
         'La cifratura di sistema non è disponibile: il progetto utilizza la connessione dell’amministratore del database. Quando sarà disponibile, usi "Usa utente dedicato" nel gestore di .env.',

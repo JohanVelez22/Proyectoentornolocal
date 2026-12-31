@@ -62,7 +62,70 @@ export const pt: Textos = {
     lema: 'Seu ambiente local, pronto para trabalhar',
     version: 'Versão',
   },
+  copiaCliente: {
+    titulo: 'Nova cópia para um cliente',
+    abrir: 'Nova cópia para um cliente',
+    descripcion: (nombre: string): string =>
+      `Cria um projeto novo com o código de «${nombre}», com uma base de dados vazia e um .env novo.`,
+    origen: 'Projeto de origem',
+    avisoDatos:
+      'Copia-se apenas o código. Não vão os dados, os envios, os segredos nem o .env: o cliente começa do zero.',
+    conBase: 'Criar uma base de dados nova e vazia',
+    sinBase: 'Sem base de dados: configure-a depois no gestor de .env.',
+    instalarDependencias: 'Instalar as dependências (Composer, npm) depois de copiar',
+    crear: 'Criar a cópia',
+    creando: 'A copiar…',
+    errorSinProyecto: 'Escolha um projeto de origem.',
+    publicarSubdominio: 'Publicar com subdomínio…',
+    corregir: 'Corrigir',
+    reanudar: 'Retomar a cópia',
+    deshacer: {
+      boton: 'Desfazer o que foi criado',
+      titulo: 'Desfazer a cópia?',
+      texto:
+        'A pasta, o banco de dados e o projeto que esta cópia criou serão excluídos. O projeto de origem não é alterado. Não é possível desfazer.',
+      confirmar: 'Desfazer o que foi criado',
+      hecho: 'A cópia foi desfeita.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Todos os seus projetos com o seu domínio, subdomínios, fornecedor do túnel e estado. A partir daqui pode ligar «Abrir ao iniciar» e gerir os subdomínios. Os projetos com dados reais não aparecem aqui: não são publicados.',
+    cuenta: {
+      conectada: 'Conta de Cloudflare ligada',
+      noConectada: 'Sem conta de Cloudflare ligada',
+      gestionar: 'Gerir em Túneis',
+    },
+    limitesTitulo: 'Limites do plano gratuito da Cloudflare',
+    limites:
+      'Até 200 subdomínios por domínio e 1.000 túneis por conta. Os limites exatos e o uso da sua conta veem-se no painel da Cloudflare.',
+    columnas: {
+      proyecto: 'Projeto',
+      subdominios: 'Subdomínios',
+      proveedor: 'Fornecedor',
+      direccionPublica: 'Endereço público',
+      estado: 'Estado',
+      abrirAlIniciar: 'Abrir ao iniciar',
+      acciones: 'Ações',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (domínio próprio)',
+      cloudflareRapido: 'Cloudflare rápido',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Sem túnel',
+    },
+    estadoApagado: 'Desligado',
+    abrirAlIniciar: 'Abrir ao iniciar',
+    soloDominioPropio: 'Só para túneis de domínio próprio (Cloudflare com nome).',
+    configurarTunel: 'Configurar o túnel',
+    vacioTitulo: 'Ainda não há domínios',
+    vacio: 'Crie um projeto com um domínio para o ver aqui e poder publicá-lo com um túnel.',
+    irAProyectos: 'Ir para Projetos',
+  },
   nav: {
+    dominios: 'Domínios',
     ayuda: 'Ajuda',
     inicio: 'Início',
     proyectos: 'Projetos',
@@ -674,6 +737,8 @@ export const pt: Textos = {
       'tuneles.cloudflare_conexiones_activas':
         'O túnel {nombre} tem conexões ativas (o cloudflared exige -f para apagá-lo). Feche-o em todos os computadores onde esteja aberto e tente de novo, ou use «Esquecer só aqui».',
       'tuneles.nombre_en_uso': 'O túnel {nombre} já é usado por outro site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Só os túneis do Cloudflare com nome (o seu domínio) podem abrir ao iniciar.',
       'tuneles.dominio_en_uso': 'O domínio {dominio} já é usado por outro site.',
       'tuneles.confirmacion_olvidar': 'Esquecer ou recriar o túnel {nombre} exige confirmação.',
       'tuneles.cloudflare_fallo': 'O cloudflared não conseguiu concluir a operação: {detalle}',
@@ -2859,6 +2924,18 @@ export const pt: Textos = {
     confirmarPublicoTexto: (dominio: string) =>
       `Será aberto um túnel público da Cloudflare para ${dominio}: qualquer pessoa com o link poderá entrar enquanto ele estiver aberto. Publicar?`,
     opciones: 'Opções do túnel',
+    abrirAlIniciar: 'Abrir ao iniciar',
+    abrirAlIniciarAyuda:
+      'Reabre este túnel quando o WolfCore Dev inicia, no mesmo domínio, e tenta de novo se cair. Apenas para túneis com nome.',
+    abrirAlIniciarConfirmTitulo: 'Abrir este túnel ao iniciar?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} será publicado na internet sempre que abrir o WolfCore Dev, sem perguntar de novo, até que o desative aqui. Continuar?`,
+    abrirAlIniciarConfirmar: 'Sim, abrir ao iniciar',
+    abrirAlIniciarOk: 'Será aberto ao iniciar.',
+    abrirAlIniciarApagadoOk: 'Já não será aberto ao iniciar.',
+    reintentoLento: 'Não foi possível reabrir; a tentar de novo a cada 5 minutos.',
+    reintentoRapido: 'Não foi possível reabrir; a tentar de novo…',
+    reintentarAhora: 'Tentar de novo agora',
     opcionesDe: (dominio: string) => `Opções do túnel de ${dominio}`,
     proveedor: 'Provedor',
     proveedorRapido: 'Rápido (sem conta)',
@@ -4433,6 +4510,7 @@ export const pt: Textos = {
       'Crie um projeto do zero (Laravel, WordPress, site estático…) ou use uma pasta ou repositório que você já tenha. O WolfCore Dev detecta o tipo e o prepara passo a passo.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copiar o código do projeto de origem',
         'composer-install': 'Instalar dependências do PHP (composer install)',
         'env-crear': 'Criar o arquivo .env',
         'key-generate': 'Gerar a chave da aplicação',
@@ -10343,7 +10421,7 @@ export const pt: Textos = {
       quedo: (partes: string) => `Isto foi criado: ${partes}.`,
       quedoCarpeta: 'a pasta',
       quedoBase: (nombre: string) => `o banco ${nombre}`,
-      quedoSitio: 'o site',
+      quedoSitio: 'o projeto',
       avisos: 'Avisos',
       sinUsuarioPropio:
         'A criptografia do sistema não está disponível: o projeto usa a conexão do administrador do banco. Quando estiver, use "Usar usuário próprio" no gerenciador de .env.',

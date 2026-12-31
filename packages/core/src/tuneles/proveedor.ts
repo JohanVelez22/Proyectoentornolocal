@@ -40,11 +40,26 @@ export const TunelSitioSchema = z
       .optional(),
     /** Solo Tailscale: `serve` (solo la tailnet) o `funnel` (internet). Ausente = `serve`. */
     modo: z.enum(MODOS_TAILSCALE).optional(),
+    /**
+     * Reabrir este túnel solo al iniciar la app (y reintentarlo con tope si se cae). Es el
+     * consentimiento de publicación GUARDADO: encenderlo exige una confirmación única. Solo para
+     * Cloudflare con nombre (dominio propio), que da siempre la misma dirección; un túnel efímero
+     * cambiaría de URL en cada arranque, así que no se permite.
+     */
+    abrirAlIniciar: z.boolean().optional(),
   })
   .refine((t) => t.modo === undefined || t.proveedor === 'tailscale', {
     message: 'El modo solo existe con Tailscale',
+  })
+  .refine((t) => t.abrirAlIniciar !== true || t.proveedor === 'cloudflare-nombre', {
+    message: '«Abrir al iniciar» solo existe con Cloudflare con nombre (dominio propio)',
   });
 export type TunelSitio = z.infer<typeof TunelSitioSchema>;
+
+/** Si el sitio tiene un túnel de dominio propio marcado para reabrirse al iniciar la app. */
+export function abreAlIniciar(s: Pick<Sitio, 'tunel'>): boolean {
+  return s.tunel?.proveedor === 'cloudflare-nombre' && s.tunel.abrirAlIniciar === true;
+}
 
 /**
  * Hasta dónde llega el enlace: `internet` (cualquiera con él) o `tailnet` (solo los equipos de la

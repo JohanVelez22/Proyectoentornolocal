@@ -31,7 +31,70 @@ export const ja: TextosParciales = {
     desplegableSinResultados: (q: string) => `「${q}」に一致する結果はありません。`,
     version: 'バージョン',
   },
+  copiaCliente: {
+    titulo: 'クライアント用の新しいコピー',
+    abrir: 'クライアント用の新しいコピー',
+    descripcion: (nombre: string): string =>
+      `「${nombre}」のコードで新しいプロジェクトを作成します（空のデータベースと新しい .env 付き）。`,
+    origen: 'コピー元のプロジェクト',
+    avisoDatos:
+      'コードだけをコピーします。データ・アップロード・機密情報・.env はコピーされません。クライアントはまっさらな状態から始まります。',
+    conBase: '空のデータベースを新規作成する',
+    sinBase: 'データベースなし: あとで .env マネージャーで設定してください。',
+    instalarDependencias: 'コピー後に依存関係（Composer、npm）をインストールする',
+    crear: 'コピーを作成',
+    creando: 'コピー中…',
+    errorSinProyecto: 'コピー元のプロジェクトを選んでください。',
+    publicarSubdominio: 'サブドメインで公開…',
+    corregir: '修正',
+    reanudar: 'コピーを再開',
+    deshacer: {
+      boton: '作成したものを取り消す',
+      titulo: 'コピーを取り消しますか？',
+      texto:
+        'このコピーが作成したフォルダー、データベース、プロジェクトが削除されます。コピー元のプロジェクトはそのままです。この操作は取り消せません。',
+      confirmar: '作成したものを取り消す',
+      hecho: 'コピーを取り消しました。',
+    },
+  },
+  dominios: {
+    descripcion:
+      'すべてのプロジェクトのドメイン・サブドメイン・トンネルの提供元・状態をまとめて表示します。ここから「起動時に開く」を有効にしたり、サブドメインを管理できます。実データのあるプロジェクトはここには表示されません（公開しません）。',
+    cuenta: {
+      conectada: 'Cloudflare アカウントに接続済み',
+      noConectada: 'Cloudflare アカウント未接続',
+      gestionar: 'トンネルで管理',
+    },
+    limitesTitulo: 'Cloudflare 無料プランの上限',
+    limites:
+      '1 ドメインにつき最大 200 個のサブドメイン、1 アカウントにつき最大 1,000 本のトンネル。正確な上限とアカウントの使用状況は Cloudflare ダッシュボードで確認できます。',
+    columnas: {
+      proyecto: 'プロジェクト',
+      subdominios: 'サブドメイン',
+      proveedor: '提供元',
+      direccionPublica: '公開アドレス',
+      estado: '状態',
+      abrirAlIniciar: '起動時に開く',
+      acciones: '操作',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare（自分のドメイン）',
+      cloudflareRapido: 'クイック Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'トンネルなし',
+    },
+    estadoApagado: 'オフ',
+    abrirAlIniciar: '起動時に開く',
+    soloDominioPropio: '自分のドメインのトンネル（名前付き Cloudflare）のみ。',
+    configurarTunel: 'トンネルを設定',
+    vacioTitulo: 'まだドメインがありません',
+    vacio: 'ドメイン付きのプロジェクトを作成すると、ここに表示されトンネルで公開できます。',
+    irAProyectos: 'プロジェクトへ',
+  },
   nav: {
+    dominios: 'ドメイン',
     inicio: 'ホーム',
     proyectos: 'プロジェクト',
     agentes: 'エージェント',
@@ -276,6 +339,8 @@ export const ja: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'トンネル {nombre} にはアクティブな接続があります（削除には cloudflared で -f が必要です）。開いているすべての端末でトンネルを閉じて再試行するか、「ここでのみ忘れる」を使用してください。',
       'tuneles.nombre_en_uso': 'トンネル {nombre} はすでに別のサイトで使用されています。',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        '起動時に開けるのは、名前付きの Cloudflare トンネル（ご自身のドメイン）だけです。',
       'tuneles.dominio_en_uso': 'ドメイン {dominio} はすでに別のサイトで使用されています。',
       'tuneles.confirmacion_olvidar':
         'トンネル {nombre} を忘れる、または再作成するには確認が必要です。',
@@ -1964,6 +2029,18 @@ export const ja: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio} の Cloudflare 公開トンネルを開きます。開いている間、リンクを知る誰でもアクセスできます。公開しますか？`,
     opciones: 'トンネル設定',
+    abrirAlIniciar: '起動時に開く',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev の起動時にこのトンネルを同じドメインで再び開き、切断された場合は再試行します。名前付きトンネルのみ。',
+    abrirAlIniciarConfirmTitulo: 'このトンネルを起動時に開きますか？',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `WolfCore Dev を開くたびに ${dominio} がインターネットに公開され、ここでオフにするまで再確認はありません。続けますか？`,
+    abrirAlIniciarConfirmar: 'はい、起動時に開く',
+    abrirAlIniciarOk: '起動時に開きます。',
+    abrirAlIniciarApagadoOk: '起動時に開かなくなりました。',
+    reintentoLento: '再び開けませんでした。5 分ごとに再試行します。',
+    reintentoRapido: '再び開けませんでした。再試行中…',
+    reintentarAhora: '今すぐ再試行',
     opcionesDe: (dominio: string) => `${dominio} のトンネル設定`,
     proveedor: 'プロバイダー',
     proveedorRapido: 'クイック（アカウント不要）',
@@ -3011,6 +3088,7 @@ export const ja: TextosParciales = {
       'ゼロからプロジェクトを作成する（Laravel、WordPress、静的サイトなど）か、すでにあるフォルダーまたはリポジトリを使用してください。WolfCore Dev が種類を検出し、手順に沿って準備します。',
     pasos: {
       porTipo: {
+        'copiar-proyecto': '元プロジェクトのコードをコピー',
         'composer-install': 'PHP 依存関係をインストール (composer install)',
         'env-crear': '.env ファイルを作成',
         'key-generate': 'アプリケーションキーを生成',
@@ -4989,7 +5067,7 @@ export const ja: TextosParciales = {
       quedo: (partes: string) => `作成済み: ${partes}。`,
       quedoCarpeta: 'フォルダ',
       quedoBase: (nombre: string) => `データベース ${nombre}`,
-      quedoSitio: 'サイト',
+      quedoSitio: 'プロジェクト',
       avisos: '通知',
       sinUsuarioPropio:
         'システム暗号化が利用できないため管理者接続を使用しました。利用可能になったら .env マネージャーの「専用ユーザーを使う」を実行してください。',

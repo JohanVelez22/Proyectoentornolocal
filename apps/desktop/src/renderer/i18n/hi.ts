@@ -31,7 +31,70 @@ export const hi: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}” के लिए कोई परिणाम नहीं मिला।`,
     version: 'संस्करण',
   },
+  copiaCliente: {
+    titulo: 'ग्राहक के लिए नई प्रति',
+    abrir: 'ग्राहक के लिए नई प्रति',
+    descripcion: (nombre: string): string =>
+      `«${nombre}» के कोड से एक नई परियोजना बनाता है, खाली डेटाबेस और नए .env के साथ।`,
+    origen: 'स्रोत परियोजना',
+    avisoDatos:
+      'केवल कोड की प्रति बनती है। डेटा, अपलोड, गोपनीय जानकारी और .env नहीं जाते: ग्राहक शून्य से शुरू करता है।',
+    conBase: 'एक नया, खाली डेटाबेस बनाएँ',
+    sinBase: 'डेटाबेस के बिना: इसे बाद में .env प्रबंधक में सेट करें।',
+    instalarDependencias: 'प्रति बनाने के बाद निर्भरताएँ (Composer, npm) स्थापित करें',
+    crear: 'प्रति बनाएँ',
+    creando: 'प्रति बन रही है…',
+    errorSinProyecto: 'एक स्रोत परियोजना चुनें।',
+    publicarSubdominio: 'सबडोमेन के साथ प्रकाशित करें…',
+    corregir: 'सुधारें',
+    reanudar: 'कॉपी फिर से शुरू करें',
+    deshacer: {
+      boton: 'बनाई गई चीज़ें पूर्ववत करें',
+      titulo: 'कॉपी पूर्ववत करें?',
+      texto:
+        'इस कॉपी ने जो फ़ोल्डर, डेटाबेस और प्रोजेक्ट बनाया था, वह हटा दिया जाएगा। स्रोत प्रोजेक्ट अछूता रहता है। इसे पूर्ववत नहीं किया जा सकता।',
+      confirmar: 'बनाई गई चीज़ें पूर्ववत करें',
+      hecho: 'कॉपी पूर्ववत कर दी गई।',
+    },
+  },
+  dominios: {
+    descripcion:
+      'आपके सभी प्रोजेक्ट उनके डोमेन, सबडोमेन, टनल प्रदाता और स्थिति के साथ। यहाँ से आप «शुरू होने पर खोलें» चालू कर सकते हैं और सबडोमेन प्रबंधित कर सकते हैं। असली डेटा वाले प्रोजेक्ट यहाँ नहीं दिखते: वे प्रकाशित नहीं होते।',
+    cuenta: {
+      conectada: 'Cloudflare खाता जुड़ा हुआ',
+      noConectada: 'कोई Cloudflare खाता नहीं जुड़ा',
+      gestionar: 'टनल में प्रबंधित करें',
+    },
+    limitesTitulo: 'Cloudflare के मुफ़्त प्लान की सीमाएँ',
+    limites:
+      'प्रति डोमेन 200 सबडोमेन और प्रति खाता 1,000 टनल तक। सटीक सीमाएँ और आपके खाते का उपयोग Cloudflare डैशबोर्ड में दिखते हैं।',
+    columnas: {
+      proyecto: 'प्रोजेक्ट',
+      subdominios: 'सबडोमेन',
+      proveedor: 'प्रदाता',
+      direccionPublica: 'सार्वजनिक पता',
+      estado: 'स्थिति',
+      abrirAlIniciar: 'शुरू होने पर खोलें',
+      acciones: 'क्रियाएँ',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (अपना डोमेन)',
+      cloudflareRapido: 'तेज़ Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'कोई टनल नहीं',
+    },
+    estadoApagado: 'बंद',
+    abrirAlIniciar: 'शुरू होने पर खोलें',
+    soloDominioPropio: 'केवल अपने डोमेन की टनल (नाम वाली Cloudflare) के लिए।',
+    configurarTunel: 'टनल कॉन्फ़िगर करें',
+    vacioTitulo: 'अभी कोई डोमेन नहीं',
+    vacio: 'डोमेन वाला प्रोजेक्ट बनाएँ ताकि वह यहाँ दिखे और टनल से प्रकाशित हो सके।',
+    irAProyectos: 'प्रोजेक्ट पर जाएँ',
+  },
   nav: {
+    dominios: 'डोमेन',
     inicio: 'होम',
     proyectos: 'प्रोजेक्ट्स',
     agentes: 'एजेंट्स',
@@ -258,6 +321,8 @@ export const hi: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'टनल {nombre} में सक्रिय कनेक्शन हैं (cloudflared इसे हटाने के लिए -f माँगता है)। जहाँ भी यह खुला है वहाँ बंद करें और पुनः प्रयास करें, या «केवल यहीं से भूल जाएँ» उपयोग करें।',
       'tuneles.nombre_en_uso': 'टनल {nombre} पहले से किसी अन्य साइट द्वारा उपयोग किया जा रहा है।',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'शुरू होने पर केवल नामित Cloudflare टनल (आपका अपना डोमेन) ही खुल सकते हैं.',
       'tuneles.dominio_en_uso': 'डोमेन {dominio} पहले से किसी अन्य साइट द्वारा उपयोग किया जा रहा है।',
       'tuneles.confirmacion_olvidar': 'टनल {nombre} को भूलने या फिर से बनाने के लिए पुष्टि आवश्यक है।',
       'tuneles.cloudflare_fallo': 'cloudflared संचालन पूरा नहीं कर सका: {detalle}',
@@ -1857,6 +1922,18 @@ export const hi: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio} के लिए एक सार्वजनिक Cloudflare टनल खोला जाएगा: जब तक यह खुला रहेगा, लिंक वाला कोई भी व्यक्ति इसे एक्सेस कर सकेगा। क्या प्रकाशित करें?`,
     opciones: 'टनल विकल्प',
+    abrirAlIniciar: 'शुरू होने पर खोलें',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev शुरू होने पर इस टनल को उसी डोमेन पर फिर से खोलता है, और गिरने पर दोबारा कोशिश करता है. केवल नामित टनल के लिए.',
+    abrirAlIniciarConfirmTitulo: 'इस टनल को शुरू होने पर खोलें?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `जब भी आप WolfCore Dev खोलेंगे, ${dominio} इंटरनेट पर प्रकाशित होगा, बिना दोबारा पूछे, जब तक आप इसे यहाँ बंद न करें. जारी रखें?`,
+    abrirAlIniciarConfirmar: 'हाँ, शुरू होने पर खोलें',
+    abrirAlIniciarOk: 'शुरू होने पर खुलेगा.',
+    abrirAlIniciarApagadoOk: 'अब शुरू होने पर नहीं खुलेगा.',
+    reintentoLento: 'फिर से नहीं खुल सका; हर 5 मिनट में दोबारा कोशिश.',
+    reintentoRapido: 'फिर से नहीं खुल सका; दोबारा कोशिश…',
+    reintentarAhora: 'अभी दोबारा कोशिश करें',
     opcionesDe: (dominio: string) => `${dominio} के टनल विकल्प`,
     proveedor: 'प्रदाता',
     proveedorRapido: 'त्वरित (बिना खाते के)',
@@ -2901,6 +2978,7 @@ export const hi: TextosParciales = {
       'शुरू से प्रोजेक्ट बनाएँ (Laravel, WordPress, स्थिर साइट…) या पहले से मौजूद फ़ोल्डर या रिपॉज़िटरी का उपयोग करें। WolfCore Dev प्रकार पहचानकर उसे चरण-दर-चरण तैयार करता है।',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'स्रोत प्रोजेक्ट का कोड कॉपी करें',
         'composer-install': 'PHP निर्भरताएँ इंस्टॉल करें (composer install)',
         'env-crear': '.env फ़ाइल बनाएँ',
         'key-generate': 'एप्लिकेशन कुंजी जनरेट करें',
@@ -4877,7 +4955,7 @@ export const hi: TextosParciales = {
       quedo: (partes: string) => `यह बन चुका है: ${partes}।`,
       quedoCarpeta: 'फ़ोल्डर',
       quedoBase: (nombre: string) => `डेटाबेस ${nombre}`,
-      quedoSitio: 'साइट',
+      quedoSitio: 'परियोजना',
       avisos: 'सूचनाएं',
       sinUsuarioPropio:
         'सिस्टम एन्क्रिप्शन उपलब्ध नहीं है: प्रोजेक्ट डेटाबेस के एडमिनिस्ट्रेटर कनेक्शन का उपयोग करता है। जब यह उपलब्ध हो जाए, तो .env प्रबंधक में "स्वयं का उपयोगकर्ता उपयोग करें" का उपयोग करें।',

@@ -165,16 +165,19 @@ describe('barra lateral (D38a)', () => {
     expect([...todos].sort()).toEqual([...SECCIONES_NAV].sort());
   });
 
-  it('la paleta sigue llegando a Contenedores, PHP y Agentes', () => {
+  it('la paleta sigue llegando a Contenedores, PHP, Agentes y Dominios', () => {
     expect(SECCIONES_NAV).toContain('contenedores');
     expect(SECCIONES_NAV).toContain('ajustes');
+    // Dominios no es una entrada fija del menú; se llega por la paleta.
+    expect(SECCIONES_NAV).not.toContain('dominios');
     const r = crearRouter();
     for (const a of ACCESOS_NAV) {
       expect(r.resolve(a.destino).matched.length, a.id).toBeGreaterThan(0);
     }
-    expect(ACCESOS_NAV.map((a) => a.id)).toEqual(['php', 'agentes']);
+    expect(ACCESOS_NAV.map((a) => a.id)).toEqual(['php', 'agentes', 'dominios']);
     expect(r.resolve(ACCESOS_NAV[0]!.destino).path).toBe('/servicios/php');
     expect(r.resolve(ACCESOS_NAV[1]!.destino).path).toBe('/ia/agentes');
+    expect(r.resolve(ACCESOS_NAV[2]!.destino).path).toBe('/dominios');
   });
 
   it('toda pantalla de la barra lateral tiene ruta con su nombre', () => {

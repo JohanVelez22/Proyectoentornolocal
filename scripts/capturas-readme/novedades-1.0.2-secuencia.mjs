@@ -602,6 +602,160 @@ const abrirNuevoProyecto = async (pag) => {
   await pag.waitForTimeout(1100);
 };
 
+// ───────────────────── «Nueva copia para un cliente» (menú ⋯ de un proyecto, /proyectos) ─────────────────────
+const datosCopiaCliente = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'sitios.sufijo': 'test',
+  'primerosPasos.carpeta': { existe: true, ruta: 'C:\\Proyectos\\demo' },
+});
+const abrirCopiaCliente = async (pag) => {
+  await pag.getByRole('button', { name: 'Más acciones' }).first().click();
+  await pag.waitForTimeout(500);
+  await pag.getByText('Nueva copia para un cliente').first().click();
+  await pag.waitForTimeout(1000);
+  const nombre = pag.locator('[data-nombre] input').first();
+  if (await nombre.count()) {
+    await nombre.fill('tienda-cliente-norte');
+    await pag.waitForTimeout(500);
+  }
+};
+// Sitio ficticio que simula la copia recién creada (nunca de confianza hasta terminar; sin datos reales).
+const SITIO_COPIA = {
+  id: 'copia-norte',
+  nombre: 'tienda-cliente-norte',
+  dominio: 'tienda-cliente-norte.test',
+  alias: [],
+  carpeta: 'C:\\Proyectos\\demo\\tienda-cliente-norte',
+  tipo: 'laravel',
+  php: '8.4',
+  puertoProxy: null,
+  reglasExtra: '',
+  urlBaseVar: null,
+  datosReales: false,
+  subdominios: { comodin: false, lista: [] },
+  nota: '',
+  https: true,
+  redirigirHttps: true,
+  ftp: null,
+  confiado: false,
+  recetaConfiada: null,
+  git: null,
+  procesos: [],
+  runtimes: {},
+  tunel: null,
+};
+const pasoC = (tipo, estado, args, mensaje) => ({
+  id: tipo,
+  tipo,
+  titulo: tipo,
+  estado,
+  log: [],
+  ...(args ? { args } : {}),
+  ...(mensaje ? { mensaje } : {}),
+});
+// Pasos de una copia de cliente (Laravel con base), según el estado que se quiere enseñar.
+const PASOS_COPIA = {
+  avance: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'corriendo'),
+    pasoC('bd-crear', 'pendiente', { motor: 'mysql', nueva: true }),
+    pasoC('env-crear', 'pendiente'),
+    pasoC('key-generate', 'pendiente'),
+    pasoC('sitio-crear', 'pendiente', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+  lista: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'listo'),
+    pasoC('bd-crear', 'listo', { motor: 'mysql', nueva: true }),
+    pasoC('env-crear', 'listo'),
+    pasoC('key-generate', 'listo'),
+    pasoC('sitio-crear', 'listo', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+  error: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'listo'),
+    pasoC(
+      'bd-crear',
+      'error',
+      { motor: 'mysql', nueva: true },
+      'No se pudo crear la base de datos: el servidor MySQL no respondió a tiempo.',
+    ),
+    pasoC('env-crear', 'pendiente'),
+    pasoC('key-generate', 'pendiente'),
+    pasoC('sitio-crear', 'pendiente', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+  incompleta: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'listo'),
+    pasoC('bd-crear', 'listo', { motor: 'mysql', nueva: true }),
+    pasoC('env-crear', 'listo'),
+    pasoC('key-generate', 'pendiente'),
+    pasoC('sitio-crear', 'pendiente', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+};
+// Resultado de `copiarParaCliente`. «avance» no es terminal: deja la receta «incompleta» y el
+// estado por eventos la pinta «corriendo».
+const resultadoCopia = (clave) => ({
+  sitio: SITIO_COPIA,
+  receta:
+    clave === 'error'
+      ? { estado: 'error', pasoId: 'bd-crear', mensaje: PASOS_COPIA.error[2].mensaje }
+      : clave === 'lista'
+        ? { estado: 'lista' }
+        : { estado: 'incompleta' },
+  creado: { carpeta: true, base: clave === 'error' ? null : 'cliente_norte', sitio: 'copia-norte' },
+  avisos: [],
+});
+const estadoRecetaCopia = (clave) => ({
+  __porArg: {
+    'copia-norte': {
+      sitioId: 'copia-norte',
+      estado: clave === 'avance' ? 'corriendo' : clave,
+      pasos: PASOS_COPIA[clave],
+      actualizado: '2026-12-30T10:00:00.000Z',
+    },
+    default: null,
+  },
+});
+const datosCopiaEstado = (idioma, claro, clave) => ({
+  ...datosCopiaCliente(idioma, claro),
+  'proyectos.copiarParaCliente': resultadoCopia(clave),
+  'proyectos.estadoReceta': estadoRecetaCopia(clave),
+});
+// Abre el asistente, rellena el nombre y pulsa «Crear la copia» para llegar al avance o al final.
+const abrirCopiaEstado = async (pag) => {
+  await abrirCopiaCliente(pag);
+  const crear = pag.locator('[data-crear]').first();
+  if (await crear.count()) {
+    await crear.click();
+    await pag.waitForTimeout(1300);
+  }
+};
+// Como `abrirCopiaEstado`, pero además abre la confirmación de «Deshacer lo creado».
+const abrirCopiaDeshacer = async (pag) => {
+  await abrirCopiaEstado(pag);
+  const deshacer = pag.locator('[data-deshacer]').first();
+  if (await deshacer.count()) {
+    await deshacer.click();
+    await pag.waitForTimeout(800);
+  }
+};
+// Tarjeta de Proyectos con una copia a medias: la receta «incompleta» se ve en la tarjeta desplegada.
+const datosCopiaTarjeta = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'sitios.listar': [SITIO_COPIA],
+  'proyectos.estadoReceta': estadoRecetaCopia('incompleta'),
+});
+const abrirCopiaTarjeta = async (pag) => {
+  await pag.evaluate((s) => window.__emitirPuente('sitio:cambio', [s]), SITIO_COPIA);
+  await pag.waitForTimeout(600);
+  const tarjeta = pag.locator('text=tienda-cliente-norte').first();
+  if (await tarjeta.count()) {
+    await tarjeta.click();
+    await pag.waitForTimeout(900);
+  }
+};
+
 // ───────────────────── Consola interactiva de «Crear scripts» (/herramientas) ─────────────────────
 // La consola es una SIMULACIÓN pura (no ejecuta nada). En modo interactivo se detiene en cada
 // `Read-Host`. Script demo con rutas ficticias (C:\Users\demo), sin tokens ni datos reales.
@@ -673,7 +827,141 @@ const abrirHoverLimpieza = async (pag) => {
   }
 };
 
+// ───────────────────── Dominios, «Abrir al iniciar» y reintento lento (1.0.2) ─────────────────────
+// Sitios ficticios con túnel de Cloudflare con nombre (dominios example.com), uno apagado para
+// enseñar la confirmación, y uno en reintento lento para el aviso. Nada real.
+const sitioDom = (id, nombre, extra = {}) => ({
+  id,
+  nombre,
+  dominio: `${id}.test`,
+  alias: [],
+  carpeta: `C:\\Proyectos\\demo\\${id}`,
+  tipo: 'laravel',
+  php: null,
+  puertoProxy: null,
+  reglasExtra: '',
+  urlBaseVar: null,
+  datosReales: false,
+  subdominios: { comodin: false, lista: [] },
+  nota: '',
+  https: true,
+  redirigirHttps: true,
+  ftp: null,
+  confiado: true,
+  recetaConfiada: null,
+  git: null,
+  procesos: [],
+  runtimes: {},
+  tunel: null,
+  ...extra,
+});
+const SITIOS_DOM = [
+  sitioDom('tienda-demo', 'Tienda demo', {
+    subdominios: { comodin: true, lista: ['api', 'admin', 'panel'] },
+    tunel: {
+      proveedor: 'cloudflare-nombre',
+      nombre: 'tienda-demo',
+      dominio: 'tienda.example.com',
+      abrirAlIniciar: true,
+    },
+  }),
+  sitioDom('checkout-demo', 'Checkout demo', {
+    tunel: {
+      proveedor: 'cloudflare-nombre',
+      nombre: 'checkout-demo',
+      dominio: 'checkout.example.com',
+      abrirAlIniciar: false,
+    },
+  }),
+  sitioDom('api-demo', 'API demo', {
+    tunel: {
+      proveedor: 'cloudflare-nombre',
+      nombre: 'api-demo',
+      dominio: 'api.example.com',
+      abrirAlIniciar: true,
+    },
+  }),
+  sitioDom('blog-demo', 'Blog demo', { tunel: { proveedor: 'cloudflare-rapido' } }),
+  sitioDom('panel-demo', 'Panel demo', {}),
+];
+const ESTADOS_DOM = [
+  { sitioId: 'tienda-demo', estado: 'activo', url: 'https://tienda.example.com' },
+  { sitioId: 'checkout-demo', estado: 'activo', url: 'https://checkout.example.com' },
+  { sitioId: 'api-demo', estado: 'error', url: null, reintentando: 'lento' },
+  { sitioId: 'blog-demo', estado: 'activo', url: 'https://blog-demo-ejemplo.trycloudflare.com' },
+];
+const datosDominiosPantalla = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'sitios.listar': SITIOS_DOM,
+  'tuneles.estados': ESTADOS_DOM,
+  'tuneles.cuentaCloudflare': { disponible: true, conectada: true },
+});
+// Siembra los stores por eventos (más nuevo que lo del arranque): sitios y estados de túnel.
+const hidratarDom = async (pag) => {
+  await pag.evaluate(
+    (d) => {
+      window.__emitirPuente('sitio:cambio', d.sitios);
+      for (const e of d.estados) window.__emitirPuente('tunel:estado', e);
+    },
+    { sitios: SITIOS_DOM, estados: ESTADOS_DOM },
+  );
+  await pag.waitForTimeout(900);
+};
+// Como hidratarDom, pero además despliega el aviso de límites para que se vean los números.
+const hidratarDomLimites = async (pag) => {
+  await hidratarDom(pag);
+  const aviso = pag.locator('text=Límites del plan gratuito de Cloudflare').first();
+  await aviso.click();
+  await pag.waitForTimeout(500);
+};
+// Encender el interruptor de un túnel con nombre apagado (Checkout demo) abre la confirmación.
+const abrirConfirmAbrir = async (pag) => {
+  await hidratarDom(pag);
+  const fila = pag.locator('tr', { hasText: 'Checkout demo' }).first();
+  await fila.locator('.n-switch').first().click();
+  await pag.waitForTimeout(800);
+};
+
 export const NOVEDADES = [
+  {
+    archivo: 'pantalla-dominios-oscuro',
+    ruta: '/dominios',
+    datos: datosDominiosPantalla('es', false),
+    antes: hidratarDomLimites,
+  },
+  {
+    archivo: 'pantalla-dominios-claro',
+    ruta: '/dominios',
+    claro: true,
+    datos: datosDominiosPantalla('es', true),
+    antes: hidratarDomLimites,
+  },
+  {
+    archivo: 'abrir-al-iniciar-oscuro',
+    ruta: '/dominios',
+    datos: datosDominiosPantalla('es', false),
+    antes: abrirConfirmAbrir,
+  },
+  {
+    archivo: 'abrir-al-iniciar-claro',
+    ruta: '/dominios',
+    claro: true,
+    datos: datosDominiosPantalla('es', true),
+    antes: abrirConfirmAbrir,
+  },
+  {
+    archivo: 'reintento-lento-oscuro',
+    ruta: '/tuneles',
+    datos: datosDominiosPantalla('es', false),
+    antes: hidratarDom,
+  },
+  {
+    archivo: 'reintento-lento-claro',
+    ruta: '/tuneles',
+    claro: true,
+    datos: datosDominiosPantalla('es', true),
+    antes: hidratarDom,
+  },
   {
     archivo: 'mi-red-oscuro',
     ruta: '/herramientas',
@@ -777,6 +1065,84 @@ export const NOVEDADES = [
     claro: true,
     datos: datosDominios('es', true),
     antes: abrirDominios,
+  },
+  {
+    archivo: 'copia-cliente-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaCliente('es', false),
+    antes: abrirCopiaCliente,
+  },
+  {
+    archivo: 'copia-cliente-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaCliente('es', true),
+    antes: abrirCopiaCliente,
+  },
+  {
+    archivo: 'copia-cliente-final-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'lista'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-final-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'lista'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-avance-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'avance'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-avance-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'avance'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-fallo-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'error'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-fallo-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'error'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-deshacer-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'error'),
+    antes: abrirCopiaDeshacer,
+  },
+  {
+    archivo: 'copia-cliente-deshacer-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'error'),
+    antes: abrirCopiaDeshacer,
+  },
+  {
+    archivo: 'copia-cliente-a-medias-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaTarjeta('es', false),
+    antes: abrirCopiaTarjeta,
+  },
+  {
+    archivo: 'copia-cliente-a-medias-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaTarjeta('es', true),
+    antes: abrirCopiaTarjeta,
   },
   {
     archivo: 'smb-oscuro',

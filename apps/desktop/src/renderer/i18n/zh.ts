@@ -31,7 +31,68 @@ export const zh: TextosParciales = {
     desplegableSinResultados: (q: string) => `未找到与“${q}”匹配的结果。`,
     version: '版本',
   },
+  copiaCliente: {
+    titulo: '为客户新建副本',
+    abrir: '为客户新建副本',
+    descripcion: (nombre: string): string =>
+      `用「${nombre}」的代码创建一个新项目，数据库为空，并生成新的 .env。`,
+    origen: '源项目',
+    avisoDatos: '只复制代码。数据、上传文件、密钥和 .env 都不会复制：客户从空白开始。',
+    conBase: '新建一个空数据库',
+    sinBase: '不使用数据库：稍后在 .env 管理器中配置。',
+    instalarDependencias: '复制后安装依赖（Composer、npm）',
+    crear: '创建副本',
+    creando: '正在复制…',
+    errorSinProyecto: '请选择源项目。',
+    publicarSubdominio: '使用子域名发布…',
+    corregir: '修正',
+    reanudar: '继续复制',
+    deshacer: {
+      boton: '撤销已创建的内容',
+      titulo: '撤销此副本？',
+      texto: '此副本创建的文件夹、数据库和项目将被删除。源项目不受影响。此操作无法撤销。',
+      confirmar: '撤销已创建的内容',
+      hecho: '已撤销此副本。',
+    },
+  },
+  dominios: {
+    descripcion:
+      '你的所有项目及其域名、子域名、隧道提供方和状态。在这里可以打开“启动时开启”并管理子域名。含真实数据的项目不会出现在这里：它们不会被发布。',
+    cuenta: {
+      conectada: '已连接 Cloudflare 账户',
+      noConectada: '未连接 Cloudflare 账户',
+      gestionar: '在隧道中管理',
+    },
+    limitesTitulo: 'Cloudflare 免费套餐限制',
+    limites:
+      '每个域名最多 200 个子域名，每个账户最多 1,000 条隧道。确切限额和账户用量请在 Cloudflare 控制面板查看。',
+    columnas: {
+      proyecto: '项目',
+      subdominios: '子域名',
+      proveedor: '提供方',
+      direccionPublica: '公开地址',
+      estado: '状态',
+      abrirAlIniciar: '启动时开启',
+      acciones: '操作',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare（自有域名）',
+      cloudflareRapido: '快速 Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: '无隧道',
+    },
+    estadoApagado: '已关闭',
+    abrirAlIniciar: '启动时开启',
+    soloDominioPropio: '仅用于自有域名隧道（命名的 Cloudflare）。',
+    configurarTunel: '配置隧道',
+    vacioTitulo: '还没有域名',
+    vacio: '创建一个带域名的项目，即可在此查看并通过隧道发布。',
+    irAProyectos: '前往项目',
+  },
   nav: {
+    dominios: '域名',
     inicio: '首页',
     proyectos: '项目',
     agentes: '智能体',
@@ -243,6 +304,8 @@ export const zh: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         '隧道 {nombre} 仍有活动连接（cloudflared 需要 -f 才能删除）。请在所有已打开该隧道的设备上关闭它后重试，或使用“仅在此处忘记”。',
       'tuneles.nombre_en_uso': '隧道 {nombre} 已被其他站点使用。',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        '只有命名的 Cloudflare 隧道（您自己的域名）才能在启动时打开。',
       'tuneles.dominio_en_uso': '域名 {dominio} 已被其他站点使用。',
       'tuneles.confirmacion_olvidar': '忘记或重新创建隧道 {nombre} 需要确认。',
       'tuneles.cloudflare_fallo': 'cloudflared 无法完成操作：{detalle}',
@@ -1717,6 +1780,18 @@ export const zh: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `即将为 ${dominio} 开启 Cloudflare 公网隧道：只要隧道保持开启，任何获得链接的人均可访问。确定要发布吗？`,
     opciones: '隧道选项',
+    abrirAlIniciar: '启动时打开',
+    abrirAlIniciarAyuda:
+      '在 WolfCore Dev 启动时以相同域名重新打开此隧道，若断开会重试。仅适用于命名隧道。',
+    abrirAlIniciarConfirmTitulo: '启动时打开此隧道？',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `每次打开 WolfCore Dev 时，${dominio} 都会发布到互联网，不再询问，直到您在此处关闭为止。继续吗？`,
+    abrirAlIniciarConfirmar: '是，启动时打开',
+    abrirAlIniciarOk: '将在启动时打开。',
+    abrirAlIniciarApagadoOk: '将不再在启动时打开。',
+    reintentoLento: '无法重新打开；每 5 分钟重试一次。',
+    reintentoRapido: '无法重新打开；正在重试…',
+    reintentarAhora: '立即重试',
     opcionesDe: (dominio: string) => `${dominio} 的隧道选项`,
     proveedor: '提供商',
     proveedorRapido: '快速模式（无需账户）',
@@ -2707,6 +2782,7 @@ export const zh: TextosParciales = {
       '您可以从零创建项目（Laravel、WordPress、静态网站等），也可以使用已有的文件夹或仓库。WolfCore Dev 会识别类型并逐步完成准备。',
     pasos: {
       porTipo: {
+        'copiar-proyecto': '复制源项目的代码',
         'composer-install': '安装 PHP 依赖 (composer install)',
         'env-crear': '创建 .env 文件',
         'key-generate': '生成应用密钥',
@@ -4597,7 +4673,7 @@ export const zh: TextosParciales = {
       quedo: (partes: string) => `已创建：${partes}。`,
       quedoCarpeta: '文件夹',
       quedoBase: (nombre: string) => `数据库 ${nombre}`,
-      quedoSitio: '站点',
+      quedoSitio: '项目',
       avisos: '提示',
       sinUsuarioPropio:
         '系统加密不可用：项目暂使用数据库管理员连接。恢复可用后请在 .env 管理器中使用“使用专用用户”。',

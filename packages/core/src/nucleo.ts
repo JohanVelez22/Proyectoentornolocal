@@ -516,6 +516,12 @@ import {
   type OpcionesCrearProyecto,
   type ResultadoCrearProyecto,
 } from './proyectos/crear';
+import {
+  copiarParaCliente,
+  deshacerCopia,
+  type PedidoCopiaCliente,
+  type PedidoDeshacerCopia,
+} from './proyectos/copiaCliente';
 import { GestorEnv } from './proyectos/env/gestor';
 import { ID_PROCESO_REVERB, ReverbSitio, type EstadoReverb } from './proyectos/reverb';
 import { esUsuarioDeProyecto, generarClaveBd, usuarioDeProyecto } from './bd/usuarioProyecto';
@@ -9774,6 +9780,60 @@ export class Nucleo {
   }
 
   /**
+   * «Nueva copia para un cliente»: crea un proyecto nuevo con el código de otro proyecto del equipo,
+   * una base vacía y un `.env` nuevo. Nunca copia datos ni secretos. La clave del usuario propio de la
+   * base la genera y la guarda el proceso principal (igual que en `crearProyecto`).
+   */
+  copiarParaCliente(
+    p: PedidoCopiaCliente,
+    o: OpcionesCrearProyecto = {},
+  ): Promise<ResultadoCrearProyecto> {
+    return copiarParaCliente(
+      {
+        rutas: this.rutas,
+        sitioOrigen: (id) => this.sitioPorId(id),
+        crearSitio: (datos, receta) => this.crearSitioProyecto(datos, receta),
+        ejecutarReceta: (id, receta, secretos?: SecretosReceta) =>
+          this.recetas.ejecutar(id, { receta, ...(secretos ? { secretos } : {}) }),
+        estadoReceta: (id) => this.recetas.estado(id),
+        sitios: () => this.sitios.listar(),
+        basesDe: async (objetivo) => (await this.bd.listar(objetivo)).map((b) => b.nombre),
+        phpInstaladas: () => this.instalador.instalados('php'),
+        confiar: (id) => this.confiarReceta(id),
+      },
+      p,
+      o,
+    );
+  }
+
+  /**
+   * Deshace una copia a medias o recién hecha: retira SOLO lo que creó (la base nueva, el sitio y su
+   * carpeta). La clave de `borrarBase` es el propio nombre de la base (la copia la creó vacía). Nunca
+   * toca el origen ni ninguna carpeta con otro proyecto dentro.
+   */
+  deshacerCopia(p: PedidoDeshacerCopia): Promise<void> {
+    return deshacerCopia(
+      {
+        sitioPorId: (id) => this.sitioPorId(id),
+        sitios: () => this.sitios.listar(),
+        estadoReceta: (id) => this.recetas.estado(id),
+        baseDeDatosReales: (objetivo, nombre) =>
+          baseDeDatosReales(
+            { sitios: () => this.sitios.listar(), baseDe: baseDeSitio },
+            objetivo,
+            nombre,
+          ),
+        borrarBase: (objetivo, nombre) => this.borrarBase(objetivo, nombre, nombre),
+        borrarSitio: async (id) => {
+          await this.borrarSitio(id);
+        },
+        borrarCarpeta: (ruta) => rm(ruta, { recursive: true, force: true }),
+      },
+      p,
+    );
+  }
+
+  /**
    * "Usar usuario propio": crea para un proyecto que ya existe un usuario de base limitado a SU
    * base (todos los permisos de esa base y nada más: sin FILE, SUPER, GRANT OPTION ni otras bases)
    * y lo pone en el `.env` (con copia previa y escritura atómica). Solo MySQL y MariaDB locales de
@@ -11503,9 +11563,11 @@ export class Nucleo {
       }
     };
     try {
+      // Los túneles nunca sobreviven a la app (F8), tampoco con «No apagar»: se cierran aquí, con
+      // sus .env devueltos primero (lo crítico si el cierre se corta). Si no, el Job del sistema
+      // los mataría igual pero el APP_URL seguiría apuntando a una URL muerta hasta reabrir.
+      for (const e of await this.tuneles.cerrarTodos()) anotar(e);
       if (o.detenerServicios) {
-        // Primero los .env (lo crítico si el cierre se corta), luego los túneles en paralelo.
-        for (const e of await this.tuneles.cerrarTodos()) anotar(e);
         // `cerrado` ya impide encender más servicios; se espera el que esté arrancando para
         // detenerlo también.
         await this.arranqueAutomatico;

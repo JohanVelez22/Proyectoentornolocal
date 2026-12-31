@@ -9,6 +9,7 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 ## Índice
 
 - [Crear un proyecto nuevo](#crear-un-proyecto-nuevo)
+- [Nueva copia para un cliente](#nueva-copia-para-un-cliente)
 - [Conexión remota](#conexión-remota)
 - [Editor de código con IA](#editor-de-código-con-ia)
 - [Asistente Zen-Pas](#asistente-zen-pas)
@@ -18,6 +19,8 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 - [Optimizar Windows](#optimizar-windows)
 - [Limpieza de disco y Papelera de reciclaje](#limpieza-de-disco-y-papelera-de-reciclaje)
 - [Dominios y subdominios](#dominios-y-subdominios)
+- [Abrir un túnel al iniciar](#abrir-un-túnel-al-iniciar)
+- [Pantalla Dominios](#pantalla-dominios)
 - [HTTPS de un clic y ayuda a mano](#https-de-un-clic-y-ayuda-a-mano)
 - [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
@@ -36,6 +39,24 @@ El asistente **Nuevo proyecto** monta un proyecto desde cero —la carpeta, el s
 | Tema oscuro | Tema claro |
 | --- | --- |
 | ![Asistente Nuevo proyecto: elegir el tipo, oscuro](capturas/nuevo-proyecto-oscuro.png) | ![Asistente Nuevo proyecto: elegir el tipo, claro](capturas/nuevo-proyecto-claro.png) |
+
+## Nueva copia para un cliente
+
+Desde el menú **⋯** de un proyecto, **Nueva copia para un cliente** crea un proyecto nuevo con el **código** del original, una **base de datos vacía** y un `.env` nuevo. Es una sola pantalla de datos y, después, el mismo avance por pasos que **Nuevo proyecto**.
+
+- **Empieza en blanco.** Se copia solo el código: no viajan los datos, las subidas, los secretos ni el `.env`. La copia usa el mismo motor de base de datos y servidor web que el origen.
+- **Si un paso falla, no se borra nada.** Ve qué quedó hecho y puede **reintentar ese paso**, **corregir** (vuelve al formulario sin perder lo que escribió; al volver a crear, con el mismo nombre, retoma la copia) o **deshacer lo creado**.
+- **Deshacer lo creado** va en rojo, con icono y confirmación. Retira solo lo que hizo esta copia —la carpeta, la base nueva y el sitio—; nunca toca el proyecto de origen ni ninguna base que ya existía, y nunca borra sola.
+- **A medias.** Si cierra con pasos pendientes o fallidos, la copia queda en **Proyectos** marcada como *preparación incompleta*: su tarjeta lo indica y permite retomarla desde donde se quedó.
+- **Publicar con subdominio…** Al terminar bien, un botón abre el diálogo de túnel del sitio nuevo para publicarlo con un subdominio. Está apagado por defecto y no publica nada sin su confirmación; si el sitio no se puede publicar, el botón sale desactivado y explica por qué.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Nueva copia para un cliente: datos, oscuro](capturas/copia-cliente-oscuro.png) | ![Nueva copia para un cliente: datos, claro](capturas/copia-cliente-claro.png) |
+| ![Copia terminada con «Publicar con subdominio», oscuro](capturas/copia-cliente-final-oscuro.png) | ![Copia terminada con «Publicar con subdominio», claro](capturas/copia-cliente-final-claro.png) |
+| ![Un paso falló: Corregir, Reintentar y Deshacer, oscuro](capturas/copia-cliente-fallo-oscuro.png) | ![Un paso falló: Corregir, Reintentar y Deshacer, claro](capturas/copia-cliente-fallo-claro.png) |
+| ![Confirmación de «Deshacer lo creado», oscuro](capturas/copia-cliente-deshacer-oscuro.png) | ![Confirmación de «Deshacer lo creado», claro](capturas/copia-cliente-deshacer-claro.png) |
+| ![Tarjeta con preparación incompleta en Proyectos, oscuro](capturas/copia-cliente-a-medias-oscuro.png) | ![Tarjeta con preparación incompleta en Proyectos, claro](capturas/copia-cliente-a-medias-claro.png) |
 
 ## Conexión remota
 
@@ -196,6 +217,26 @@ En el detalle de un proyecto, el apartado **Dominios** reúne el dominio local, 
 | --- | --- |
 | ![Dominio local y subdominios del proyecto, oscuro](capturas/dominios-oscuro.png) | ![Dominio local y subdominios del proyecto, claro](capturas/dominios-claro.png) |
 
+## Abrir un túnel al iniciar
+
+En **Opciones del túnel**, un túnel de **Cloudflare con nombre** (su dominio) trae ahora el interruptor **Abrir al iniciar**: WolfCore Dev reabre ese túnel solo al arrancar, con el mismo dominio, sin que tenga que entrar a encenderlo.
+
+- Está **apagado por defecto**. Al encenderlo se le pide confirmación **una sola vez**, porque significa publicar el sitio en internet en cada arranque sin volver a preguntar, hasta que lo apague ahí mismo.
+- Si el túnel se cae, se **reintenta solo** unas cuantas veces con esperas cada vez mayores y, si aun así no lo logra, sigue intentándolo **cada 5 minutos** sin rendirse mientras el interruptor siga encendido. La fila del túnel avisa «No se pudo reabrir; se reintenta cada 5 minutos» y trae un botón **Reintentar ahora** para no esperar.
+- Un proyecto con **datos reales** no se reabre nunca, aunque el interruptor esté activado: el bloqueo de publicación manda siempre. Solo existe para túneles con nombre, no para el túnel rápido ni otros proveedores.
+
+## Pantalla Dominios
+
+Hay ahora una pantalla **Dominios** que reúne, en un solo sitio, todos los proyectos publicables con su dominio, sus subdominios, el proveedor del túnel y su estado. Se abre desde el botón **Dominios** de la pantalla **Túneles** y desde la paleta de comandos (Ctrl+K).
+
+- Desde la tabla puede **gestionar los subdominios** de cada proyecto y encender **Abrir al iniciar** en los túneles de dominio propio, sin entrar proyecto por proyecto.
+- Arriba indica si hay una **cuenta de Cloudflare conectada** y recuerda que los límites exactos del plan gratuito se consultan en el panel de Cloudflare.
+- Los proyectos con **datos reales** no aparecen aquí: no se publican.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Pantalla Dominios, oscuro](capturas/pantalla-dominios-oscuro.png) | ![Pantalla Dominios, claro](capturas/pantalla-dominios-claro.png) |
+
 ## HTTPS de un clic y ayuda a mano
 
 La tarjeta de cada proyecto trae ahora un botón para **instalar la autoridad de certificados local** en un solo clic cuando hace falta, sin entrar a Ajustes. Ese botón **se oculta en modo aislado**, donde no tiene sentido: el entorno aislado nunca toca el almacén de certificados del equipo.
@@ -304,4 +345,5 @@ En **Ajustes** y en el resto de la app, los botones de cada sección siguen la m
 - **Contenedores:** al cambiar entre Docker y Podman se vuelve a leer la lista.
 - **Agenda y Google:** corregidos el envío y la copia de eventos.
 - **Mejorar imagen** ya no ofrece instalar un programa que no se podía instalar.
+- **Túneles al salir:** al salir de WolfCore Dev los túneles se cierran siempre —también si deja los servicios encendidos— y el `.env` se restaura. Cerrar la ventana no los corta: la app sigue en la bandeja y el enlace funciona igual. Si la app se cae, el sistema los cierra con ella. Al iniciar solo se reabren solos los túneles de dominio propio con **Abrir al iniciar** activado; los demás se encienden de nuevo cuando los necesite.
 - **Git de proyectos (Subir, Bajar, Historial):** guardar un commit que empieza por «#» (como «#12 arregla el login») ya no vacía el mensaje; **Subir** funciona aunque el remoto no se llame «origin»; avisa con claridad al intentar subir sin ningún commit (y el botón deshabilitado dice por qué); se aceptan ramas con tildes o ñ (como «corrección»); se puede **cambiar a una rama que solo está en el remoto** (ahora aparece en la lista y crea la copia local que la sigue); y los errores de **Traer** salen explicados y en su idioma, sin texto técnico ni claves a la vista.

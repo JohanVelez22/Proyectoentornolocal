@@ -47,4 +47,7 @@ export const SECCIONES_NAV: readonly SeccionNav[] = [
 export const ACCESOS_NAV: readonly { id: SeccionNav; destino: RouteLocationRaw }[] = [
   { id: 'php', destino: { name: 'servicios.php' } },
   { id: 'agentes', destino: destinoIa('agentes') },
+  // Dominios no es una entrada fija del menú (el menú compacto cabe en 768 px); se llega desde
+  // Túneles y desde la paleta (Ctrl+K), como PHP y Agentes.
+  { id: 'dominios', destino: { name: 'dominios' } },
 ];

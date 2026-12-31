@@ -31,7 +31,71 @@ export const id: TextosParciales = {
     desplegableSinResultados: (q: string) => `Tidak ada hasil untuk “${q}”.`,
     version: 'Versi',
   },
+  copiaCliente: {
+    titulo: 'Salinan baru untuk klien',
+    abrir: 'Salinan baru untuk klien',
+    descripcion: (nombre: string): string =>
+      `Membuat proyek baru dengan kode dari “${nombre}”, dengan basis data kosong dan .env baru.`,
+    origen: 'Proyek sumber',
+    avisoDatos:
+      'Hanya kode yang disalin. Data, unggahan, rahasia, dan .env tidak ikut: klien mulai dari nol.',
+    conBase: 'Buat basis data baru yang kosong',
+    sinBase: 'Tanpa basis data: atur nanti di pengelola .env.',
+    instalarDependencias: 'Pasang dependensi (Composer, npm) setelah menyalin',
+    crear: 'Buat salinan',
+    creando: 'Menyalin…',
+    errorSinProyecto: 'Pilih proyek sumber.',
+    publicarSubdominio: 'Terbitkan dengan subdomain…',
+    corregir: 'Perbaiki',
+    reanudar: 'Lanjutkan salinan',
+    deshacer: {
+      boton: 'Batalkan yang dibuat',
+      titulo: 'Batalkan salinan?',
+      texto:
+        'Folder, basis data, dan proyek yang dibuat salinan ini akan dihapus. Proyek sumber tidak disentuh. Tindakan ini tidak dapat dibatalkan.',
+      confirmar: 'Batalkan yang dibuat',
+      hecho: 'Salinan dibatalkan.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Semua proyekmu dengan domain, subdomain, penyedia terowongan, dan statusnya. Dari sini kamu bisa menyalakan «Buka saat mulai» dan mengelola subdomain. Proyek dengan data asli tidak muncul di sini: tidak dipublikasikan.',
+    cuenta: {
+      conectada: 'Akun Cloudflare tersambung',
+      noConectada: 'Belum ada akun Cloudflare tersambung',
+      gestionar: 'Kelola di Terowongan',
+    },
+    limitesTitulo: 'Batas paket gratis Cloudflare',
+    limites:
+      'Hingga 200 subdomain per domain dan 1.000 terowongan per akun. Batas pasti dan penggunaan akun Anda tampil di dasbor Cloudflare.',
+    columnas: {
+      proyecto: 'Proyek',
+      subdominios: 'Subdomain',
+      proveedor: 'Penyedia',
+      direccionPublica: 'Alamat publik',
+      estado: 'Status',
+      abrirAlIniciar: 'Buka saat mulai',
+      acciones: 'Tindakan',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (domain sendiri)',
+      cloudflareRapido: 'Cloudflare cepat',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Tanpa terowongan',
+    },
+    estadoApagado: 'Mati',
+    abrirAlIniciar: 'Buka saat mulai',
+    soloDominioPropio: 'Hanya untuk terowongan domain sendiri (Cloudflare bernama).',
+    configurarTunel: 'Konfigurasikan terowongan',
+    vacioTitulo: 'Belum ada domain',
+    vacio:
+      'Buat proyek dengan domain agar muncul di sini dan bisa dipublikasikan lewat terowongan.',
+    irAProyectos: 'Ke Proyek',
+  },
   nav: {
+    dominios: 'Domain',
     inicio: 'Beranda',
     proyectos: 'Proyek',
     agentes: 'Agen',
@@ -267,6 +331,8 @@ export const id: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Terowongan {nombre} memiliki koneksi aktif (cloudflared memerlukan -f untuk menghapusnya). Tutup di semua perangkat tempat terowongan terbuka lalu coba lagi, atau gunakan «Lupakan di sini saja».',
       'tuneles.nombre_en_uso': 'Terowongan {nombre} sudah digunakan oleh situs lain.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Hanya terowongan Cloudflare bernama (domain Anda sendiri) yang dapat terbuka saat mulai.',
       'tuneles.dominio_en_uso': 'Domain {dominio} sudah digunakan oleh situs lain.',
       'tuneles.confirmacion_olvidar':
         'Melupakan atau membuat ulang terowongan {nombre} memerlukan konfirmasi.',
@@ -1939,6 +2005,18 @@ export const id: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Terowongan publik Cloudflare akan dibuka untuk ${dominio}: siapa pun yang memiliki tautannya dapat mengaksesnya selama masih terbuka. Publikasikan?`,
     opciones: 'Opsi terowongan',
+    abrirAlIniciar: 'Buka saat mulai',
+    abrirAlIniciarAyuda:
+      'Membuka kembali terowongan ini saat WolfCore Dev dijalankan, pada domain yang sama, dan mencoba lagi jika terputus. Hanya untuk terowongan bernama.',
+    abrirAlIniciarConfirmTitulo: 'Buka terowongan ini saat mulai?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} akan dipublikasikan ke internet setiap kali Anda membuka WolfCore Dev, tanpa bertanya lagi, sampai Anda mematikannya di sini. Lanjutkan?`,
+    abrirAlIniciarConfirmar: 'Ya, buka saat mulai',
+    abrirAlIniciarOk: 'Akan terbuka saat mulai.',
+    abrirAlIniciarApagadoOk: 'Tidak akan terbuka lagi saat mulai.',
+    reintentoLento: 'Tidak bisa dibuka lagi; mencoba lagi setiap 5 menit.',
+    reintentoRapido: 'Tidak bisa dibuka lagi; mencoba lagi…',
+    reintentarAhora: 'Coba lagi sekarang',
     opcionesDe: (dominio: string) => `Opsi terowongan untuk ${dominio}`,
     proveedor: 'Penyedia',
     proveedorRapido: 'Cepat (tanpa akun)',
@@ -3002,6 +3080,7 @@ export const id: TextosParciales = {
       'Buat proyek dari awal (Laravel, WordPress, situs statis…) atau gunakan folder atau repositori yang sudah Anda miliki. WolfCore Dev mendeteksi jenisnya dan menyiapkannya langkah demi langkah.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Salin kode proyek sumber',
         'composer-install': 'Pasang dependensi PHP (composer install)',
         'env-crear': 'Buat file .env',
         'key-generate': 'Buat kunci aplikasi',
@@ -5017,7 +5096,7 @@ export const id: TextosParciales = {
       quedo: (partes: string) => `Yang sudah dibuat: ${partes}.`,
       quedoCarpeta: 'folder',
       quedoBase: (nombre: string) => `basis data ${nombre}`,
-      quedoSitio: 'situs',
+      quedoSitio: 'proyek',
       avisos: 'Pemberitahuan',
       sinUsuarioPropio:
         'Enkripsi sistem tidak tersedia: proyek menggunakan koneksi administrator basis data. Jika sudah tersedia, gunakan "Gunakan pengguna khusus" di pengelola .env.',

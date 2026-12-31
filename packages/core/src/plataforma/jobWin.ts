@@ -34,7 +34,9 @@ export interface JobDeLaApp {
    * puede confirmar, no asigna y devuelve false. Sin `esperado` solo asigna (pruebas).
    */
   asignar(pid: number, esperado?: EsperadoProceso): boolean;
-  /** Cierra el handle: el sistema mata lo que quede en el Job. */
+  /** Por qué no se pudo atar ese PID la última vez (para el log del proceso); null si se ató. */
+  motivo(pid: number): string | null;
+  /** Cierra los handles: el sistema mata lo que quede en los Jobs. */
   cerrar(): void;
 }
 
@@ -47,6 +49,8 @@ export interface Kernel32Job {
   infoProceso(proceso: unknown): { ruta: string | null; creadoMs: number | null };
   asignarProceso(job: unknown, proceso: unknown): boolean;
   cerrarHandle(h: unknown): void;
+  /** Código de Windows de la última llamada fallida (GetLastError), solo para el diagnóstico. */
+  ultimoError?(): number;
 }
 
 const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
@@ -94,6 +98,7 @@ export async function cargarKernel32(): Promise<Kernel32Job> {
     'int __stdcall AssignProcessToJobObject(void *j, void *p)',
   );
   const CloseHandle = k.func('int __stdcall CloseHandle(void *h)');
+  const GetLastError = k.func('uint32 __stdcall GetLastError()');
   const QueryFullProcessImageNameW = k.func(
     'int __stdcall QueryFullProcessImageNameW(void *h, uint32 f, void *b, _Inout_ uint32 *n)',
   );
@@ -133,6 +138,7 @@ export async function cargarKernel32(): Promise<Kernel32Job> {
     },
     asignarProceso: (job, proceso) => AssignProcessToJobObject(job, proceso) !== 0,
     cerrarHandle: (h) => void CloseHandle(h),
+    ultimoError: () => Number(GetLastError()),
   };
 }
 
@@ -179,29 +185,82 @@ export async function crearJobDeLaApp(o: OpcionesJob = {}): Promise<JobDeLaApp |
     return null;
   }
   let abierto = true;
+  /** Jobs propios de procesos que el compartido rechazó: se cierran con la app, como él. */
+  const propios: unknown[] = [];
+  const motivos = new Map<number, string>();
+  const codigo = (): string => {
+    try {
+      return String(k.ultimoError?.() ?? '?');
+    } catch {
+      return '?';
+    }
+  };
+  /**
+   * Un Job vacío acepta cualquier proceso: queda anidado bajo los Jobs que ya tenga (los que pone
+   * Windows o libuv). El compartido, en cambio, solo acepta procesos de su misma jerarquía: un
+   * proceso que nació en otra (p. ej. lanzado por el lanzador oculto) puede no caber en él.
+   */
+  const asignarEnPropio = (proceso: unknown): boolean => {
+    const nuevo = k.crearJob();
+    if (!nuevo) return false;
+    if (!k.limitarAlCerrar(nuevo, o.soloElProceso) || !k.asignarProceso(nuevo, proceso)) {
+      k.cerrarHandle(nuevo);
+      return false;
+    }
+    propios.push(nuevo);
+    return true;
+  };
   return {
     asignar(pid, esperado) {
       if (!abierto || !Number.isInteger(pid) || pid <= 4) return false;
+      motivos.delete(pid);
       try {
         const proceso = k.abrirProceso(pid);
-        if (!proceso) return false;
+        if (!proceso) {
+          motivos.set(pid, `OpenProcess falló (código de Windows ${codigo()})`);
+          return false;
+        }
         try {
-          if (esperado && !esElProceso(k.infoProceso(proceso), esperado)) return false;
-          return k.asignarProceso(job, proceso);
+          if (esperado) {
+            const info = k.infoProceso(proceso);
+            if (!esElProceso(info, esperado)) {
+              motivos.set(
+                pid,
+                `el PID ${pid} no es el proceso lanzado (ruta ${info.ruta ?? 'ilegible'}, creado ${
+                  info.creadoMs === null ? 'desconocido' : new Date(info.creadoMs).toISOString()
+                })`,
+              );
+              return false;
+            }
+          }
+          if (k.asignarProceso(job, proceso)) return true;
+          const primero = codigo();
+          if (asignarEnPropio(proceso)) return true;
+          motivos.set(
+            pid,
+            `AssignProcessToJobObject falló (código de Windows ${primero}; en un Job propio, ${codigo()})`,
+          );
+          return false;
         } finally {
           k.cerrarHandle(proceso);
         }
-      } catch {
+      } catch (e) {
+        motivos.set(pid, `error al atar: ${e instanceof Error ? e.message : String(e)}`);
         return false;
       }
+    },
+    motivo(pid) {
+      return motivos.get(pid) ?? null;
     },
     cerrar() {
       if (!abierto) return;
       abierto = false;
-      try {
-        k.cerrarHandle(job);
-      } catch {
-        // ya cerrado
+      for (const h of [job, ...propios.splice(0)]) {
+        try {
+          k.cerrarHandle(h);
+        } catch {
+          // ya cerrado
+        }
       }
     },
   };

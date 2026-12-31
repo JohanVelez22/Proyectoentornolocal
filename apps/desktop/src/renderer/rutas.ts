@@ -83,6 +83,8 @@ export const PANTALLAS: readonly PantallaRuta[] = [
     seccion: 'ia',
   },
   { path: '/tuneles', name: 'tuneles', seccion: 'tuneles' },
+  // Pantalla global de dominios y subdominios (1.0.2): tabla por proyecto y «Abrir al iniciar».
+  { path: '/dominios', name: 'dominios', seccion: 'dominios' },
   // Control remoto (P9a, P11): las pestañas del bot de Telegram y `whatsapp` (con las mismas
   // secciones en `:apartado`); sin pestaña, la primera.
   {

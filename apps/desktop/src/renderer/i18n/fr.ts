@@ -63,7 +63,70 @@ export const fr: Textos = {
     lema: 'Votre environnement local, prêt à travailler',
     version: 'Version',
   },
+  copiaCliente: {
+    titulo: 'Nouvelle copie pour un client',
+    abrir: 'Nouvelle copie pour un client',
+    descripcion: (nombre: string): string =>
+      `Crée un nouveau projet avec le code de « ${nombre} », avec une base de données vide et un .env neuf.`,
+    origen: 'Projet source',
+    avisoDatos:
+      'Seul le code est copié. Ni les données, ni les téléversements, ni les secrets, ni le .env ne sont copiés : le client part de zéro.',
+    conBase: 'Créer une base de données neuve et vide',
+    sinBase: 'Sans base de données : configurez-la ensuite dans le gestionnaire de .env.',
+    instalarDependencias: 'Installer les dépendances (Composer, npm) après la copie',
+    crear: 'Créer la copie',
+    creando: 'Copie en cours…',
+    errorSinProyecto: 'Choisissez un projet source.',
+    publicarSubdominio: 'Publier avec un sous-domaine…',
+    corregir: 'Corriger',
+    reanudar: 'Reprendre la copie',
+    deshacer: {
+      boton: 'Annuler ce qui a été créé',
+      titulo: 'Annuler la copie ?',
+      texto:
+        'Le dossier, la base de données et le projet créés par cette copie seront supprimés. Le projet d’origine n’est pas touché. Cette action est irréversible.',
+      confirmar: 'Annuler ce qui a été créé',
+      hecho: 'La copie a été annulée.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Tous vos projets avec leur domaine, leurs sous-domaines, le fournisseur du tunnel et leur état. Depuis ici, vous pouvez activer « Ouvrir au démarrage » et gérer les sous-domaines. Les projets contenant des données réelles n’apparaissent pas ici : ils ne sont pas publiés.',
+    cuenta: {
+      conectada: 'Compte Cloudflare connecté',
+      noConectada: 'Aucun compte Cloudflare connecté',
+      gestionar: 'Gérer dans Tunnels',
+    },
+    limitesTitulo: 'Limites de l’offre gratuite de Cloudflare',
+    limites:
+      'Jusqu’à 200 sous-domaines par domaine et 1 000 tunnels par compte. Les limites exactes et l’usage de votre compte s’affichent dans le tableau de bord Cloudflare.',
+    columnas: {
+      proyecto: 'Projet',
+      subdominios: 'Sous-domaines',
+      proveedor: 'Fournisseur',
+      direccionPublica: 'Adresse publique',
+      estado: 'État',
+      abrirAlIniciar: 'Ouvrir au démarrage',
+      acciones: 'Actions',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (domaine propre)',
+      cloudflareRapido: 'Cloudflare rapide',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Aucun tunnel',
+    },
+    estadoApagado: 'Éteint',
+    abrirAlIniciar: 'Ouvrir au démarrage',
+    soloDominioPropio: 'Uniquement pour les tunnels de domaine propre (Cloudflare nommé).',
+    configurarTunel: 'Configurer le tunnel',
+    vacioTitulo: 'Aucun domaine pour l’instant',
+    vacio: 'Créez un projet avec un domaine pour le voir ici et le publier via un tunnel.',
+    irAProyectos: 'Aller aux Projets',
+  },
   nav: {
+    dominios: 'Domaines',
     ayuda: 'Aide',
     inicio: 'Accueil',
     proyectos: 'Projets',
@@ -709,6 +772,8 @@ export const fr: Textos = {
       'tuneles.cloudflare_conexiones_activas':
         'Le tunnel {nombre} a des connexions actives (cloudflared exige -f pour le supprimer). Fermez-le sur tous les ordinateurs où il est ouvert et réessayez, ou utilisez « Oublier seulement ici ».',
       'tuneles.nombre_en_uso': 'Le tunnel {nombre} est déjà utilisé par un autre site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Seuls les tunnels Cloudflare nommés (votre propre domaine) peuvent s’ouvrir au démarrage.',
       'tuneles.dominio_en_uso': 'Le domaine {dominio} est déjà utilisé par un autre site.',
       'tuneles.confirmacion_olvidar': 'Oublier ou recréer le tunnel {nombre} doit être confirmé.',
       'tuneles.cloudflare_fallo': 'cloudflared n’a pas pu terminer l’opération : {detalle}',
@@ -2961,6 +3026,18 @@ export const fr: Textos = {
     confirmarPublicoTexto: (dominio: string) =>
       `Un tunnel public Cloudflare sera ouvert pour ${dominio} : toute personne disposant du lien pourra entrer tant qu’il reste ouvert. Publier ?`,
     opciones: 'Options du tunnel',
+    abrirAlIniciar: 'Ouvrir au démarrage',
+    abrirAlIniciarAyuda:
+      'Rouvre ce tunnel au démarrage de WolfCore Dev, sur le même domaine, et réessaie s’il tombe. Tunnels nommés uniquement.',
+    abrirAlIniciarConfirmTitulo: 'Ouvrir ce tunnel au démarrage ?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} sera publié sur internet à chaque ouverture de WolfCore Dev, sans redemander, jusqu’à ce que vous le désactiviez ici. Continuer ?`,
+    abrirAlIniciarConfirmar: 'Oui, ouvrir au démarrage',
+    abrirAlIniciarOk: 'Il s’ouvrira au démarrage.',
+    abrirAlIniciarApagadoOk: 'Il ne s’ouvrira plus au démarrage.',
+    reintentoLento: 'Impossible de rouvrir ; nouvel essai toutes les 5 minutes.',
+    reintentoRapido: 'Impossible de rouvrir ; nouvel essai…',
+    reintentarAhora: 'Réessayer maintenant',
     opcionesDe: (dominio: string) => `Options du tunnel de ${dominio}`,
     proveedor: 'Fournisseur',
     proveedorRapido: 'Rapide (sans compte)',
@@ -4558,6 +4635,7 @@ export const fr: Textos = {
       'Créez un projet de zéro (Laravel, WordPress, site statique…) ou utilisez un dossier ou un dépôt que vous avez déjà. WolfCore Dev détecte le type et le prépare pas à pas.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copier le code du projet d’origine',
         'composer-install': 'Installer les dépendances PHP (composer install)',
         'env-crear': 'Créer le fichier .env',
         'key-generate': 'Générer la clé de l’application',
@@ -10592,7 +10670,7 @@ export const fr: Textos = {
       quedo: (partes: string) => `Voici ce qui a été créé : ${partes}.`,
       quedoCarpeta: 'le dossier',
       quedoBase: (nombre: string) => `la base ${nombre}`,
-      quedoSitio: 'le site',
+      quedoSitio: 'le projet',
       avisos: 'Avertissements',
       sinUsuarioPropio:
         'Le chiffrement du système n’est pas disponible : le projet utilise la connexion de l’administrateur de la base. Dès qu’il le sera, utilisez « Utiliser un utilisateur dédié » dans le gestionnaire de .env.',

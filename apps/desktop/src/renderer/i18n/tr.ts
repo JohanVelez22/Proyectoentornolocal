@@ -32,7 +32,70 @@ export const tr: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}” için sonuç bulunamadı.`,
     version: 'Sürüm',
   },
+  copiaCliente: {
+    titulo: 'Bir müşteri için yeni kopya',
+    abrir: 'Bir müşteri için yeni kopya',
+    descripcion: (nombre: string): string =>
+      `«${nombre}» projesinin koduyla, boş bir veritabanı ve yeni bir .env ile yeni bir proje oluşturur.`,
+    origen: 'Kaynak proje',
+    avisoDatos:
+      'Yalnızca kod kopyalanır. Veriler, yüklemeler, gizli bilgiler ve .env kopyalanmaz: müşteri sıfırdan başlar.',
+    conBase: 'Yeni ve boş bir veritabanı oluştur',
+    sinBase: 'Veritabanı yok: daha sonra .env yöneticisinde ayarlayın.',
+    instalarDependencias: 'Kopyaladıktan sonra bağımlılıkları (Composer, npm) yükle',
+    crear: 'Kopyayı oluştur',
+    creando: 'Kopyalanıyor…',
+    errorSinProyecto: 'Bir kaynak proje seçin.',
+    publicarSubdominio: 'Alt alan adıyla yayımla…',
+    corregir: 'Düzelt',
+    reanudar: 'Kopyayı sürdür',
+    deshacer: {
+      boton: 'Oluşturulanı geri al',
+      titulo: 'Kopya geri alınsın mı?',
+      texto:
+        'Bu kopyanın oluşturduğu klasör, veritabanı ve proje silinecek. Kaynak proje değişmeden kalır. Bu işlem geri alınamaz.',
+      confirmar: 'Oluşturulanı geri al',
+      hecho: 'Kopya geri alındı.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Tüm projelerin; alan adı, alt alan adları, tünel sağlayıcısı ve durumuyla. Buradan «Başlangıçta aç» seçeneğini açabilir ve alt alan adlarını yönetebilirsin. Gerçek veri içeren projeler burada görünmez: yayımlanmaz.',
+    cuenta: {
+      conectada: 'Cloudflare hesabı bağlı',
+      noConectada: 'Bağlı Cloudflare hesabı yok',
+      gestionar: 'Tüneller’de yönet',
+    },
+    limitesTitulo: 'Cloudflare ücretsiz plan sınırları',
+    limites:
+      'Alan adı başına 200 alt alan adına ve hesap başına 1.000 tünele kadar. Kesin sınırlar ve hesabınızın kullanımı Cloudflare panelinde görünür.',
+    columnas: {
+      proyecto: 'Proje',
+      subdominios: 'Alt alan adları',
+      proveedor: 'Sağlayıcı',
+      direccionPublica: 'Genel adres',
+      estado: 'Durum',
+      abrirAlIniciar: 'Başlangıçta aç',
+      acciones: 'İşlemler',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (kendi alan adın)',
+      cloudflareRapido: 'Hızlı Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Tünel yok',
+    },
+    estadoApagado: 'Kapalı',
+    abrirAlIniciar: 'Başlangıçta aç',
+    soloDominioPropio: 'Yalnızca kendi alan adı tünelleri için (adlı Cloudflare).',
+    configurarTunel: 'Tüneli yapılandır',
+    vacioTitulo: 'Henüz alan adı yok',
+    vacio: 'Burada görmek ve bir tünelle yayımlamak için alan adı olan bir proje oluştur.',
+    irAProyectos: 'Projelere git',
+  },
   nav: {
+    dominios: 'Alan adları',
     inicio: 'Başlangıç',
     proyectos: 'Projeler',
     agentes: 'Ajanlar',
@@ -268,6 +331,8 @@ export const tr: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         '{nombre} tünelinde etkin bağlantılar var (cloudflared silmek için -f ister). Açık olduğu tüm bilgisayarlardan kapatıp tekrar deneyin veya «Yalnızca burada unut» seçeneğini kullanın.',
       'tuneles.nombre_en_uso': '{nombre} tüneli başka bir site tarafından kullanılıyor.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Başlangıçta yalnızca adlandırılmış Cloudflare tünelleri (kendi etki alanınız) açılabilir.',
       'tuneles.dominio_en_uso': '{dominio} alan adı başka bir site tarafından kullanılıyor.',
       'tuneles.confirmacion_olvidar':
         '{nombre} tünelini unutmak veya yeniden oluşturmak onay gerektirir.',
@@ -1914,6 +1979,18 @@ export const tr: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio} için genel bir Cloudflare tüneli açılacak: açık kaldığı sürece bağlantıya sahip herkes girebilir. Yayınlansın mı?`,
     opciones: 'Tünel seçenekleri',
+    abrirAlIniciar: 'Başlangıçta aç',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev başladığında bu tüneli aynı etki alanında yeniden açar ve düşerse yeniden dener. Yalnızca adlandırılmış tüneller için.',
+    abrirAlIniciarConfirmTitulo: 'Bu tünel başlangıçta açılsın mı?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `WolfCore Dev’i her açtığınızda ${dominio} internette yayımlanacak, burada kapatana kadar tekrar sorulmayacak. Devam edilsin mi?`,
+    abrirAlIniciarConfirmar: 'Evet, başlangıçta aç',
+    abrirAlIniciarOk: 'Başlangıçta açılacak.',
+    abrirAlIniciarApagadoOk: 'Artık başlangıçta açılmayacak.',
+    reintentoLento: 'Yeniden açılamadı; her 5 dakikada bir yeniden deneniyor.',
+    reintentoRapido: 'Yeniden açılamadı; yeniden deneniyor…',
+    reintentarAhora: 'Şimdi yeniden dene',
     opcionesDe: (dominio: string) => `${dominio} tünel seçenekleri`,
     proveedor: 'Sağlayıcı',
     proveedorRapido: 'Hızlı (hesapsız)',
@@ -2962,6 +3039,7 @@ export const tr: TextosParciales = {
       'Sıfırdan bir proje oluşturun (Laravel, WordPress, statik site…) ya da elinizdeki bir klasörü veya depoyu kullanın. WolfCore Dev türü algılar ve adım adım hazırlar.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Kaynak projenin kodunu kopyala',
         'composer-install': 'PHP bağımlılıklarını yükle (composer install)',
         'env-crear': '.env dosyasını oluştur',
         'key-generate': 'Uygulama anahtarını oluştur',
@@ -4949,7 +5027,7 @@ export const tr: TextosParciales = {
       quedo: (partes: string) => `Oluşturulanlar: ${partes}.`,
       quedoCarpeta: 'klasör',
       quedoBase: (nombre: string) => `${nombre} veritabanı`,
-      quedoSitio: 'site',
+      quedoSitio: 'proje',
       avisos: 'Uyarılar',
       sinUsuarioPropio:
         'Sistem şifrelemesi kullanılamıyor: proje veritabanı yönetici bağlantısını kullanıyor. Kullanılabilir olduğunda .env yöneticisinde "Özel kullanıcı kullan" seçeneğini uygulayın.',

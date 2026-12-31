@@ -734,6 +734,9 @@ const api: ApiEntorno = {
       invocar('tuneles.recrearCloudflare', nombre, confirmado === true),
     configurarCloudflare: (id, nombre, dominio) =>
       invocar('tuneles.configurarCloudflare', id, nombre, dominio),
+    fijarAbrirAlIniciar: (id, activo, confirmado) =>
+      invocar('tuneles.fijarAbrirAlIniciar', id, activo === true, confirmado === true),
+    reintentarAhora: (id) => invocar('tuneles.reintentarAhora', id),
     usarTunelRapido: (id) => invocar('tuneles.usarTunelRapido', id),
     usarProveedor: (id, proveedor, modo) => invocar('tuneles.usarProveedor', id, proveedor, modo),
     estadoToken: (proveedor) => invocar('tuneles.estadoToken', proveedor),
@@ -906,6 +909,8 @@ const api: ApiEntorno = {
     resumenReceta: (sitioId) => invocar('proyectos.resumenReceta', sitioId),
     crearSitio: (datos, receta) => invocar('proyectos.crearSitio', datos, receta),
     crear: (pedido) => invocar('proyectos.crear', pedido),
+    copiarParaCliente: (pedido) => invocar('proyectos.copiarParaCliente', pedido),
+    deshacerCopia: (pedido) => invocar('proyectos.deshacerCopia', pedido),
     requisitos: (pedido) => invocar('proyectos.requisitos', pedido),
     requisitosReceta: (pedido) => invocar('proyectos.requisitosReceta', pedido),
     huellaWordpress: (version) => invocar('proyectos.huellaWordpress', version),

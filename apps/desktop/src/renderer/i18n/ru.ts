@@ -35,7 +35,70 @@ export const ru: TextosParciales = {
     desplegableSinResultados: (q: string) => `По запросу «${q}» ничего не найдено.`,
     version: 'Версия',
   },
+  copiaCliente: {
+    titulo: 'Новая копия для клиента',
+    abrir: 'Новая копия для клиента',
+    descripcion: (nombre: string): string =>
+      `Создаёт новый проект с кодом из «${nombre}», с пустой базой данных и новым .env.`,
+    origen: 'Исходный проект',
+    avisoDatos:
+      'Копируется только код. Данные, загрузки, секреты и .env не переносятся: клиент начинает с чистого листа.',
+    conBase: 'Создать новую пустую базу данных',
+    sinBase: 'Без базы данных: настройте её позже в менеджере .env.',
+    instalarDependencias: 'Установить зависимости (Composer, npm) после копирования',
+    crear: 'Создать копию',
+    creando: 'Копирование…',
+    errorSinProyecto: 'Выберите исходный проект.',
+    publicarSubdominio: 'Опубликовать с поддоменом…',
+    corregir: 'Исправить',
+    reanudar: 'Продолжить копию',
+    deshacer: {
+      boton: 'Отменить созданное',
+      titulo: 'Отменить копию?',
+      texto:
+        'Папка, база данных и проект, созданные этой копией, будут удалены. Исходный проект не затрагивается. Отменить это действие нельзя.',
+      confirmar: 'Отменить созданное',
+      hecho: 'Копия отменена.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Все ваши проекты с доменом, поддоменами, провайдером туннеля и состоянием. Отсюда можно включить «Открывать при запуске» и управлять поддоменами. Проекты с реальными данными здесь не показываются: они не публикуются.',
+    cuenta: {
+      conectada: 'Аккаунт Cloudflare подключён',
+      noConectada: 'Аккаунт Cloudflare не подключён',
+      gestionar: 'Управлять в Туннелях',
+    },
+    limitesTitulo: 'Ограничения бесплатного плана Cloudflare',
+    limites:
+      'До 200 поддоменов на домен и 1 000 туннелей на аккаунт. Точные лимиты и использование вашего аккаунта смотрите в панели Cloudflare.',
+    columnas: {
+      proyecto: 'Проект',
+      subdominios: 'Поддомены',
+      proveedor: 'Провайдер',
+      direccionPublica: 'Публичный адрес',
+      estado: 'Состояние',
+      abrirAlIniciar: 'Открывать при запуске',
+      acciones: 'Действия',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (свой домен)',
+      cloudflareRapido: 'Быстрый Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Без туннеля',
+    },
+    estadoApagado: 'Выключено',
+    abrirAlIniciar: 'Открывать при запуске',
+    soloDominioPropio: 'Только для туннелей со своим доменом (именованный Cloudflare).',
+    configurarTunel: 'Настроить туннель',
+    vacioTitulo: 'Пока нет доменов',
+    vacio: 'Создайте проект с доменом, чтобы увидеть его здесь и опубликовать через туннель.',
+    irAProyectos: 'К проектам',
+  },
   nav: {
+    dominios: 'Домены',
     inicio: 'Главная',
     proyectos: 'Проекты',
     agentes: 'Агенты',
@@ -274,6 +337,8 @@ export const ru: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'У туннеля {nombre} есть активные подключения (cloudflared требует -f для удаления). Закройте его на всех компьютерах и повторите попытку или используйте «Забыть только здесь».',
       'tuneles.nombre_en_uso': 'Туннель {nombre} уже используется другим сайтом.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'При запуске могут открываться только именованные туннели Cloudflare (ваш собственный домен).',
       'tuneles.dominio_en_uso': 'Домен {dominio} уже используется другим сайтом.',
       'tuneles.confirmacion_olvidar':
         'Забывание или пересоздание туннеля {nombre} требует подтверждения.',
@@ -1943,6 +2008,18 @@ export const ru: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Будет открыт публичный туннель Cloudflare для ${dominio}: любой, у кого есть ссылка, сможет зайти, пока туннель открыт. Опубликовать?`,
     opciones: 'Параметры туннеля',
+    abrirAlIniciar: 'Открывать при запуске',
+    abrirAlIniciarAyuda:
+      'Повторно открывает этот туннель при запуске WolfCore Dev на том же домене и повторяет попытку, если он упал. Только для именованных туннелей.',
+    abrirAlIniciarConfirmTitulo: 'Открывать этот туннель при запуске?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} будет публиковаться в интернете при каждом запуске WolfCore Dev без повторного запроса, пока вы не отключите это здесь. Продолжить?`,
+    abrirAlIniciarConfirmar: 'Да, открывать при запуске',
+    abrirAlIniciarOk: 'Будет открываться при запуске.',
+    abrirAlIniciarApagadoOk: 'Больше не будет открываться при запуске.',
+    reintentoLento: 'Не удалось открыть заново; повтор каждые 5 минут.',
+    reintentoRapido: 'Не удалось открыть заново; повтор…',
+    reintentarAhora: 'Повторить сейчас',
     opcionesDe: (dominio: string) => `Параметры туннеля для ${dominio}`,
     proveedor: 'Провайдер',
     proveedorRapido: 'Быстрый (без аккаунта)',
@@ -3001,6 +3078,7 @@ export const ru: TextosParciales = {
       'Создайте проект с нуля (Laravel, WordPress, статический сайт…) или используйте уже имеющуюся папку или репозиторий. WolfCore Dev определит тип и подготовит проект шаг за шагом.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Скопировать код исходного проекта',
         'composer-install': 'Установить зависимости PHP (composer install)',
         'env-crear': 'Создать файл .env',
         'key-generate': 'Сгенерировать ключ приложения',
@@ -5017,7 +5095,7 @@ export const ru: TextosParciales = {
       quedo: (partes: string) => `Создано: ${partes}.`,
       quedoCarpeta: 'папка',
       quedoBase: (nombre: string) => `база ${nombre}`,
-      quedoSitio: 'сайт',
+      quedoSitio: 'проект',
       avisos: 'Уведомления',
       sinUsuarioPropio:
         'Системное шифрование недоступно: проект использует администратора базы данных. Когда оно станет доступно, используйте «Использовать своего пользователя» в менеджере .env.',

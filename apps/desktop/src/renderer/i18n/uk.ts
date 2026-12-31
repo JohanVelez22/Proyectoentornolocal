@@ -35,7 +35,70 @@ export const uk: TextosParciales = {
     desplegableSinResultados: (q: string) => `За запитом «${q}» нічого не знайдено.`,
     version: 'Версія',
   },
+  copiaCliente: {
+    titulo: 'Нова копія для клієнта',
+    abrir: 'Нова копія для клієнта',
+    descripcion: (nombre: string): string =>
+      `Створює новий проєкт із кодом «${nombre}», з порожньою базою даних і новим .env.`,
+    origen: 'Початковий проєкт',
+    avisoDatos:
+      'Копіюється лише код. Дані, завантаження, секрети та .env не переносяться: клієнт починає з чистого аркуша.',
+    conBase: 'Створити нову порожню базу даних',
+    sinBase: 'Без бази даних: налаштуйте її згодом у менеджері .env.',
+    instalarDependencias: 'Встановити залежності (Composer, npm) після копіювання',
+    crear: 'Створити копію',
+    creando: 'Копіювання…',
+    errorSinProyecto: 'Виберіть початковий проєкт.',
+    publicarSubdominio: 'Опублікувати з субдоменом…',
+    corregir: 'Виправити',
+    reanudar: 'Відновити копію',
+    deshacer: {
+      boton: 'Скасувати створене',
+      titulo: 'Скасувати копію?',
+      texto:
+        'Папку, базу даних і проєкт, створені цією копією, буде видалено. Вихідний проєкт не змінюється. Цю дію не можна скасувати.',
+      confirmar: 'Скасувати створене',
+      hecho: 'Копію скасовано.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Усі ваші проєкти з доменом, субдоменами, провайдером тунелю та станом. Звідси можна увімкнути «Відкривати під час запуску» й керувати субдоменами. Проєкти зі справжніми даними тут не показуються: вони не публікуються.',
+    cuenta: {
+      conectada: 'Обліковий запис Cloudflare під’єднано',
+      noConectada: 'Обліковий запис Cloudflare не під’єднано',
+      gestionar: 'Керувати в Тунелях',
+    },
+    limitesTitulo: 'Обмеження безкоштовного плану Cloudflare',
+    limites:
+      'До 200 субдоменів на домен і 1 000 тунелів на акаунт. Точні ліміти та використання вашого акаунта видно в панелі Cloudflare.',
+    columnas: {
+      proyecto: 'Проєкт',
+      subdominios: 'Субдомени',
+      proveedor: 'Провайдер',
+      direccionPublica: 'Публічна адреса',
+      estado: 'Стан',
+      abrirAlIniciar: 'Відкривати під час запуску',
+      acciones: 'Дії',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (власний домен)',
+      cloudflareRapido: 'Швидкий Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Без тунелю',
+    },
+    estadoApagado: 'Вимкнено',
+    abrirAlIniciar: 'Відкривати під час запуску',
+    soloDominioPropio: 'Лише для тунелів із власним доменом (іменований Cloudflare).',
+    configurarTunel: 'Налаштувати тунель',
+    vacioTitulo: 'Доменів поки немає',
+    vacio: 'Створіть проєкт із доменом, щоб побачити його тут і опублікувати через тунель.',
+    irAProyectos: 'До Проєктів',
+  },
   nav: {
+    dominios: 'Домени',
     inicio: 'Головна',
     proyectos: 'Проєкти',
     agentes: 'Агенти',
@@ -271,6 +334,8 @@ export const uk: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         "Тунель {nombre} має активні з'єднання (cloudflared вимагає -f для видалення). Закрийте його на всіх комп'ютерах, де він відкритий, і спробуйте ще раз, або скористайтеся «Забути лише тут».",
       'tuneles.nombre_en_uso': 'Тунель {nombre} уже використовується іншим сайтом.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Під час запуску можуть відкриватися лише іменовані тунелі Cloudflare (ваш власний домен).',
       'tuneles.dominio_en_uso': 'Домен {dominio} уже використовується іншим сайтом.',
       'tuneles.confirmacion_olvidar':
         'Щоб забути або перестворити тунель {nombre}, потрібне підтвердження.',
@@ -1929,6 +1994,18 @@ export const uk: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Буде відкрито публічний тунель Cloudflare для ${dominio}: кожен, хто має посилання, зможе зайти, доки тунель відкритий. Опублікувати?`,
     opciones: 'Параметри тунелю',
+    abrirAlIniciar: 'Відкривати під час запуску',
+    abrirAlIniciarAyuda:
+      'Повторно відкриває цей тунель під час запуску WolfCore Dev на тому самому домені та повторює спробу, якщо він впав. Лише для іменованих тунелів.',
+    abrirAlIniciarConfirmTitulo: 'Відкривати цей тунель під час запуску?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} публікуватиметься в інтернеті щоразу, коли ви відкриваєте WolfCore Dev, без повторного запиту, доки ви не вимкнете це тут. Продовжити?`,
+    abrirAlIniciarConfirmar: 'Так, відкривати під час запуску',
+    abrirAlIniciarOk: 'Відкриватиметься під час запуску.',
+    abrirAlIniciarApagadoOk: 'Більше не відкриватиметься під час запуску.',
+    reintentoLento: 'Не вдалося відкрити знову; повтор кожні 5 хвилин.',
+    reintentoRapido: 'Не вдалося відкрити знову; повтор…',
+    reintentarAhora: 'Повторити зараз',
     opcionesDe: (dominio: string) => `Параметри тунелю для ${dominio}`,
     proveedor: 'Провайдер',
     proveedorRapido: 'Швидкий (без облікового запису)',
@@ -2992,6 +3069,7 @@ export const uk: TextosParciales = {
       'Створіть проєкт з нуля (Laravel, WordPress, статичний сайт…) або використайте наявну теку чи репозиторій. WolfCore Dev визначить тип і підготує проєкт крок за кроком.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Скопіювати код вихідного проєкту',
         'composer-install': 'Встановити залежності PHP (composer install)',
         'env-crear': 'Створити файл .env',
         'key-generate': 'Згенерувати ключ застосунку',
@@ -5013,7 +5091,7 @@ export const uk: TextosParciales = {
       quedo: (partes: string) => `Створено: ${partes}.`,
       quedoCarpeta: 'папку',
       quedoBase: (nombre: string) => `базу ${nombre}`,
-      quedoSitio: 'сайт',
+      quedoSitio: 'проєкт',
       avisos: 'Сповіщення',
       sinUsuarioPropio:
         'Системне шифрування недоступне: проєкт використовує підключення адміністратора бази. Коли воно стане доступним, скористайтеся «Використовувати власного користувача» в менеджері .env.',

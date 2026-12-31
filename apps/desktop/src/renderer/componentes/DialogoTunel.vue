@@ -8,6 +8,7 @@ import {
   useMessage,
   NRadio,
   NRadioGroup,
+  NSwitch,
   useDialog,
   NIcon,
 } from 'naive-ui';
@@ -40,6 +41,9 @@ const tokenOk = computed(() => tokenTunelValido(token.value.trim()));
 const conToken = computed(() => elegido.value === 'ngrok' || elegido.value === 'expose');
 const nombre = ref('');
 const dominio = ref('');
+/** «Abrir al iniciar»: solo para un túnel con nombre YA guardado en este sitio. */
+const abrirAlIniciar = ref(false);
+const tunelNombreGuardado = computed(() => props.sitio.tunel?.proveedor === 'cloudflare-nombre');
 const cuenta = ref<{ disponible: boolean; conectada: boolean }>({
   disponible: false,
   conectada: false,
@@ -107,6 +111,7 @@ watch(
     cambiandoToken.value = false;
     nombre.value = props.sitio.tunel?.nombre ?? '';
     dominio.value = props.sitio.tunel?.dominio ?? '';
+    abrirAlIniciar.value = props.sitio.tunel?.abrirAlIniciar === true;
     void leerCuenta();
   },
   { immediate: true },
@@ -263,6 +268,44 @@ const textoMotivo = computed(() =>
       : null,
 );
 
+/**
+ * «Abrir al iniciar»: al encender pide confirmación (publica en cada arranque); al apagar no. El
+ * ajuste se guarda al instante, aparte de «Guardar» del proveedor.
+ */
+function cambiarAbrirAlIniciar(valor: string | number | boolean): void {
+  const activo = valor === true;
+  if (!activo) {
+    void aplicarAbrirAlIniciar(false);
+    return;
+  }
+  dialog.warning({
+    title: t.abrirAlIniciarConfirmTitulo,
+    content: t.abrirAlIniciarConfirmTexto(props.sitio.dominio),
+    positiveText: t.abrirAlIniciarConfirmar,
+    positiveButtonProps: { type: 'primary' },
+    negativeText: textos.acciones.cancelar,
+    autoFocus: false,
+    onPositiveClick: () => {
+      void aplicarAbrirAlIniciar(true);
+    },
+  });
+}
+
+async function aplicarAbrirAlIniciar(activo: boolean): Promise<void> {
+  const ok = await ejecutar(
+    'tunel-abrir-al-iniciar',
+    async () => {
+      await api().tuneles.fijarAbrirAlIniciar(props.sitio.id, activo, activo);
+      return true;
+    },
+    { tituloError: t.opciones },
+  );
+  if (ok) {
+    abrirAlIniciar.value = activo;
+    mensaje.success(activo ? t.abrirAlIniciarOk : t.abrirAlIniciarApagadoOk);
+  }
+}
+
 /** Guarda el proveedor elegido (con su token o su nombre si hace falta). */
 async function guardar(): Promise<void> {
   if (motivo.value !== null) return;
@@ -398,6 +441,17 @@ async function guardar(): Promise<void> {
             </NButton>
           </template>
         </div>
+        <NFormItem
+          v-if="tunelNombreGuardado"
+          :label="t.abrirAlIniciar"
+          :feedback="t.abrirAlIniciarAyuda"
+        >
+          <NSwitch
+            :value="abrirAlIniciar"
+            :loading="ocupado('tunel-abrir-al-iniciar')"
+            @update:value="cambiarAbrirAlIniciar"
+          />
+        </NFormItem>
       </template>
     </template>
 

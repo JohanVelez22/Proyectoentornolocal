@@ -156,3 +156,37 @@ describe('Supervisor (F8, revisión): PID reciclado, salida durante el atado y a
     expect(s.sinAtar('tunel-x')).toBe(false);
   });
 });
+
+describe('Supervisor: un túnel readoptado tras reabrir la app se vuelve a atar', () => {
+  it('lo readopta y lo ata de nuevo al ciclo de vida (moriConApp se guarda en estado.json)', async () => {
+    const s1 = crear(true);
+    await s1.iniciar(def({ moriConApp: true }));
+    const p = s1.pid('tunel-x')!;
+    plataforma.atados.length = 0;
+    // La app se cayó sin cerrar el proceso: otra instancia lo readopta.
+    const s2 = crear(true);
+    await s2.readoptar();
+    expect(s2.pid('tunel-x')).toBe(p);
+    expect(plataforma.atados).toEqual([p]);
+    expect(s2.sinAtar('tunel-x')).toBe(false);
+  });
+
+  it('si al readoptar no se puede atar, la interfaz lo sigue avisando (sinAtar)', async () => {
+    const s1 = crear(true);
+    await s1.iniciar(def({ moriConApp: true }));
+    plataforma.atarFalla = true;
+    const s2 = crear(true);
+    await s2.readoptar();
+    expect(s2.sinAtar('tunel-x')).toBe(true);
+    expect(readFileSync(def().log, 'utf8')).toContain('no se pudo atar tunel-x');
+  });
+
+  it('un servidor de datos readoptado (sin moriConApp) no se ata', async () => {
+    const s1 = crear(true);
+    await s1.iniciar(def({ id: 'nginx' }));
+    plataforma.atados.length = 0;
+    const s2 = crear(true);
+    await s2.readoptar();
+    expect(plataforma.atados).toEqual([]);
+  });
+});

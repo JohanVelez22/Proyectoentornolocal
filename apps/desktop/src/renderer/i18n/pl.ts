@@ -35,7 +35,70 @@ export const pl: TextosParciales = {
     desplegableSinResultados: (q: string) => `Brak wyników dla „${q}”.`,
     version: 'Wersja',
   },
+  copiaCliente: {
+    titulo: 'Nowa kopia dla klienta',
+    abrir: 'Nowa kopia dla klienta',
+    descripcion: (nombre: string): string =>
+      `Tworzy nowy projekt z kodem „${nombre}”, z pustą bazą danych i nowym plikiem .env.`,
+    origen: 'Projekt źródłowy',
+    avisoDatos:
+      'Kopiowany jest tylko kod. Dane, przesłane pliki, sekrety ani .env nie są kopiowane: klient zaczyna od zera.',
+    conBase: 'Utwórz nową, pustą bazę danych',
+    sinBase: 'Bez bazy danych: skonfiguruj ją później w menedżerze .env.',
+    instalarDependencias: 'Zainstaluj zależności (Composer, npm) po skopiowaniu',
+    crear: 'Utwórz kopię',
+    creando: 'Kopiowanie…',
+    errorSinProyecto: 'Wybierz projekt źródłowy.',
+    publicarSubdominio: 'Opublikuj z subdomeną…',
+    corregir: 'Popraw',
+    reanudar: 'Wznów kopię',
+    deshacer: {
+      boton: 'Cofnij to, co utworzono',
+      titulo: 'Cofnąć kopię?',
+      texto:
+        'Folder, baza danych i projekt utworzone przez tę kopię zostaną usunięte. Projekt źródłowy pozostaje nietknięty. Tej operacji nie można cofnąć.',
+      confirmar: 'Cofnij to, co utworzono',
+      hecho: 'Kopia została cofnięta.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Wszystkie projekty z ich domeną, subdomenami, dostawcą tunelu i stanem. Stąd możesz włączyć „Otwieraj przy starcie” i zarządzać subdomenami. Projekty z prawdziwymi danymi nigdy się tu nie pojawiają: nie są publikowane.',
+    cuenta: {
+      conectada: 'Konto Cloudflare połączone',
+      noConectada: 'Brak połączonego konta Cloudflare',
+      gestionar: 'Zarządzaj w Tunelach',
+    },
+    limitesTitulo: 'Limity darmowego planu Cloudflare',
+    limites:
+      'Do 200 subdomen na domenę i 1 000 tuneli na konto. Dokładne limity i użycie konta widać w panelu Cloudflare.',
+    columnas: {
+      proyecto: 'Projekt',
+      subdominios: 'Subdomeny',
+      proveedor: 'Dostawca',
+      direccionPublica: 'Adres publiczny',
+      estado: 'Stan',
+      abrirAlIniciar: 'Otwieraj przy starcie',
+      acciones: 'Działania',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (własna domena)',
+      cloudflareRapido: 'Szybki Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Bez tunelu',
+    },
+    estadoApagado: 'Wyłączony',
+    abrirAlIniciar: 'Otwieraj przy starcie',
+    soloDominioPropio: 'Tylko dla tuneli z własną domeną (nazwany Cloudflare).',
+    configurarTunel: 'Skonfiguruj tunel',
+    vacioTitulo: 'Nie ma jeszcze domen',
+    vacio: 'Utwórz projekt z domeną, aby zobaczyć go tutaj i opublikować przez tunel.',
+    irAProyectos: 'Przejdź do Projektów',
+  },
   nav: {
+    dominios: 'Domeny',
     inicio: 'Start',
     proyectos: 'Projekty',
     agentes: 'Agenci',
@@ -280,6 +343,8 @@ export const pl: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Tunel {nombre} ma aktywne połączenia (cloudflared wymaga flagi -f do usunięcia). Należy zamknąć go na wszystkich urządzeniach, na których jest otwarty, i spróbować ponownie lub użyć opcji „Zapomnij tylko tutaj”.',
       'tuneles.nombre_en_uso': 'Tunel {nombre} jest już używany przez inną stronę.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Przy starcie mogą otwierać się tylko nazwane tunele Cloudflare (Twoja własna domena).',
       'tuneles.dominio_en_uso': 'Domena {dominio} jest już używana przez inną stronę.',
       'tuneles.confirmacion_olvidar':
         'Zapomnienie lub ponowne utworzenie tunelu {nombre} wymaga potwierdzenia.',
@@ -1992,6 +2057,18 @@ export const pl: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Zostanie otwarty publiczny tunel Cloudflare dla ${dominio}: każda osoba posiadająca link będzie mogła uzyskać dostęp, dopóki tunel pozostanie otwarty. Czy opublikować?`,
     opciones: 'Opcje tunelu',
+    abrirAlIniciar: 'Otwórz przy starcie',
+    abrirAlIniciarAyuda:
+      'Ponownie otwiera ten tunel przy uruchomieniu WolfCore Dev, w tej samej domenie, i ponawia próbę, jeśli zniknie. Tylko dla tuneli nazwanych.',
+    abrirAlIniciarConfirmTitulo: 'Otworzyć ten tunel przy starcie?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} będzie publikowany w internecie przy każdym uruchomieniu WolfCore Dev, bez ponownego pytania, dopóki nie wyłączysz tego tutaj. Kontynuować?`,
+    abrirAlIniciarConfirmar: 'Tak, otwórz przy starcie',
+    abrirAlIniciarOk: 'Zostanie otwarty przy starcie.',
+    abrirAlIniciarApagadoOk: 'Nie będzie już otwierany przy starcie.',
+    reintentoLento: 'Nie udało się otworzyć ponownie; ponawianie co 5 minut.',
+    reintentoRapido: 'Nie udało się otworzyć ponownie; ponawianie…',
+    reintentarAhora: 'Ponów teraz',
     opcionesDe: (dominio: string) => `Opcje tunelu dla ${dominio}`,
     proveedor: 'Dostawca',
     proveedorRapido: 'Szybki (bez konta)',
@@ -3059,6 +3136,7 @@ export const pl: TextosParciales = {
       'Utwórz projekt od zera (Laravel, WordPress, strona statyczna…) albo użyj istniejącego folderu lub repozytorium. WolfCore Dev rozpozna typ i przygotuje projekt krok po kroku.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Skopiuj kod projektu źródłowego',
         'composer-install': 'Zainstaluj zależności PHP (composer install)',
         'env-crear': 'Utwórz plik .env',
         'key-generate': 'Wygeneruj klucz aplikacji',
@@ -5107,7 +5185,7 @@ export const pl: TextosParciales = {
       quedo: (partes: string) => `Utworzono: ${partes}.`,
       quedoCarpeta: 'folder',
       quedoBase: (nombre: string) => `bazę danych ${nombre}`,
-      quedoSitio: 'stronę',
+      quedoSitio: 'projekt',
       avisos: 'Powiadomienia',
       sinUsuarioPropio:
         'Szyfrowanie systemowe jest niedostępne: projekt używa połączenia administratora bazy danych. Gdy szyfrowanie będzie dostępne, należy użyć opcji „Użyj własnego użytkownika” w menedżerze .env.',

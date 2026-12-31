@@ -15,6 +15,8 @@ export const CAPITULO_DE_PANTALLA: Readonly<Record<string, string>> = {
   correo: '08-correo-de-prueba',
   ia: '11-agentes-ia',
   tuneles: '07-tuneles-y-compartir',
+  // Dominios comparte el capítulo de túneles (publicar y dominios propios).
+  dominios: '07-tuneles-y-compartir',
   telegram: '13-perfiles-y-ajustes',
   // Contenedores no tiene capítulo propio: va al de herramientas.
   contenedores: '10-herramientas',

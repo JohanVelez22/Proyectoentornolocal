@@ -97,6 +97,76 @@ describe('DialogoTunel: cambiar de proveedor', () => {
   });
 });
 
+describe('DialogoTunel: «Abrir al iniciar» (solo túnel con nombre)', () => {
+  async function montarNombre(abrirAlIniciar: boolean) {
+    const tuneles = {
+      cuentaCloudflare: vi.fn(async () => ({ disponible: true, conectada: true })),
+      estadoToken: vi.fn(async () => ({ configurada: false, final: null })),
+      configurarCloudflare: vi.fn(async () => undefined),
+      fijarAbrirAlIniciar: vi.fn(async () => undefined),
+    };
+    (window as unknown as { entorno: unknown }).entorno = { tuneles, on: () => () => undefined };
+    const sitio = {
+      id: 's9',
+      dominio: 'demo.midominio.com',
+      tunel: {
+        proveedor: 'cloudflare-nombre',
+        nombre: 'wolf-dev',
+        dominio: 'demo.midominio.com',
+        ...(abrirAlIniciar ? { abrirAlIniciar: true } : {}),
+      },
+    } as never;
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const app = createApp({
+      render: () =>
+        h(NNotificationProvider, null, () =>
+          h(NMessageProvider, null, () =>
+            h(NDialogProvider, null, () =>
+              h(DialogoTunel, { show: true, sitio, 'onUpdate:show': () => undefined }),
+            ),
+          ),
+        ),
+    });
+    app.use(createPinia());
+    app.mount(el);
+    montados.push({ app, el });
+    await esperar();
+    return tuneles;
+  }
+
+  const interruptor = (): HTMLElement | null =>
+    document.body.querySelector<HTMLElement>('.n-switch');
+
+  it('un túnel con nombre muestra el interruptor', async () => {
+    await montarNombre(false);
+    expect(interruptor()).not.toBeNull();
+  });
+
+  it('apagarlo no pide confirmación y lo guarda como apagado', async () => {
+    const t = await montarNombre(true);
+    // Arranca encendido (aria-checked true); al pulsarlo se apaga sin diálogo.
+    interruptor()!.click();
+    await esperar();
+    expect(t.fijarAbrirAlIniciar).toHaveBeenCalledWith('s9', false, false);
+  });
+
+  it('encenderlo pide confirmación; al confirmar lo guarda con el consentimiento', async () => {
+    const t = await montarNombre(false);
+    interruptor()!.click();
+    await esperar();
+    // El consentimiento aún no se ha guardado: primero hay que confirmar.
+    expect(t.fijarAbrirAlIniciar).not.toHaveBeenCalled();
+    const confirmar = document.body.querySelector<HTMLButtonElement>(
+      '.n-dialog .n-button--primary-type',
+    );
+    expect(confirmar).not.toBeNull();
+    confirmar!.click();
+    await esperar();
+    expect(t.fijarAbrirAlIniciar).toHaveBeenCalledWith('s9', true, true);
+  });
+});
+
 describe('DialogoTunel: token enmascarado y cierre al guardar (G1)', () => {
   it('con un token guardado se ve enmascarado con «Cambiar» y sin campo de entrada', async () => {
     await montar();

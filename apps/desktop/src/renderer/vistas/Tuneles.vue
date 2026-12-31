@@ -3,6 +3,7 @@ import {
   BookOutline,
   Close,
   Copy,
+  Globe,
   Open,
   Refresh,
   ShareSocialOutline,
@@ -85,6 +86,11 @@ function irACompartir(): void {
   void router.push({ name: 'herramientas' });
 }
 
+/** Pantalla Dominios: todos los proyectos con su dominio y «Abrir al iniciar». */
+function irADominios(): void {
+  void router.push({ name: 'dominios' });
+}
+
 const filas = computed<Fila[]>(() =>
   Object.values(tuneles.porSitio)
     .filter((tun) => tun.estado !== 'apagado')
@@ -116,6 +122,11 @@ onMounted(() => {
   // Para saber si un túnel con error se puede reintentar.
   void servicios.cargarInstalados('cloudflared').catch(() => undefined);
 });
+
+/** «Reintentar ahora» un túnel de «Abrir al iniciar» caído: reinicia el backoff y reabre ya. */
+function reintentarAhora(f: Fila): void {
+  void ejecutar(`reintentar-${f.sitioId}`, () => api().tuneles.reintentarAhora(f.sitioId));
+}
 
 const claveFila = (f: Fila): string => f.sitioId;
 
@@ -208,7 +219,26 @@ const columnas: DataTableColumns<Fila> = [
             ])
           : enlace;
       }
-      if (f.estado === 'error') return h('span', { class: 'error' }, f.mensaje || tt.error);
+      if (f.estado === 'error') {
+        // «Abrir al iniciar»: si se cayó y se está reintentando solo, se avisa y se ofrece reintentar ya.
+        if (f.reintentando)
+          return h('span', { class: 'error reintento' }, [
+            h('span', null, f.reintentando === 'lento' ? tt.reintentoLento : tt.reintentoRapido),
+            h(
+              NButton,
+              {
+                text: true,
+                size: 'tiny',
+                type: 'primary',
+                class: 'reintentar-ahora',
+                loading: ocupadoAccion(`reintentar-${f.sitioId}`),
+                onClick: () => reintentarAhora(f),
+              },
+              () => tt.reintentarAhora,
+            ),
+          ]);
+        return h('span', { class: 'error' }, f.mensaje || tt.error);
+      }
       return h('span', { class: 'tenue' }, tt.abriendo);
     },
   },
@@ -294,6 +324,21 @@ const columnas: DataTableColumns<Fila> = [
         {{ t.manuales }}
       </NButton>
       <span class="compartir-ayuda">{{ t.manualesAyuda }}</span>
+    </p>
+
+    <p class="compartir-enlace">
+      <NButton
+        size="small"
+        ghost
+        type="primary"
+        data-testid="tuneles-dominios"
+        @click="irADominios"
+      >
+        <template #icon
+          ><NIcon><Globe /></NIcon
+        ></template>
+        {{ textos.nav.dominios }}
+      </NButton>
     </p>
 
     <!-- Carpeta o archivo que se comparte ahora: también es un túnel (G2g). -->
@@ -420,6 +465,13 @@ const columnas: DataTableColumns<Fila> = [
 .tabla :deep(.error) {
   color: var(--texto-error);
   font-size: var(--wc-texto-sm);
+}
+/* El aviso de reintento y «Reintentar ahora» van apilados, no pegados en la misma línea. */
+.tabla :deep(.error.reintento) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 .tabla :deep(.tenue) {
   opacity: 0.72;

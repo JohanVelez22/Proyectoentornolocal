@@ -297,6 +297,8 @@ import {
   rutaAbsoluta,
   tipoRuntime,
   validarPedidoProyecto,
+  validarPedidoCopiaCliente,
+  validarPedidoDeshacerCopia,
   validarPedidoRequisitos,
   validarPedidoRequisitosReceta,
   validarExportarPerfil,
@@ -3952,6 +3954,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
       textoAcotado(nombre, 1, 63, 'nombre'),
       textoAcotado(dominio, 1, 253, 'dominio'),
     ),
+  'tuneles.fijarAbrirAlIniciar': (n, _s, id, activo, confirmado) =>
+    n.tuneles.fijarAbrirAlIniciar(idNoVacio(id), activo === true, confirmado === true),
+  'tuneles.reintentarAhora': (n, _s, id) => n.tuneles.reintentarAhora(idNoVacio(id)),
   'tuneles.usarTunelRapido': (n, _s, id) => n.tuneles.elegirProveedor(idNoVacio(id), null),
   // ngrok, Expose y Tailscale (Serve o Funnel). Elegirlo cierra el túnel abierto del sitio y no
   // abre nada: abrirlo exige la confirmación, que dice el proveedor y hasta dónde llega.
@@ -4090,6 +4095,30 @@ const TABLA: Record<RutaIpc, Manejador> = {
       );
     }
     return r;
+  },
+  // «Nueva copia para un cliente»: mismo tratamiento de la clave del usuario propio que `crear`.
+  'proyectos.copiarParaCliente': async (n, s, pedido) => {
+    const p = validarPedidoCopiaCliente(pedido, s.elegidas);
+    if (!s.secretos.disponible()) return n.copiarParaCliente(p, { sinUsuarioPropio: true });
+    const claveBd = generarClaveBd();
+    const r = await sinClave(claveBd, () =>
+      n.copiarParaCliente(p, {
+        secretos: { claveBd },
+        alCrearSitio: (id) => s.secretos.guardar(`bd:${id}`, claveBd),
+      }),
+    );
+    if (JSON.stringify(r ?? null).includes(claveBd)) {
+      throw new ErrorWolf(
+        'proyectos.clave_bd_falta',
+        'La respuesta contenía la clave y no se envió.',
+      );
+    }
+    return r;
+  },
+  'proyectos.deshacerCopia': (n, _s, pedido) => {
+    // El pedido es solo el id: el núcleo deduce qué base borrar de la receta de ese sitio.
+    const p = validarPedidoDeshacerCopia(pedido);
+    return n.deshacerCopia({ sitioId: p.sitioId });
   },
   'proyectos.requisitosReceta': async (n, s, pedido) => {
     const { receta, ...resto } = validarPedidoRequisitosReceta(pedido);

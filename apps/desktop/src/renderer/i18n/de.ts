@@ -33,7 +33,71 @@ export const de: TextosParciales = {
     desplegableSinResultados: (q: string) => `Keine Ergebnisse für „${q}“.`,
     version: 'Version',
   },
+  copiaCliente: {
+    titulo: 'Neue Kopie für einen Kunden',
+    abrir: 'Neue Kopie für einen Kunden',
+    descripcion: (nombre: string): string =>
+      `Erstellt ein neues Projekt mit dem Code von „${nombre}“, mit einer leeren Datenbank und einer neuen .env.`,
+    origen: 'Quellprojekt',
+    avisoDatos:
+      'Es wird nur der Code kopiert. Daten, Uploads, Geheimnisse und die .env werden nicht übernommen: Der Kunde beginnt bei null.',
+    conBase: 'Eine neue, leere Datenbank anlegen',
+    sinBase: 'Ohne Datenbank: Richten Sie sie später im .env-Verwalter ein.',
+    instalarDependencias: 'Abhängigkeiten (Composer, npm) nach dem Kopieren installieren',
+    crear: 'Kopie erstellen',
+    creando: 'Wird kopiert…',
+    errorSinProyecto: 'Wählen Sie ein Quellprojekt.',
+    publicarSubdominio: 'Mit Subdomain veröffentlichen…',
+    corregir: 'Korrigieren',
+    reanudar: 'Kopie fortsetzen',
+    deshacer: {
+      boton: 'Erstelltes rückgängig machen',
+      titulo: 'Kopie rückgängig machen?',
+      texto:
+        'Der Ordner, die Datenbank und das Projekt, die diese Kopie erstellt hat, werden gelöscht. Das Ausgangsprojekt bleibt unberührt. Das lässt sich nicht rückgängig machen.',
+      confirmar: 'Erstelltes rückgängig machen',
+      hecho: 'Die Kopie wurde rückgängig gemacht.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Alle deine Projekte mit Domain, Subdomains, Tunnel-Anbieter und Status. Von hier aus kannst du „Beim Start öffnen“ einschalten und Subdomains verwalten. Projekte mit echten Daten erscheinen hier nie: Sie werden nicht veröffentlicht.',
+    cuenta: {
+      conectada: 'Cloudflare-Konto verbunden',
+      noConectada: 'Kein Cloudflare-Konto verbunden',
+      gestionar: 'In Tunnel verwalten',
+    },
+    limitesTitulo: 'Grenzen des kostenlosen Cloudflare-Plans',
+    limites:
+      'Bis zu 200 Subdomains pro Domain und 1.000 Tunnel pro Konto. Die genauen Grenzen und die Nutzung Ihres Kontos sehen Sie im Cloudflare-Dashboard.',
+    columnas: {
+      proyecto: 'Projekt',
+      subdominios: 'Subdomains',
+      proveedor: 'Anbieter',
+      direccionPublica: 'Öffentliche Adresse',
+      estado: 'Status',
+      abrirAlIniciar: 'Beim Start öffnen',
+      acciones: 'Aktionen',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (eigene Domain)',
+      cloudflareRapido: 'Schnelles Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Kein Tunnel',
+    },
+    estadoApagado: 'Aus',
+    abrirAlIniciar: 'Beim Start öffnen',
+    soloDominioPropio: 'Nur für Tunnel mit eigener Domain (benanntes Cloudflare).',
+    configurarTunel: 'Tunnel konfigurieren',
+    vacioTitulo: 'Noch keine Domains',
+    vacio:
+      'Erstelle ein Projekt mit einer Domain, um es hier zu sehen und per Tunnel zu veröffentlichen.',
+    irAProyectos: 'Zu Projekten',
+  },
   nav: {
+    dominios: 'Domains',
     inicio: 'Start',
     proyectos: 'Projekte',
     agentes: 'Agenten',
@@ -282,6 +346,8 @@ export const de: TextosParciales = {
         'Der Tunnel {nombre} hat aktive Verbindungen (cloudflared erfordert -f zum Löschen). Schließen Sie ihn auf allen Geräten, auf denen er geöffnet ist, und versuchen Sie es erneut, oder verwenden Sie „Nur hier vergessen“.',
       'tuneles.nombre_en_uso':
         'Der Tunnel {nombre} wird bereits von einer anderen Website verwendet.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Nur benannte Cloudflare-Tunnel (Ihre eigene Domain) können beim Start geöffnet werden.',
       'tuneles.dominio_en_uso':
         'Die Domain {dominio} wird bereits von einer anderen Website verwendet.',
       'tuneles.confirmacion_olvidar':
@@ -2015,6 +2081,18 @@ export const de: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Es wird ein öffentlicher Cloudflare-Tunnel für ${dominio} geöffnet: Jeder mit dem Link kann darauf zugreifen, solange der Tunnel geöffnet bleibt. Veröffentlichen?`,
     opciones: 'Tunnel-Optionen',
+    abrirAlIniciar: 'Beim Start öffnen',
+    abrirAlIniciarAyuda:
+      'Öffnet diesen Tunnel beim Start von WolfCore Dev erneut, mit derselben Domain, und versucht es erneut, wenn er abbricht. Nur für benannte Tunnel.',
+    abrirAlIniciarConfirmTitulo: 'Diesen Tunnel beim Start öffnen?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} wird bei jedem Start von WolfCore Dev im Internet veröffentlicht, ohne erneute Nachfrage, bis Sie es hier abschalten. Fortfahren?`,
+    abrirAlIniciarConfirmar: 'Ja, beim Start öffnen',
+    abrirAlIniciarOk: 'Wird beim Start geöffnet.',
+    abrirAlIniciarApagadoOk: 'Wird beim Start nicht mehr geöffnet.',
+    reintentoLento: 'Konnte nicht erneut geöffnet werden; neuer Versuch alle 5 Minuten.',
+    reintentoRapido: 'Konnte nicht erneut geöffnet werden; neuer Versuch…',
+    reintentarAhora: 'Jetzt erneut versuchen',
     opcionesDe: (dominio: string) => `Tunnel-Optionen für ${dominio}`,
     proveedor: 'Anbieter',
     proveedorRapido: 'Schnell (ohne Konto)',
@@ -3091,6 +3169,7 @@ export const de: TextosParciales = {
       'Erstellen Sie ein Projekt von Grund auf (Laravel, WordPress, statische Website …) oder verwenden Sie einen vorhandenen Ordner oder ein vorhandenes Repository. WolfCore Dev erkennt den Typ und richtet ihn Schritt für Schritt ein.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Code des Ausgangsprojekts kopieren',
         'composer-install': 'PHP-Abhängigkeiten installieren (composer install)',
         'env-crear': '.env-Datei erstellen',
         'key-generate': 'Anwendungsschlüssel generieren',
@@ -5130,7 +5209,7 @@ export const de: TextosParciales = {
       quedo: (partes: string) => `Bereits erstellt: ${partes}.`,
       quedoCarpeta: 'der Ordner',
       quedoBase: (nombre: string) => `die Datenbank ${nombre}`,
-      quedoSitio: 'die Website',
+      quedoSitio: 'das Projekt',
       avisos: 'Hinweise',
       sinUsuarioPropio:
         'Die Systemverschlüsselung ist nicht verfügbar: Das Projekt verwendet die Administratorverbindung der Datenbank. Sobald sie verfügbar ist, nutzen Sie „Eigenen Benutzer verwenden“ im .env-Manager.',

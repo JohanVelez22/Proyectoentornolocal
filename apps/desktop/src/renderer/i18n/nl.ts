@@ -32,7 +32,70 @@ export const nl: TextosParciales = {
     desplegableSinResultados: (q: string) => `Geen resultaten voor ‘${q}’.`,
     version: 'Versie',
   },
+  copiaCliente: {
+    titulo: 'Nieuwe kopie voor een klant',
+    abrir: 'Nieuwe kopie voor een klant',
+    descripcion: (nombre: string): string =>
+      `Maakt een nieuw project met de code van ‘${nombre}’, met een lege database en een nieuwe .env.`,
+    origen: 'Bronproject',
+    avisoDatos:
+      'Alleen de code wordt gekopieerd. Gegevens, uploads, geheimen en de .env gaan niet mee: de klant begint met een schone lei.',
+    conBase: 'Een nieuwe, lege database aanmaken',
+    sinBase: 'Zonder database: stel die later in via de .env-beheerder.',
+    instalarDependencias: 'Afhankelijkheden (Composer, npm) installeren na het kopiëren',
+    crear: 'Kopie maken',
+    creando: 'Bezig met kopiëren…',
+    errorSinProyecto: 'Kies een bronproject.',
+    publicarSubdominio: 'Publiceren met subdomein…',
+    corregir: 'Corrigeren',
+    reanudar: 'Kopie hervatten',
+    deshacer: {
+      boton: 'Gemaakte ongedaan maken',
+      titulo: 'De kopie ongedaan maken?',
+      texto:
+        'De map, de database en het project die deze kopie heeft gemaakt, worden verwijderd. Het bronproject blijft ongemoeid. Dit kan niet ongedaan worden gemaakt.',
+      confirmar: 'Gemaakte ongedaan maken',
+      hecho: 'De kopie is ongedaan gemaakt.',
+    },
+  },
+  dominios: {
+    descripcion:
+      'Al je projecten met hun domein, subdomeinen, tunnelaanbieder en status. Hier kun je «Openen bij starten» inschakelen en subdomeinen beheren. Projecten met echte gegevens verschijnen hier nooit: ze worden niet gepubliceerd.',
+    cuenta: {
+      conectada: 'Cloudflare-account verbonden',
+      noConectada: 'Geen Cloudflare-account verbonden',
+      gestionar: 'Beheren in Tunnels',
+    },
+    limitesTitulo: 'Limieten van het gratis Cloudflare-plan',
+    limites:
+      'Tot 200 subdomeinen per domein en 1.000 tunnels per account. De exacte limieten en het gebruik van uw account staan in het Cloudflare-dashboard.',
+    columnas: {
+      proyecto: 'Project',
+      subdominios: 'Subdomeinen',
+      proveedor: 'Aanbieder',
+      direccionPublica: 'Openbaar adres',
+      estado: 'Status',
+      abrirAlIniciar: 'Openen bij starten',
+      acciones: 'Acties',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (eigen domein)',
+      cloudflareRapido: 'Snelle Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Geen tunnel',
+    },
+    estadoApagado: 'Uit',
+    abrirAlIniciar: 'Openen bij starten',
+    soloDominioPropio: 'Alleen voor tunnels met eigen domein (benoemde Cloudflare).',
+    configurarTunel: 'Tunnel configureren',
+    vacioTitulo: 'Nog geen domeinen',
+    vacio: 'Maak een project met een domein om het hier te zien en via een tunnel te publiceren.',
+    irAProyectos: 'Naar Projecten',
+  },
   nav: {
+    dominios: 'Domeinen',
     inicio: 'Start',
     proyectos: 'Projecten',
     agentes: 'Agents',
@@ -273,6 +336,8 @@ export const nl: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Tunnel {nombre} heeft actieve verbindingen (cloudflared vereist -f om deze te verwijderen). Sluit de tunnel af op alle apparaten waarop deze openstaat en probeer het opnieuw, of gebruik "Alleen hier vergeten".',
       'tuneles.nombre_en_uso': 'Tunnel {nombre} wordt al gebruikt door een andere site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Alleen benoemde Cloudflare-tunnels (uw eigen domein) kunnen bij opstarten openen.',
       'tuneles.dominio_en_uso': 'Domein {dominio} wordt al gebruikt door een andere site.',
       'tuneles.confirmacion_olvidar':
         'Het vergeten of opnieuw aanmaken van tunnel {nombre} vereist bevestiging.',
@@ -1985,6 +2050,18 @@ export const nl: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Er wordt een openbare Cloudflare-tunnel geopend voor ${dominio}: iedereen met de link heeft toegang zolang deze open staat. Publiceren?`,
     opciones: 'Tunnelopties',
+    abrirAlIniciar: 'Openen bij opstarten',
+    abrirAlIniciarAyuda:
+      'Heropent deze tunnel bij het opstarten van WolfCore Dev, op hetzelfde domein, en probeert het opnieuw als hij wegvalt. Alleen voor benoemde tunnels.',
+    abrirAlIniciarConfirmTitulo: 'Deze tunnel bij opstarten openen?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} wordt elke keer dat u WolfCore Dev opent op internet gepubliceerd, zonder opnieuw te vragen, totdat u dit hier uitschakelt. Doorgaan?`,
+    abrirAlIniciarConfirmar: 'Ja, openen bij opstarten',
+    abrirAlIniciarOk: 'Wordt geopend bij opstarten.',
+    abrirAlIniciarApagadoOk: 'Wordt niet meer geopend bij opstarten.',
+    reintentoLento: 'Kon niet opnieuw openen; elke 5 minuten opnieuw proberen.',
+    reintentoRapido: 'Kon niet opnieuw openen; opnieuw proberen…',
+    reintentarAhora: 'Nu opnieuw proberen',
     opcionesDe: (dominio: string) => `Tunnelopties voor ${dominio}`,
     proveedor: 'Provider',
     proveedorRapido: 'Snel (zonder account)',
@@ -3054,6 +3131,7 @@ export const nl: TextosParciales = {
       'Maak een project vanaf nul (Laravel, WordPress, statische site…) of gebruik een map of repository die u al hebt. WolfCore Dev herkent het type en bereidt het stap voor stap voor.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'De code van het bronproject kopiëren',
         'composer-install': 'PHP-afhankelijkheden installeren (composer install)',
         'env-crear': 'Het .env-bestand aanmaken',
         'key-generate': 'De applicatiesleutel genereren',
@@ -5097,7 +5175,7 @@ export const nl: TextosParciales = {
       quedo: (partes: string) => `Dit is aangemaakt: ${partes}.`,
       quedoCarpeta: 'de map',
       quedoBase: (nombre: string) => `de database ${nombre}`,
-      quedoSitio: 'de site',
+      quedoSitio: 'het project',
       avisos: 'Meldingen',
       sinUsuarioPropio:
         'Systeemversleuteling is niet beschikbaar: het project gebruikt de beheerdersverbinding van de database. Gebruik zodra deze beschikbaar is "Eigen gebruiker gebruiken" in de .env-beheerder.',

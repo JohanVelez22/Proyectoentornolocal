@@ -57,7 +57,44 @@ export const es = {
     lema: 'Su entorno local, listo para trabajar',
     version: 'Versión',
   },
+  dominios: {
+    descripcion:
+      'Todos sus proyectos con su dominio, subdominios, proveedor del túnel y estado. Desde aquí puede encender «Abrir al iniciar» y gestionar los subdominios. Los proyectos con datos reales no aparecen: no se publican.',
+    cuenta: {
+      conectada: 'Cuenta de Cloudflare conectada',
+      noConectada: 'Sin cuenta de Cloudflare conectada',
+      gestionar: 'Gestionar en Túneles',
+    },
+    limitesTitulo: 'Límites del plan gratuito de Cloudflare',
+    limites:
+      'Hasta 200 subdominios por dominio y 1.000 túneles por cuenta. Los límites exactos y el uso de su cuenta se consultan en el panel de Cloudflare.',
+    columnas: {
+      proyecto: 'Proyecto',
+      subdominios: 'Subdominios',
+      proveedor: 'Proveedor',
+      direccionPublica: 'Dirección pública',
+      estado: 'Estado',
+      abrirAlIniciar: 'Abrir al iniciar',
+      acciones: 'Acciones',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (dominio propio)',
+      cloudflareRapido: 'Cloudflare rápido',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Sin túnel',
+    },
+    estadoApagado: 'Apagado',
+    abrirAlIniciar: 'Abrir al iniciar',
+    soloDominioPropio: 'Solo para túneles de dominio propio (Cloudflare con nombre).',
+    configurarTunel: 'Configurar el túnel',
+    vacioTitulo: 'Aún no hay dominios',
+    vacio: 'Cree un proyecto con un dominio para verlo aquí y poder publicarlo con un túnel.',
+    irAProyectos: 'Ir a Proyectos',
+  },
   nav: {
+    dominios: 'Dominios',
     ayuda: 'Ayuda',
     inicio: 'Inicio',
     proyectos: 'Proyectos',
@@ -674,6 +711,8 @@ export const es = {
         'El túnel {nombre} tiene conexiones activas (cloudflared pide -f para borrarlo). Ciérrelo en todos los equipos donde esté abierto y vuelva a intentarlo, o use «Olvidar solo aquí».',
       'tuneles.nombre_en_uso': 'El túnel {nombre} ya lo usa otro sitio.',
       'tuneles.dominio_en_uso': 'El dominio {dominio} ya lo usa otro sitio.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Solo los túneles de Cloudflare con nombre (su dominio) pueden abrirse al iniciar.',
       'tuneles.confirmacion_olvidar': 'Olvidar o recrear el túnel {nombre} exige confirmarlo.',
       'tuneles.cloudflare_fallo': 'cloudflared no pudo completar la operación: {detalle}',
       'tuneles.credencial_no_protegida':
@@ -2857,6 +2896,18 @@ export const es = {
     confirmarPublicoTexto: (dominio: string) =>
       `Se abrirá un túnel público de Cloudflare para ${dominio}: cualquiera con el enlace podrá entrar mientras siga abierto. ¿Publicar?`,
     opciones: 'Opciones del túnel',
+    abrirAlIniciar: 'Abrir al iniciar',
+    abrirAlIniciarAyuda:
+      'Reabre este túnel al arrancar WolfCore Dev, con el mismo dominio, y lo reintenta si se cae. Solo para túneles con nombre.',
+    abrirAlIniciarConfirmTitulo: '¿Abrir este túnel al iniciar?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} se publicará en internet cada vez que abra WolfCore Dev, sin volver a preguntar, hasta que lo apague aquí. ¿Continúa?`,
+    abrirAlIniciarConfirmar: 'Sí, abrir al iniciar',
+    abrirAlIniciarOk: 'Se abrirá al iniciar.',
+    abrirAlIniciarApagadoOk: 'Ya no se abrirá al iniciar.',
+    reintentoLento: 'No se pudo reabrir; se reintenta cada 5 minutos.',
+    reintentoRapido: 'No se pudo reabrir; reintentando…',
+    reintentarAhora: 'Reintentar ahora',
     opcionesDe: (dominio: string) => `Opciones del túnel de ${dominio}`,
     proveedor: 'Proveedor',
     proveedorRapido: 'Rápido (sin cuenta)',
@@ -4429,6 +4480,7 @@ export const es = {
       'Cree un proyecto desde cero (Laravel, WordPress, sitio estático…) o use una carpeta o un repositorio que ya tenga. WolfCore Dev detecta el tipo y lo prepara paso a paso.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copiar el código del proyecto de origen',
         'composer-install': 'Instalar dependencias de PHP (composer install)',
         'env-crear': 'Crear el archivo .env',
         'key-generate': 'Generar la clave de la aplicación',
@@ -10335,7 +10387,7 @@ export const es = {
       quedo: (partes: string) => `Esto quedó creado: ${partes}.`,
       quedoCarpeta: 'la carpeta',
       quedoBase: (nombre: string) => `la base ${nombre}`,
-      quedoSitio: 'el sitio',
+      quedoSitio: 'el proyecto',
       avisos: 'Avisos',
       sinUsuarioPropio:
         'El cifrado del sistema no está disponible: el proyecto usa la conexión del administrador de la base. Cuando lo esté, use "Usar usuario propio" en el gestor de .env.',
@@ -11069,6 +11121,33 @@ export const es = {
     cancelar: 'Cancelar',
     preguntar: 'Preguntar',
     enmascarado: 'Se ocultó una parte de la respuesta porque parecía un secreto.',
+  },
+  /** «Nueva copia para un cliente» (1.0.2): un proyecto nuevo con el código de otro, base vacía y .env nuevo. */
+  copiaCliente: {
+    titulo: 'Nueva copia para un cliente',
+    abrir: 'Nueva copia para un cliente',
+    descripcion: (nombre: string): string =>
+      `Crea un proyecto nuevo con el código de «${nombre}», con una base de datos vacía y un .env nuevo.`,
+    origen: 'Proyecto de origen',
+    avisoDatos:
+      'Se copia solo el código. No viajan los datos, las subidas, los secretos ni el .env: el cliente empieza en blanco.',
+    conBase: 'Crear una base de datos nueva y vacía',
+    sinBase: 'Sin base de datos: configúrela luego en el gestor de .env.',
+    instalarDependencias: 'Instalar las dependencias (Composer, npm) después de copiar',
+    crear: 'Crear la copia',
+    creando: 'Copiando…',
+    errorSinProyecto: 'Elija un proyecto de origen.',
+    publicarSubdominio: 'Publicar con subdominio…',
+    corregir: 'Corregir',
+    reanudar: 'Reanudar la copia',
+    deshacer: {
+      boton: 'Deshacer lo creado',
+      titulo: '¿Deshacer la copia?',
+      texto:
+        'Se borrarán la carpeta, la base de datos y el proyecto que creó esta copia. El proyecto de origen no se toca. No se puede deshacer.',
+      confirmar: 'Deshacer lo creado',
+      hecho: 'Se deshizo la copia.',
+    },
   },
   /** Copias de seguridad (G3d): Ajustes, asistente, restaurar y accesos. */
   copias: {

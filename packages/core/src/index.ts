@@ -472,6 +472,7 @@ export * from './primerosPasos/estado';
 export * from './primerosPasos/respuesta';
 export * from './proyectos/config';
 export * from './proyectos/crear';
+export * from './proyectos/copiaCliente';
 export * from './proyectos/requisitos';
 export * from './proyectos/reparar';
 export * from './proyectos/portable/manifiesto';
