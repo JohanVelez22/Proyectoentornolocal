@@ -222,7 +222,7 @@ const columnas: DataTableColumns<Fila> = [
       if (f.estado === 'error') {
         // «Abrir al iniciar»: si se cayó y se está reintentando solo, se avisa y se ofrece reintentar ya.
         if (f.reintentando)
-          return h('span', { class: 'error' }, [
+          return h('span', { class: 'error reintento' }, [
             h('span', null, f.reintentando === 'lento' ? tt.reintentoLento : tt.reintentoRapido),
             h(
               NButton,
@@ -465,6 +465,13 @@ const columnas: DataTableColumns<Fila> = [
 .tabla :deep(.error) {
   color: var(--texto-error);
   font-size: var(--wc-texto-sm);
+}
+/* El aviso de reintento y «Reintentar ahora» van apilados, no pegados en la misma línea. */
+.tabla :deep(.error.reintento) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 .tabla :deep(.tenue) {
   opacity: 0.72;
