@@ -46,6 +46,15 @@ export const nl: TextosParciales = {
     crear: 'Kopie maken',
     creando: 'Bezig met kopiëren…',
     errorSinProyecto: 'Kies een bronproject.',
+    publicarSubdominio: 'Publiceren met subdomein…',
+    deshacer: {
+      boton: 'Gemaakte ongedaan maken',
+      titulo: 'De kopie ongedaan maken?',
+      texto:
+        'De map, de database en het project die deze kopie heeft gemaakt, worden verwijderd. Het bronproject blijft ongemoeid. Dit kan niet ongedaan worden gemaakt.',
+      confirmar: 'Gemaakte ongedaan maken',
+      hecho: 'De kopie is ongedaan gemaakt.',
+    },
   },
   dominios: {
     descripcion:

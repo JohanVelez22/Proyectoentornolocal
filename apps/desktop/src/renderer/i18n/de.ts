@@ -47,6 +47,15 @@ export const de: TextosParciales = {
     crear: 'Kopie erstellen',
     creando: 'Wird kopiert…',
     errorSinProyecto: 'Wählen Sie ein Quellprojekt.',
+    publicarSubdominio: 'Mit Subdomain veröffentlichen…',
+    deshacer: {
+      boton: 'Erstelltes rückgängig machen',
+      titulo: 'Kopie rückgängig machen?',
+      texto:
+        'Der Ordner, die Datenbank und das Projekt, die diese Kopie erstellt hat, werden gelöscht. Das Ausgangsprojekt bleibt unberührt. Das lässt sich nicht rückgängig machen.',
+      confirmar: 'Erstelltes rückgängig machen',
+      hecho: 'Die Kopie wurde rückgängig gemacht.',
+    },
   },
   dominios: {
     descripcion:

@@ -2381,10 +2381,7 @@ const CLAVES_COPIA_CLIENTE = [
  * diálogo), con el dominio y la base nueva opcionales. La carpeta del proyecto la arma este proceso
  * con el nombre; el detalle lo vuelve a validar el núcleo con códigos traducibles.
  */
-export function validarPedidoCopiaCliente(
-  v: unknown,
-  elegidas: RutasElegidas,
-): PedidoCopiaCliente {
+export function validarPedidoCopiaCliente(v: unknown, elegidas: RutasElegidas): PedidoCopiaCliente {
   const o = objetoPlano<Record<string, unknown>>(v, 'copia');
   for (const k of Object.keys(o)) {
     if (!CLAVES_COPIA_CLIENTE.includes(k)) throw new Error('Argumento no válido: copia');
@@ -2414,7 +2411,8 @@ export function validarPedidoCopiaCliente(
   if (o['base'] !== undefined && o['base'] !== null) {
     const b = objetoPlano<Record<string, unknown>>(o['base'], 'base');
     for (const k of Object.keys(b)) {
-      if (!['instancia', 'nombre', 'motor'].includes(k)) throw new Error('Argumento no válido: base');
+      if (!['instancia', 'nombre', 'motor'].includes(k))
+        throw new Error('Argumento no válido: base');
     }
     const motor = b['motor'];
     if (motor !== undefined && (typeof motor !== 'string' || !MOTORES_PEDIDO.includes(motor))) {
@@ -2427,6 +2425,41 @@ export function validarPedidoCopiaCliente(
     };
   }
   return pedido as unknown as PedidoCopiaCliente;
+}
+
+const CLAVES_DESHACER_COPIA = ['sitioId', 'base'];
+
+/**
+ * Pedido de «Deshacer lo creado»: el sitio nuevo y, si la copia creó una base vacía, su objetivo y
+ * nombre para retirarla. El núcleo valida de nuevo y rechaza un proyecto con datos reales.
+ */
+export function validarPedidoDeshacerCopia(v: unknown): {
+  sitioId: string;
+  base: { instancia: string | null; nombre: string; motor?: string } | null;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'deshacer');
+  for (const k of Object.keys(o)) {
+    if (!CLAVES_DESHACER_COPIA.includes(k)) throw new Error('Argumento no válido: deshacer');
+  }
+  const sitioId = idCorto(o['sitioId'], 'sitio');
+  let base: { instancia: string | null; nombre: string; motor?: string } | null = null;
+  if (o['base'] !== undefined && o['base'] !== null) {
+    const b = objetoPlano<Record<string, unknown>>(o['base'], 'base');
+    for (const k of Object.keys(b)) {
+      if (!['instancia', 'nombre', 'motor'].includes(k))
+        throw new Error('Argumento no válido: base');
+    }
+    const motor = b['motor'];
+    if (motor !== undefined && (typeof motor !== 'string' || !MOTORES_PEDIDO.includes(motor))) {
+      throw new Error('Argumento no válido: motor');
+    }
+    base = {
+      instancia: b['instancia'] === null ? null : textoAcotado(b['instancia'], 1, 32, 'instancia'),
+      nombre: textoAcotado(b['nombre'], 1, 64, 'base'),
+      ...(motor !== undefined ? { motor } : {}),
+    };
+  }
+  return { sitioId, base };
 }
 
 const STARTER_KITS_PEDIDO = ['ninguno', 'react', 'vue', 'livewire'] as const;

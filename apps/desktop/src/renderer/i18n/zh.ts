@@ -44,6 +44,14 @@ export const zh: TextosParciales = {
     crear: '创建副本',
     creando: '正在复制…',
     errorSinProyecto: '请选择源项目。',
+    publicarSubdominio: '使用子域名发布…',
+    deshacer: {
+      boton: '撤销已创建的内容',
+      titulo: '撤销此副本？',
+      texto: '此副本创建的文件夹、数据库和项目将被删除。源项目不受影响。此操作无法撤销。',
+      confirmar: '撤销已创建的内容',
+      hecho: '已撤销此副本。',
+    },
   },
   dominios: {
     descripcion:

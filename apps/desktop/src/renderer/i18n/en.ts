@@ -72,6 +72,15 @@ export const en: Textos = {
     crear: 'Create the copy',
     creando: 'Copying…',
     errorSinProyecto: 'Choose a source project.',
+    publicarSubdominio: 'Publish with a subdomain…',
+    deshacer: {
+      boton: 'Undo what was created',
+      titulo: 'Undo the copy?',
+      texto:
+        'The folder, database and project this copy created will be deleted. The source project is left untouched. This cannot be undone.',
+      confirmar: 'Undo what was created',
+      hecho: 'The copy was undone.',
+    },
   },
   dominios: {
     descripcion:

@@ -46,6 +46,15 @@ export const tr: TextosParciales = {
     crear: 'Kopyayı oluştur',
     creando: 'Kopyalanıyor…',
     errorSinProyecto: 'Bir kaynak proje seçin.',
+    publicarSubdominio: 'Alt alan adıyla yayımla…',
+    deshacer: {
+      boton: 'Oluşturulanı geri al',
+      titulo: 'Kopya geri alınsın mı?',
+      texto:
+        'Bu kopyanın oluşturduğu klasör, veritabanı ve proje silinecek. Kaynak proje değişmeden kalır. Bu işlem geri alınamaz.',
+      confirmar: 'Oluşturulanı geri al',
+      hecho: 'Kopya geri alındı.',
+    },
   },
   dominios: {
     descripcion:

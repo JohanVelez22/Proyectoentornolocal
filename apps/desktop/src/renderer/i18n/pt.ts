@@ -76,6 +76,15 @@ export const pt: Textos = {
     crear: 'Criar a cópia',
     creando: 'A copiar…',
     errorSinProyecto: 'Escolha um projeto de origem.',
+    publicarSubdominio: 'Publicar com subdomínio…',
+    deshacer: {
+      boton: 'Desfazer o que foi criado',
+      titulo: 'Desfazer a cópia?',
+      texto:
+        'A pasta, o banco de dados e o projeto que esta cópia criou serão excluídos. O projeto de origem não é alterado. Não é possível desfazer.',
+      confirmar: 'Desfazer o que foi criado',
+      hecho: 'A cópia foi desfeita.',
+    },
   },
   dominios: {
     descripcion:

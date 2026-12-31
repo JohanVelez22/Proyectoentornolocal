@@ -45,6 +45,15 @@ export const ko: TextosParciales = {
     crear: '복사본 만들기',
     creando: '복사 중…',
     errorSinProyecto: '원본 프로젝트를 선택하세요.',
+    publicarSubdominio: '하위 도메인으로 게시…',
+    deshacer: {
+      boton: '만든 항목 되돌리기',
+      titulo: '복사를 되돌릴까요?',
+      texto:
+        '이 복사가 만든 폴더, 데이터베이스, 프로젝트가 삭제됩니다. 원본 프로젝트는 그대로 유지됩니다. 이 작업은 되돌릴 수 없습니다.',
+      confirmar: '만든 항목 되돌리기',
+      hecho: '복사를 되돌렸습니다.',
+    },
   },
   dominios: {
     descripcion:

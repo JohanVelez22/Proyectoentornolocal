@@ -77,6 +77,15 @@ export const fr: Textos = {
     crear: 'Créer la copie',
     creando: 'Copie en cours…',
     errorSinProyecto: 'Choisissez un projet source.',
+    publicarSubdominio: 'Publier avec un sous-domaine…',
+    deshacer: {
+      boton: 'Annuler ce qui a été créé',
+      titulo: 'Annuler la copie ?',
+      texto:
+        'Le dossier, la base de données et le projet créés par cette copie seront supprimés. Le projet d’origine n’est pas touché. Cette action est irréversible.',
+      confirmar: 'Annuler ce qui a été créé',
+      hecho: 'La copie a été annulée.',
+    },
   },
   dominios: {
     descripcion:

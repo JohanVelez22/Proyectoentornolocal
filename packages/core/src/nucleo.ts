@@ -516,7 +516,12 @@ import {
   type OpcionesCrearProyecto,
   type ResultadoCrearProyecto,
 } from './proyectos/crear';
-import { copiarParaCliente, type PedidoCopiaCliente } from './proyectos/copiaCliente';
+import {
+  copiarParaCliente,
+  deshacerCopia,
+  type PedidoCopiaCliente,
+  type PedidoDeshacerCopia,
+} from './proyectos/copiaCliente';
 import { GestorEnv } from './proyectos/env/gestor';
 import { ID_PROCESO_REVERB, ReverbSitio, type EstadoReverb } from './proyectos/reverb';
 import { esUsuarioDeProyecto, generarClaveBd, usuarioDeProyecto } from './bd/usuarioProyecto';
@@ -9798,6 +9803,26 @@ export class Nucleo {
       },
       p,
       o,
+    );
+  }
+
+  /**
+   * Deshace una copia a medias o recién hecha: retira SOLO lo que creó (la base nueva, el sitio y su
+   * carpeta). La clave de `borrarBase` es el propio nombre de la base (la copia la creó vacía). Nunca
+   * toca el origen ni ninguna carpeta con otro proyecto dentro.
+   */
+  deshacerCopia(p: PedidoDeshacerCopia): Promise<void> {
+    return deshacerCopia(
+      {
+        sitioPorId: (id) => this.sitioPorId(id),
+        sitios: () => this.sitios.listar(),
+        borrarBase: (objetivo, nombre) => this.borrarBase(objetivo, nombre, nombre),
+        borrarSitio: async (id) => {
+          await this.borrarSitio(id);
+        },
+        borrarCarpeta: (ruta) => rm(ruta, { recursive: true, force: true }),
+      },
+      p,
     );
   }
 

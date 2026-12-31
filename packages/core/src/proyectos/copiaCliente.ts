@@ -328,3 +328,62 @@ export async function copiarParaCliente(
     ...(o.sinUsuarioPropio && conUsuarioPropio ? { sinUsuarioPropio: true } : {}),
   };
 }
+
+/* ───── Deshacer lo que creó una copia ───── */
+
+/** Lo que la copia creó y hay que retirar: su carpeta, su base nueva y su sitio. Nunca el origen. */
+export interface PedidoDeshacerCopia {
+  sitioId: string;
+  /** La base vacía que creó la copia (null si la copia no creó ninguna). */
+  base: { objetivo: ObjetivoBd; nombre: string } | null;
+}
+
+export interface DepsDeshacerCopia {
+  sitioPorId: (id: string) => Promise<Sitio | undefined> | Sitio | undefined;
+  sitios: () => Promise<readonly Sitio[]> | readonly Sitio[];
+  borrarBase: (objetivo: ObjetivoBd, nombre: string) => Promise<void>;
+  borrarSitio: (id: string) => Promise<void>;
+  borrarCarpeta: (ruta: string) => Promise<void>;
+}
+
+/** `a` es la misma carpeta que `b`, o `b` está dentro de `a`. */
+function contiene(a: string, b: string): boolean {
+  const rel = path.relative(a, b);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+/**
+ * Deshace una copia a medias o recién hecha: retira SOLO lo que la receta creó (la base nueva, el
+ * sitio y su carpeta). Rechaza un proyecto con datos reales y, por seguridad, cualquier carpeta que
+ * tenga dentro otro proyecto: así el origen —y cualquier otro sitio— queda intacto.
+ */
+export async function deshacerCopia(d: DepsDeshacerCopia, p: PedidoDeshacerCopia): Promise<void> {
+  const sitio = await d.sitioPorId(p.sitioId);
+  if (!sitio) {
+    throw new ErrorWolf('proyectos.no_existe', 'El proyecto que se quería deshacer ya no existe.');
+  }
+  if (sitio.datosReales) {
+    throw new ErrorWolf(
+      'proyectos.argumento_invalido',
+      'No se deshace un proyecto con datos reales.',
+      {
+        campo: 'sitioId',
+      },
+    );
+  }
+  const carpeta = path.resolve(sitio.carpeta);
+  // Ninguna otra carpeta de proyecto puede ser esta ni estar dentro: no se borra nada ajeno.
+  for (const otro of await d.sitios()) {
+    if (otro.id === sitio.id) continue;
+    if (contiene(carpeta, path.resolve(otro.carpeta))) {
+      throw new ErrorWolf(
+        'proyectos.carpeta_invalida',
+        'La carpeta tiene otro proyecto dentro: no se deshace para no borrarlo.',
+      );
+    }
+  }
+  // Base → sitio → carpeta. La base va primero, mientras el sitio aún está registrado.
+  if (p.base) await d.borrarBase(p.base.objetivo, p.base.nombre);
+  await d.borrarSitio(sitio.id);
+  await d.borrarCarpeta(carpeta);
+}

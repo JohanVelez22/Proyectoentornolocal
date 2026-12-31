@@ -49,6 +49,15 @@ export const pl: TextosParciales = {
     crear: 'Utwórz kopię',
     creando: 'Kopiowanie…',
     errorSinProyecto: 'Wybierz projekt źródłowy.',
+    publicarSubdominio: 'Opublikuj z subdomeną…',
+    deshacer: {
+      boton: 'Cofnij to, co utworzono',
+      titulo: 'Cofnąć kopię?',
+      texto:
+        'Folder, baza danych i projekt utworzone przez tę kopię zostaną usunięte. Projekt źródłowy pozostaje nietknięty. Tej operacji nie można cofnąć.',
+      confirmar: 'Cofnij to, co utworzono',
+      hecho: 'Kopia została cofnięta.',
+    },
   },
   dominios: {
     descripcion:

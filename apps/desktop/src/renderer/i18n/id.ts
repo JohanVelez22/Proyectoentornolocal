@@ -45,6 +45,15 @@ export const id: TextosParciales = {
     crear: 'Buat salinan',
     creando: 'Menyalin…',
     errorSinProyecto: 'Pilih proyek sumber.',
+    publicarSubdominio: 'Terbitkan dengan subdomain…',
+    deshacer: {
+      boton: 'Batalkan yang dibuat',
+      titulo: 'Batalkan salinan?',
+      texto:
+        'Folder, basis data, dan proyek yang dibuat salinan ini akan dihapus. Proyek sumber tidak disentuh. Tindakan ini tidak dapat dibatalkan.',
+      confirmar: 'Batalkan yang dibuat',
+      hecho: 'Salinan dibatalkan.',
+    },
   },
   dominios: {
     descripcion:

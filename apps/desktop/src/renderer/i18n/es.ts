@@ -11136,6 +11136,15 @@ export const es = {
     crear: 'Crear la copia',
     creando: 'Copiando…',
     errorSinProyecto: 'Elija un proyecto de origen.',
+    publicarSubdominio: 'Publicar con subdominio…',
+    deshacer: {
+      boton: 'Deshacer lo creado',
+      titulo: '¿Deshacer la copia?',
+      texto:
+        'Se borrarán la carpeta, la base de datos y el proyecto que creó esta copia. El proyecto de origen no se toca. No se puede deshacer.',
+      confirmar: 'Deshacer lo creado',
+      hecho: 'Se deshizo la copia.',
+    },
   },
   /** Copias de seguridad (G3d): Ajustes, asistente, restaurar y accesos. */
   copias: {

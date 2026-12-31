@@ -45,6 +45,15 @@ export const it: TextosParciales = {
     crear: 'Crea la copia',
     creando: 'Copia in corso…',
     errorSinProyecto: 'Scegli un progetto di origine.',
+    publicarSubdominio: 'Pubblica con un sottodominio…',
+    deshacer: {
+      boton: 'Annulla ciò che è stato creato',
+      titulo: 'Annullare la copia?',
+      texto:
+        'La cartella, il database e il progetto creati da questa copia verranno eliminati. Il progetto di origine non viene toccato. L’operazione non è reversibile.',
+      confirmar: 'Annulla ciò che è stato creato',
+      hecho: 'La copia è stata annullata.',
+    },
   },
   dominios: {
     descripcion:

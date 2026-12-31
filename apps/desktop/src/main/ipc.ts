@@ -298,6 +298,7 @@ import {
   tipoRuntime,
   validarPedidoProyecto,
   validarPedidoCopiaCliente,
+  validarPedidoDeshacerCopia,
   validarPedidoRequisitos,
   validarPedidoRequisitosReceta,
   validarExportarPerfil,
@@ -4113,6 +4114,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
       );
     }
     return r;
+  },
+  'proyectos.deshacerCopia': (n, _s, pedido) => {
+    const p = validarPedidoDeshacerCopia(pedido);
+    const b = p.base;
+    const base = b
+      ? (() => {
+          const { objetivo, motor } = objetivoBd(b.instancia ?? b.motor);
+          return { objetivo, nombre: nombreBase(motor, b.nombre) };
+        })()
+      : null;
+    return n.deshacerCopia({ sitioId: p.sitioId, base });
   },
   'proyectos.requisitosReceta': async (n, s, pedido) => {
     const { receta, ...resto } = validarPedidoRequisitosReceta(pedido);

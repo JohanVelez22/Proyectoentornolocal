@@ -3433,6 +3433,11 @@ export interface ApiEntorno {
      * progreso por `receta:progreso` que `crear`.
      */
     copiarParaCliente(pedido: PedidoCopiaClienteIpc): Promise<ResultadoCrearProyecto>;
+    /**
+     * Deshace una copia a medias o recién hecha: retira SOLO lo que creó (su base nueva, el sitio y
+     * su carpeta). Nunca toca el origen.
+     */
+    deshacerCopia(pedido: PedidoDeshacerCopiaIpc): Promise<void>;
     /** Qué necesita la receta de un proyecto que ya existe y qué falta por instalar. Solo lee. */
     requisitosReceta(pedido: {
       receta: PasoReceta[];
@@ -6107,6 +6112,7 @@ export const RUTAS_IPC = [
   'proyectos.crearSitio',
   'proyectos.crear',
   'proyectos.copiarParaCliente',
+  'proyectos.deshacerCopia',
   'proyectos.requisitos',
   'proyectos.requisitosReceta',
   'proyectos.huellaWordpress',
@@ -6755,6 +6761,15 @@ export const RUTAS_IPC = [
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };
 export type PedidoCopiaClienteIpc = Omit<PedidoCopiaCliente, 'carpeta'> & { carpetaPadre: string };
+
+/**
+ * Pedido de «Deshacer lo creado» tal como lo manda el renderer: el sitio nuevo y, si la copia creó
+ * una base vacía, su instancia/motor y nombre (el proceso principal arma el objetivo de la base).
+ */
+export type PedidoDeshacerCopiaIpc = {
+  sitioId: string;
+  base: { instancia: IdInstancia | null; motor?: MotorBd; nombre: string } | null;
+};
 
 export type {
   EstadoCapturaUi,

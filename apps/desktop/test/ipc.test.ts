@@ -1543,6 +1543,7 @@ describe('registrarIpc', () => {
         'proyectos.crearSitio',
         'proyectos.crear',
         'proyectos.copiarParaCliente',
+        'proyectos.deshacerCopia',
         'proyectos.requisitos',
         'proyectos.requisitosReceta',
         'proyectos.huellaWordpress',

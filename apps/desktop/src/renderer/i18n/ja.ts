@@ -45,6 +45,15 @@ export const ja: TextosParciales = {
     crear: 'コピーを作成',
     creando: 'コピー中…',
     errorSinProyecto: 'コピー元のプロジェクトを選んでください。',
+    publicarSubdominio: 'サブドメインで公開…',
+    deshacer: {
+      boton: '作成したものを取り消す',
+      titulo: 'コピーを取り消しますか？',
+      texto:
+        'このコピーが作成したフォルダー、データベース、プロジェクトが削除されます。コピー元のプロジェクトはそのままです。この操作は取り消せません。',
+      confirmar: '作成したものを取り消す',
+      hecho: 'コピーを取り消しました。',
+    },
   },
   dominios: {
     descripcion:

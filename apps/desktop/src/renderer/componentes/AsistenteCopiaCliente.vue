@@ -2,11 +2,22 @@
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
 import { FolderOpen } from '@vicons/ionicons5';
-import { NAlert, NButton, NCheckbox, NIcon, NInput, NModal, NProgress, useMessage } from 'naive-ui';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NIcon,
+  NInput,
+  NModal,
+  NProgress,
+  useDialog,
+  useMessage,
+} from 'naive-ui';
 import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type {
   IdInstancia,
+  MotorBd,
   ResultadoCrearProyecto,
   ResultadoReceta,
   Sitio,
@@ -31,8 +42,10 @@ import {
 import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import { normalizarSufijo, sufijoPideConfirmacion } from '@pel/core';
+import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import AperturaSitio from './AperturaSitio.vue';
 import Desplegable from './Desplegable.vue';
+import DialogoTunel from './DialogoTunel.vue';
 import EnlaceManual from './EnlaceManual.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
 import PasoReceta from './PasoReceta.vue';
@@ -49,6 +62,7 @@ const t = textos.copiaCliente;
 const tn = textos.nuevoProyecto;
 const router = useRouter();
 const message = useMessage();
+const dialog = useDialog();
 const proyectos = useProyectos();
 const servicios = useServicios();
 const sitios = useSitios();
@@ -158,6 +172,15 @@ const resultado = ref<ResultadoCrearProyecto | null>(null);
 const resultadoReceta = ref<ResultadoReceta | null>(null);
 const sitioId = ref<string | null>(null);
 const errorCreacion = ref<string | null>(null);
+/** La base que mandó la última creación: sirve para retirarla al deshacer. */
+const ultimaBase = ref<{ instancia: IdInstancia | null; motor?: MotorBd; nombre: string } | null>(
+  null,
+);
+/** Diálogo opcional de túnel del sitio nuevo, para publicar con subdominio al terminar. */
+const mostrarTunel = ref(false);
+const sitioNuevo = computed<Sitio | null>(() =>
+  sitioId.value ? (sitios.porId(sitioId.value) ?? null) : null,
+);
 
 watch(
   () => props.show,
@@ -176,6 +199,8 @@ watch(
     errorCreacion.value = null;
     resultado.value = null;
     resultadoReceta.value = null;
+    ultimaBase.value = null;
+    mostrarTunel.value = false;
     void api()
       .sitios.sufijo()
       .then((s) => (form.sufijo = s))
@@ -226,8 +251,10 @@ async function crear(): Promise<void> {
   errorCreacion.value = null;
   sitioId.value = null;
   fase.value = 'creando';
+  const pd = pedido();
+  ultimaBase.value = pd.base ?? null;
   try {
-    const r = await api().proyectos.copiarParaCliente(plano(pedido()));
+    const r = await api().proyectos.copiarParaCliente(plano(pd));
     resultado.value = r;
     resultadoReceta.value = r.receta;
     sitioId.value = r.sitio.id;
@@ -281,6 +308,41 @@ function verProyecto(): void {
 async function cancelar(): Promise<void> {
   if (sitioId.value) await proyectos.cancelar(sitioId.value).catch(() => undefined);
 }
+
+/** La base que creó la copia (null si no creó ninguna), para que «Deshacer» la retire. */
+function baseParaDeshacer() {
+  const creada = resultado.value?.creado?.base;
+  const b = ultimaBase.value;
+  if (!creada || !b) return null;
+  return { instancia: b.instancia, ...(b.motor ? { motor: b.motor } : {}), nombre: creada };
+}
+
+/** Borra solo lo que creó esta copia (carpeta, base y sitio nuevos). Nunca el origen. */
+function confirmarDeshacer(): void {
+  const id = sitioId.value;
+  if (!id) return;
+  const d = dialog.warning({
+    title: t.deshacer.titulo,
+    content: t.deshacer.texto,
+    positiveText: t.deshacer.confirmar,
+    negativeText: textos.acciones.cancelar,
+    autoFocus: false,
+    positiveButtonProps: { type: 'error', class: 'wc-boton-destructivo' } as PropsBotonDestructivo,
+    onPositiveClick: async () => {
+      d.loading = true;
+      try {
+        await api().proyectos.deshacerCopia(plano({ sitioId: id, base: baseParaDeshacer() }));
+        message.success(t.deshacer.hecho);
+        emit('cerrar');
+        return true;
+      } catch (e) {
+        message.error(mensajeDeError(e));
+        return false;
+      }
+    },
+  });
+}
+
 function alCambiarVisible(v: boolean): void {
   if (!v && !corriendo.value) emit('cerrar');
 }
@@ -468,8 +530,20 @@ function alCambiarVisible(v: boolean): void {
           <NButton type="primary" loading disabled>{{ t.creando }}</NButton>
         </template>
         <template v-else>
+          <NButton
+            v-if="sitioId"
+            type="error"
+            ghost
+            class="deshacer"
+            data-deshacer
+            @click="confirmarDeshacer"
+            >{{ t.deshacer.boton }}</NButton
+          >
           <NButton ghost data-cerrar @click="emit('cerrar')">{{ tn.botones.cerrar }}</NButton>
           <template v-if="exito">
+            <NButton type="warning" ghost data-publicar-subdominio @click="mostrarTunel = true">{{
+              t.publicarSubdominio
+            }}</NButton>
             <NButton type="info" ghost data-abrir-carpeta @click="abrirCarpeta">{{
               tn.final.abrirCarpeta
             }}</NButton>
@@ -481,6 +555,8 @@ function alCambiarVisible(v: boolean): void {
       </div>
     </template>
   </NModal>
+
+  <DialogoTunel v-if="sitioNuevo" v-model:show="mostrarTunel" :sitio="sitioNuevo" />
 </template>
 
 <style scoped>
@@ -559,5 +635,9 @@ function alCambiarVisible(v: boolean): void {
   display: flex;
   justify-content: flex-end;
   gap: var(--wc-esp-2);
+}
+/* «Deshacer lo creado» queda a la izquierda, apartado de las acciones de la derecha. */
+.pie .deshacer {
+  margin-right: auto;
 }
 </style>

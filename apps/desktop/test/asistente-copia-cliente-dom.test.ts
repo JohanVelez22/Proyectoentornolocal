@@ -30,11 +30,31 @@ const ORIGEN = {
 
 function montar(origen: Sitio | null) {
   const sufijo = vi.fn(async () => 'test');
-  const carpeta = vi.fn(async () => ({ existe: false, ruta: '' }));
+  const carpeta = vi.fn(async () => ({ existe: true, ruta: 'C:\\Proyectos\\demo' }));
+  const copiarParaCliente = vi.fn(async () => ({
+    sitio: {
+      ...ORIGEN,
+      id: 'nuevo-1',
+      nombre: 'cliente-a',
+      dominio: 'cliente-a.test',
+      carpeta: 'C:\\Proyectos\\demo\\cliente-a',
+    },
+    receta: { estado: 'lista' },
+    creado: { carpeta: true, base: 'cliente_a', sitio: 'nuevo-1' },
+    avisos: [],
+  }));
   (window as unknown as { entorno: unknown }).entorno = {
     sitios: { sufijo, listar: vi.fn(async () => []), porId: vi.fn() },
-    primerosPasos: { carpeta },
+    primerosPasos: {
+      carpeta,
+      comprobarSitio: vi.fn(async () => ({ bloqueos: [] })),
+    },
     servicios: { estados: vi.fn(async () => []) },
+    proyectos: {
+      copiarParaCliente,
+      estadoReceta: vi.fn(async () => ({ sitioId: 'nuevo-1', estado: 'lista', pasos: [] })),
+      confiar: vi.fn(async () => undefined),
+    },
   };
   const errores: unknown[] = [];
   const router = createRouter({
@@ -60,7 +80,14 @@ function montar(origen: Sitio | null) {
   app.use(router);
   app.mount(el);
   montados.push({ app, el });
-  return { errores, sufijo };
+  return { errores, sufijo, copiarParaCliente };
+}
+
+async function esperar(): Promise<void> {
+  for (let i = 0; i < 8; i++) {
+    await new Promise((r) => setTimeout(r, 0));
+    await nextTick();
+  }
 }
 
 describe('AsistenteCopiaCliente', () => {
@@ -80,5 +107,23 @@ describe('AsistenteCopiaCliente', () => {
     await nextTick();
     await nextTick();
     expect(errores.map(String)).toEqual([]);
+  });
+
+  it('tras crear, la fase final ofrece deshacer y publicar con subdominio', async () => {
+    const { copiarParaCliente } = montar(ORIGEN);
+    await nextTick();
+    await nextTick();
+    const nombre = document.querySelector('[data-nombre] input') as HTMLInputElement;
+    nombre.value = 'cliente-a';
+    nombre.dispatchEvent(new Event('input'));
+    await nextTick();
+    const crear = document.querySelector('[data-crear]') as HTMLButtonElement;
+    expect(crear.disabled).toBe(false);
+    crear.click();
+    await esperar();
+    expect(copiarParaCliente).toHaveBeenCalled();
+    expect(document.querySelector('[data-deshacer]')).not.toBeNull();
+    expect(document.querySelector('[data-publicar-subdominio]')).not.toBeNull();
+    expect(document.querySelector('[data-ver-proyecto]')).not.toBeNull();
   });
 });
