@@ -58,7 +58,43 @@ export const en: Textos = {
     lema: 'Your local stack, ready to work',
     version: 'Version',
   },
+  dominios: {
+    descripcion:
+      'All your projects with their domain, subdomains, tunnel provider and status. From here you can turn on “Open on startup” and manage subdomains. Projects with real data never appear here: they are not published.',
+    cuenta: {
+      conectada: 'Cloudflare account connected',
+      noConectada: 'No Cloudflare account connected',
+      gestionar: 'Manage in Tunnels',
+    },
+    limitesTitulo: 'Cloudflare free plan limits',
+    limites:
+      'Cloudflare’s free plan offers plenty of tunnels and subdomains for development. To see the exact limits and your account usage, open the Cloudflare dashboard.',
+    columnas: {
+      proyecto: 'Project',
+      subdominios: 'Subdomains',
+      proveedor: 'Provider',
+      estado: 'Status',
+      abrirAlIniciar: 'Open on startup',
+      acciones: 'Actions',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (own domain)',
+      cloudflareRapido: 'Quick Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'No tunnel',
+    },
+    estadoApagado: 'Off',
+    abrirAlIniciar: 'Open on startup',
+    soloDominioPropio: 'Only for own-domain tunnels (named Cloudflare).',
+    configurarTunel: 'Configure the tunnel',
+    vacioTitulo: 'No domains yet',
+    vacio: 'Create a project with a domain to see it here and publish it through a tunnel.',
+    irAProyectos: 'Go to Projects',
+  },
   nav: {
+    dominios: 'Domains',
     ayuda: 'Help',
     inicio: 'Home',
     proyectos: 'Projects',

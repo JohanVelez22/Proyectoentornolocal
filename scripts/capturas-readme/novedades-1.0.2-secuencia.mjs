@@ -673,7 +673,134 @@ const abrirHoverLimpieza = async (pag) => {
   }
 };
 
+// ───────────────────── Dominios, «Abrir al iniciar» y reintento lento (1.0.2) ─────────────────────
+// Sitios ficticios con túnel de Cloudflare con nombre (dominios example.com), uno apagado para
+// enseñar la confirmación, y uno en reintento lento para el aviso. Nada real.
+const sitioDom = (id, nombre, extra = {}) => ({
+  id,
+  nombre,
+  dominio: `${id}.test`,
+  alias: [],
+  carpeta: `C:\\Proyectos\\demo\\${id}`,
+  tipo: 'laravel',
+  php: null,
+  puertoProxy: null,
+  reglasExtra: '',
+  urlBaseVar: null,
+  datosReales: false,
+  subdominios: { comodin: false, lista: [] },
+  nota: '',
+  https: true,
+  redirigirHttps: true,
+  ftp: null,
+  confiado: true,
+  recetaConfiada: null,
+  git: null,
+  procesos: [],
+  runtimes: {},
+  tunel: null,
+  ...extra,
+});
+const SITIOS_DOM = [
+  sitioDom('tienda-demo', 'Tienda demo', {
+    subdominios: { comodin: true, lista: ['api', 'admin', 'panel'] },
+    tunel: {
+      proveedor: 'cloudflare-nombre',
+      nombre: 'tienda-demo',
+      dominio: 'tienda.example.com',
+      abrirAlIniciar: true,
+    },
+  }),
+  sitioDom('checkout-demo', 'Checkout demo', {
+    tunel: {
+      proveedor: 'cloudflare-nombre',
+      nombre: 'checkout-demo',
+      dominio: 'checkout.example.com',
+      abrirAlIniciar: false,
+    },
+  }),
+  sitioDom('api-demo', 'API demo', {
+    tunel: {
+      proveedor: 'cloudflare-nombre',
+      nombre: 'api-demo',
+      dominio: 'api.example.com',
+      abrirAlIniciar: true,
+    },
+  }),
+  sitioDom('blog-demo', 'Blog demo', { tunel: { proveedor: 'cloudflare-rapido' } }),
+  sitioDom('panel-demo', 'Panel demo', {}),
+];
+const ESTADOS_DOM = [
+  { sitioId: 'tienda-demo', estado: 'activo', url: 'https://tienda.example.com' },
+  { sitioId: 'checkout-demo', estado: 'activo', url: 'https://checkout.example.com' },
+  { sitioId: 'api-demo', estado: 'error', url: null, reintentando: 'lento' },
+  { sitioId: 'blog-demo', estado: 'activo', url: 'https://blog-demo-ejemplo.trycloudflare.com' },
+];
+const datosDominiosPantalla = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'sitios.listar': SITIOS_DOM,
+  'tuneles.estados': ESTADOS_DOM,
+  'tuneles.cuentaCloudflare': { disponible: true, conectada: true },
+});
+// Siembra los stores por eventos (más nuevo que lo del arranque): sitios y estados de túnel.
+const hidratarDom = async (pag) => {
+  await pag.evaluate(
+    (d) => {
+      window.__emitirPuente('sitio:cambio', d.sitios);
+      for (const e of d.estados) window.__emitirPuente('tunel:estado', e);
+    },
+    { sitios: SITIOS_DOM, estados: ESTADOS_DOM },
+  );
+  await pag.waitForTimeout(900);
+};
+// Encender el interruptor de un túnel con nombre apagado (Checkout demo) abre la confirmación.
+const abrirConfirmAbrir = async (pag) => {
+  await hidratarDom(pag);
+  const fila = pag.locator('tr', { hasText: 'Checkout demo' }).first();
+  await fila.locator('.n-switch').first().click();
+  await pag.waitForTimeout(800);
+};
+
 export const NOVEDADES = [
+  {
+    archivo: 'pantalla-dominios-oscuro',
+    ruta: '/dominios',
+    datos: datosDominiosPantalla('es', false),
+    antes: hidratarDom,
+  },
+  {
+    archivo: 'pantalla-dominios-claro',
+    ruta: '/dominios',
+    claro: true,
+    datos: datosDominiosPantalla('es', true),
+    antes: hidratarDom,
+  },
+  {
+    archivo: 'abrir-al-iniciar-oscuro',
+    ruta: '/dominios',
+    datos: datosDominiosPantalla('es', false),
+    antes: abrirConfirmAbrir,
+  },
+  {
+    archivo: 'abrir-al-iniciar-claro',
+    ruta: '/dominios',
+    claro: true,
+    datos: datosDominiosPantalla('es', true),
+    antes: abrirConfirmAbrir,
+  },
+  {
+    archivo: 'reintento-lento-oscuro',
+    ruta: '/tuneles',
+    datos: datosDominiosPantalla('es', false),
+    antes: hidratarDom,
+  },
+  {
+    archivo: 'reintento-lento-claro',
+    ruta: '/tuneles',
+    claro: true,
+    datos: datosDominiosPantalla('es', true),
+    antes: hidratarDom,
+  },
   {
     archivo: 'mi-red-oscuro',
     ruta: '/herramientas',

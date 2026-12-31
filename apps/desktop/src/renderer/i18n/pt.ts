@@ -62,7 +62,43 @@ export const pt: Textos = {
     lema: 'Seu ambiente local, pronto para trabalhar',
     version: 'Versão',
   },
+  dominios: {
+    descripcion:
+      'Todos os seus projetos com o seu domínio, subdomínios, fornecedor do túnel e estado. A partir daqui pode ligar «Abrir ao iniciar» e gerir os subdomínios. Os projetos com dados reais não aparecem aqui: não são publicados.',
+    cuenta: {
+      conectada: 'Conta de Cloudflare ligada',
+      noConectada: 'Sem conta de Cloudflare ligada',
+      gestionar: 'Gerir em Túneis',
+    },
+    limitesTitulo: 'Limites do plano gratuito da Cloudflare',
+    limites:
+      'O plano gratuito da Cloudflare oferece túneis e subdomínios de sobra para desenvolvimento. Para ver os limites exatos e o uso da sua conta, abra o painel da Cloudflare.',
+    columnas: {
+      proyecto: 'Projeto',
+      subdominios: 'Subdomínios',
+      proveedor: 'Fornecedor',
+      estado: 'Estado',
+      abrirAlIniciar: 'Abrir ao iniciar',
+      acciones: 'Ações',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (domínio próprio)',
+      cloudflareRapido: 'Cloudflare rápido',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Sem túnel',
+    },
+    estadoApagado: 'Desligado',
+    abrirAlIniciar: 'Abrir ao iniciar',
+    soloDominioPropio: 'Só para túneis de domínio próprio (Cloudflare com nome).',
+    configurarTunel: 'Configurar o túnel',
+    vacioTitulo: 'Ainda não há domínios',
+    vacio: 'Crie um projeto com um domínio para o ver aqui e poder publicá-lo com um túnel.',
+    irAProyectos: 'Ir para Projetos',
+  },
   nav: {
+    dominios: 'Domínios',
     ayuda: 'Ajuda',
     inicio: 'Início',
     proyectos: 'Projetos',

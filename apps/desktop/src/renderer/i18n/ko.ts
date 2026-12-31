@@ -31,7 +31,43 @@ export const ko: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}”에 대한 결과가 없습니다.`,
     version: '버전',
   },
+  dominios: {
+    descripcion:
+      '모든 프로젝트의 도메인, 하위 도메인, 터널 제공자, 상태를 한눈에 봅니다. 여기서 “시작할 때 열기”를 켜고 하위 도메인을 관리할 수 있습니다. 실제 데이터가 있는 프로젝트는 여기에 나타나지 않습니다(게시되지 않음).',
+    cuenta: {
+      conectada: 'Cloudflare 계정 연결됨',
+      noConectada: 'Cloudflare 계정 연결 안 됨',
+      gestionar: '터널에서 관리',
+    },
+    limitesTitulo: 'Cloudflare 무료 요금제 한도',
+    limites:
+      'Cloudflare 무료 요금제는 개발에 충분한 터널과 하위 도메인을 제공합니다. 정확한 한도와 계정 사용량은 Cloudflare 대시보드에서 확인하세요.',
+    columnas: {
+      proyecto: '프로젝트',
+      subdominios: '하위 도메인',
+      proveedor: '제공자',
+      estado: '상태',
+      abrirAlIniciar: '시작할 때 열기',
+      acciones: '작업',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare(내 도메인)',
+      cloudflareRapido: '빠른 Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: '터널 없음',
+    },
+    estadoApagado: '꺼짐',
+    abrirAlIniciar: '시작할 때 열기',
+    soloDominioPropio: '내 도메인 터널(이름 있는 Cloudflare)에만 해당합니다.',
+    configurarTunel: '터널 설정',
+    vacioTitulo: '아직 도메인이 없습니다',
+    vacio: '도메인이 있는 프로젝트를 만들면 여기에 표시되고 터널로 게시할 수 있습니다.',
+    irAProyectos: '프로젝트로 이동',
+  },
   nav: {
+    dominios: '도메인',
     inicio: '홈',
     proyectos: '프로젝트',
     agentes: '에이전트',

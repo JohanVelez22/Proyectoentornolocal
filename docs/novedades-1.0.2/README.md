@@ -18,6 +18,8 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 - [Optimizar Windows](#optimizar-windows)
 - [Limpieza de disco y Papelera de reciclaje](#limpieza-de-disco-y-papelera-de-reciclaje)
 - [Dominios y subdominios](#dominios-y-subdominios)
+- [Abrir un túnel al iniciar](#abrir-un-túnel-al-iniciar)
+- [Pantalla Dominios](#pantalla-dominios)
 - [HTTPS de un clic y ayuda a mano](#https-de-un-clic-y-ayuda-a-mano)
 - [Certificados Let's Encrypt](#certificados-lets-encrypt)
 - [Arreglar problemas](#arreglar-problemas)
@@ -201,8 +203,20 @@ En el detalle de un proyecto, el apartado **Dominios** reúne el dominio local, 
 En **Opciones del túnel**, un túnel de **Cloudflare con nombre** (su dominio) trae ahora el interruptor **Abrir al iniciar**: WolfCore Dev reabre ese túnel solo al arrancar, con el mismo dominio, sin que tenga que entrar a encenderlo.
 
 - Está **apagado por defecto**. Al encenderlo se le pide confirmación **una sola vez**, porque significa publicar el sitio en internet en cada arranque sin volver a preguntar, hasta que lo apague ahí mismo.
-- Si el túnel se cae, se **reintenta solo** unas cuantas veces con esperas cada vez mayores; si no lo consigue, lo deja para que lo revise.
+- Si el túnel se cae, se **reintenta solo** unas cuantas veces con esperas cada vez mayores y, si aun así no lo logra, sigue intentándolo **cada 5 minutos** sin rendirse mientras el interruptor siga encendido. La fila del túnel avisa «No se pudo reabrir; se reintenta cada 5 minutos» y trae un botón **Reintentar ahora** para no esperar.
 - Un proyecto con **datos reales** no se reabre nunca, aunque el interruptor esté activado: el bloqueo de publicación manda siempre. Solo existe para túneles con nombre, no para el túnel rápido ni otros proveedores.
+
+## Pantalla Dominios
+
+Hay ahora una pantalla **Dominios** que reúne, en un solo sitio, todos los proyectos publicables con su dominio, sus subdominios, el proveedor del túnel y su estado. Se abre desde el botón **Dominios** de la pantalla **Túneles** y desde la paleta de comandos (Ctrl+K).
+
+- Desde la tabla puede **gestionar los subdominios** de cada proyecto y encender **Abrir al iniciar** en los túneles de dominio propio, sin entrar proyecto por proyecto.
+- Arriba indica si hay una **cuenta de Cloudflare conectada** y recuerda que los límites exactos del plan gratuito se consultan en el panel de Cloudflare.
+- Los proyectos con **datos reales** no aparecen aquí: no se publican.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Pantalla Dominios, oscuro](capturas/pantalla-dominios-oscuro.png) | ![Pantalla Dominios, claro](capturas/pantalla-dominios-claro.png) |
 
 ## HTTPS de un clic y ayuda a mano
 

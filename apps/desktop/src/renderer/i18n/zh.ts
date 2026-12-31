@@ -31,7 +31,43 @@ export const zh: TextosParciales = {
     desplegableSinResultados: (q: string) => `未找到与“${q}”匹配的结果。`,
     version: '版本',
   },
+  dominios: {
+    descripcion:
+      '你的所有项目及其域名、子域名、隧道提供方和状态。在这里可以打开“启动时开启”并管理子域名。含真实数据的项目不会出现在这里：它们不会被发布。',
+    cuenta: {
+      conectada: '已连接 Cloudflare 账户',
+      noConectada: '未连接 Cloudflare 账户',
+      gestionar: '在隧道中管理',
+    },
+    limitesTitulo: 'Cloudflare 免费套餐限制',
+    limites:
+      'Cloudflare 的免费套餐提供的隧道和子域名足够开发使用。要查看确切限制和账户用量，请打开 Cloudflare 控制台。',
+    columnas: {
+      proyecto: '项目',
+      subdominios: '子域名',
+      proveedor: '提供方',
+      estado: '状态',
+      abrirAlIniciar: '启动时开启',
+      acciones: '操作',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare（自有域名）',
+      cloudflareRapido: '快速 Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: '无隧道',
+    },
+    estadoApagado: '已关闭',
+    abrirAlIniciar: '启动时开启',
+    soloDominioPropio: '仅用于自有域名隧道（命名的 Cloudflare）。',
+    configurarTunel: '配置隧道',
+    vacioTitulo: '还没有域名',
+    vacio: '创建一个带域名的项目，即可在此查看并通过隧道发布。',
+    irAProyectos: '前往项目',
+  },
   nav: {
+    dominios: '域名',
     inicio: '首页',
     proyectos: '项目',
     agentes: '智能体',

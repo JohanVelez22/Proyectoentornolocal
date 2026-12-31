@@ -31,7 +31,43 @@ export const it: TextosParciales = {
     desplegableSinResultados: (q: string) => `Nessun risultato per «${q}».`,
     version: 'Versione',
   },
+  dominios: {
+    descripcion:
+      'Tutti i tuoi progetti con dominio, sottodomini, provider del tunnel e stato. Da qui puoi attivare «Apri all’avvio» e gestire i sottodomini. I progetti con dati reali non compaiono qui: non vengono pubblicati.',
+    cuenta: {
+      conectada: 'Account Cloudflare collegato',
+      noConectada: 'Nessun account Cloudflare collegato',
+      gestionar: 'Gestisci in Tunnel',
+    },
+    limitesTitulo: 'Limiti del piano gratuito di Cloudflare',
+    limites:
+      'Il piano gratuito di Cloudflare offre tunnel e sottodomini più che sufficienti per lo sviluppo. Per i limiti esatti e l’uso del tuo account, apri il pannello di Cloudflare.',
+    columnas: {
+      proyecto: 'Progetto',
+      subdominios: 'Sottodomini',
+      proveedor: 'Provider',
+      estado: 'Stato',
+      abrirAlIniciar: 'Apri all’avvio',
+      acciones: 'Azioni',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (dominio proprio)',
+      cloudflareRapido: 'Cloudflare rapido',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Nessun tunnel',
+    },
+    estadoApagado: 'Spento',
+    abrirAlIniciar: 'Apri all’avvio',
+    soloDominioPropio: 'Solo per tunnel con dominio proprio (Cloudflare con nome).',
+    configurarTunel: 'Configura il tunnel',
+    vacioTitulo: 'Ancora nessun dominio',
+    vacio: 'Crea un progetto con un dominio per vederlo qui e pubblicarlo con un tunnel.',
+    irAProyectos: 'Vai a Progetti',
+  },
   nav: {
+    dominios: 'Domini',
     inicio: 'Home',
     proyectos: 'Progetti',
     agentes: 'Agenti',

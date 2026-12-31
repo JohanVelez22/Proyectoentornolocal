@@ -63,7 +63,43 @@ export const fr: Textos = {
     lema: 'Votre environnement local, prêt à travailler',
     version: 'Version',
   },
+  dominios: {
+    descripcion:
+      'Tous vos projets avec leur domaine, leurs sous-domaines, le fournisseur du tunnel et leur état. Depuis ici, vous pouvez activer « Ouvrir au démarrage » et gérer les sous-domaines. Les projets contenant des données réelles n’apparaissent pas ici : ils ne sont pas publiés.',
+    cuenta: {
+      conectada: 'Compte Cloudflare connecté',
+      noConectada: 'Aucun compte Cloudflare connecté',
+      gestionar: 'Gérer dans Tunnels',
+    },
+    limitesTitulo: 'Limites de l’offre gratuite de Cloudflare',
+    limites:
+      'L’offre gratuite de Cloudflare propose largement assez de tunnels et de sous-domaines pour le développement. Pour voir les limites exactes et l’usage de votre compte, ouvrez le tableau de bord Cloudflare.',
+    columnas: {
+      proyecto: 'Projet',
+      subdominios: 'Sous-domaines',
+      proveedor: 'Fournisseur',
+      estado: 'État',
+      abrirAlIniciar: 'Ouvrir au démarrage',
+      acciones: 'Actions',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (domaine propre)',
+      cloudflareRapido: 'Cloudflare rapide',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Aucun tunnel',
+    },
+    estadoApagado: 'Éteint',
+    abrirAlIniciar: 'Ouvrir au démarrage',
+    soloDominioPropio: 'Uniquement pour les tunnels de domaine propre (Cloudflare nommé).',
+    configurarTunel: 'Configurer le tunnel',
+    vacioTitulo: 'Aucun domaine pour l’instant',
+    vacio: 'Créez un projet avec un domaine pour le voir ici et le publier via un tunnel.',
+    irAProyectos: 'Aller aux Projets',
+  },
   nav: {
+    dominios: 'Domaines',
     ayuda: 'Aide',
     inicio: 'Accueil',
     proyectos: 'Projets',

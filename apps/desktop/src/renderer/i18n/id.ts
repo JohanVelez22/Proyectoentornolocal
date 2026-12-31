@@ -31,7 +31,44 @@ export const id: TextosParciales = {
     desplegableSinResultados: (q: string) => `Tidak ada hasil untuk “${q}”.`,
     version: 'Versi',
   },
+  dominios: {
+    descripcion:
+      'Semua proyekmu dengan domain, subdomain, penyedia terowongan, dan statusnya. Dari sini kamu bisa menyalakan «Buka saat mulai» dan mengelola subdomain. Proyek dengan data asli tidak muncul di sini: tidak dipublikasikan.',
+    cuenta: {
+      conectada: 'Akun Cloudflare tersambung',
+      noConectada: 'Belum ada akun Cloudflare tersambung',
+      gestionar: 'Kelola di Terowongan',
+    },
+    limitesTitulo: 'Batas paket gratis Cloudflare',
+    limites:
+      'Paket gratis Cloudflare menyediakan terowongan dan subdomain yang lebih dari cukup untuk pengembangan. Untuk melihat batas pastinya dan penggunaan akunmu, buka dasbor Cloudflare.',
+    columnas: {
+      proyecto: 'Proyek',
+      subdominios: 'Subdomain',
+      proveedor: 'Penyedia',
+      estado: 'Status',
+      abrirAlIniciar: 'Buka saat mulai',
+      acciones: 'Tindakan',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (domain sendiri)',
+      cloudflareRapido: 'Cloudflare cepat',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Tanpa terowongan',
+    },
+    estadoApagado: 'Mati',
+    abrirAlIniciar: 'Buka saat mulai',
+    soloDominioPropio: 'Hanya untuk terowongan domain sendiri (Cloudflare bernama).',
+    configurarTunel: 'Konfigurasikan terowongan',
+    vacioTitulo: 'Belum ada domain',
+    vacio:
+      'Buat proyek dengan domain agar muncul di sini dan bisa dipublikasikan lewat terowongan.',
+    irAProyectos: 'Ke Proyek',
+  },
   nav: {
+    dominios: 'Domain',
     inicio: 'Beranda',
     proyectos: 'Proyek',
     agentes: 'Agen',

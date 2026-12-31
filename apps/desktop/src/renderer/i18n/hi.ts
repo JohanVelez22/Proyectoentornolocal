@@ -31,7 +31,43 @@ export const hi: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}” के लिए कोई परिणाम नहीं मिला।`,
     version: 'संस्करण',
   },
+  dominios: {
+    descripcion:
+      'आपके सभी प्रोजेक्ट उनके डोमेन, सबडोमेन, टनल प्रदाता और स्थिति के साथ। यहाँ से आप «शुरू होने पर खोलें» चालू कर सकते हैं और सबडोमेन प्रबंधित कर सकते हैं। असली डेटा वाले प्रोजेक्ट यहाँ नहीं दिखते: वे प्रकाशित नहीं होते।',
+    cuenta: {
+      conectada: 'Cloudflare खाता जुड़ा हुआ',
+      noConectada: 'कोई Cloudflare खाता नहीं जुड़ा',
+      gestionar: 'टनल में प्रबंधित करें',
+    },
+    limitesTitulo: 'Cloudflare के मुफ़्त प्लान की सीमाएँ',
+    limites:
+      'Cloudflare का मुफ़्त प्लान विकास के लिए पर्याप्त टनल और सबडोमेन देता है। सटीक सीमाएँ और अपने खाते का उपयोग देखने के लिए Cloudflare डैशबोर्ड खोलें।',
+    columnas: {
+      proyecto: 'प्रोजेक्ट',
+      subdominios: 'सबडोमेन',
+      proveedor: 'प्रदाता',
+      estado: 'स्थिति',
+      abrirAlIniciar: 'शुरू होने पर खोलें',
+      acciones: 'क्रियाएँ',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (अपना डोमेन)',
+      cloudflareRapido: 'तेज़ Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'कोई टनल नहीं',
+    },
+    estadoApagado: 'बंद',
+    abrirAlIniciar: 'शुरू होने पर खोलें',
+    soloDominioPropio: 'केवल अपने डोमेन की टनल (नाम वाली Cloudflare) के लिए।',
+    configurarTunel: 'टनल कॉन्फ़िगर करें',
+    vacioTitulo: 'अभी कोई डोमेन नहीं',
+    vacio: 'डोमेन वाला प्रोजेक्ट बनाएँ ताकि वह यहाँ दिखे और टनल से प्रकाशित हो सके।',
+    irAProyectos: 'प्रोजेक्ट पर जाएँ',
+  },
   nav: {
+    dominios: 'डोमेन',
     inicio: 'होम',
     proyectos: 'प्रोजेक्ट्स',
     agentes: 'एजेंट्स',

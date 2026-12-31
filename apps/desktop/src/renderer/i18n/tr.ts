@@ -32,7 +32,43 @@ export const tr: TextosParciales = {
     desplegableSinResultados: (q: string) => `“${q}” için sonuç bulunamadı.`,
     version: 'Sürüm',
   },
+  dominios: {
+    descripcion:
+      'Tüm projelerin; alan adı, alt alan adları, tünel sağlayıcısı ve durumuyla. Buradan «Başlangıçta aç» seçeneğini açabilir ve alt alan adlarını yönetebilirsin. Gerçek veri içeren projeler burada görünmez: yayımlanmaz.',
+    cuenta: {
+      conectada: 'Cloudflare hesabı bağlı',
+      noConectada: 'Bağlı Cloudflare hesabı yok',
+      gestionar: 'Tüneller’de yönet',
+    },
+    limitesTitulo: 'Cloudflare ücretsiz plan sınırları',
+    limites:
+      'Cloudflare’in ücretsiz planı geliştirme için fazlasıyla yeterli tünel ve alt alan adı sunar. Tam sınırları ve hesabının kullanımını görmek için Cloudflare panelini aç.',
+    columnas: {
+      proyecto: 'Proje',
+      subdominios: 'Alt alan adları',
+      proveedor: 'Sağlayıcı',
+      estado: 'Durum',
+      abrirAlIniciar: 'Başlangıçta aç',
+      acciones: 'İşlemler',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (kendi alan adın)',
+      cloudflareRapido: 'Hızlı Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Tünel yok',
+    },
+    estadoApagado: 'Kapalı',
+    abrirAlIniciar: 'Başlangıçta aç',
+    soloDominioPropio: 'Yalnızca kendi alan adı tünelleri için (adlı Cloudflare).',
+    configurarTunel: 'Tüneli yapılandır',
+    vacioTitulo: 'Henüz alan adı yok',
+    vacio: 'Burada görmek ve bir tünelle yayımlamak için alan adı olan bir proje oluştur.',
+    irAProyectos: 'Projelere git',
+  },
   nav: {
+    dominios: 'Alan adları',
     inicio: 'Başlangıç',
     proyectos: 'Projeler',
     agentes: 'Ajanlar',

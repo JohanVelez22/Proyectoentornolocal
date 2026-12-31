@@ -35,7 +35,43 @@ export const uk: TextosParciales = {
     desplegableSinResultados: (q: string) => `За запитом «${q}» нічого не знайдено.`,
     version: 'Версія',
   },
+  dominios: {
+    descripcion:
+      'Усі ваші проєкти з доменом, субдоменами, провайдером тунелю та станом. Звідси можна увімкнути «Відкривати під час запуску» й керувати субдоменами. Проєкти зі справжніми даними тут не показуються: вони не публікуються.',
+    cuenta: {
+      conectada: 'Обліковий запис Cloudflare під’єднано',
+      noConectada: 'Обліковий запис Cloudflare не під’єднано',
+      gestionar: 'Керувати в Тунелях',
+    },
+    limitesTitulo: 'Обмеження безкоштовного плану Cloudflare',
+    limites:
+      'Безкоштовний план Cloudflare дає більш ніж достатньо тунелів і субдоменів для розробки. Точні обмеження та використання вашого облікового запису дивіться в панелі Cloudflare.',
+    columnas: {
+      proyecto: 'Проєкт',
+      subdominios: 'Субдомени',
+      proveedor: 'Провайдер',
+      estado: 'Стан',
+      abrirAlIniciar: 'Відкривати під час запуску',
+      acciones: 'Дії',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (власний домен)',
+      cloudflareRapido: 'Швидкий Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Без тунелю',
+    },
+    estadoApagado: 'Вимкнено',
+    abrirAlIniciar: 'Відкривати під час запуску',
+    soloDominioPropio: 'Лише для тунелів із власним доменом (іменований Cloudflare).',
+    configurarTunel: 'Налаштувати тунель',
+    vacioTitulo: 'Доменів поки немає',
+    vacio: 'Створіть проєкт із доменом, щоб побачити його тут і опублікувати через тунель.',
+    irAProyectos: 'До Проєктів',
+  },
   nav: {
+    dominios: 'Домени',
     inicio: 'Головна',
     proyectos: 'Проєкти',
     agentes: 'Агенти',

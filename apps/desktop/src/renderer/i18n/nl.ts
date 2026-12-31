@@ -32,7 +32,43 @@ export const nl: TextosParciales = {
     desplegableSinResultados: (q: string) => `Geen resultaten voor ‘${q}’.`,
     version: 'Versie',
   },
+  dominios: {
+    descripcion:
+      'Al je projecten met hun domein, subdomeinen, tunnelaanbieder en status. Hier kun je «Openen bij starten» inschakelen en subdomeinen beheren. Projecten met echte gegevens verschijnen hier nooit: ze worden niet gepubliceerd.',
+    cuenta: {
+      conectada: 'Cloudflare-account verbonden',
+      noConectada: 'Geen Cloudflare-account verbonden',
+      gestionar: 'Beheren in Tunnels',
+    },
+    limitesTitulo: 'Limieten van het gratis Cloudflare-plan',
+    limites:
+      'Het gratis plan van Cloudflare biedt ruim voldoende tunnels en subdomeinen voor ontwikkeling. Voor de exacte limieten en het gebruik van je account open je het Cloudflare-dashboard.',
+    columnas: {
+      proyecto: 'Project',
+      subdominios: 'Subdomeinen',
+      proveedor: 'Aanbieder',
+      estado: 'Status',
+      abrirAlIniciar: 'Openen bij starten',
+      acciones: 'Acties',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (eigen domein)',
+      cloudflareRapido: 'Snelle Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Geen tunnel',
+    },
+    estadoApagado: 'Uit',
+    abrirAlIniciar: 'Openen bij starten',
+    soloDominioPropio: 'Alleen voor tunnels met eigen domein (benoemde Cloudflare).',
+    configurarTunel: 'Tunnel configureren',
+    vacioTitulo: 'Nog geen domeinen',
+    vacio: 'Maak een project met een domein om het hier te zien en via een tunnel te publiceren.',
+    irAProyectos: 'Naar Projecten',
+  },
   nav: {
+    dominios: 'Domeinen',
     inicio: 'Start',
     proyectos: 'Projecten',
     agentes: 'Agents',

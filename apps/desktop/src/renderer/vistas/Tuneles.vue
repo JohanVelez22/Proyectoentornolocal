@@ -3,6 +3,7 @@ import {
   BookOutline,
   Close,
   Copy,
+  Globe,
   Open,
   Refresh,
   ShareSocialOutline,
@@ -83,6 +84,11 @@ function dejarDeCompartir(): void {
 function irACompartir(): void {
   solicitudes.herramienta = 'compartir';
   void router.push({ name: 'herramientas' });
+}
+
+/** Pantalla Dominios: todos los proyectos con su dominio y «Abrir al iniciar». */
+function irADominios(): void {
+  void router.push({ name: 'dominios' });
 }
 
 const filas = computed<Fila[]>(() =>
@@ -318,6 +324,21 @@ const columnas: DataTableColumns<Fila> = [
         {{ t.manuales }}
       </NButton>
       <span class="compartir-ayuda">{{ t.manualesAyuda }}</span>
+    </p>
+
+    <p class="compartir-enlace">
+      <NButton
+        size="small"
+        ghost
+        type="primary"
+        data-testid="tuneles-dominios"
+        @click="irADominios"
+      >
+        <template #icon
+          ><NIcon><Globe /></NIcon
+        ></template>
+        {{ textos.nav.dominios }}
+      </NButton>
     </p>
 
     <!-- Carpeta o archivo que se comparte ahora: también es un túnel (G2g). -->

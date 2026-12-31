@@ -35,7 +35,43 @@ export const ru: TextosParciales = {
     desplegableSinResultados: (q: string) => `По запросу «${q}» ничего не найдено.`,
     version: 'Версия',
   },
+  dominios: {
+    descripcion:
+      'Все ваши проекты с доменом, поддоменами, провайдером туннеля и состоянием. Отсюда можно включить «Открывать при запуске» и управлять поддоменами. Проекты с реальными данными здесь не показываются: они не публикуются.',
+    cuenta: {
+      conectada: 'Аккаунт Cloudflare подключён',
+      noConectada: 'Аккаунт Cloudflare не подключён',
+      gestionar: 'Управлять в Туннелях',
+    },
+    limitesTitulo: 'Ограничения бесплатного плана Cloudflare',
+    limites:
+      'Бесплатный план Cloudflare даёт более чем достаточно туннелей и поддоменов для разработки. Точные ограничения и расход вашего аккаунта смотрите в панели Cloudflare.',
+    columnas: {
+      proyecto: 'Проект',
+      subdominios: 'Поддомены',
+      proveedor: 'Провайдер',
+      estado: 'Состояние',
+      abrirAlIniciar: 'Открывать при запуске',
+      acciones: 'Действия',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare (свой домен)',
+      cloudflareRapido: 'Быстрый Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'Без туннеля',
+    },
+    estadoApagado: 'Выключено',
+    abrirAlIniciar: 'Открывать при запуске',
+    soloDominioPropio: 'Только для туннелей со своим доменом (именованный Cloudflare).',
+    configurarTunel: 'Настроить туннель',
+    vacioTitulo: 'Пока нет доменов',
+    vacio: 'Создайте проект с доменом, чтобы увидеть его здесь и опубликовать через туннель.',
+    irAProyectos: 'К проектам',
+  },
   nav: {
+    dominios: 'Домены',
     inicio: 'Главная',
     proyectos: 'Проекты',
     agentes: 'Агенты',

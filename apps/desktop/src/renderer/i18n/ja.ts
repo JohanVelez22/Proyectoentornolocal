@@ -31,7 +31,43 @@ export const ja: TextosParciales = {
     desplegableSinResultados: (q: string) => `「${q}」に一致する結果はありません。`,
     version: 'バージョン',
   },
+  dominios: {
+    descripcion:
+      'すべてのプロジェクトのドメイン・サブドメイン・トンネルの提供元・状態をまとめて表示します。ここから「起動時に開く」を有効にしたり、サブドメインを管理できます。実データのあるプロジェクトはここには表示されません（公開しません）。',
+    cuenta: {
+      conectada: 'Cloudflare アカウントに接続済み',
+      noConectada: 'Cloudflare アカウント未接続',
+      gestionar: 'トンネルで管理',
+    },
+    limitesTitulo: 'Cloudflare 無料プランの上限',
+    limites:
+      'Cloudflare の無料プランでも開発には十分なトンネルとサブドメインを使えます。正確な上限とアカウントの使用量は Cloudflare のダッシュボードで確認してください。',
+    columnas: {
+      proyecto: 'プロジェクト',
+      subdominios: 'サブドメイン',
+      proveedor: '提供元',
+      estado: '状態',
+      abrirAlIniciar: '起動時に開く',
+      acciones: '操作',
+    },
+    proveedor: {
+      cloudflareNombre: 'Cloudflare（自分のドメイン）',
+      cloudflareRapido: 'クイック Cloudflare',
+      ngrok: 'ngrok',
+      expose: 'Expose',
+      tailscale: 'Tailscale',
+      ninguno: 'トンネルなし',
+    },
+    estadoApagado: 'オフ',
+    abrirAlIniciar: '起動時に開く',
+    soloDominioPropio: '自分のドメインのトンネル（名前付き Cloudflare）のみ。',
+    configurarTunel: 'トンネルを設定',
+    vacioTitulo: 'まだドメインがありません',
+    vacio: 'ドメイン付きのプロジェクトを作成すると、ここに表示されトンネルで公開できます。',
+    irAProyectos: 'プロジェクトへ',
+  },
   nav: {
+    dominios: 'ドメイン',
     inicio: 'ホーム',
     proyectos: 'プロジェクト',
     agentes: 'エージェント',
