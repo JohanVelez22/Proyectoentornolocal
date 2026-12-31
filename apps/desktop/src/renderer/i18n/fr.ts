@@ -73,11 +73,12 @@ export const fr: Textos = {
     },
     limitesTitulo: 'Limites de l’offre gratuite de Cloudflare',
     limites:
-      'L’offre gratuite de Cloudflare propose largement assez de tunnels et de sous-domaines pour le développement. Pour voir les limites exactes et l’usage de votre compte, ouvrez le tableau de bord Cloudflare.',
+      'Offre gratuite de Cloudflare : jusqu’à 200 sous-domaines par domaine et 1000 tunnels par compte. Les limites exactes et l’usage de votre compte s’affichent dans le tableau de bord Cloudflare.',
     columnas: {
       proyecto: 'Projet',
       subdominios: 'Sous-domaines',
       proveedor: 'Fournisseur',
+      direccionPublica: 'Adresse publique',
       estado: 'État',
       abrirAlIniciar: 'Ouvrir au démarrage',
       acciones: 'Actions',

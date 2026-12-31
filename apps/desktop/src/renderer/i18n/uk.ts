@@ -45,11 +45,12 @@ export const uk: TextosParciales = {
     },
     limitesTitulo: 'Обмеження безкоштовного плану Cloudflare',
     limites:
-      'Безкоштовний план Cloudflare дає більш ніж достатньо тунелів і субдоменів для розробки. Точні обмеження та використання вашого облікового запису дивіться в панелі Cloudflare.',
+      'Безкоштовний план Cloudflare: до 200 субдоменів на домен і 1000 тунелів на акаунт. Точні ліміти та використання вашого акаунта видно в панелі Cloudflare.',
     columnas: {
       proyecto: 'Проєкт',
       subdominios: 'Субдомени',
       proveedor: 'Провайдер',
+      direccionPublica: 'Публічна адреса',
       estado: 'Стан',
       abrirAlIniciar: 'Відкривати під час запуску',
       acciones: 'Дії',

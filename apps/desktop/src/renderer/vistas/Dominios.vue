@@ -5,7 +5,6 @@ import {
   NDataTable,
   NIcon,
   NSwitch,
-  NTag,
   NTooltip,
   useDialog,
   useMessage,
@@ -58,10 +57,18 @@ interface Fila {
   esNombre: boolean;
 }
 
-/** Zona de Cloudflare deducida del dominio (los dos últimos trozos): solo informativo. */
-function zonaDe(dominio: string): string {
-  const p = dominio.split('.').filter(Boolean);
-  return p.length >= 2 ? p.slice(-2).join('.') : dominio;
+/** Dirección pública: el dominio propio (siempre, aunque esté apagado) o la URL rápida (si activa). */
+function direccionPublica(f: Fila): { url: string; texto: string } | null {
+  if (f.esNombre && f.tunel?.dominio)
+    return { url: `https://${f.tunel.dominio}`, texto: f.tunel.dominio };
+  const url = f.estado?.url;
+  if (url) return { url, texto: url.replace(/^https?:\/\//, '') };
+  return null;
+}
+function abrirUrl(url: string): void {
+  void api()
+    .sistema.abrirUrl(url)
+    .catch(() => undefined);
 }
 
 const filas = computed<Fila[]>(() =>
@@ -185,15 +192,31 @@ const columnas = computed<DataTableColumns<Fila>>(() => [
   {
     key: 'proveedor',
     title: t.columnas.proveedor,
-    width: 150,
-    render: (f) =>
-      f.esNombre
-        ? h(NTag, { size: 'small', type: 'success', bordered: false }, () =>
-            zonaDe(f.tunel?.dominio ?? f.dominio),
-          )
-        : h('span', { class: 'tenue' }, etiquetaProveedor(f)),
+    width: 180,
+    render: (f) => h('span', { class: f.tunel ? undefined : 'tenue' }, etiquetaProveedor(f)),
   },
-  { key: 'estado', title: t.columnas.estado, minWidth: 150, render: celdaEstado },
+  {
+    key: 'direccionPublica',
+    title: t.columnas.direccionPublica,
+    minWidth: 170,
+    render: (f) => {
+      const dir = direccionPublica(f);
+      if (!dir) return h('span', { class: 'tenue' }, '—');
+      return h(
+        'a',
+        {
+          class: 'url',
+          href: dir.url,
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            abrirUrl(dir.url);
+          },
+        },
+        dir.texto,
+      );
+    },
+  },
+  { key: 'estado', title: t.columnas.estado, minWidth: 140, render: celdaEstado },
   {
     key: 'abrirAlIniciar',
     title: t.columnas.abrirAlIniciar,
@@ -313,6 +336,15 @@ const columnas = computed<DataTableColumns<Fila>>(() => [
 .tabla :deep(.tenue) {
   opacity: 0.72;
   font-size: var(--wc-texto-sm);
+}
+.tabla :deep(.url) {
+  color: var(--wc-vivo-primary);
+  text-decoration: none;
+  font-size: var(--wc-texto-sm);
+  word-break: break-all;
+}
+.tabla :deep(.url:hover) {
+  text-decoration: underline;
 }
 .tabla :deep(.estado-reintento) {
   display: flex;

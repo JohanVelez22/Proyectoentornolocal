@@ -45,11 +45,12 @@ export const ru: TextosParciales = {
     },
     limitesTitulo: 'Ограничения бесплатного плана Cloudflare',
     limites:
-      'Бесплатный план Cloudflare даёт более чем достаточно туннелей и поддоменов для разработки. Точные ограничения и расход вашего аккаунта смотрите в панели Cloudflare.',
+      'Бесплатный план Cloudflare: до 200 поддоменов на домен и 1000 туннелей на аккаунт. Точные лимиты и использование вашего аккаунта смотрите в панели Cloudflare.',
     columnas: {
       proyecto: 'Проект',
       subdominios: 'Поддомены',
       proveedor: 'Провайдер',
+      direccionPublica: 'Публичный адрес',
       estado: 'Состояние',
       abrirAlIniciar: 'Открывать при запуске',
       acciones: 'Действия',

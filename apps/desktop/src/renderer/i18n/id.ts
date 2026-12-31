@@ -41,11 +41,12 @@ export const id: TextosParciales = {
     },
     limitesTitulo: 'Batas paket gratis Cloudflare',
     limites:
-      'Paket gratis Cloudflare menyediakan terowongan dan subdomain yang lebih dari cukup untuk pengembangan. Untuk melihat batas pastinya dan penggunaan akunmu, buka dasbor Cloudflare.',
+      'Paket gratis Cloudflare: hingga 200 subdomain per domain dan 1000 terowongan per akun. Batas pasti dan penggunaan akun Anda tampil di dasbor Cloudflare.',
     columnas: {
       proyecto: 'Proyek',
       subdominios: 'Subdomain',
       proveedor: 'Penyedia',
+      direccionPublica: 'Alamat publik',
       estado: 'Status',
       abrirAlIniciar: 'Buka saat mulai',
       acciones: 'Tindakan',

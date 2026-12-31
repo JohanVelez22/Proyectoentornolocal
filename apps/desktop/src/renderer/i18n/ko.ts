@@ -41,11 +41,12 @@ export const ko: TextosParciales = {
     },
     limitesTitulo: 'Cloudflare 무료 요금제 한도',
     limites:
-      'Cloudflare 무료 요금제는 개발에 충분한 터널과 하위 도메인을 제공합니다. 정확한 한도와 계정 사용량은 Cloudflare 대시보드에서 확인하세요.',
+      'Cloudflare 무료 요금제: 도메인당 하위 도메인 최대 200개, 계정당 터널 최대 1000개. 정확한 한도와 계정 사용량은 Cloudflare 대시보드에서 확인하세요.',
     columnas: {
       proyecto: '프로젝트',
       subdominios: '하위 도메인',
       proveedor: '제공자',
+      direccionPublica: '공개 주소',
       estado: '상태',
       abrirAlIniciar: '시작할 때 열기',
       acciones: '작업',

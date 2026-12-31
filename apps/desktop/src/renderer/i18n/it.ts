@@ -41,11 +41,12 @@ export const it: TextosParciales = {
     },
     limitesTitulo: 'Limiti del piano gratuito di Cloudflare',
     limites:
-      'Il piano gratuito di Cloudflare offre tunnel e sottodomini più che sufficienti per lo sviluppo. Per i limiti esatti e l’uso del tuo account, apri il pannello di Cloudflare.',
+      'Piano gratuito di Cloudflare: fino a 200 sottodomini per dominio e 1000 tunnel per account. I limiti esatti e l’uso del suo account si vedono nel pannello di Cloudflare.',
     columnas: {
       proyecto: 'Progetto',
       subdominios: 'Sottodomini',
       proveedor: 'Provider',
+      direccionPublica: 'Indirizzo pubblico',
       estado: 'Stato',
       abrirAlIniciar: 'Apri all’avvio',
       acciones: 'Azioni',

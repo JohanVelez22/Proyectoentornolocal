@@ -41,11 +41,12 @@ export const hi: TextosParciales = {
     },
     limitesTitulo: 'Cloudflare के मुफ़्त प्लान की सीमाएँ',
     limites:
-      'Cloudflare का मुफ़्त प्लान विकास के लिए पर्याप्त टनल और सबडोमेन देता है। सटीक सीमाएँ और अपने खाते का उपयोग देखने के लिए Cloudflare डैशबोर्ड खोलें।',
+      'Cloudflare का मुफ़्त प्लान: प्रति डोमेन 200 सबडोमेन और प्रति खाता 1000 टनल तक। सटीक सीमाएँ और आपके खाते का उपयोग Cloudflare डैशबोर्ड में दिखते हैं।',
     columnas: {
       proyecto: 'प्रोजेक्ट',
       subdominios: 'सबडोमेन',
       proveedor: 'प्रदाता',
+      direccionPublica: 'सार्वजनिक पता',
       estado: 'स्थिति',
       abrirAlIniciar: 'शुरू होने पर खोलें',
       acciones: 'क्रियाएँ',

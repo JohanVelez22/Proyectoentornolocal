@@ -753,6 +753,13 @@ const hidratarDom = async (pag) => {
   );
   await pag.waitForTimeout(900);
 };
+// Como hidratarDom, pero además despliega el aviso de límites para que se vean los números.
+const hidratarDomLimites = async (pag) => {
+  await hidratarDom(pag);
+  const aviso = pag.locator('text=Límites del plan gratuito de Cloudflare').first();
+  await aviso.click();
+  await pag.waitForTimeout(500);
+};
 // Encender el interruptor de un túnel con nombre apagado (Checkout demo) abre la confirmación.
 const abrirConfirmAbrir = async (pag) => {
   await hidratarDom(pag);
@@ -766,14 +773,14 @@ export const NOVEDADES = [
     archivo: 'pantalla-dominios-oscuro',
     ruta: '/dominios',
     datos: datosDominiosPantalla('es', false),
-    antes: hidratarDom,
+    antes: hidratarDomLimites,
   },
   {
     archivo: 'pantalla-dominios-claro',
     ruta: '/dominios',
     claro: true,
     datos: datosDominiosPantalla('es', true),
-    antes: hidratarDom,
+    antes: hidratarDomLimites,
   },
   {
     archivo: 'abrir-al-iniciar-oscuro',

@@ -42,11 +42,12 @@ export const tr: TextosParciales = {
     },
     limitesTitulo: 'Cloudflare ücretsiz plan sınırları',
     limites:
-      'Cloudflare’in ücretsiz planı geliştirme için fazlasıyla yeterli tünel ve alt alan adı sunar. Tam sınırları ve hesabının kullanımını görmek için Cloudflare panelini aç.',
+      'Cloudflare ücretsiz plan: alan adı başına 200 alt alan adına ve hesap başına 1000 tünele kadar. Kesin sınırlar ve hesabınızın kullanımı Cloudflare panelinde görünür.',
     columnas: {
       proyecto: 'Proje',
       subdominios: 'Alt alan adları',
       proveedor: 'Sağlayıcı',
+      direccionPublica: 'Genel adres',
       estado: 'Durum',
       abrirAlIniciar: 'Başlangıçta aç',
       acciones: 'İşlemler',

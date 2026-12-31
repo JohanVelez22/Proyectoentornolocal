@@ -43,11 +43,12 @@ export const de: TextosParciales = {
     },
     limitesTitulo: 'Grenzen des kostenlosen Cloudflare-Plans',
     limites:
-      'Der kostenlose Cloudflare-Plan bietet mehr als genug Tunnel und Subdomains für die Entwicklung. Die genauen Grenzen und die Nutzung deines Kontos siehst du im Cloudflare-Dashboard.',
+      'Kostenloser Cloudflare-Plan: bis zu 200 Subdomains pro Domain und 1000 Tunnel pro Konto. Die genauen Grenzen und die Nutzung Ihres Kontos sehen Sie im Cloudflare-Dashboard.',
     columnas: {
       proyecto: 'Projekt',
       subdominios: 'Subdomains',
       proveedor: 'Anbieter',
+      direccionPublica: 'Öffentliche Adresse',
       estado: 'Status',
       abrirAlIniciar: 'Beim Start öffnen',
       acciones: 'Aktionen',

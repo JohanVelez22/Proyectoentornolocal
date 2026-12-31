@@ -41,11 +41,12 @@ export const ja: TextosParciales = {
     },
     limitesTitulo: 'Cloudflare 無料プランの上限',
     limites:
-      'Cloudflare の無料プランでも開発には十分なトンネルとサブドメインを使えます。正確な上限とアカウントの使用量は Cloudflare のダッシュボードで確認してください。',
+      'Cloudflare 無料プラン：1 ドメインにつき最大 200 個のサブドメイン、1 アカウントにつき最大 1000 本のトンネル。正確な上限とアカウントの使用状況は Cloudflare ダッシュボードで確認できます。',
     columnas: {
       proyecto: 'プロジェクト',
       subdominios: 'サブドメイン',
       proveedor: '提供元',
+      direccionPublica: '公開アドレス',
       estado: '状態',
       abrirAlIniciar: '起動時に開く',
       acciones: '操作',

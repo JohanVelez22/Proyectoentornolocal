@@ -45,11 +45,12 @@ export const pl: TextosParciales = {
     },
     limitesTitulo: 'Limity darmowego planu Cloudflare',
     limites:
-      'Darmowy plan Cloudflare oferuje aż nadto tuneli i subdomen na potrzeby developmentu. Dokładne limity i zużycie swojego konta sprawdzisz w panelu Cloudflare.',
+      'Darmowy plan Cloudflare: do 200 subdomen na domenę i 1000 tuneli na konto. Dokładne limity i użycie konta widać w panelu Cloudflare.',
     columnas: {
       proyecto: 'Projekt',
       subdominios: 'Subdomeny',
       proveedor: 'Dostawca',
+      direccionPublica: 'Adres publiczny',
       estado: 'Stan',
       abrirAlIniciar: 'Otwieraj przy starcie',
       acciones: 'Działania',

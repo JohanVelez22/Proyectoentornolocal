@@ -72,11 +72,12 @@ export const pt: Textos = {
     },
     limitesTitulo: 'Limites do plano gratuito da Cloudflare',
     limites:
-      'O plano gratuito da Cloudflare oferece túneis e subdomínios de sobra para desenvolvimento. Para ver os limites exatos e o uso da sua conta, abra o painel da Cloudflare.',
+      'Plano gratuito da Cloudflare: até 200 subdomínios por domínio e 1000 túneis por conta. Os limites exatos e o uso da sua conta veem-se no painel da Cloudflare.',
     columnas: {
       proyecto: 'Projeto',
       subdominios: 'Subdomínios',
       proveedor: 'Fornecedor',
+      direccionPublica: 'Endereço público',
       estado: 'Estado',
       abrirAlIniciar: 'Abrir ao iniciar',
       acciones: 'Ações',
