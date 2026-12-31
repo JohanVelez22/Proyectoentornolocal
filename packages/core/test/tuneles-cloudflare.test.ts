@@ -175,7 +175,12 @@ const secretos: SecretosTunel = {
   },
 };
 
-function crear(opts = { esperaMs: 300, intervaloMs: 10 }) {
+function crear(
+  opts: { esperaMs: number; intervaloMs: number; reintentosMs?: number[] } = {
+    esperaMs: 300,
+    intervaloMs: 10,
+  },
+) {
   return new Tuneles({
     supervisor: supervisor(),
     sitios: { listar: async () => sitios },
@@ -860,5 +865,148 @@ describe('Cloudflare con nombre con el Supervisor real', () => {
       delete process.env['TUNNEL_TOKEN'];
       await sup.cerrar().catch(() => undefined);
     }
+  });
+});
+
+describe('Cloudflare con nombre: «Abrir al iniciar»', () => {
+  const nombrado = (extra: Partial<Sitio> = {}): Sitio =>
+    sitio({
+      tunel: {
+        proveedor: 'cloudflare-nombre',
+        nombre: 'wolf-dev',
+        dominio: 'demo.midominio.com',
+        abrirAlIniciar: true,
+      },
+      ...extra,
+    });
+
+  const esperarActivo = async (t: Tuneles): Promise<void> => {
+    for (let i = 0; i < 200; i++) {
+      if (t.estados().some((e) => e.sitioId === 'wolf' && e.estado === 'activo')) return;
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  };
+
+  it('restaurar reabre un túnel de dominio propio marcado que no quedó vivo', async () => {
+    sitios = [nombrado()];
+    const t = crear();
+    await t.restaurar();
+    await t.esperarReapertura();
+    expect(iniciados.length).toBe(1);
+    expect(t.estados()).toContainEqual(
+      expect.objectContaining({ sitioId: 'wolf', estado: 'activo' }),
+    );
+  });
+
+  it('restaurar NUNCA reabre un sitio con datos reales, aunque esté marcado (bloqueo duro)', async () => {
+    sitios = [nombrado({ datosReales: true })];
+    const t = crear();
+    await t.restaurar();
+    await t.esperarReapertura();
+    expect(iniciados).toEqual([]);
+    expect(t.estados()).toEqual([]);
+  });
+
+  it('restaurar no reabre un túnel con nombre que no tiene «Abrir al iniciar»', async () => {
+    sitios = [sitio()]; // túnel con nombre, pero sin abrirAlIniciar
+    const t = crear();
+    await t.restaurar();
+    await t.esperarReapertura();
+    expect(iniciados).toEqual([]);
+  });
+
+  it('si un túnel marcado se cae, se reabre solo con backoff', async () => {
+    sitios = [nombrado()];
+    const t = crear({ esperaMs: 300, intervaloMs: 10, reintentosMs: [10, 20, 40] });
+    await t.abrir('wolf', SI);
+    expect(iniciados.length).toBe(1);
+    // Simula la caída del proceso.
+    estados.delete('tunel-wolf');
+    pids.delete('tunel-wolf');
+    for (const f of salidas) f('tunel-wolf', 1);
+    await esperarActivo(t);
+    expect(iniciados.length).toBe(2);
+    expect(t.estados()).toContainEqual(
+      expect.objectContaining({ sitioId: 'wolf', estado: 'activo' }),
+    );
+  });
+
+  it('el reintento tras una caída también respeta el bloqueo de datos reales', async () => {
+    sitios = [nombrado()];
+    const t = crear({ esperaMs: 300, intervaloMs: 10, reintentosMs: [10, 20] });
+    await t.abrir('wolf', SI);
+    // El sitio pasa a tener datos reales justo antes de caerse: no debe reabrirse.
+    sitios = [nombrado({ datosReales: true })];
+    estados.delete('tunel-wolf');
+    pids.delete('tunel-wolf');
+    for (const f of salidas) f('tunel-wolf', 1);
+    await new Promise((r) => setTimeout(r, 120));
+    expect(iniciados.length).toBe(1);
+  });
+
+  it('fijarAbrirAlIniciar: encenderlo sin confirmar exige confirmación y no guarda nada', async () => {
+    sitios = [
+      sitio({
+        tunel: {
+          proveedor: 'cloudflare-nombre',
+          nombre: 'wolf-dev',
+          dominio: 'demo.midominio.com',
+        },
+      }),
+    ];
+    const t = crear();
+    await expect(t.fijarAbrirAlIniciar('wolf', true)).rejects.toMatchObject({
+      codigo: 'tuneles.confirmacion_requerida',
+    });
+    expect(guardados).toEqual([]);
+  });
+
+  it('fijarAbrirAlIniciar: confirmado lo guarda; apagarlo lo quita', async () => {
+    sitios = [
+      sitio({
+        tunel: {
+          proveedor: 'cloudflare-nombre',
+          nombre: 'wolf-dev',
+          dominio: 'demo.midominio.com',
+        },
+      }),
+    ];
+    const t = crear();
+    await t.fijarAbrirAlIniciar('wolf', true, true);
+    expect(guardados.at(-1)).toMatchObject({
+      sitioId: 'wolf',
+      tunel: { proveedor: 'cloudflare-nombre', abrirAlIniciar: true },
+    });
+    await t.fijarAbrirAlIniciar('wolf', false);
+    expect(
+      (guardados.at(-1)!.tunel as { abrirAlIniciar?: boolean }).abrirAlIniciar,
+    ).toBeUndefined();
+  });
+
+  it('fijarAbrirAlIniciar: no aplica a un túnel que no es de Cloudflare con nombre', async () => {
+    sitios = [sitio({ tunel: { proveedor: 'cloudflare-rapido' } })];
+    const t = crear();
+    await expect(t.fijarAbrirAlIniciar('wolf', true, true)).rejects.toMatchObject({
+      codigo: 'tuneles.abrir_al_iniciar_no_aplica',
+    });
+    expect(guardados).toEqual([]);
+  });
+
+  it('fijarAbrirAlIniciar: un sitio con datos reales no puede encenderlo (bloqueo duro)', async () => {
+    sitios = [
+      sitio({
+        datosReales: true,
+        tunel: {
+          proveedor: 'cloudflare-nombre',
+          nombre: 'wolf-dev',
+          dominio: 'demo.midominio.com',
+        },
+      }),
+    ];
+    const t = crear();
+    await expect(t.fijarAbrirAlIniciar('wolf', true, true)).rejects.toMatchObject({
+      codigo: 'tuneles.datos_reales',
+    });
+    expect(guardados).toEqual([]);
   });
 });

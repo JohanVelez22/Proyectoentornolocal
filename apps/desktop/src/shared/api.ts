@@ -3355,6 +3355,11 @@ export interface ApiEntorno {
     recrearCloudflare(nombre: string, confirmado: boolean): Promise<void>;
     /** Crea el túnel, enruta el dominio y lo deja elegido para el sitio (no lo abre). */
     configurarCloudflare(sitioId: string, nombre: string, dominio: string): Promise<void>;
+    /**
+     * Enciende o apaga «Abrir al iniciar» de un túnel de Cloudflare con nombre. Encenderlo exige
+     * `confirmado === true` (el consentimiento de publicación que se guarda); apagarlo no.
+     */
+    fijarAbrirAlIniciar(sitioId: string, activo: boolean, confirmado?: boolean): Promise<void>;
     /** Vuelve al túnel rápido (sin cuenta) en el sitio. */
     usarTunelRapido(sitioId: string): Promise<void>;
     /**
@@ -6056,6 +6061,7 @@ export const RUTAS_IPC = [
   'tuneles.olvidarCloudflare',
   'tuneles.recrearCloudflare',
   'tuneles.configurarCloudflare',
+  'tuneles.fijarAbrirAlIniciar',
   'tuneles.usarTunelRapido',
   'tuneles.usarProveedor',
   'tuneles.estadoToken',

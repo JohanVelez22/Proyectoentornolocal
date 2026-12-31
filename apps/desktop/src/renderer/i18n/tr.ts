@@ -268,6 +268,8 @@ export const tr: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         '{nombre} tünelinde etkin bağlantılar var (cloudflared silmek için -f ister). Açık olduğu tüm bilgisayarlardan kapatıp tekrar deneyin veya «Yalnızca burada unut» seçeneğini kullanın.',
       'tuneles.nombre_en_uso': '{nombre} tüneli başka bir site tarafından kullanılıyor.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Başlangıçta yalnızca adlandırılmış Cloudflare tünelleri (kendi etki alanınız) açılabilir.',
       'tuneles.dominio_en_uso': '{dominio} alan adı başka bir site tarafından kullanılıyor.',
       'tuneles.confirmacion_olvidar':
         '{nombre} tünelini unutmak veya yeniden oluşturmak onay gerektirir.',
@@ -1914,6 +1916,15 @@ export const tr: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio} için genel bir Cloudflare tüneli açılacak: açık kaldığı sürece bağlantıya sahip herkes girebilir. Yayınlansın mı?`,
     opciones: 'Tünel seçenekleri',
+    abrirAlIniciar: 'Başlangıçta aç',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev başladığında bu tüneli aynı etki alanında yeniden açar ve düşerse yeniden dener. Yalnızca adlandırılmış tüneller için.',
+    abrirAlIniciarConfirmTitulo: 'Bu tünel başlangıçta açılsın mı?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `WolfCore Dev’i her açtığınızda ${dominio} internette yayımlanacak, burada kapatana kadar tekrar sorulmayacak. Devam edilsin mi?`,
+    abrirAlIniciarConfirmar: 'Evet, başlangıçta aç',
+    abrirAlIniciarOk: 'Başlangıçta açılacak.',
+    abrirAlIniciarApagadoOk: 'Artık başlangıçta açılmayacak.',
     opcionesDe: (dominio: string) => `${dominio} tünel seçenekleri`,
     proveedor: 'Sağlayıcı',
     proveedorRapido: 'Hızlı (hesapsız)',

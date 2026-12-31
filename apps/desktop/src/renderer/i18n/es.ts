@@ -674,6 +674,8 @@ export const es = {
         'El túnel {nombre} tiene conexiones activas (cloudflared pide -f para borrarlo). Ciérrelo en todos los equipos donde esté abierto y vuelva a intentarlo, o use «Olvidar solo aquí».',
       'tuneles.nombre_en_uso': 'El túnel {nombre} ya lo usa otro sitio.',
       'tuneles.dominio_en_uso': 'El dominio {dominio} ya lo usa otro sitio.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Solo los túneles de Cloudflare con nombre (su dominio) pueden abrirse al iniciar.',
       'tuneles.confirmacion_olvidar': 'Olvidar o recrear el túnel {nombre} exige confirmarlo.',
       'tuneles.cloudflare_fallo': 'cloudflared no pudo completar la operación: {detalle}',
       'tuneles.credencial_no_protegida':
@@ -2857,6 +2859,15 @@ export const es = {
     confirmarPublicoTexto: (dominio: string) =>
       `Se abrirá un túnel público de Cloudflare para ${dominio}: cualquiera con el enlace podrá entrar mientras siga abierto. ¿Publicar?`,
     opciones: 'Opciones del túnel',
+    abrirAlIniciar: 'Abrir al iniciar',
+    abrirAlIniciarAyuda:
+      'Reabre este túnel al arrancar WolfCore Dev, con el mismo dominio, y lo reintenta si se cae. Solo para túneles con nombre.',
+    abrirAlIniciarConfirmTitulo: '¿Abrir este túnel al iniciar?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} se publicará en internet cada vez que abra WolfCore Dev, sin volver a preguntar, hasta que lo apague aquí. ¿Continúa?`,
+    abrirAlIniciarConfirmar: 'Sí, abrir al iniciar',
+    abrirAlIniciarOk: 'Se abrirá al iniciar.',
+    abrirAlIniciarApagadoOk: 'Ya no se abrirá al iniciar.',
     opcionesDe: (dominio: string) => `Opciones del túnel de ${dominio}`,
     proveedor: 'Proveedor',
     proveedorRapido: 'Rápido (sin cuenta)',

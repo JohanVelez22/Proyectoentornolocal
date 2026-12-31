@@ -269,6 +269,8 @@ export const ko: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         '터널 {nombre}에 활성 연결이 있습니다(삭제하려면 cloudflared에 -f 옵션이 필요합니다). 터널이 열린 모든 컴퓨터에서 연결을 닫고 다시 시도하거나 "여기서만 잊기"를 사용하십시오.',
       'tuneles.nombre_en_uso': '터널 {nombre}은(는) 이미 다른 사이트에서 사용 중입니다.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        '시작할 때 열 수 있는 것은 이름이 지정된 Cloudflare 터널(본인 도메인)뿐입니다.',
       'tuneles.dominio_en_uso': '도메인 {dominio}은(는) 이미 다른 사이트에서 사용 중입니다.',
       'tuneles.confirmacion_olvidar':
         '터널 {nombre}을(를) 잊거나 다시 생성하려면 확인이 필요합니다.',
@@ -1918,6 +1920,15 @@ export const ko: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio}용 공개 Cloudflare 터널이 열립니다. 터널이 열려 있는 동안 링크가 있는 누구나 접속할 수 있습니다. 게시하시겠습니까?`,
     opciones: '터널 옵션',
+    abrirAlIniciar: '시작할 때 열기',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev가 시작될 때 같은 도메인으로 이 터널을 다시 열고, 끊어지면 다시 시도합니다. 이름이 지정된 터널만 해당합니다.',
+    abrirAlIniciarConfirmTitulo: '시작할 때 이 터널을 열까요?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `WolfCore Dev를 열 때마다 ${dominio}이(가) 인터넷에 게시되며, 여기에서 끌 때까지 다시 묻지 않습니다. 계속할까요?`,
+    abrirAlIniciarConfirmar: '예, 시작할 때 열기',
+    abrirAlIniciarOk: '시작할 때 열립니다.',
+    abrirAlIniciarApagadoOk: '더 이상 시작할 때 열리지 않습니다.',
     opcionesDe: (dominio: string) => `${dominio} 터널 옵션`,
     proveedor: '공급자',
     proveedorRapido: '빠른 터널 (계정 불필요)',

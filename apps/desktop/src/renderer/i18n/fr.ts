@@ -709,6 +709,8 @@ export const fr: Textos = {
       'tuneles.cloudflare_conexiones_activas':
         'Le tunnel {nombre} a des connexions actives (cloudflared exige -f pour le supprimer). Fermez-le sur tous les ordinateurs où il est ouvert et réessayez, ou utilisez « Oublier seulement ici ».',
       'tuneles.nombre_en_uso': 'Le tunnel {nombre} est déjà utilisé par un autre site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Seuls les tunnels Cloudflare nommés (votre propre domaine) peuvent s’ouvrir au démarrage.',
       'tuneles.dominio_en_uso': 'Le domaine {dominio} est déjà utilisé par un autre site.',
       'tuneles.confirmacion_olvidar': 'Oublier ou recréer le tunnel {nombre} doit être confirmé.',
       'tuneles.cloudflare_fallo': 'cloudflared n’a pas pu terminer l’opération : {detalle}',
@@ -2961,6 +2963,15 @@ export const fr: Textos = {
     confirmarPublicoTexto: (dominio: string) =>
       `Un tunnel public Cloudflare sera ouvert pour ${dominio} : toute personne disposant du lien pourra entrer tant qu’il reste ouvert. Publier ?`,
     opciones: 'Options du tunnel',
+    abrirAlIniciar: 'Ouvrir au démarrage',
+    abrirAlIniciarAyuda:
+      'Rouvre ce tunnel au démarrage de WolfCore Dev, sur le même domaine, et réessaie s’il tombe. Tunnels nommés uniquement.',
+    abrirAlIniciarConfirmTitulo: 'Ouvrir ce tunnel au démarrage ?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} sera publié sur internet à chaque ouverture de WolfCore Dev, sans redemander, jusqu’à ce que vous le désactiviez ici. Continuer ?`,
+    abrirAlIniciarConfirmar: 'Oui, ouvrir au démarrage',
+    abrirAlIniciarOk: 'Il s’ouvrira au démarrage.',
+    abrirAlIniciarApagadoOk: 'Il ne s’ouvrira plus au démarrage.',
     opcionesDe: (dominio: string) => `Options du tunnel de ${dominio}`,
     proveedor: 'Fournisseur',
     proveedorRapido: 'Rapide (sans compte)',

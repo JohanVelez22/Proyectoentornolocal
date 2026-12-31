@@ -258,6 +258,8 @@ export const hi: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'टनल {nombre} में सक्रिय कनेक्शन हैं (cloudflared इसे हटाने के लिए -f माँगता है)। जहाँ भी यह खुला है वहाँ बंद करें और पुनः प्रयास करें, या «केवल यहीं से भूल जाएँ» उपयोग करें।',
       'tuneles.nombre_en_uso': 'टनल {nombre} पहले से किसी अन्य साइट द्वारा उपयोग किया जा रहा है।',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'शुरू होने पर केवल नामित Cloudflare टनल (आपका अपना डोमेन) ही खुल सकते हैं.',
       'tuneles.dominio_en_uso': 'डोमेन {dominio} पहले से किसी अन्य साइट द्वारा उपयोग किया जा रहा है।',
       'tuneles.confirmacion_olvidar': 'टनल {nombre} को भूलने या फिर से बनाने के लिए पुष्टि आवश्यक है।',
       'tuneles.cloudflare_fallo': 'cloudflared संचालन पूरा नहीं कर सका: {detalle}',
@@ -1857,6 +1859,15 @@ export const hi: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio} के लिए एक सार्वजनिक Cloudflare टनल खोला जाएगा: जब तक यह खुला रहेगा, लिंक वाला कोई भी व्यक्ति इसे एक्सेस कर सकेगा। क्या प्रकाशित करें?`,
     opciones: 'टनल विकल्प',
+    abrirAlIniciar: 'शुरू होने पर खोलें',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev शुरू होने पर इस टनल को उसी डोमेन पर फिर से खोलता है, और गिरने पर दोबारा कोशिश करता है. केवल नामित टनल के लिए.',
+    abrirAlIniciarConfirmTitulo: 'इस टनल को शुरू होने पर खोलें?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `जब भी आप WolfCore Dev खोलेंगे, ${dominio} इंटरनेट पर प्रकाशित होगा, बिना दोबारा पूछे, जब तक आप इसे यहाँ बंद न करें. जारी रखें?`,
+    abrirAlIniciarConfirmar: 'हाँ, शुरू होने पर खोलें',
+    abrirAlIniciarOk: 'शुरू होने पर खुलेगा.',
+    abrirAlIniciarApagadoOk: 'अब शुरू होने पर नहीं खुलेगा.',
     opcionesDe: (dominio: string) => `${dominio} के टनल विकल्प`,
     proveedor: 'प्रदाता',
     proveedorRapido: 'त्वरित (बिना खाते के)',

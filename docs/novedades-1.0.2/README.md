@@ -196,6 +196,14 @@ En el detalle de un proyecto, el apartado **Dominios** reúne el dominio local, 
 | --- | --- |
 | ![Dominio local y subdominios del proyecto, oscuro](capturas/dominios-oscuro.png) | ![Dominio local y subdominios del proyecto, claro](capturas/dominios-claro.png) |
 
+## Abrir un túnel al iniciar
+
+En **Opciones del túnel**, un túnel de **Cloudflare con nombre** (su dominio) trae ahora el interruptor **Abrir al iniciar**: WolfCore Dev reabre ese túnel solo al arrancar, con el mismo dominio, sin que tenga que entrar a encenderlo.
+
+- Está **apagado por defecto**. Al encenderlo se le pide confirmación **una sola vez**, porque significa publicar el sitio en internet en cada arranque sin volver a preguntar, hasta que lo apague ahí mismo.
+- Si el túnel se cae, se **reintenta solo** unas cuantas veces con esperas cada vez mayores; si no lo consigue, lo deja para que lo revise.
+- Un proyecto con **datos reales** no se reabre nunca, aunque el interruptor esté activado: el bloqueo de publicación manda siempre. Solo existe para túneles con nombre, no para el túnel rápido ni otros proveedores.
+
 ## HTTPS de un clic y ayuda a mano
 
 La tarjeta de cada proyecto trae ahora un botón para **instalar la autoridad de certificados local** en un solo clic cuando hace falta, sin entrar a Ajustes. Ese botón **se oculta en modo aislado**, donde no tiene sentido: el entorno aislado nunca toca el almacén de certificados del equipo.
@@ -304,5 +312,5 @@ En **Ajustes** y en el resto de la app, los botones de cada sección siguen la m
 - **Contenedores:** al cambiar entre Docker y Podman se vuelve a leer la lista.
 - **Agenda y Google:** corregidos el envío y la copia de eventos.
 - **Mejorar imagen** ya no ofrece instalar un programa que no se podía instalar.
-- **Túneles al salir:** al salir de WolfCore Dev los túneles se cierran siempre —también si deja los servicios encendidos— y el `.env` se restaura. Cerrar la ventana no los corta: la app sigue en la bandeja y el enlace funciona igual. Si la app se cae, el sistema los cierra con ella, y ninguno se reabre solo al iniciar.
+- **Túneles al salir:** al salir de WolfCore Dev los túneles se cierran siempre —también si deja los servicios encendidos— y el `.env` se restaura. Cerrar la ventana no los corta: la app sigue en la bandeja y el enlace funciona igual. Si la app se cae, el sistema los cierra con ella. Al iniciar solo se reabren solos los túneles de dominio propio con **Abrir al iniciar** activado; los demás se encienden de nuevo cuando los necesite.
 - **Git de proyectos (Subir, Bajar, Historial):** guardar un commit que empieza por «#» (como «#12 arregla el login») ya no vacía el mensaje; **Subir** funciona aunque el remoto no se llame «origin»; avisa con claridad al intentar subir sin ningún commit (y el botón deshabilitado dice por qué); se aceptan ramas con tildes o ñ (como «corrección»); se puede **cambiar a una rama que solo está en el remoto** (ahora aparece en la lista y crea la copia local que la sigue); y los errores de **Traer** salen explicados y en su idioma, sin texto técnico ni claves a la vista.

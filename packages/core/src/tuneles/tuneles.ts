@@ -22,6 +22,7 @@ import { Ngrok } from './ngrok';
 import { Tailscale } from './tailscale';
 import { puertoLibreLocal, type VhostsAuxiliares } from '../nginx/auxiliares';
 import {
+  abreAlIniciar,
   alcanceDe,
   modoTailscaleDe,
   proveedorDeSitio,
@@ -40,7 +41,12 @@ export interface DepsTuneles {
   rutas: Rutas;
   urlBase: Pick<UrlBase, 'aplicar' | 'restaurar' | 'restaurarPorId'>;
   eventos: Eventos<EventosNucleo>;
-  opts?: { esperaMs?: number; intervaloMs?: number };
+  opts?: {
+    esperaMs?: number;
+    intervaloMs?: number;
+    /** Esperas (ms) entre reintentos de «Abrir al iniciar» si el túnel se cae; su largo es el tope. */
+    reintentosMs?: number[];
+  };
   /** Para el túnel con nombre (cuenta y credenciales); sin ellos solo hay Cloudflare rápido. */
   plataforma?: Pick<PlataformaCompleta, 'restringirAlUsuario'> &
     Partial<
@@ -131,6 +137,15 @@ export class Tuneles {
   private readonly lanzamientos = new Map<string, number>();
   private readonly esperaMs: number;
   private readonly intervaloMs: number;
+  /** Esperas del backoff de «Abrir al iniciar»; su número de elementos es el tope de reintentos. */
+  private readonly reintentosMs: number[];
+  /** Reintentos en curso de «Abrir al iniciar» por sitio (con su temporizador y cuántos van). */
+  private readonly reintentos = new Map<
+    string,
+    { intentos: number; timer: ReturnType<typeof setTimeout> }
+  >();
+  /** La reapertura al iniciar en segundo plano (para esperarla en las pruebas). */
+  private reapertura: Promise<void> | null = null;
   private readonly proveedores = new Map<IdProveedorTunel, ProveedorTunel>();
   /** Valores secretos de cada túnel abierto (solo en memoria): se tapan en logs y errores. */
   private readonly secretosVivos = new Map<string, string[]>();
@@ -154,6 +169,7 @@ export class Tuneles {
     this.phpCli = d.phpCli;
     this.esperaMs = d.opts?.esperaMs ?? 30_000;
     this.intervaloMs = d.opts?.intervaloMs ?? 500;
+    this.reintentosMs = d.opts?.reintentosMs ?? [2_000, 5_000, 15_000, 30_000, 60_000];
     this.proveedores.set('cloudflare-rapido', new CloudflareRapido());
     this.cloudflareNombre =
       d.plataforma && d.ejecutor
@@ -384,6 +400,8 @@ export class Tuneles {
   }
 
   cerrar(sitioId: string): Promise<void> {
+    // Cerrar a propósito cancela cualquier reintento de «Abrir al iniciar» pendiente.
+    this.cancelarReintento(sitioId);
     this.generacion.set(sitioId, this.gen(sitioId) + 1);
     this.abriendo.delete(sitioId);
     const previo = this.cierres.get(sitioId) ?? Promise.resolve();
@@ -480,8 +498,65 @@ export class Tuneles {
     }
     this.escribirRegistros(vivos);
     await this.barrerHuerfanos(new Set(vivos.map((v) => v.sitioId)));
+    // Reabre al iniciar los túneles de dominio propio marcados que no quedaron vivos. En segundo
+    // plano: el arranque no espera a que aparezca cada URL (cada abrir() respeta el barrido).
+    this.reapertura = this.reabrirLosDeIniciar(new Set(vivos.map((v) => v.sitioId)));
     // Diferido y sin esperar: listar los procesos del equipo no debe retrasar el arranque.
     if (this.d.barrerHuerfanos !== false) this.barrido = this.cerrarCloudflaredHuerfanos();
+  }
+
+  /** Espera a que termine la reapertura de «Abrir al iniciar» lanzada por `restaurar` (pruebas). */
+  async esperarReapertura(): Promise<void> {
+    await this.reapertura;
+  }
+
+  /**
+   * Reabre los túneles de dominio propio con «Abrir al iniciar» que no quedaron vivos. Reaplica
+   * SIEMPRE los guardas duros (datos reales / sitio no publicable): Diamantes y Dollar nunca salen,
+   * y un sitio que dejó de ser publicable no se reabre. Un fallo de uno no detiene a los demás.
+   */
+  private async reabrirLosDeIniciar(vivos: Set<string>): Promise<void> {
+    let sitios: Sitio[];
+    try {
+      sitios = await this.d.sitios.listar();
+    } catch {
+      return;
+    }
+    for (const s of sitios) {
+      if (!abreAlIniciar(s) || vivos.has(s.id)) continue;
+      if (!sitioPublicable(s) || !puedeExponerse(s)) continue;
+      try {
+        await this.abrir(s.id, this.confirmacionDe(s));
+        this.registrarReapertura(s);
+      } catch (e) {
+        console.error(
+          `No se pudo abrir al iniciar el túnel de ${s.id}:`,
+          this.sinSecretos(s.id, e instanceof Error ? e.message : String(e)),
+        );
+      }
+    }
+  }
+
+  /**
+   * Deja constancia de una reapertura automática de «Abrir al iniciar»: fecha y dominio público,
+   * NUNCA la credencial ni ningún secreto (el dominio del túnel es público por definición).
+   */
+  private registrarReapertura(s: Sitio): void {
+    console.info(
+      `[abrir-al-iniciar] ${new Date().toISOString()} túnel reabierto: ${s.dominio} → ${s.tunel?.dominio ?? ''}`,
+    );
+  }
+
+  /** El consentimiento ya dado (el interruptor «Abrir al iniciar») traducido a opciones de abrir. */
+  private confirmacionDe(s: Sitio): OpcionesAbrirTunel {
+    return {
+      confirmado: true,
+      tunelConfirmado: {
+        proveedor: 'cloudflare-nombre',
+        nombre: s.tunel?.nombre,
+        dominio: s.tunel?.dominio,
+      },
+    };
   }
 
   private barrido: Promise<void> | null = null;
@@ -848,6 +923,64 @@ export class Tuneles {
     if (sitio) await this.restaurarUrlBase(sitio);
     await this.limpiarProveedores(sitioId);
     this.quitarRegistro(sitioId);
+    // «Abrir al iniciar»: un túnel de dominio propio que se cae solo se reintenta con tope y backoff.
+    if (sitio && abreAlIniciar(sitio) && sitioPublicable(sitio) && puedeExponerse(sitio)) {
+      this.programarReintento(sitioId);
+    }
+  }
+
+  /** Cancela el reintento de «Abrir al iniciar» pendiente de un sitio (al cerrar o al apagar el ajuste). */
+  private cancelarReintento(sitioId: string): void {
+    const r = this.reintentos.get(sitioId);
+    if (r) {
+      clearTimeout(r.timer);
+      this.reintentos.delete(sitioId);
+    }
+  }
+
+  /** Programa el siguiente reintento con backoff; al llegar al tope lo deja en error (la UI lo muestra). */
+  private programarReintento(sitioId: string): void {
+    const previo = this.reintentos.get(sitioId);
+    const intentos = previo?.intentos ?? 0;
+    if (previo) clearTimeout(previo.timer);
+    if (intentos >= this.reintentosMs.length) {
+      this.reintentos.delete(sitioId);
+      return;
+    }
+    const timer = setTimeout(() => {
+      void this.reintentarAbrir(sitioId);
+    }, this.reintentosMs[intentos]);
+    // No debe mantener vivo el proceso de Node por sí mismo.
+    if (typeof (timer as { unref?: () => void }).unref === 'function') {
+      (timer as { unref: () => void }).unref();
+    }
+    this.reintentos.set(sitioId, { intentos: intentos + 1, timer });
+  }
+
+  /** Reintenta abrir un túnel de «Abrir al iniciar»; al lograrlo reinicia el contador del backoff. */
+  private async reintentarAbrir(sitioId: string): Promise<void> {
+    const sitio = await this.buscar(sitioId);
+    if (!sitio || !abreAlIniciar(sitio) || !sitioPublicable(sitio) || !puedeExponerse(sitio)) {
+      this.reintentos.delete(sitioId);
+      return;
+    }
+    if (this.mapa.get(sitioId)?.estado === 'activo') {
+      this.reintentos.delete(sitioId);
+      return;
+    }
+    try {
+      const estado = await this.abrir(sitioId, this.confirmacionDe(sitio));
+      if (estado.estado === 'activo') {
+        this.reintentos.delete(sitioId);
+        this.registrarReapertura(sitio);
+      } else this.programarReintento(sitioId);
+    } catch (e) {
+      console.error(
+        `Reintento de «Abrir al iniciar» de ${sitioId} falló:`,
+        this.sinSecretos(sitioId, e instanceof Error ? e.message : String(e)),
+      );
+      this.programarReintento(sitioId);
+    }
   }
 
   /** La versión predeterminada o, sin ella (o con una configuración parcial), la más nueva instalada. */
@@ -1011,6 +1144,41 @@ export class Tuneles {
     await cf.crearTunel(nombre);
     await cf.enrutar(nombre, dominio);
     await this.elegirProveedor(sitioId, { proveedor: 'cloudflare-nombre', nombre, dominio });
+  }
+
+  /**
+   * Enciende o apaga «Abrir al iniciar» de un sitio con túnel de Cloudflare con nombre. Encenderlo
+   * EXIGE `confirmado === true`: esa confirmación es el consentimiento de publicación que se guarda
+   * (al iniciar se reabre sin volver a preguntar). Apagarlo no pide nada y cancela reintentos.
+   */
+  async fijarAbrirAlIniciar(sitioId: string, activo: boolean, confirmado?: boolean): Promise<void> {
+    if (!this.d.guardarTunel) throw new Error('No se puede guardar el ajuste del túnel.');
+    const sitio = await this.buscar(sitioId);
+    if (!sitio) throw new ErrorWolf('tuneles.sitio_no_encontrado', 'Sitio no encontrado');
+    const tunel = sitio.tunel;
+    if (!tunel || tunel.proveedor !== 'cloudflare-nombre') {
+      throw new ErrorWolf(
+        'tuneles.abrir_al_iniciar_no_aplica',
+        'Solo los túneles de Cloudflare con nombre (dominio propio) pueden abrirse al iniciar.',
+      );
+    }
+    if (activo) {
+      if (confirmado !== true) {
+        throw new ErrorWolf(
+          'tuneles.confirmacion_requerida',
+          `${sitio.dominio}: activar «Abrir al iniciar» publica el sitio en cada arranque; confírmelo en la ventana de WolfCore Dev.`,
+          { dominio: sitio.dominio },
+        );
+      }
+      // Revalida ya los guardas duros: no se guarda consentimiento para algo que no puede exponerse.
+      this.exigirConfirmacion(sitio, { confirmado: true });
+    } else {
+      this.cancelarReintento(sitioId);
+    }
+    await this.d.guardarTunel(sitioId, {
+      ...tunel,
+      abrirAlIniciar: activo ? true : undefined,
+    });
   }
 
   private async restaurarUrlBase(sitio: Sitio): Promise<void> {

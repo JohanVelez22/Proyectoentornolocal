@@ -668,6 +668,8 @@ export const en: Textos = {
       'tuneles.cloudflare_conexiones_activas':
         'The tunnel {nombre} has active connections (cloudflared requires -f to delete it). Close it on every computer where it is open and try again, or use “Forget only here”.',
       'tuneles.nombre_en_uso': 'The tunnel {nombre} is already used by another site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Only named Cloudflare tunnels (your own domain) can open on startup.',
       'tuneles.dominio_en_uso': 'The domain {dominio} is already used by another site.',
       'tuneles.confirmacion_olvidar':
         'Forgetting or recreating the tunnel {nombre} must be confirmed.',
@@ -2830,6 +2832,15 @@ export const en: Textos = {
     confirmarPublicoTexto: (dominio: string) =>
       `A public Cloudflare tunnel will be opened for ${dominio}: anyone with the link can access it while it stays open. Publish?`,
     opciones: 'Tunnel options',
+    abrirAlIniciar: 'Open on startup',
+    abrirAlIniciarAyuda:
+      'Reopens this tunnel when WolfCore Dev starts, on the same domain, and retries it if it drops. Named tunnels only.',
+    abrirAlIniciarConfirmTitulo: 'Open this tunnel on startup?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} will be published to the internet every time you open WolfCore Dev, without asking again, until you turn this off here. Continue?`,
+    abrirAlIniciarConfirmar: 'Yes, open on startup',
+    abrirAlIniciarOk: 'It will open on startup.',
+    abrirAlIniciarApagadoOk: 'It will no longer open on startup.',
     opcionesDe: (dominio: string) => `Tunnel options for ${dominio}`,
     proveedor: 'Provider',
     proveedorRapido: 'Quick (no account)',

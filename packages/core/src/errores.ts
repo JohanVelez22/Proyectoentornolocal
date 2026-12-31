@@ -165,6 +165,7 @@ export const PARAMETROS_ERROR = {
   'tuneles.cloudflare_conexiones_activas': ['nombre'],
   'tuneles.nombre_en_uso': ['nombre'],
   'tuneles.dominio_en_uso': ['dominio'],
+  'tuneles.abrir_al_iniciar_no_aplica': [],
   'tuneles.confirmacion_olvidar': ['nombre'],
   'tuneles.credencial_no_protegida': [],
   'tuneles.sin_cifrado': [],

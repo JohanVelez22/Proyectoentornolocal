@@ -273,6 +273,8 @@ export const nl: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Tunnel {nombre} heeft actieve verbindingen (cloudflared vereist -f om deze te verwijderen). Sluit de tunnel af op alle apparaten waarop deze openstaat en probeer het opnieuw, of gebruik "Alleen hier vergeten".',
       'tuneles.nombre_en_uso': 'Tunnel {nombre} wordt al gebruikt door een andere site.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Alleen benoemde Cloudflare-tunnels (uw eigen domein) kunnen bij opstarten openen.',
       'tuneles.dominio_en_uso': 'Domein {dominio} wordt al gebruikt door een andere site.',
       'tuneles.confirmacion_olvidar':
         'Het vergeten of opnieuw aanmaken van tunnel {nombre} vereist bevestiging.',
@@ -1985,6 +1987,15 @@ export const nl: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Er wordt een openbare Cloudflare-tunnel geopend voor ${dominio}: iedereen met de link heeft toegang zolang deze open staat. Publiceren?`,
     opciones: 'Tunnelopties',
+    abrirAlIniciar: 'Openen bij opstarten',
+    abrirAlIniciarAyuda:
+      'Heropent deze tunnel bij het opstarten van WolfCore Dev, op hetzelfde domein, en probeert het opnieuw als hij wegvalt. Alleen voor benoemde tunnels.',
+    abrirAlIniciarConfirmTitulo: 'Deze tunnel bij opstarten openen?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} wordt elke keer dat u WolfCore Dev opent op internet gepubliceerd, zonder opnieuw te vragen, totdat u dit hier uitschakelt. Doorgaan?`,
+    abrirAlIniciarConfirmar: 'Ja, openen bij opstarten',
+    abrirAlIniciarOk: 'Wordt geopend bij opstarten.',
+    abrirAlIniciarApagadoOk: 'Wordt niet meer geopend bij opstarten.',
     opcionesDe: (dominio: string) => `Tunnelopties voor ${dominio}`,
     proveedor: 'Provider',
     proveedorRapido: 'Snel (zonder account)',

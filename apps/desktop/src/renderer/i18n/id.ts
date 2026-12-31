@@ -267,6 +267,8 @@ export const id: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Terowongan {nombre} memiliki koneksi aktif (cloudflared memerlukan -f untuk menghapusnya). Tutup di semua perangkat tempat terowongan terbuka lalu coba lagi, atau gunakan «Lupakan di sini saja».',
       'tuneles.nombre_en_uso': 'Terowongan {nombre} sudah digunakan oleh situs lain.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Hanya terowongan Cloudflare bernama (domain Anda sendiri) yang dapat terbuka saat mulai.',
       'tuneles.dominio_en_uso': 'Domain {dominio} sudah digunakan oleh situs lain.',
       'tuneles.confirmacion_olvidar':
         'Melupakan atau membuat ulang terowongan {nombre} memerlukan konfirmasi.',
@@ -1939,6 +1941,15 @@ export const id: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Terowongan publik Cloudflare akan dibuka untuk ${dominio}: siapa pun yang memiliki tautannya dapat mengaksesnya selama masih terbuka. Publikasikan?`,
     opciones: 'Opsi terowongan',
+    abrirAlIniciar: 'Buka saat mulai',
+    abrirAlIniciarAyuda:
+      'Membuka kembali terowongan ini saat WolfCore Dev dijalankan, pada domain yang sama, dan mencoba lagi jika terputus. Hanya untuk terowongan bernama.',
+    abrirAlIniciarConfirmTitulo: 'Buka terowongan ini saat mulai?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} akan dipublikasikan ke internet setiap kali Anda membuka WolfCore Dev, tanpa bertanya lagi, sampai Anda mematikannya di sini. Lanjutkan?`,
+    abrirAlIniciarConfirmar: 'Ya, buka saat mulai',
+    abrirAlIniciarOk: 'Akan terbuka saat mulai.',
+    abrirAlIniciarApagadoOk: 'Tidak akan terbuka lagi saat mulai.',
     opcionesDe: (dominio: string) => `Opsi terowongan untuk ${dominio}`,
     proveedor: 'Penyedia',
     proveedorRapido: 'Cepat (tanpa akun)',

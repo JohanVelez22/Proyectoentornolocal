@@ -272,6 +272,8 @@ export const it: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Il tunnel {nombre} ha connessioni attive (cloudflared richiede -f per eliminarlo). Lo chiuda su tutti i computer in cui è aperto e riprovi, oppure usi «Dimenticare solo qui».',
       'tuneles.nombre_en_uso': 'Il tunnel {nombre} è già utilizzato da un altro sito.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Solo i tunnel Cloudflare con nome (il tuo dominio) possono aprirsi all’avvio.',
       'tuneles.dominio_en_uso': 'Il dominio {dominio} è già utilizzato da un altro sito.',
       'tuneles.confirmacion_olvidar':
         'Dimenticare o ricreare il tunnel {nombre} richiede una conferma.',
@@ -1973,6 +1975,15 @@ export const it: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Verrà aperto un tunnel pubblico Cloudflare per ${dominio}: chiunque abbia il link potrà accedere finché resta aperto. Pubblicare?`,
     opciones: 'Opzioni del tunnel',
+    abrirAlIniciar: 'Apri all’avvio',
+    abrirAlIniciarAyuda:
+      'Riapre questo tunnel all’avvio di WolfCore Dev, sullo stesso dominio, e riprova se cade. Solo per tunnel con nome.',
+    abrirAlIniciarConfirmTitulo: 'Aprire questo tunnel all’avvio?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} verrà pubblicato su internet ogni volta che apri WolfCore Dev, senza chiedere di nuovo, finché non lo disattivi qui. Continuare?`,
+    abrirAlIniciarConfirmar: 'Sì, apri all’avvio',
+    abrirAlIniciarOk: 'Si aprirà all’avvio.',
+    abrirAlIniciarApagadoOk: 'Non si aprirà più all’avvio.',
     opcionesDe: (dominio: string) => `Opzioni del tunnel di ${dominio}`,
     proveedor: 'Provider',
     proveedorRapido: 'Rapido (senza account)',

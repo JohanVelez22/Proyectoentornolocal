@@ -280,6 +280,8 @@ export const pl: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'Tunel {nombre} ma aktywne połączenia (cloudflared wymaga flagi -f do usunięcia). Należy zamknąć go na wszystkich urządzeniach, na których jest otwarty, i spróbować ponownie lub użyć opcji „Zapomnij tylko tutaj”.',
       'tuneles.nombre_en_uso': 'Tunel {nombre} jest już używany przez inną stronę.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Przy starcie mogą otwierać się tylko nazwane tunele Cloudflare (Twoja własna domena).',
       'tuneles.dominio_en_uso': 'Domena {dominio} jest już używana przez inną stronę.',
       'tuneles.confirmacion_olvidar':
         'Zapomnienie lub ponowne utworzenie tunelu {nombre} wymaga potwierdzenia.',
@@ -1992,6 +1994,15 @@ export const pl: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Zostanie otwarty publiczny tunel Cloudflare dla ${dominio}: każda osoba posiadająca link będzie mogła uzyskać dostęp, dopóki tunel pozostanie otwarty. Czy opublikować?`,
     opciones: 'Opcje tunelu',
+    abrirAlIniciar: 'Otwórz przy starcie',
+    abrirAlIniciarAyuda:
+      'Ponownie otwiera ten tunel przy uruchomieniu WolfCore Dev, w tej samej domenie, i ponawia próbę, jeśli zniknie. Tylko dla tuneli nazwanych.',
+    abrirAlIniciarConfirmTitulo: 'Otworzyć ten tunel przy starcie?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} będzie publikowany w internecie przy każdym uruchomieniu WolfCore Dev, bez ponownego pytania, dopóki nie wyłączysz tego tutaj. Kontynuować?`,
+    abrirAlIniciarConfirmar: 'Tak, otwórz przy starcie',
+    abrirAlIniciarOk: 'Zostanie otwarty przy starcie.',
+    abrirAlIniciarApagadoOk: 'Nie będzie już otwierany przy starcie.',
     opcionesDe: (dominio: string) => `Opcje tunelu dla ${dominio}`,
     proveedor: 'Dostawca',
     proveedorRapido: 'Szybki (bez konta)',

@@ -274,6 +274,8 @@ export const ru: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'У туннеля {nombre} есть активные подключения (cloudflared требует -f для удаления). Закройте его на всех компьютерах и повторите попытку или используйте «Забыть только здесь».',
       'tuneles.nombre_en_uso': 'Туннель {nombre} уже используется другим сайтом.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'При запуске могут открываться только именованные туннели Cloudflare (ваш собственный домен).',
       'tuneles.dominio_en_uso': 'Домен {dominio} уже используется другим сайтом.',
       'tuneles.confirmacion_olvidar':
         'Забывание или пересоздание туннеля {nombre} требует подтверждения.',
@@ -1943,6 +1945,15 @@ export const ru: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Будет открыт публичный туннель Cloudflare для ${dominio}: любой, у кого есть ссылка, сможет зайти, пока туннель открыт. Опубликовать?`,
     opciones: 'Параметры туннеля',
+    abrirAlIniciar: 'Открывать при запуске',
+    abrirAlIniciarAyuda:
+      'Повторно открывает этот туннель при запуске WolfCore Dev на том же домене и повторяет попытку, если он упал. Только для именованных туннелей.',
+    abrirAlIniciarConfirmTitulo: 'Открывать этот туннель при запуске?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} будет публиковаться в интернете при каждом запуске WolfCore Dev без повторного запроса, пока вы не отключите это здесь. Продолжить?`,
+    abrirAlIniciarConfirmar: 'Да, открывать при запуске',
+    abrirAlIniciarOk: 'Будет открываться при запуске.',
+    abrirAlIniciarApagadoOk: 'Больше не будет открываться при запуске.',
     opcionesDe: (dominio: string) => `Параметры туннеля для ${dominio}`,
     proveedor: 'Провайдер',
     proveedorRapido: 'Быстрый (без аккаунта)',

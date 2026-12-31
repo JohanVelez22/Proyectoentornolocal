@@ -243,6 +243,8 @@ export const zh: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         '隧道 {nombre} 仍有活动连接（cloudflared 需要 -f 才能删除）。请在所有已打开该隧道的设备上关闭它后重试，或使用“仅在此处忘记”。',
       'tuneles.nombre_en_uso': '隧道 {nombre} 已被其他站点使用。',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        '只有命名的 Cloudflare 隧道（您自己的域名）才能在启动时打开。',
       'tuneles.dominio_en_uso': '域名 {dominio} 已被其他站点使用。',
       'tuneles.confirmacion_olvidar': '忘记或重新创建隧道 {nombre} 需要确认。',
       'tuneles.cloudflare_fallo': 'cloudflared 无法完成操作：{detalle}',
@@ -1717,6 +1719,15 @@ export const zh: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `即将为 ${dominio} 开启 Cloudflare 公网隧道：只要隧道保持开启，任何获得链接的人均可访问。确定要发布吗？`,
     opciones: '隧道选项',
+    abrirAlIniciar: '启动时打开',
+    abrirAlIniciarAyuda:
+      '在 WolfCore Dev 启动时以相同域名重新打开此隧道，若断开会重试。仅适用于命名隧道。',
+    abrirAlIniciarConfirmTitulo: '启动时打开此隧道？',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `每次打开 WolfCore Dev 时，${dominio} 都会发布到互联网，不再询问，直到您在此处关闭为止。继续吗？`,
+    abrirAlIniciarConfirmar: '是，启动时打开',
+    abrirAlIniciarOk: '将在启动时打开。',
+    abrirAlIniciarApagadoOk: '将不再在启动时打开。',
     opcionesDe: (dominio: string) => `${dominio} 的隧道选项`,
     proveedor: '提供商',
     proveedorRapido: '快速模式（无需账户）',

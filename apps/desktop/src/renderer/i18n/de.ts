@@ -282,6 +282,8 @@ export const de: TextosParciales = {
         'Der Tunnel {nombre} hat aktive Verbindungen (cloudflared erfordert -f zum Löschen). Schließen Sie ihn auf allen Geräten, auf denen er geöffnet ist, und versuchen Sie es erneut, oder verwenden Sie „Nur hier vergessen“.',
       'tuneles.nombre_en_uso':
         'Der Tunnel {nombre} wird bereits von einer anderen Website verwendet.',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        'Nur benannte Cloudflare-Tunnel (Ihre eigene Domain) können beim Start geöffnet werden.',
       'tuneles.dominio_en_uso':
         'Die Domain {dominio} wird bereits von einer anderen Website verwendet.',
       'tuneles.confirmacion_olvidar':
@@ -2015,6 +2017,15 @@ export const de: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `Es wird ein öffentlicher Cloudflare-Tunnel für ${dominio} geöffnet: Jeder mit dem Link kann darauf zugreifen, solange der Tunnel geöffnet bleibt. Veröffentlichen?`,
     opciones: 'Tunnel-Optionen',
+    abrirAlIniciar: 'Beim Start öffnen',
+    abrirAlIniciarAyuda:
+      'Öffnet diesen Tunnel beim Start von WolfCore Dev erneut, mit derselben Domain, und versucht es erneut, wenn er abbricht. Nur für benannte Tunnel.',
+    abrirAlIniciarConfirmTitulo: 'Diesen Tunnel beim Start öffnen?',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `${dominio} wird bei jedem Start von WolfCore Dev im Internet veröffentlicht, ohne erneute Nachfrage, bis Sie es hier abschalten. Fortfahren?`,
+    abrirAlIniciarConfirmar: 'Ja, beim Start öffnen',
+    abrirAlIniciarOk: 'Wird beim Start geöffnet.',
+    abrirAlIniciarApagadoOk: 'Wird beim Start nicht mehr geöffnet.',
     opcionesDe: (dominio: string) => `Tunnel-Optionen für ${dominio}`,
     proveedor: 'Anbieter',
     proveedorRapido: 'Schnell (ohne Konto)',

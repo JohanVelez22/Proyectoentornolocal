@@ -276,6 +276,8 @@ export const ja: TextosParciales = {
       'tuneles.cloudflare_conexiones_activas':
         'トンネル {nombre} にはアクティブな接続があります（削除には cloudflared で -f が必要です）。開いているすべての端末でトンネルを閉じて再試行するか、「ここでのみ忘れる」を使用してください。',
       'tuneles.nombre_en_uso': 'トンネル {nombre} はすでに別のサイトで使用されています。',
+      'tuneles.abrir_al_iniciar_no_aplica':
+        '起動時に開けるのは、名前付きの Cloudflare トンネル（ご自身のドメイン）だけです。',
       'tuneles.dominio_en_uso': 'ドメイン {dominio} はすでに別のサイトで使用されています。',
       'tuneles.confirmacion_olvidar':
         'トンネル {nombre} を忘れる、または再作成するには確認が必要です。',
@@ -1964,6 +1966,15 @@ export const ja: TextosParciales = {
     confirmarPublicoTexto: (dominio: string) =>
       `${dominio} の Cloudflare 公開トンネルを開きます。開いている間、リンクを知る誰でもアクセスできます。公開しますか？`,
     opciones: 'トンネル設定',
+    abrirAlIniciar: '起動時に開く',
+    abrirAlIniciarAyuda:
+      'WolfCore Dev の起動時にこのトンネルを同じドメインで再び開き、切断された場合は再試行します。名前付きトンネルのみ。',
+    abrirAlIniciarConfirmTitulo: 'このトンネルを起動時に開きますか？',
+    abrirAlIniciarConfirmTexto: (dominio: string) =>
+      `WolfCore Dev を開くたびに ${dominio} がインターネットに公開され、ここでオフにするまで再確認はありません。続けますか？`,
+    abrirAlIniciarConfirmar: 'はい、起動時に開く',
+    abrirAlIniciarOk: '起動時に開きます。',
+    abrirAlIniciarApagadoOk: '起動時に開かなくなりました。',
     opcionesDe: (dominio: string) => `${dominio} のトンネル設定`,
     proveedor: 'プロバイダー',
     proveedorRapido: 'クイック（アカウント不要）',

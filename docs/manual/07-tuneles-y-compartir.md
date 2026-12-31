@@ -28,6 +28,7 @@ En la tarjeta del proyecto, abra **Opciones del túnel** para elegir proveedor:
   1. Pulse **Conectar con Cloudflare** y autorice en el navegador que se abre (el certificado queda en `<datos>/etc/cloudflared/`).
   2. Escriba el **Nombre del túnel** (minúsculas, números y guiones) y el **Dominio público**.
   3. Pulse **Crear y enrutar**. También dispone de **Recrear el túnel**, **Olvidar el túnel** u **Olvidar solo aquí**.
+  4. **Abrir al iniciar** (solo con nombre): active el interruptor para que WolfCore Dev reabra este túnel solo al arrancar, con el mismo dominio. Está apagado por defecto; al encenderlo se le pide confirmación una vez, porque publica el sitio en internet en cada arranque sin volver a preguntar, hasta que lo apague aquí. Si el túnel se cae, se reintenta solo unas cuantas veces con esperas crecientes. Un proyecto con **datos reales** nunca se reabre, aunque el interruptor esté activado.
 - **ngrok:** requiere tener `ngrok` instalado en su equipo. Pegue el **Token de ngrok** (se guarda cifrado y solo se pasa por variable de entorno), pulse **Guardar el token** y luego **Usar este proveedor**.
 - **Expose:** requiere Expose instalado o `expose.phar` en `bin/expose` dentro de la carpeta de datos. Guarde el **Token de Expose**. Por seguridad, **Expose está bloqueado en sitios con datos reales** porque su inspector de peticiones queda visible en la red local.
 - **Tailscale:** requiere tener Tailscale instalado y con sesión iniciada (WolfCore Dev no instala Tailscale). Elija el alcance:
@@ -36,7 +37,7 @@ En la tarjeta del proyecto, abra **Opciones del túnel** para elegir proveedor:
 
 ### 3. Ver y administrar todos los túneles abiertos
 
-Abra **Túneles** en la barra lateral para ver la tabla de túneles activos con sus columnas **Sitio**, **Estado**, **Enlace** y **Acciones** (**Abrir**, **Copiar**, **Renovar** y **Cerrar túnel**). Cerrar la ventana no cierra los túneles: WolfCore Dev sigue en la bandeja y el enlace sigue funcionando igual. Al **salir** de WolfCore Dev los túneles se cierran siempre, también si elige dejar los servicios encendidos, y el `.env` se restaura. Si la app se cae, el sistema cierra los túneles con ella. Ningún túnel se vuelve a abrir solo al iniciar la app: enciéndalo de nuevo cuando lo necesite. El túnel rápido de Cloudflare y ngrok sin dominio dan una dirección nueva cada vez; con **Cloudflare con nombre (su dominio)** la dirección es siempre la misma.
+Abra **Túneles** en la barra lateral para ver la tabla de túneles activos con sus columnas **Sitio**, **Estado**, **Enlace** y **Acciones** (**Abrir**, **Copiar**, **Renovar** y **Cerrar túnel**). Cerrar la ventana no cierra los túneles: WolfCore Dev sigue en la bandeja y el enlace sigue funcionando igual. Al **salir** de WolfCore Dev los túneles se cierran siempre, también si elige dejar los servicios encendidos, y el `.env` se restaura. Si la app se cae, el sistema cierra los túneles con ella. Al iniciar la app solo se reabren solos los túneles de dominio propio con **Abrir al iniciar** activado; los demás se encienden de nuevo cuando los necesite. El túnel rápido de Cloudflare y ngrok sin dominio dan una dirección nueva cada vez; con **Cloudflare con nombre (su dominio)** la dirección es siempre la misma.
 
 ### 4. Compartir en la red local con código QR (probar en el móvil)
 

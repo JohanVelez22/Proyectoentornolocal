@@ -1401,6 +1401,7 @@ describe('registrarIpc', () => {
         'tuneles.olvidarCloudflare',
         'tuneles.recrearCloudflare',
         'tuneles.configurarCloudflare',
+        'tuneles.fijarAbrirAlIniciar',
         'tuneles.usarTunelRapido',
         'tuneles.usarProveedor',
         'tuneles.estadoToken',
