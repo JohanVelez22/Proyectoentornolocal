@@ -3360,6 +3360,8 @@ export interface ApiEntorno {
      * `confirmado === true` (el consentimiento de publicación que se guarda); apagarlo no.
      */
     fijarAbrirAlIniciar(sitioId: string, activo: boolean, confirmado?: boolean): Promise<void>;
+    /** «Reintentar ahora» un túnel de «Abrir al iniciar» caído: reinicia el backoff y reabre ya. */
+    reintentarAhora(sitioId: string): Promise<EstadoTunel>;
     /** Vuelve al túnel rápido (sin cuenta) en el sitio. */
     usarTunelRapido(sitioId: string): Promise<void>;
     /**
@@ -6062,6 +6064,7 @@ export const RUTAS_IPC = [
   'tuneles.recrearCloudflare',
   'tuneles.configurarCloudflare',
   'tuneles.fijarAbrirAlIniciar',
+  'tuneles.reintentarAhora',
   'tuneles.usarTunelRapido',
   'tuneles.usarProveedor',
   'tuneles.estadoToken',

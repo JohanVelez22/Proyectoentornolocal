@@ -1537,6 +1537,12 @@ export interface EstadoTunel {
   mensaje?: string;
   /** Se pidió que el túnel muriera con la app y no se pudo atar: si la app se cae, puede quedar vivo. */
   sinAtar?: boolean;
+  /**
+   * Un túnel de «Abrir al iniciar» que se cayó y se está reintentando solo: `rapido` en los primeros
+   * intentos con backoff, `lento` cuando ya se pasó al reintento fijo cada pocos minutos. La interfaz
+   * lo traduce y ofrece «Reintentar ahora».
+   */
+  reintentando?: 'rapido' | 'lento';
 }
 
 export interface ProgresoInstalacion {

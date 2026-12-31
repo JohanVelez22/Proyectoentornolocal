@@ -117,6 +117,11 @@ onMounted(() => {
   void servicios.cargarInstalados('cloudflared').catch(() => undefined);
 });
 
+/** «Reintentar ahora» un túnel de «Abrir al iniciar» caído: reinicia el backoff y reabre ya. */
+function reintentarAhora(f: Fila): void {
+  void ejecutar(`reintentar-${f.sitioId}`, () => api().tuneles.reintentarAhora(f.sitioId));
+}
+
 const claveFila = (f: Fila): string => f.sitioId;
 
 /** El aviso de un túnel (`sitio:<id>`) resalta su fila. */
@@ -208,7 +213,26 @@ const columnas: DataTableColumns<Fila> = [
             ])
           : enlace;
       }
-      if (f.estado === 'error') return h('span', { class: 'error' }, f.mensaje || tt.error);
+      if (f.estado === 'error') {
+        // «Abrir al iniciar»: si se cayó y se está reintentando solo, se avisa y se ofrece reintentar ya.
+        if (f.reintentando)
+          return h('span', { class: 'error' }, [
+            h('span', null, f.reintentando === 'lento' ? tt.reintentoLento : tt.reintentoRapido),
+            h(
+              NButton,
+              {
+                text: true,
+                size: 'tiny',
+                type: 'primary',
+                class: 'reintentar-ahora',
+                loading: ocupadoAccion(`reintentar-${f.sitioId}`),
+                onClick: () => reintentarAhora(f),
+              },
+              () => tt.reintentarAhora,
+            ),
+          ]);
+        return h('span', { class: 'error' }, f.mensaje || tt.error);
+      }
       return h('span', { class: 'tenue' }, tt.abriendo);
     },
   },

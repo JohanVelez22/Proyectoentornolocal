@@ -736,6 +736,7 @@ const api: ApiEntorno = {
       invocar('tuneles.configurarCloudflare', id, nombre, dominio),
     fijarAbrirAlIniciar: (id, activo, confirmado) =>
       invocar('tuneles.fijarAbrirAlIniciar', id, activo === true, confirmado === true),
+    reintentarAhora: (id) => invocar('tuneles.reintentarAhora', id),
     usarTunelRapido: (id) => invocar('tuneles.usarTunelRapido', id),
     usarProveedor: (id, proveedor, modo) => invocar('tuneles.usarProveedor', id, proveedor, modo),
     estadoToken: (proveedor) => invocar('tuneles.estadoToken', proveedor),

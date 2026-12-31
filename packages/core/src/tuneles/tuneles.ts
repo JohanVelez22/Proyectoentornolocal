@@ -44,8 +44,10 @@ export interface DepsTuneles {
   opts?: {
     esperaMs?: number;
     intervaloMs?: number;
-    /** Esperas (ms) entre reintentos de «Abrir al iniciar» si el túnel se cae; su largo es el tope. */
+    /** Esperas (ms) entre reintentos rápidos de «Abrir al iniciar» si el túnel se cae; su largo es el tope. */
     reintentosMs?: number[];
+    /** Espera (ms) del reintento LENTO fijo tras agotar los rápidos; no se rinde hasta cerrar o apagar. */
+    reintentoLentoMs?: number;
   };
   /** Para el túnel con nombre (cuenta y credenciales); sin ellos solo hay Cloudflare rápido. */
   plataforma?: Pick<PlataformaCompleta, 'restringirAlUsuario'> &
@@ -139,10 +141,11 @@ export class Tuneles {
   private readonly intervaloMs: number;
   /** Esperas del backoff de «Abrir al iniciar»; su número de elementos es el tope de reintentos. */
   private readonly reintentosMs: number[];
-  /** Reintentos en curso de «Abrir al iniciar» por sitio (con su temporizador y cuántos van). */
+  private readonly reintentoLentoMs: number;
+  /** Reintentos en curso de «Abrir al iniciar» por sitio (temporizador, cuántos van y si ya es lento). */
   private readonly reintentos = new Map<
     string,
-    { intentos: number; timer: ReturnType<typeof setTimeout> }
+    { intentos: number; timer: ReturnType<typeof setTimeout>; lento: boolean }
   >();
   /** La reapertura al iniciar en segundo plano (para esperarla en las pruebas). */
   private reapertura: Promise<void> | null = null;
@@ -170,6 +173,7 @@ export class Tuneles {
     this.esperaMs = d.opts?.esperaMs ?? 30_000;
     this.intervaloMs = d.opts?.intervaloMs ?? 500;
     this.reintentosMs = d.opts?.reintentosMs ?? [2_000, 5_000, 15_000, 30_000, 60_000];
+    this.reintentoLentoMs = d.opts?.reintentoLentoMs ?? 300_000;
     this.proveedores.set('cloudflare-rapido', new CloudflareRapido());
     this.cloudflareNombre =
       d.plataforma && d.ejecutor
@@ -936,25 +940,49 @@ export class Tuneles {
       clearTimeout(r.timer);
       this.reintentos.delete(sitioId);
     }
+    // Quita el aviso de «reintentando» si lo había (el túnel ya no se va a reabrir solo).
+    const a = this.mapa.get(sitioId);
+    if (a?.reintentando) this.fijar({ ...a, reintentando: undefined });
   }
 
-  /** Programa el siguiente reintento con backoff; al llegar al tope lo deja en error (la UI lo muestra). */
+  /**
+   * Programa el siguiente reintento. Primero con backoff rápido (`reintentosMs`); agotados esos, pasa
+   * a un reintento LENTO fijo (`reintentoLentoMs`) que NO se rinde mientras «Abrir al iniciar» siga
+   * activo: nada se queda caído para siempre. Se corta al cerrar o al apagar el ajuste.
+   */
   private programarReintento(sitioId: string): void {
     const previo = this.reintentos.get(sitioId);
     const intentos = previo?.intentos ?? 0;
     if (previo) clearTimeout(previo.timer);
-    if (intentos >= this.reintentosMs.length) {
-      this.reintentos.delete(sitioId);
-      return;
-    }
+    const lento = intentos >= this.reintentosMs.length;
+    const espera = lento ? this.reintentoLentoMs : this.reintentosMs[intentos]!;
     const timer = setTimeout(() => {
       void this.reintentarAbrir(sitioId);
-    }, this.reintentosMs[intentos]);
+    }, espera);
     // No debe mantener vivo el proceso de Node por sí mismo.
     if (typeof (timer as { unref?: () => void }).unref === 'function') {
       (timer as { unref: () => void }).unref();
     }
-    this.reintentos.set(sitioId, { intentos: intentos + 1, timer });
+    // En modo lento el contador deja de crecer: se queda en lento indefinidamente.
+    this.reintentos.set(sitioId, { intentos: lento ? intentos : intentos + 1, timer, lento });
+    this.marcarReintentando(sitioId, lento ? 'lento' : 'rapido');
+  }
+
+  /** Pone en el estado la señal de que se está reintentando (solo si sigue en error; la UI la traduce). */
+  private marcarReintentando(sitioId: string, modo: 'rapido' | 'lento'): void {
+    const a = this.mapa.get(sitioId);
+    if (!a || a.estado !== 'error') return;
+    this.fijar({ ...a, reintentando: modo });
+  }
+
+  /**
+   * «Reintentar ahora» (botón de la fila del túnel / Dominios): reinicia el backoff e intenta reabrir
+   * de inmediato. Reaplica los guardas duros como cualquier reapertura automática.
+   */
+  async reintentarAhora(sitioId: string): Promise<EstadoTunel> {
+    this.cancelarReintento(sitioId);
+    await this.reintentarAbrir(sitioId);
+    return this.estadoActual(sitioId);
   }
 
   /** Reintenta abrir un túnel de «Abrir al iniciar»; al lograrlo reinicia el contador del backoff. */

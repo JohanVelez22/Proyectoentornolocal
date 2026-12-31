@@ -176,7 +176,12 @@ const secretos: SecretosTunel = {
 };
 
 function crear(
-  opts: { esperaMs: number; intervaloMs: number; reintentosMs?: number[] } = {
+  opts: {
+    esperaMs: number;
+    intervaloMs: number;
+    reintentosMs?: number[];
+    reintentoLentoMs?: number;
+  } = {
     esperaMs: 300,
     intervaloMs: 10,
   },
@@ -1008,5 +1013,62 @@ describe('Cloudflare con nombre: «Abrir al iniciar»', () => {
       codigo: 'tuneles.datos_reales',
     });
     expect(guardados).toEqual([]);
+  });
+
+  // Reintento lento (seguimiento QA): tras agotar los rápidos no se rinde; cada ~5 min reintenta.
+  const matar = (): void => {
+    estados.delete('tunel-wolf');
+    pids.delete('tunel-wolf');
+    for (const f of salidas) f('tunel-wolf', 1);
+  };
+  const esperarReintentando = async (t: Tuneles): Promise<string | undefined> => {
+    for (let i = 0; i < 60; i++) {
+      const e = t.estados().find((x) => x.sitioId === 'wolf');
+      if (e?.reintentando) return e.reintentando;
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    return t.estados().find((x) => x.sitioId === 'wolf')?.reintentando;
+  };
+
+  it('un túnel caído que no logra reabrir queda en reintento lento, no se rinde', async () => {
+    sitios = [nombrado()];
+    // Sin reintentos rápidos: entra en modo lento en cuanto se cae; el lento no dispara en la prueba.
+    const t = crear({ esperaMs: 300, intervaloMs: 10, reintentosMs: [], reintentoLentoMs: 10_000 });
+    await t.abrir('wolf', SI);
+    matar();
+    expect(await esperarReintentando(t)).toBe('lento');
+    const e = t.estados().find((x) => x.sitioId === 'wolf');
+    expect(e?.estado).toBe('error');
+  });
+
+  it('apagar «Abrir al iniciar» corta el reintento y quita el aviso', async () => {
+    sitios = [nombrado()];
+    const t = crear({ esperaMs: 300, intervaloMs: 10, reintentosMs: [], reintentoLentoMs: 10_000 });
+    await t.abrir('wolf', SI);
+    matar();
+    expect(await esperarReintentando(t)).toBe('lento');
+    await t.fijarAbrirAlIniciar('wolf', false);
+    expect(t.estados().find((x) => x.sitioId === 'wolf')?.reintentando).toBeUndefined();
+  });
+
+  it('cerrar el túnel corta el reintento lento', async () => {
+    sitios = [nombrado()];
+    const t = crear({ esperaMs: 300, intervaloMs: 10, reintentosMs: [], reintentoLentoMs: 10_000 });
+    await t.abrir('wolf', SI);
+    matar();
+    expect(await esperarReintentando(t)).toBe('lento');
+    await t.cerrar('wolf');
+    expect(t.estados().find((x) => x.sitioId === 'wolf')?.reintentando).toBeUndefined();
+  });
+
+  it('«Reintentar ahora» reabre de inmediato y limpia el aviso', async () => {
+    sitios = [nombrado()];
+    const t = crear({ esperaMs: 300, intervaloMs: 10, reintentosMs: [], reintentoLentoMs: 10_000 });
+    await t.abrir('wolf', SI);
+    matar();
+    expect(await esperarReintentando(t)).toBe('lento');
+    const e = await t.reintentarAhora('wolf');
+    expect(e.estado).toBe('activo');
+    expect(e.reintentando).toBeUndefined();
   });
 });

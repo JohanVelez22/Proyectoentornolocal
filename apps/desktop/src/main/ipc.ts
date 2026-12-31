@@ -3954,6 +3954,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   'tuneles.fijarAbrirAlIniciar': (n, _s, id, activo, confirmado) =>
     n.tuneles.fijarAbrirAlIniciar(idNoVacio(id), activo === true, confirmado === true),
+  'tuneles.reintentarAhora': (n, _s, id) => n.tuneles.reintentarAhora(idNoVacio(id)),
   'tuneles.usarTunelRapido': (n, _s, id) => n.tuneles.elegirProveedor(idNoVacio(id), null),
   // ngrok, Expose y Tailscale (Serve o Funnel). Elegirlo cierra el túnel abierto del sitio y no
   // abre nada: abrirlo exige la confirmación, que dice el proveedor y hasta dónde llega.
