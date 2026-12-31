@@ -5038,7 +5038,7 @@ export const ko: TextosParciales = {
       quedo: (partes: string) => `생성된 항목: ${partes}.`,
       quedoCarpeta: '폴더',
       quedoBase: (nombre: string) => `데이터베이스 ${nombre}`,
-      quedoSitio: '사이트',
+      quedoSitio: '프로젝트',
       avisos: '알림',
       sinUsuarioPropio:
         '시스템 암호화를 사용할 수 없어 프로젝트가 데이터베이스 관리자 연결을 사용합니다. 사용 가능해지면 .env 관리자에서 "전용 사용자 사용"을 선택하십시오.',

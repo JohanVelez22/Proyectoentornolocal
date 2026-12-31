@@ -5209,7 +5209,7 @@ export const de: TextosParciales = {
       quedo: (partes: string) => `Bereits erstellt: ${partes}.`,
       quedoCarpeta: 'der Ordner',
       quedoBase: (nombre: string) => `die Datenbank ${nombre}`,
-      quedoSitio: 'die Website',
+      quedoSitio: 'das Projekt',
       avisos: 'Hinweise',
       sinUsuarioPropio:
         'Die Systemverschlüsselung ist nicht verfügbar: Das Projekt verwendet die Administratorverbindung der Datenbank. Sobald sie verfügbar ist, nutzen Sie „Eigenen Benutzer verwenden“ im .env-Manager.',

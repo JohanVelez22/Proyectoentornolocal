@@ -5027,7 +5027,7 @@ export const tr: TextosParciales = {
       quedo: (partes: string) => `Oluşturulanlar: ${partes}.`,
       quedoCarpeta: 'klasör',
       quedoBase: (nombre: string) => `${nombre} veritabanı`,
-      quedoSitio: 'site',
+      quedoSitio: 'proje',
       avisos: 'Uyarılar',
       sinUsuarioPropio:
         'Sistem şifrelemesi kullanılamıyor: proje veritabanı yönetici bağlantısını kullanıyor. Kullanılabilir olduğunda .env yöneticisinde "Özel kullanıcı kullan" seçeneğini uygulayın.',

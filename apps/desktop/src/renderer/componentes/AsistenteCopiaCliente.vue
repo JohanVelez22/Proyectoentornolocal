@@ -694,10 +694,12 @@ function alCambiarVisible(v: boolean): void {
 }
 .pie {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--wc-esp-2);
 }
-/* «Deshacer lo creado» queda a la izquierda, apartado de las acciones de la derecha. */
+/* «Deshacer lo creado» queda a la izquierda; si los demás no caben, pasan a otra línea a la derecha. */
 .pie .deshacer {
   margin-right: auto;
 }

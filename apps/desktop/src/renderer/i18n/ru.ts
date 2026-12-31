@@ -5095,7 +5095,7 @@ export const ru: TextosParciales = {
       quedo: (partes: string) => `Создано: ${partes}.`,
       quedoCarpeta: 'папка',
       quedoBase: (nombre: string) => `база ${nombre}`,
-      quedoSitio: 'сайт',
+      quedoSitio: 'проект',
       avisos: 'Уведомления',
       sinUsuarioPropio:
         'Системное шифрование недоступно: проект использует администратора базы данных. Когда оно станет доступно, используйте «Использовать своего пользователя» в менеджере .env.',

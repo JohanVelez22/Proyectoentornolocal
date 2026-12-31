@@ -10421,7 +10421,7 @@ export const pt: Textos = {
       quedo: (partes: string) => `Isto foi criado: ${partes}.`,
       quedoCarpeta: 'a pasta',
       quedoBase: (nombre: string) => `o banco ${nombre}`,
-      quedoSitio: 'o site',
+      quedoSitio: 'o projeto',
       avisos: 'Avisos',
       sinUsuarioPropio:
         'A criptografia do sistema não está disponível: o projeto usa a conexão do administrador do banco. Quando estiver, use "Usar usuário próprio" no gerenciador de .env.',

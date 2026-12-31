@@ -4673,7 +4673,7 @@ export const zh: TextosParciales = {
       quedo: (partes: string) => `已创建：${partes}。`,
       quedoCarpeta: '文件夹',
       quedoBase: (nombre: string) => `数据库 ${nombre}`,
-      quedoSitio: '站点',
+      quedoSitio: '项目',
       avisos: '提示',
       sinUsuarioPropio:
         '系统加密不可用：项目暂使用数据库管理员连接。恢复可用后请在 .env 管理器中使用“使用专用用户”。',

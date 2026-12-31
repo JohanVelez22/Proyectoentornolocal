@@ -5175,7 +5175,7 @@ export const nl: TextosParciales = {
       quedo: (partes: string) => `Dit is aangemaakt: ${partes}.`,
       quedoCarpeta: 'de map',
       quedoBase: (nombre: string) => `de database ${nombre}`,
-      quedoSitio: 'de site',
+      quedoSitio: 'het project',
       avisos: 'Meldingen',
       sinUsuarioPropio:
         'Systeemversleuteling is niet beschikbaar: het project gebruikt de beheerdersverbinding van de database. Gebruik zodra deze beschikbaar is "Eigen gebruiker gebruiken" in de .env-beheerder.',

@@ -5126,7 +5126,7 @@ export const it: TextosParciales = {
       quedo: (partes: string) => `È stato creato: ${partes}.`,
       quedoCarpeta: 'la cartella',
       quedoBase: (nombre: string) => `il database ${nombre}`,
-      quedoSitio: 'il sito',
+      quedoSitio: 'il progetto',
       avisos: 'Avvisi',
       sinUsuarioPropio:
         'La cifratura di sistema non è disponibile: il progetto utilizza la connessione dell’amministratore del database. Quando sarà disponibile, usi "Usa utente dedicato" nel gestore di .env.',

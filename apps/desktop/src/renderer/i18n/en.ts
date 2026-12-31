@@ -10363,7 +10363,7 @@ export const en: Textos = {
       quedo: (partes: string) => `This was created: ${partes}.`,
       quedoCarpeta: 'the folder',
       quedoBase: (nombre: string) => `database ${nombre}`,
-      quedoSitio: 'the site',
+      quedoSitio: 'the project',
       avisos: 'Warnings',
       sinUsuarioPropio:
         'System encryption is not available: the project uses the database administrator connection. Once it is available, use "Use own user" in the .env manager.',

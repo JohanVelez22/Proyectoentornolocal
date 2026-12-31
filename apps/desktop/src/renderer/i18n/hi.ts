@@ -4955,7 +4955,7 @@ export const hi: TextosParciales = {
       quedo: (partes: string) => `यह बन चुका है: ${partes}।`,
       quedoCarpeta: 'फ़ोल्डर',
       quedoBase: (nombre: string) => `डेटाबेस ${nombre}`,
-      quedoSitio: 'साइट',
+      quedoSitio: 'परियोजना',
       avisos: 'सूचनाएं',
       sinUsuarioPropio:
         'सिस्टम एन्क्रिप्शन उपलब्ध नहीं है: प्रोजेक्ट डेटाबेस के एडमिनिस्ट्रेटर कनेक्शन का उपयोग करता है। जब यह उपलब्ध हो जाए, तो .env प्रबंधक में "स्वयं का उपयोगकर्ता उपयोग करें" का उपयोग करें।',

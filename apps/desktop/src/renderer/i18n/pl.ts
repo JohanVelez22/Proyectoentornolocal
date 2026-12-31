@@ -5185,7 +5185,7 @@ export const pl: TextosParciales = {
       quedo: (partes: string) => `Utworzono: ${partes}.`,
       quedoCarpeta: 'folder',
       quedoBase: (nombre: string) => `bazę danych ${nombre}`,
-      quedoSitio: 'stronę',
+      quedoSitio: 'projekt',
       avisos: 'Powiadomienia',
       sinUsuarioPropio:
         'Szyfrowanie systemowe jest niedostępne: projekt używa połączenia administratora bazy danych. Gdy szyfrowanie będzie dostępne, należy użyć opcji „Użyj własnego użytkownika” w menedżerze .env.',

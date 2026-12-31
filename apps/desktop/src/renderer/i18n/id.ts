@@ -5096,7 +5096,7 @@ export const id: TextosParciales = {
       quedo: (partes: string) => `Yang sudah dibuat: ${partes}.`,
       quedoCarpeta: 'folder',
       quedoBase: (nombre: string) => `basis data ${nombre}`,
-      quedoSitio: 'situs',
+      quedoSitio: 'proyek',
       avisos: 'Pemberitahuan',
       sinUsuarioPropio:
         'Enkripsi sistem tidak tersedia: proyek menggunakan koneksi administrator basis data. Jika sudah tersedia, gunakan "Gunakan pengguna khusus" di pengelola .env.',

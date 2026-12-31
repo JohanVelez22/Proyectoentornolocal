@@ -5067,7 +5067,7 @@ export const ja: TextosParciales = {
       quedo: (partes: string) => `作成済み: ${partes}。`,
       quedoCarpeta: 'フォルダ',
       quedoBase: (nombre: string) => `データベース ${nombre}`,
-      quedoSitio: 'サイト',
+      quedoSitio: 'プロジェクト',
       avisos: '通知',
       sinUsuarioPropio:
         'システム暗号化が利用できないため管理者接続を使用しました。利用可能になったら .env マネージャーの「専用ユーザーを使う」を実行してください。',

@@ -5091,7 +5091,7 @@ export const uk: TextosParciales = {
       quedo: (partes: string) => `Створено: ${partes}.`,
       quedoCarpeta: 'папку',
       quedoBase: (nombre: string) => `базу ${nombre}`,
-      quedoSitio: 'сайт',
+      quedoSitio: 'проєкт',
       avisos: 'Сповіщення',
       sinUsuarioPropio:
         'Системне шифрування недоступне: проєкт використовує підключення адміністратора бази. Коли воно стане доступним, скористайтеся «Використовувати власного користувача» в менеджері .env.',

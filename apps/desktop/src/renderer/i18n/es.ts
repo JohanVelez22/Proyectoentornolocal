@@ -10387,7 +10387,7 @@ export const es = {
       quedo: (partes: string) => `Esto quedó creado: ${partes}.`,
       quedoCarpeta: 'la carpeta',
       quedoBase: (nombre: string) => `la base ${nombre}`,
-      quedoSitio: 'el sitio',
+      quedoSitio: 'el proyecto',
       avisos: 'Avisos',
       sinUsuarioPropio:
         'El cifrado del sistema no está disponible: el proyecto usa la conexión del administrador de la base. Cuando lo esté, use "Usar usuario propio" en el gestor de .env.',

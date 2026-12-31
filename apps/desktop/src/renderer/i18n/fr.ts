@@ -10670,7 +10670,7 @@ export const fr: Textos = {
       quedo: (partes: string) => `Voici ce qui a été créé : ${partes}.`,
       quedoCarpeta: 'le dossier',
       quedoBase: (nombre: string) => `la base ${nombre}`,
-      quedoSitio: 'le site',
+      quedoSitio: 'le projet',
       avisos: 'Avertissements',
       sinUsuarioPropio:
         'Le chiffrement du système n’est pas disponible : le projet utilise la connexion de l’administrateur de la base. Dès qu’il le sera, utilisez « Utiliser un utilisateur dédié » dans le gestionnaire de .env.',
