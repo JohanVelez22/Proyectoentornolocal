@@ -605,6 +605,7 @@ const abrirNuevoProyecto = async (pag) => {
 // ───────────────────── «Nueva copia para un cliente» (menú ⋯ de un proyecto, /proyectos) ─────────────────────
 const datosCopiaCliente = (idioma, claro) => ({
   ...prefs(idioma, claro),
+  'sitios.sufijo': 'test',
   'primerosPasos.carpeta': { existe: true, ruta: 'C:\\Proyectos\\demo' },
 });
 const abrirCopiaCliente = async (pag) => {
@@ -616,6 +617,142 @@ const abrirCopiaCliente = async (pag) => {
   if (await nombre.count()) {
     await nombre.fill('tienda-cliente-norte');
     await pag.waitForTimeout(500);
+  }
+};
+// Sitio ficticio que simula la copia recién creada (nunca de confianza hasta terminar; sin datos reales).
+const SITIO_COPIA = {
+  id: 'copia-norte',
+  nombre: 'tienda-cliente-norte',
+  dominio: 'tienda-cliente-norte.test',
+  alias: [],
+  carpeta: 'C:\\Proyectos\\demo\\tienda-cliente-norte',
+  tipo: 'laravel',
+  php: '8.4',
+  puertoProxy: null,
+  reglasExtra: '',
+  urlBaseVar: null,
+  datosReales: false,
+  subdominios: { comodin: false, lista: [] },
+  nota: '',
+  https: true,
+  redirigirHttps: true,
+  ftp: null,
+  confiado: false,
+  recetaConfiada: null,
+  git: null,
+  procesos: [],
+  runtimes: {},
+  tunel: null,
+};
+const pasoC = (tipo, estado, args, mensaje) => ({
+  id: tipo,
+  tipo,
+  titulo: tipo,
+  estado,
+  log: [],
+  ...(args ? { args } : {}),
+  ...(mensaje ? { mensaje } : {}),
+});
+// Pasos de una copia de cliente (Laravel con base), según el estado que se quiere enseñar.
+const PASOS_COPIA = {
+  avance: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'corriendo'),
+    pasoC('bd-crear', 'pendiente', { motor: 'mysql', nueva: true }),
+    pasoC('env-crear', 'pendiente'),
+    pasoC('key-generate', 'pendiente'),
+    pasoC('sitio-crear', 'pendiente', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+  lista: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'listo'),
+    pasoC('bd-crear', 'listo', { motor: 'mysql', nueva: true }),
+    pasoC('env-crear', 'listo'),
+    pasoC('key-generate', 'listo'),
+    pasoC('sitio-crear', 'listo', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+  error: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'listo'),
+    pasoC(
+      'bd-crear',
+      'error',
+      { motor: 'mysql', nueva: true },
+      'No se pudo crear la base de datos: el servidor MySQL no respondió a tiempo.',
+    ),
+    pasoC('env-crear', 'pendiente'),
+    pasoC('key-generate', 'pendiente'),
+    pasoC('sitio-crear', 'pendiente', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+  incompleta: [
+    pasoC('copiar-proyecto', 'listo'),
+    pasoC('composer-install', 'listo'),
+    pasoC('bd-crear', 'listo', { motor: 'mysql', nueva: true }),
+    pasoC('env-crear', 'listo'),
+    pasoC('key-generate', 'pendiente'),
+    pasoC('sitio-crear', 'pendiente', { dominio: 'tienda-cliente-norte.test' }),
+  ],
+};
+// Resultado de `copiarParaCliente`. «avance» no es terminal: deja la receta «incompleta» y el
+// estado por eventos la pinta «corriendo».
+const resultadoCopia = (clave) => ({
+  sitio: SITIO_COPIA,
+  receta:
+    clave === 'error'
+      ? { estado: 'error', pasoId: 'bd-crear', mensaje: PASOS_COPIA.error[2].mensaje }
+      : clave === 'lista'
+        ? { estado: 'lista' }
+        : { estado: 'incompleta' },
+  creado: { carpeta: true, base: clave === 'error' ? null : 'cliente_norte', sitio: 'copia-norte' },
+  avisos: [],
+});
+const estadoRecetaCopia = (clave) => ({
+  __porArg: {
+    'copia-norte': {
+      sitioId: 'copia-norte',
+      estado: clave === 'avance' ? 'corriendo' : clave,
+      pasos: PASOS_COPIA[clave],
+      actualizado: '2026-12-30T10:00:00.000Z',
+    },
+    default: null,
+  },
+});
+const datosCopiaEstado = (idioma, claro, clave) => ({
+  ...datosCopiaCliente(idioma, claro),
+  'proyectos.copiarParaCliente': resultadoCopia(clave),
+  'proyectos.estadoReceta': estadoRecetaCopia(clave),
+});
+// Abre el asistente, rellena el nombre y pulsa «Crear la copia» para llegar al avance o al final.
+const abrirCopiaEstado = async (pag) => {
+  await abrirCopiaCliente(pag);
+  const crear = pag.locator('[data-crear]').first();
+  if (await crear.count()) {
+    await crear.click();
+    await pag.waitForTimeout(1300);
+  }
+};
+// Como `abrirCopiaEstado`, pero además abre la confirmación de «Deshacer lo creado».
+const abrirCopiaDeshacer = async (pag) => {
+  await abrirCopiaEstado(pag);
+  const deshacer = pag.locator('[data-deshacer]').first();
+  if (await deshacer.count()) {
+    await deshacer.click();
+    await pag.waitForTimeout(800);
+  }
+};
+// Tarjeta de Proyectos con una copia a medias: la receta «incompleta» se ve en la tarjeta desplegada.
+const datosCopiaTarjeta = (idioma, claro) => ({
+  ...prefs(idioma, claro),
+  'sitios.listar': [SITIO_COPIA],
+  'proyectos.estadoReceta': estadoRecetaCopia('incompleta'),
+});
+const abrirCopiaTarjeta = async (pag) => {
+  await pag.evaluate((s) => window.__emitirPuente('sitio:cambio', [s]), SITIO_COPIA);
+  await pag.waitForTimeout(600);
+  const tarjeta = pag.locator('text=tienda-cliente-norte').first();
+  if (await tarjeta.count()) {
+    await tarjeta.click();
+    await pag.waitForTimeout(900);
   }
 };
 
@@ -941,6 +1078,71 @@ export const NOVEDADES = [
     claro: true,
     datos: datosCopiaCliente('es', true),
     antes: abrirCopiaCliente,
+  },
+  {
+    archivo: 'copia-cliente-final-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'lista'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-final-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'lista'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-avance-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'avance'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-avance-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'avance'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-fallo-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'error'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-fallo-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'error'),
+    antes: abrirCopiaEstado,
+  },
+  {
+    archivo: 'copia-cliente-deshacer-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaEstado('es', false, 'error'),
+    antes: abrirCopiaDeshacer,
+  },
+  {
+    archivo: 'copia-cliente-deshacer-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaEstado('es', true, 'error'),
+    antes: abrirCopiaDeshacer,
+  },
+  {
+    archivo: 'copia-cliente-a-medias-oscuro',
+    ruta: '/proyectos',
+    datos: datosCopiaTarjeta('es', false),
+    antes: abrirCopiaTarjeta,
+  },
+  {
+    archivo: 'copia-cliente-a-medias-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosCopiaTarjeta('es', true),
+    antes: abrirCopiaTarjeta,
   },
   {
     archivo: 'smb-oscuro',

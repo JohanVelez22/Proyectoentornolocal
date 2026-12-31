@@ -46,6 +46,8 @@ export const ja: TextosParciales = {
     creando: 'コピー中…',
     errorSinProyecto: 'コピー元のプロジェクトを選んでください。',
     publicarSubdominio: 'サブドメインで公開…',
+    corregir: '修正',
+    reanudar: 'コピーを再開',
     deshacer: {
       boton: '作成したものを取り消す',
       titulo: 'コピーを取り消しますか？',
@@ -3086,6 +3088,7 @@ export const ja: TextosParciales = {
       'ゼロからプロジェクトを作成する（Laravel、WordPress、静的サイトなど）か、すでにあるフォルダーまたはリポジトリを使用してください。WolfCore Dev が種類を検出し、手順に沿って準備します。',
     pasos: {
       porTipo: {
+        'copiar-proyecto': '元プロジェクトのコードをコピー',
         'composer-install': 'PHP 依存関係をインストール (composer install)',
         'env-crear': '.env ファイルを作成',
         'key-generate': 'アプリケーションキーを生成',

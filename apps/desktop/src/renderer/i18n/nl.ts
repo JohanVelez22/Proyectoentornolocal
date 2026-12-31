@@ -47,6 +47,8 @@ export const nl: TextosParciales = {
     creando: 'Bezig met kopiëren…',
     errorSinProyecto: 'Kies een bronproject.',
     publicarSubdominio: 'Publiceren met subdomein…',
+    corregir: 'Corrigeren',
+    reanudar: 'Kopie hervatten',
     deshacer: {
       boton: 'Gemaakte ongedaan maken',
       titulo: 'De kopie ongedaan maken?',
@@ -3129,6 +3131,7 @@ export const nl: TextosParciales = {
       'Maak een project vanaf nul (Laravel, WordPress, statische site…) of gebruik een map of repository die u al hebt. WolfCore Dev herkent het type en bereidt het stap voor stap voor.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'De code van het bronproject kopiëren',
         'composer-install': 'PHP-afhankelijkheden installeren (composer install)',
         'env-crear': 'Het .env-bestand aanmaken',
         'key-generate': 'De applicatiesleutel genereren',

@@ -6768,7 +6768,6 @@ export type PedidoCopiaClienteIpc = Omit<PedidoCopiaCliente, 'carpeta'> & { carp
  */
 export type PedidoDeshacerCopiaIpc = {
   sitioId: string;
-  base: { instancia: IdInstancia | null; motor?: MotorBd; nombre: string } | null;
 };
 
 export type {

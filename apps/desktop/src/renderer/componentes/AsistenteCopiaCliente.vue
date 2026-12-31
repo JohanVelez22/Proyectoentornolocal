@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import { conEj } from '../utilidades/ejemplo';
-import { FolderOpen } from '@vicons/ionicons5';
+import { ArrowUndoOutline, CreateOutline, FolderOpen } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -17,7 +17,6 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type {
   IdInstancia,
-  MotorBd,
   ResultadoCrearProyecto,
   ResultadoReceta,
   Sitio,
@@ -41,6 +40,7 @@ import {
 } from '../utilidades/nuevoProyecto';
 import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
+import { sitioNoConfiable } from '../utilidades/sitios';
 import { normalizarSufijo, sufijoPideConfirmacion } from '@pel/core';
 import type { PropsBotonDestructivo } from '../utilidades/guiaBotones';
 import AperturaSitio from './AperturaSitio.vue';
@@ -172,15 +172,32 @@ const resultado = ref<ResultadoCrearProyecto | null>(null);
 const resultadoReceta = ref<ResultadoReceta | null>(null);
 const sitioId = ref<string | null>(null);
 const errorCreacion = ref<string | null>(null);
-/** La base que mandó la última creación: sirve para retirarla al deshacer. */
-const ultimaBase = ref<{ instancia: IdInstancia | null; motor?: MotorBd; nombre: string } | null>(
-  null,
-);
 /** Diálogo opcional de túnel del sitio nuevo, para publicar con subdominio al terminar. */
 const mostrarTunel = ref(false);
+/** Nombre y carpeta con los que se creó la copia a medias: si no cambian, «Crear» pasa a reanudar. */
+const identidadCreada = ref<{ nombre: string; carpetaPadre: string } | null>(null);
 const sitioNuevo = computed<Sitio | null>(() =>
   sitioId.value ? (sitios.porId(sitioId.value) ?? null) : null,
 );
+/**
+ * Hay una copia a medias de esta sesión y el formulario aún apunta al mismo proyecto: el botón
+ * principal reanuda la receta en vez de crear otra. Si cambian el nombre o la carpeta, crea una nueva.
+ */
+const esReanudar = computed(
+  () =>
+    sitioId.value !== null &&
+    identidadCreada.value !== null &&
+    identidadCreada.value.nombre === nombreNormalizado.value &&
+    identidadCreada.value.carpetaPadre === (form.carpetaPadre ?? ''),
+);
+/** Motivo por el que el sitio nuevo no se puede publicar (null si sí). Protecciones del núcleo. */
+const motivoPublicar = computed<string | null>(() => {
+  const s = sitioNuevo.value;
+  if (!s) return null;
+  if (s.datosReales) return textos.tunel.datosReales;
+  if (sitioNoConfiable(s)) return textos.tunel.sinConfianza;
+  return null;
+});
 
 watch(
   () => props.show,
@@ -199,11 +216,13 @@ watch(
     errorCreacion.value = null;
     resultado.value = null;
     resultadoReceta.value = null;
-    ultimaBase.value = null;
     mostrarTunel.value = false;
+    identidadCreada.value = null;
     void api()
       .sitios.sufijo()
-      .then((s) => (form.sufijo = s))
+      .then((s) => {
+        if (typeof s === 'string' && s) form.sufijo = s;
+      })
       .catch(() => undefined);
     completarPorDefecto();
     void Promise.resolve()
@@ -249,21 +268,49 @@ function pedido() {
 async function crear(): Promise<void> {
   if (errorTotal.value || fase.value !== 'asistente') return;
   errorCreacion.value = null;
+  // Reanudar la copia a medias de esta sesión (mismo nombre y carpeta): sigue desde el paso fallido,
+  // con los pasos idempotentes, sin crear otro proyecto.
+  if (esReanudar.value && sitioId.value && pasoFallido.value) {
+    const id = sitioId.value;
+    const pasoId = pasoFallido.value.id;
+    fase.value = 'creando';
+    try {
+      const r = await proyectos.reintentar(id, pasoId);
+      resultadoReceta.value = r;
+      if (r.estado === 'lista')
+        await api()
+          .proyectos.confiar(id)
+          .catch(() => undefined);
+    } catch (e) {
+      errorCreacion.value = mensajeDeError(e);
+    }
+    fase.value = 'fin';
+    return;
+  }
   sitioId.value = null;
   fase.value = 'creando';
   const pd = pedido();
-  ultimaBase.value = pd.base ?? null;
   try {
     const r = await api().proyectos.copiarParaCliente(plano(pd));
     resultado.value = r;
     resultadoReceta.value = r.receta;
     sitioId.value = r.sitio.id;
+    identidadCreada.value = {
+      nombre: nombreNormalizado.value,
+      carpetaPadre: form.carpetaPadre ?? '',
+    };
     await proyectos.cargarReceta(r.sitio.id).catch(() => undefined);
     fase.value = 'fin';
   } catch (e) {
     errorCreacion.value = mensajeDeError(e);
     fase.value = 'asistente';
   }
+}
+
+/** «Corregir»: vuelve al formulario con los datos conservados; la copia a medias queda para retomar. */
+function corregir(): void {
+  errorCreacion.value = null;
+  fase.value = 'asistente';
 }
 
 async function paraPaso(pasoId: string, omitir: boolean): Promise<void> {
@@ -309,14 +356,6 @@ async function cancelar(): Promise<void> {
   if (sitioId.value) await proyectos.cancelar(sitioId.value).catch(() => undefined);
 }
 
-/** La base que creó la copia (null si no creó ninguna), para que «Deshacer» la retire. */
-function baseParaDeshacer() {
-  const creada = resultado.value?.creado?.base;
-  const b = ultimaBase.value;
-  if (!creada || !b) return null;
-  return { instancia: b.instancia, ...(b.motor ? { motor: b.motor } : {}), nombre: creada };
-}
-
 /** Borra solo lo que creó esta copia (carpeta, base y sitio nuevos). Nunca el origen. */
 function confirmarDeshacer(): void {
   const id = sitioId.value;
@@ -331,7 +370,7 @@ function confirmarDeshacer(): void {
     onPositiveClick: async () => {
       d.loading = true;
       try {
-        await api().proyectos.deshacerCopia(plano({ sitioId: id, base: baseParaDeshacer() }));
+        await api().proyectos.deshacerCopia(plano({ sitioId: id }));
         message.success(t.deshacer.hecho);
         emit('cerrar');
         return true;
@@ -522,7 +561,7 @@ function alCambiarVisible(v: boolean): void {
             data-crear
             @click="crear"
           >
-            {{ t.crear }}
+            {{ esReanudar ? t.reanudar : t.crear }}
           </NButton>
         </template>
         <template v-else-if="fase === 'creando' || corriendo">
@@ -537,13 +576,35 @@ function alCambiarVisible(v: boolean): void {
             class="deshacer"
             data-deshacer
             @click="confirmarDeshacer"
-            >{{ t.deshacer.boton }}</NButton
           >
+            <template #icon
+              ><NIcon><ArrowUndoOutline /></NIcon
+            ></template>
+            {{ t.deshacer.boton }}
+          </NButton>
           <NButton ghost data-cerrar @click="emit('cerrar')">{{ tn.botones.cerrar }}</NButton>
+          <NButton
+            v-if="!exito && pasoFallido"
+            type="primary"
+            ghost
+            data-corregir
+            @click="corregir"
+          >
+            <template #icon
+              ><NIcon><CreateOutline /></NIcon
+            ></template>
+            {{ t.corregir }}
+          </NButton>
           <template v-if="exito">
-            <NButton type="warning" ghost data-publicar-subdominio @click="mostrarTunel = true">{{
-              t.publicarSubdominio
-            }}</NButton>
+            <NButton
+              type="warning"
+              ghost
+              data-publicar-subdominio
+              :disabled="!!motivoPublicar"
+              :title="motivoPublicar ?? undefined"
+              @click="mostrarTunel = true"
+              >{{ t.publicarSubdominio }}</NButton
+            >
             <NButton type="info" ghost data-abrir-carpeta @click="abrirCarpeta">{{
               tn.final.abrirCarpeta
             }}</NButton>
@@ -556,7 +617,7 @@ function alCambiarVisible(v: boolean): void {
     </template>
   </NModal>
 
-  <DialogoTunel v-if="sitioNuevo" v-model:show="mostrarTunel" :sitio="sitioNuevo" />
+  <DialogoTunel v-if="sitioNuevo && mostrarTunel" v-model:show="mostrarTunel" :sitio="sitioNuevo" />
 </template>
 
 <style scoped>

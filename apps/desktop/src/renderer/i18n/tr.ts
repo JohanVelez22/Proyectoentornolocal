@@ -47,6 +47,8 @@ export const tr: TextosParciales = {
     creando: 'Kopyalanıyor…',
     errorSinProyecto: 'Bir kaynak proje seçin.',
     publicarSubdominio: 'Alt alan adıyla yayımla…',
+    corregir: 'Düzelt',
+    reanudar: 'Kopyayı sürdür',
     deshacer: {
       boton: 'Oluşturulanı geri al',
       titulo: 'Kopya geri alınsın mı?',
@@ -3037,6 +3039,7 @@ export const tr: TextosParciales = {
       'Sıfırdan bir proje oluşturun (Laravel, WordPress, statik site…) ya da elinizdeki bir klasörü veya depoyu kullanın. WolfCore Dev türü algılar ve adım adım hazırlar.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Kaynak projenin kodunu kopyala',
         'composer-install': 'PHP bağımlılıklarını yükle (composer install)',
         'env-crear': '.env dosyasını oluştur',
         'key-generate': 'Uygulama anahtarını oluştur',

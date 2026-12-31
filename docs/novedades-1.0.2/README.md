@@ -9,6 +9,7 @@ Para actualizar, abra **Ajustes → Actualizaciones** o acepte el aviso de versi
 ## Índice
 
 - [Crear un proyecto nuevo](#crear-un-proyecto-nuevo)
+- [Nueva copia para un cliente](#nueva-copia-para-un-cliente)
 - [Conexión remota](#conexión-remota)
 - [Editor de código con IA](#editor-de-código-con-ia)
 - [Asistente Zen-Pas](#asistente-zen-pas)
@@ -38,6 +39,24 @@ El asistente **Nuevo proyecto** monta un proyecto desde cero —la carpeta, el s
 | Tema oscuro | Tema claro |
 | --- | --- |
 | ![Asistente Nuevo proyecto: elegir el tipo, oscuro](capturas/nuevo-proyecto-oscuro.png) | ![Asistente Nuevo proyecto: elegir el tipo, claro](capturas/nuevo-proyecto-claro.png) |
+
+## Nueva copia para un cliente
+
+Desde el menú **⋯** de un proyecto, **Nueva copia para un cliente** crea un proyecto nuevo con el **código** del original, una **base de datos vacía** y un `.env` nuevo. Es una sola pantalla de datos y, después, el mismo avance por pasos que **Nuevo proyecto**.
+
+- **Empieza en blanco.** Se copia solo el código: no viajan los datos, las subidas, los secretos ni el `.env`. La copia usa el mismo motor de base de datos y servidor web que el origen.
+- **Si un paso falla, no se borra nada.** Ve qué quedó hecho y puede **reintentar ese paso**, **corregir** (vuelve al formulario sin perder lo que escribió; al volver a crear, con el mismo nombre, retoma la copia) o **deshacer lo creado**.
+- **Deshacer lo creado** va en rojo, con icono y confirmación. Retira solo lo que hizo esta copia —la carpeta, la base nueva y el sitio—; nunca toca el proyecto de origen ni ninguna base que ya existía, y nunca borra sola.
+- **A medias.** Si cierra con pasos pendientes o fallidos, la copia queda en **Proyectos** marcada como *preparación incompleta*: su tarjeta lo indica y permite retomarla desde donde se quedó.
+- **Publicar con subdominio…** Al terminar bien, un botón abre el diálogo de túnel del sitio nuevo para publicarlo con un subdominio. Está apagado por defecto y no publica nada sin su confirmación; si el sitio no se puede publicar, el botón sale desactivado y explica por qué.
+
+| Tema oscuro | Tema claro |
+| --- | --- |
+| ![Nueva copia para un cliente: datos, oscuro](capturas/copia-cliente-oscuro.png) | ![Nueva copia para un cliente: datos, claro](capturas/copia-cliente-claro.png) |
+| ![Copia terminada con «Publicar con subdominio», oscuro](capturas/copia-cliente-final-oscuro.png) | ![Copia terminada con «Publicar con subdominio», claro](capturas/copia-cliente-final-claro.png) |
+| ![Un paso falló: Corregir, Reintentar y Deshacer, oscuro](capturas/copia-cliente-fallo-oscuro.png) | ![Un paso falló: Corregir, Reintentar y Deshacer, claro](capturas/copia-cliente-fallo-claro.png) |
+| ![Confirmación de «Deshacer lo creado», oscuro](capturas/copia-cliente-deshacer-oscuro.png) | ![Confirmación de «Deshacer lo creado», claro](capturas/copia-cliente-deshacer-claro.png) |
+| ![Tarjeta con preparación incompleta en Proyectos, oscuro](capturas/copia-cliente-a-medias-oscuro.png) | ![Tarjeta con preparación incompleta en Proyectos, claro](capturas/copia-cliente-a-medias-claro.png) |
 
 ## Conexión remota
 

@@ -9816,6 +9816,13 @@ export class Nucleo {
       {
         sitioPorId: (id) => this.sitioPorId(id),
         sitios: () => this.sitios.listar(),
+        estadoReceta: (id) => this.recetas.estado(id),
+        baseDeDatosReales: (objetivo, nombre) =>
+          baseDeDatosReales(
+            { sitios: () => this.sitios.listar(), baseDe: baseDeSitio },
+            objetivo,
+            nombre,
+          ),
         borrarBase: (objetivo, nombre) => this.borrarBase(objetivo, nombre, nombre),
         borrarSitio: async (id) => {
           await this.borrarSitio(id);

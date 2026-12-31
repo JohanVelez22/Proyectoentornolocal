@@ -46,6 +46,8 @@ export const hi: TextosParciales = {
     creando: 'प्रति बन रही है…',
     errorSinProyecto: 'एक स्रोत परियोजना चुनें।',
     publicarSubdominio: 'सबडोमेन के साथ प्रकाशित करें…',
+    corregir: 'सुधारें',
+    reanudar: 'कॉपी फिर से शुरू करें',
     deshacer: {
       boton: 'बनाई गई चीज़ें पूर्ववत करें',
       titulo: 'कॉपी पूर्ववत करें?',
@@ -2976,6 +2978,7 @@ export const hi: TextosParciales = {
       'शुरू से प्रोजेक्ट बनाएँ (Laravel, WordPress, स्थिर साइट…) या पहले से मौजूद फ़ोल्डर या रिपॉज़िटरी का उपयोग करें। WolfCore Dev प्रकार पहचानकर उसे चरण-दर-चरण तैयार करता है।',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'स्रोत प्रोजेक्ट का कोड कॉपी करें',
         'composer-install': 'PHP निर्भरताएँ इंस्टॉल करें (composer install)',
         'env-crear': '.env फ़ाइल बनाएँ',
         'key-generate': 'एप्लिकेशन कुंजी जनरेट करें',

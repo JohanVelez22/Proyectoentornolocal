@@ -45,6 +45,8 @@ export const zh: TextosParciales = {
     creando: '正在复制…',
     errorSinProyecto: '请选择源项目。',
     publicarSubdominio: '使用子域名发布…',
+    corregir: '修正',
+    reanudar: '继续复制',
     deshacer: {
       boton: '撤销已创建的内容',
       titulo: '撤销此副本？',
@@ -2780,6 +2782,7 @@ export const zh: TextosParciales = {
       '您可以从零创建项目（Laravel、WordPress、静态网站等），也可以使用已有的文件夹或仓库。WolfCore Dev 会识别类型并逐步完成准备。',
     pasos: {
       porTipo: {
+        'copiar-proyecto': '复制源项目的代码',
         'composer-install': '安装 PHP 依赖 (composer install)',
         'env-crear': '创建 .env 文件',
         'key-generate': '生成应用密钥',

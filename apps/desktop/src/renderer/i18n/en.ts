@@ -73,6 +73,8 @@ export const en: Textos = {
     creando: 'Copying…',
     errorSinProyecto: 'Choose a source project.',
     publicarSubdominio: 'Publish with a subdomain…',
+    corregir: 'Fix',
+    reanudar: 'Resume the copy',
     deshacer: {
       boton: 'Undo what was created',
       titulo: 'Undo the copy?',
@@ -4471,6 +4473,7 @@ export const en: Textos = {
       'Create a project from scratch (Laravel, WordPress, a static site…) or use a folder or repository you already have. WolfCore Dev detects the type and sets it up step by step.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copy the source project code',
         'composer-install': 'Install PHP dependencies (composer install)',
         'env-crear': 'Create the .env file',
         'key-generate': 'Generate the application key',

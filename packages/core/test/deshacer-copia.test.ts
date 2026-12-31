@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { deshacerCopia, type DepsDeshacerCopia } from '../src/proyectos/copiaCliente';
+import type { EstadoReceta } from '../src/proyectos/recetas';
 import type { Sitio } from '../src/tipos';
 
 function sitio(over: Partial<Sitio> = {}): Sitio {
@@ -29,6 +30,62 @@ function sitio(over: Partial<Sitio> = {}): Sitio {
   } as Sitio;
 }
 
+/** Receta de una copia de cliente: empieza por `copiar-proyecto` y, salvo que se diga, creó su base. */
+function recetaCopia(over: Partial<EstadoReceta> = {}): EstadoReceta {
+  return {
+    sitioId: 'copia',
+    estado: 'incompleta',
+    actualizado: null,
+    pasos: [
+      {
+        id: 'copiar-proyecto',
+        tipo: 'copiar-proyecto',
+        titulo: 'copiar',
+        estado: 'listo',
+        log: [],
+      },
+      {
+        id: 'bd-crear',
+        tipo: 'bd-crear',
+        titulo: 'base',
+        estado: 'listo',
+        log: [],
+        marcas: ['base-creada'],
+        args: { motor: 'mysql', base: 'cliente_a', nueva: true },
+      },
+    ],
+    ...over,
+  } as EstadoReceta;
+}
+
+/** Receta sin base propia: solo `copiar-proyecto` (o la base ya existía, sin la marca). */
+function recetaSinBase(): EstadoReceta {
+  return {
+    sitioId: 'copia',
+    estado: 'incompleta',
+    actualizado: null,
+    pasos: [
+      {
+        id: 'copiar-proyecto',
+        tipo: 'copiar-proyecto',
+        titulo: 'copiar',
+        estado: 'listo',
+        log: [],
+      },
+    ],
+  } as EstadoReceta;
+}
+
+/** Receta de un proyecto normal (no una copia): su primer paso NO es `copiar-proyecto`. */
+function recetaNormal(): EstadoReceta {
+  return {
+    sitioId: 'copia',
+    estado: 'lista',
+    actualizado: null,
+    pasos: [{ id: 'sitio-crear', tipo: 'sitio-crear', titulo: 'sitio', estado: 'listo', log: [] }],
+  } as EstadoReceta;
+}
+
 async function existe(p: string): Promise<boolean> {
   return stat(p).then(
     () => true,
@@ -48,6 +105,8 @@ describe('deshacerCopia', () => {
     return {
       sitioPorId: (id) => (id === 'copia' ? copiaSitio : id === 'origen' ? origenSitio : undefined),
       sitios: () => [origenSitio, copiaSitio],
+      estadoReceta: () => recetaCopia(),
+      baseDeDatosReales: () => false,
       borrarBase: async (objetivo, nombre) => {
         llamadas.borrarBase.push({ objetivo: String(objetivo), nombre });
       },
@@ -74,12 +133,9 @@ describe('deshacerCopia', () => {
     await rm(raiz, { recursive: true, force: true, maxRetries: 3 });
   });
 
-  it('retira la base, el sitio y la carpeta nuevos; el origen queda intacto', async () => {
-    await deshacerCopia(deps(), {
-      sitioId: 'copia',
-      base: { objetivo: 'mysql@8.4', nombre: 'cliente_a' },
-    });
-    expect(llamadas.borrarBase).toEqual([{ objetivo: 'mysql@8.4', nombre: 'cliente_a' }]);
+  it('retira la base (deducida de la receta), el sitio y la carpeta; el origen queda intacto', async () => {
+    await deshacerCopia(deps(), { sitioId: 'copia' });
+    expect(llamadas.borrarBase).toEqual([{ objetivo: 'mysql', nombre: 'cliente_a' }]);
     expect(llamadas.borrarSitio).toEqual(['copia']);
     expect(await existe(copia)).toBe(false);
     // El origen no se toca: ni su carpeta, ni su archivo, ni su registro.
@@ -88,8 +144,8 @@ describe('deshacerCopia', () => {
     expect(llamadas.borrarSitio).not.toContain('origen');
   });
 
-  it('sin base no llama a borrarBase, pero retira sitio y carpeta', async () => {
-    await deshacerCopia(deps(), { sitioId: 'copia', base: null });
+  it('sin base en la receta no llama a borrarBase, pero retira sitio y carpeta', async () => {
+    await deshacerCopia(deps({ estadoReceta: () => recetaSinBase() }), { sitioId: 'copia' });
     expect(llamadas.borrarBase).toEqual([]);
     expect(llamadas.borrarSitio).toEqual(['copia']);
     expect(await existe(copia)).toBe(false);
@@ -97,9 +153,7 @@ describe('deshacerCopia', () => {
   });
 
   it('rechaza un proyecto con datos reales y no borra nada', async () => {
-    await expect(deshacerCopia(deps(), { sitioId: 'origen', base: null })).rejects.toThrow(
-      /datos reales/i,
-    );
+    await expect(deshacerCopia(deps(), { sitioId: 'origen' })).rejects.toThrow(/datos reales/i);
     expect(llamadas.borrarSitio).toEqual([]);
     expect(await existe(origen)).toBe(true);
   });
@@ -114,7 +168,7 @@ describe('deshacerCopia', () => {
           sitioPorId: (id) => (id === 'copia' ? copiaSitio : undefined),
           sitios: () => [copiaSitio, dentro],
         }),
-        { sitioId: 'copia', base: null },
+        { sitioId: 'copia' },
       ),
     ).rejects.toThrow(/otro proyecto/i);
     expect(llamadas.borrarSitio).toEqual([]);
@@ -123,7 +177,50 @@ describe('deshacerCopia', () => {
 
   it('rechaza un sitio inexistente', async () => {
     await expect(
-      deshacerCopia(deps({ sitioPorId: () => undefined }), { sitioId: 'nada', base: null }),
+      deshacerCopia(deps({ sitioPorId: () => undefined }), { sitioId: 'nada' }),
     ).rejects.toThrow(/ya no existe/i);
+  });
+
+  // (a) Seguridad: la base la decide la receta del núcleo, no el pedido. Aunque el renderer mande
+  // una base ajena, no se toca: solo se borra la que la receta de ESE sitio marcó como creada.
+  it('ignora cualquier base del pedido: borra solo la que la receta de ese sitio creó', async () => {
+    await deshacerCopia(deps(), {
+      sitioId: 'copia',
+      // Campo inyectado por un renderer con fallos o comprometido: debe ignorarse del todo.
+      base: { objetivo: 'postgresql', nombre: 'produccion_datos_reales' },
+    } as unknown as { sitioId: string });
+    expect(llamadas.borrarBase).toEqual([{ objetivo: 'mysql', nombre: 'cliente_a' }]);
+    expect(llamadas.borrarBase).not.toContainEqual({
+      objetivo: 'postgresql',
+      nombre: 'produccion_datos_reales',
+    });
+  });
+
+  // (b) Una copia retomada «a medias» desde la tarjeta ya no tiene `creado` en el Vue: aun así, la
+  // base se deduce de la receta y se retira (no queda huérfana).
+  it('deduce la base de la receta aunque no haya «creado» en memoria (copia retomada)', async () => {
+    await deshacerCopia(deps(), { sitioId: 'copia' });
+    expect(llamadas.borrarBase).toEqual([{ objetivo: 'mysql', nombre: 'cliente_a' }]);
+    expect(await existe(copia)).toBe(false);
+  });
+
+  // (c) No es una copia de cliente: su receta no empieza por `copiar-proyecto`. No se toca nada.
+  it('rechaza un proyecto normal (no una copia) y deja su carpeta intacta', async () => {
+    await expect(
+      deshacerCopia(deps({ estadoReceta: () => recetaNormal() }), { sitioId: 'copia' }),
+    ).rejects.toThrow(/copia para un cliente/i);
+    expect(llamadas.borrarBase).toEqual([]);
+    expect(llamadas.borrarSitio).toEqual([]);
+    expect(await existe(copia)).toBe(true);
+  });
+
+  // (d) La base deducida resulta ser de un sitio con datos reales: se rechaza, sin borrar nada.
+  it('rechaza si la base de la copia tiene datos reales', async () => {
+    await expect(
+      deshacerCopia(deps({ baseDeDatosReales: () => true }), { sitioId: 'copia' }),
+    ).rejects.toThrow(/datos reales/i);
+    expect(llamadas.borrarBase).toEqual([]);
+    expect(llamadas.borrarSitio).toEqual([]);
+    expect(await existe(copia)).toBe(true);
   });
 });

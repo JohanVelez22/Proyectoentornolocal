@@ -19,7 +19,7 @@ import { existe } from './archivos';
 import { dominioDe, paso } from './generadores/comun';
 import { mismaBase } from './pasos/bd';
 import type { SecretosReceta } from './pasos';
-import type { ResultadoReceta } from './recetas';
+import type { EstadoReceta, ResultadoReceta } from './recetas';
 
 /** `campo` es un nombre corto y legible: nombre, carpeta, sufijo, base, origen. */
 const invalido = (campo: string, texto: string): ErrorWolf =>
@@ -331,16 +331,22 @@ export async function copiarParaCliente(
 
 /* ───── Deshacer lo que creó una copia ───── */
 
-/** Lo que la copia creó y hay que retirar: su carpeta, su base nueva y su sitio. Nunca el origen. */
+/**
+ * Lo que hay que deshacer: SOLO el id del sitio. El renderer no decide qué base se borra: el núcleo
+ * la deduce de la receta de ESE sitio (ver `deshacerCopia`). Así un renderer con fallos o
+ * comprometido no puede pedir borrar una base ajena.
+ */
 export interface PedidoDeshacerCopia {
   sitioId: string;
-  /** La base vacía que creó la copia (null si la copia no creó ninguna). */
-  base: { objetivo: ObjetivoBd; nombre: string } | null;
 }
 
 export interface DepsDeshacerCopia {
   sitioPorId: (id: string) => Promise<Sitio | undefined> | Sitio | undefined;
   sitios: () => Promise<readonly Sitio[]> | readonly Sitio[];
+  /** Estado de la receta del sitio: de ahí sale, con pruebas, qué base creó la copia. */
+  estadoReceta: (sitioId: string) => EstadoReceta;
+  /** ¿La base pertenece a algún sitio con datos reales? Ante la duda, sí (nunca se borra de más). */
+  baseDeDatosReales: (objetivo: ObjetivoBd, nombre: string) => Promise<boolean> | boolean;
   borrarBase: (objetivo: ObjetivoBd, nombre: string) => Promise<void>;
   borrarSitio: (id: string) => Promise<void>;
   borrarCarpeta: (ruta: string) => Promise<void>;
@@ -350,6 +356,30 @@ export interface DepsDeshacerCopia {
 function contiene(a: string, b: string): boolean {
   const rel = path.relative(a, b);
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+/**
+ * La base que creó la copia, deducida de SU receta: el paso `bd-crear` en estado `listo` con la
+ * marca `base-creada` (la base nació en la copia, no existía antes), y sus args. null si la copia no
+ * creó ninguna base. Nunca se confía en un nombre que venga de fuera del núcleo.
+ */
+function baseCreadaPorReceta(
+  receta: EstadoReceta,
+): { objetivo: ObjetivoBd; nombre: string } | null {
+  const paso = receta.pasos.find(
+    (x) => x.tipo === 'bd-crear' && x.estado === 'listo' && x.marcas?.includes('base-creada'),
+  );
+  if (!paso) return null;
+  const a: Record<string, unknown> = paso.args ?? {};
+  const nombre = typeof a['base'] === 'string' ? a['base'] : null;
+  const objetivo =
+    typeof a['instancia'] === 'string'
+      ? a['instancia']
+      : typeof a['motor'] === 'string'
+        ? a['motor']
+        : null;
+  if (!nombre || !objetivo) return null;
+  return { objetivo: objetivo as ObjetivoBd, nombre };
 }
 
 /**
@@ -371,6 +401,16 @@ export async function deshacerCopia(d: DepsDeshacerCopia, p: PedidoDeshacerCopia
       },
     );
   }
+  // Solo se deshace una copia para un cliente: su receta empieza por `copiar-proyecto`. Un proyecto
+  // normal (otra receta, o ninguna) se rechaza, para no borrar su carpeta por un id equivocado.
+  const receta = d.estadoReceta(sitio.id);
+  if (receta.pasos[0]?.tipo !== 'copiar-proyecto') {
+    throw new ErrorWolf(
+      'proyectos.argumento_invalido',
+      'Solo se deshace una copia para un cliente, no un proyecto normal.',
+      { campo: 'sitioId' },
+    );
+  }
   const carpeta = path.resolve(sitio.carpeta);
   // Ninguna otra carpeta de proyecto puede ser esta ni estar dentro: no se borra nada ajeno.
   for (const otro of await d.sitios()) {
@@ -382,8 +422,17 @@ export async function deshacerCopia(d: DepsDeshacerCopia, p: PedidoDeshacerCopia
       );
     }
   }
+  // La base la deduce el núcleo de la receta (no el renderer), y nunca se borra una con datos reales.
+  const base = baseCreadaPorReceta(receta);
+  if (base && (await d.baseDeDatosReales(base.objetivo, base.nombre))) {
+    throw new ErrorWolf(
+      'proyectos.argumento_invalido',
+      'La base de la copia tiene datos reales: no se borra.',
+      { campo: 'base' },
+    );
+  }
   // Base → sitio → carpeta. La base va primero, mientras el sitio aún está registrado.
-  if (p.base) await d.borrarBase(p.base.objetivo, p.base.nombre);
+  if (base) await d.borrarBase(base.objetivo, base.nombre);
   await d.borrarSitio(sitio.id);
   await d.borrarCarpeta(carpeta);
 }

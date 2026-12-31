@@ -4116,15 +4116,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return r;
   },
   'proyectos.deshacerCopia': (n, _s, pedido) => {
+    // El pedido es solo el id: el núcleo deduce qué base borrar de la receta de ese sitio.
     const p = validarPedidoDeshacerCopia(pedido);
-    const b = p.base;
-    const base = b
-      ? (() => {
-          const { objetivo, motor } = objetivoBd(b.instancia ?? b.motor);
-          return { objetivo, nombre: nombreBase(motor, b.nombre) };
-        })()
-      : null;
-    return n.deshacerCopia({ sitioId: p.sitioId, base });
+    return n.deshacerCopia({ sitioId: p.sitioId });
   },
   'proyectos.requisitosReceta': async (n, s, pedido) => {
     const { receta, ...resto } = validarPedidoRequisitosReceta(pedido);

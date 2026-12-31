@@ -46,6 +46,8 @@ export const id: TextosParciales = {
     creando: 'Menyalin…',
     errorSinProyecto: 'Pilih proyek sumber.',
     publicarSubdominio: 'Terbitkan dengan subdomain…',
+    corregir: 'Perbaiki',
+    reanudar: 'Lanjutkan salinan',
     deshacer: {
       boton: 'Batalkan yang dibuat',
       titulo: 'Batalkan salinan?',
@@ -3078,6 +3080,7 @@ export const id: TextosParciales = {
       'Buat proyek dari awal (Laravel, WordPress, situs statis…) atau gunakan folder atau repositori yang sudah Anda miliki. WolfCore Dev mendeteksi jenisnya dan menyiapkannya langkah demi langkah.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Salin kode proyek sumber',
         'composer-install': 'Pasang dependensi PHP (composer install)',
         'env-crear': 'Buat file .env',
         'key-generate': 'Buat kunci aplikasi',

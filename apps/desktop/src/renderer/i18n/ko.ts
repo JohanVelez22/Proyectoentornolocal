@@ -46,6 +46,8 @@ export const ko: TextosParciales = {
     creando: '복사 중…',
     errorSinProyecto: '원본 프로젝트를 선택하세요.',
     publicarSubdominio: '하위 도메인으로 게시…',
+    corregir: '수정',
+    reanudar: '복사 재개',
     deshacer: {
       boton: '만든 항목 되돌리기',
       titulo: '복사를 되돌릴까요?',
@@ -3043,6 +3045,7 @@ export const ko: TextosParciales = {
       '처음부터 프로젝트를 만들거나(Laravel, WordPress, 정적 사이트 등) 이미 있는 폴더 또는 저장소를 사용하십시오. WolfCore Dev가 유형을 감지하고 단계별로 준비합니다.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': '원본 프로젝트의 코드 복사',
         'composer-install': 'PHP 의존성 설치 (composer install)',
         'env-crear': '.env 파일 생성',
         'key-generate': '애플리케이션 키 생성',

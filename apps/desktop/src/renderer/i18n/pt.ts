@@ -77,6 +77,8 @@ export const pt: Textos = {
     creando: 'A copiar…',
     errorSinProyecto: 'Escolha um projeto de origem.',
     publicarSubdominio: 'Publicar com subdomínio…',
+    corregir: 'Corrigir',
+    reanudar: 'Retomar a cópia',
     deshacer: {
       boton: 'Desfazer o que foi criado',
       titulo: 'Desfazer a cópia?',
@@ -4508,6 +4510,7 @@ export const pt: Textos = {
       'Crie um projeto do zero (Laravel, WordPress, site estático…) ou use uma pasta ou repositório que você já tenha. O WolfCore Dev detecta o tipo e o prepara passo a passo.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copiar o código do projeto de origem',
         'composer-install': 'Instalar dependências do PHP (composer install)',
         'env-crear': 'Criar o arquivo .env',
         'key-generate': 'Gerar a chave da aplicação',

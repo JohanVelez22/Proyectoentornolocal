@@ -50,6 +50,8 @@ export const pl: TextosParciales = {
     creando: 'Kopiowanie…',
     errorSinProyecto: 'Wybierz projekt źródłowy.',
     publicarSubdominio: 'Opublikuj z subdomeną…',
+    corregir: 'Popraw',
+    reanudar: 'Wznów kopię',
     deshacer: {
       boton: 'Cofnij to, co utworzono',
       titulo: 'Cofnąć kopię?',
@@ -3134,6 +3136,7 @@ export const pl: TextosParciales = {
       'Utwórz projekt od zera (Laravel, WordPress, strona statyczna…) albo użyj istniejącego folderu lub repozytorium. WolfCore Dev rozpozna typ i przygotuje projekt krok po kroku.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Skopiuj kod projektu źródłowego',
         'composer-install': 'Zainstaluj zależności PHP (composer install)',
         'env-crear': 'Utwórz plik .env',
         'key-generate': 'Wygeneruj klucz aplikacji',

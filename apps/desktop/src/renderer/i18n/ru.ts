@@ -50,6 +50,8 @@ export const ru: TextosParciales = {
     creando: 'Копирование…',
     errorSinProyecto: 'Выберите исходный проект.',
     publicarSubdominio: 'Опубликовать с поддоменом…',
+    corregir: 'Исправить',
+    reanudar: 'Продолжить копию',
     deshacer: {
       boton: 'Отменить созданное',
       titulo: 'Отменить копию?',
@@ -3076,6 +3078,7 @@ export const ru: TextosParciales = {
       'Создайте проект с нуля (Laravel, WordPress, статический сайт…) или используйте уже имеющуюся папку или репозиторий. WolfCore Dev определит тип и подготовит проект шаг за шагом.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Скопировать код исходного проекта',
         'composer-install': 'Установить зависимости PHP (composer install)',
         'env-crear': 'Создать файл .env',
         'key-generate': 'Сгенерировать ключ приложения',

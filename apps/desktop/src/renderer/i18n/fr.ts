@@ -78,6 +78,8 @@ export const fr: Textos = {
     creando: 'Copie en cours…',
     errorSinProyecto: 'Choisissez un projet source.',
     publicarSubdominio: 'Publier avec un sous-domaine…',
+    corregir: 'Corriger',
+    reanudar: 'Reprendre la copie',
     deshacer: {
       boton: 'Annuler ce qui a été créé',
       titulo: 'Annuler la copie ?',
@@ -4633,6 +4635,7 @@ export const fr: Textos = {
       'Créez un projet de zéro (Laravel, WordPress, site statique…) ou utilisez un dossier ou un dépôt que vous avez déjà. WolfCore Dev détecte le type et le prépare pas à pas.',
     pasos: {
       porTipo: {
+        'copiar-proyecto': 'Copier le code du projet d’origine',
         'composer-install': 'Installer les dépendances PHP (composer install)',
         'env-crear': 'Créer le fichier .env',
         'key-generate': 'Générer la clé de l’application',
