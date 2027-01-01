@@ -294,7 +294,13 @@ const fecha = (iso: string): string =>
         <!-- Copias guardadas -->
         <p class="subtitulo cabecera-lista">
           <span>{{ t.lista }}</span>
-          <NButton size="tiny" quaternary :loading="ocupado('lista')" @click="cargarLista">
+          <NButton
+            size="tiny"
+            quaternary
+            class="wc-boton-neutro"
+            :loading="ocupado('lista')"
+            @click="cargarLista"
+          >
             {{ t.actualizar }}
           </NButton>
         </p>

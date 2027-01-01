@@ -367,6 +367,7 @@ async function abrirRecibidos(): Promise<void> {
                 <NButton
                   size="small"
                   quaternary
+                  class="wc-boton-neutro"
                   :aria-label="`${textos.acciones.copiar}: ${tf.usuario}`"
                   @click="copiar(estado?.usuario)"
                 >

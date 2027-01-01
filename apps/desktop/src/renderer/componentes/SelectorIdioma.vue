@@ -93,7 +93,13 @@ async function elegir(i: Idioma): Promise<void> {
     :value="idioma"
     @select="(k: Idioma) => elegir(k)"
   >
-    <NButton quaternary size="small" :aria-label="textos.barra.idioma" :title="textos.barra.idioma">
+    <NButton
+      quaternary
+      class="wc-boton-neutro"
+      size="small"
+      :aria-label="textos.barra.idioma"
+      :title="textos.barra.idioma"
+    >
       <template #icon>
         <NIcon><LanguageOutline /></NIcon>
       </template>

@@ -332,6 +332,7 @@ const transcripcion = computed(() =>
         <NButton
           v-if="respuestas.length"
           quaternary
+          class="wc-boton-neutro"
           size="small"
           data-testid="scripts-consola-reiniciar"
           @click="reiniciar"
@@ -340,7 +341,13 @@ const transcripcion = computed(() =>
         </NButton>
       </div>
       <div v-else-if="respuestas.length" class="espera espera-fin">
-        <NButton quaternary size="small" data-testid="scripts-consola-reiniciar" @click="reiniciar">
+        <NButton
+          quaternary
+          class="wc-boton-neutro"
+          size="small"
+          data-testid="scripts-consola-reiniciar"
+          @click="reiniciar"
+        >
           {{ tc.interaccion.reiniciar }}
         </NButton>
       </div>

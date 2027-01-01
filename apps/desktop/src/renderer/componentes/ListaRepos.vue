@@ -110,6 +110,7 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
       v-if="proyectos.hayMasRepos"
       size="small"
       quaternary
+      class="wc-boton-neutro"
       block
       :loading="cargando"
       :disabled="cargando"

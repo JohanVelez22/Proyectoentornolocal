@@ -71,7 +71,7 @@ function abrir(url: string): void {
             accion="upgrade"
             @instalado="cargar"
           />
-          <NButton size="small" quaternary @click="abrir(a.web)">
+          <NButton size="small" quaternary class="wc-boton-neutro" @click="abrir(a.web)">
             <template #icon
               ><NIcon><OpenOutline /></NIcon
             ></template>

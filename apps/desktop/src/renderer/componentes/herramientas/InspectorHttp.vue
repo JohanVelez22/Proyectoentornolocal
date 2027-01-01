@@ -581,6 +581,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
                       v-if="c.sensible"
                       size="tiny"
                       quaternary
+                      class="wc-boton-neutro"
                       :loading="ocupado(`revelar:${i}`)"
                       @click="alternar(i)"
                     >
@@ -616,6 +617,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
                       v-if="c.sensible"
                       size="tiny"
                       quaternary
+                      class="wc-boton-neutro"
                       :loading="ocupado(`parametro:${i}`)"
                       @click="alternarParametro(i)"
                     >

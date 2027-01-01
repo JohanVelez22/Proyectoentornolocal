@@ -351,6 +351,7 @@ function quitar(p: ProcesoProyectoPublico): void {
           <NButton
             size="tiny"
             quaternary
+            class="wc-boton-neutro"
             :aria-expanded="abierto === p.id"
             @click="alternarLog(p.id)"
           >

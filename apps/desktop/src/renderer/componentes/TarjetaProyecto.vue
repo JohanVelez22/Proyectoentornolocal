@@ -937,7 +937,7 @@ function abrirCarpeta(): void {
         <NButton
           size="small"
           quaternary
-          class="detalles"
+          class="detalles wc-boton-neutro"
           :aria-expanded="abierta"
           :aria-controls="idDetalle"
           @click="alternar"

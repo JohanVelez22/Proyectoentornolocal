@@ -530,6 +530,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
         <nav class="navegacion">
           <NButton
             ghost
+            class="wc-boton-neutro"
             :disabled="vistoPaso === 0 || ocupado"
             data-testid="lab-anterior"
             @click="irAPaso(vistoPaso - 1)"

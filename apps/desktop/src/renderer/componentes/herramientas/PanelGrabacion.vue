@@ -380,6 +380,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
             v-if="tipo !== 'area'"
             size="small"
             quaternary
+            class="wc-boton-neutro"
             :loading="ocupado('grab-fuentes')"
             @click="actualizarFuentes"
           >
@@ -464,7 +465,13 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
             :aria-label="t.microfonoDispositivo"
             @update:value="(v: string) => guardarConfig({ microfonoId: v === '' ? null : v })"
           />
-          <NButton size="small" quaternary :loading="ocupado('grab-mic')" @click="buscarMicrofonos">
+          <NButton
+            size="small"
+            quaternary
+            class="wc-boton-neutro"
+            :loading="ocupado('grab-mic')"
+            @click="buscarMicrofonos"
+          >
             <template #icon
               ><NIcon><Mic /></NIcon
             ></template>

@@ -88,6 +88,7 @@ watch(
           v-if="paso.log.length"
           size="tiny"
           quaternary
+          class="wc-boton-neutro"
           :aria-expanded="abierto"
           @click="abierto = !abierto"
         >

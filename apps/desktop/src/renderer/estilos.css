@@ -893,7 +893,7 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
  */
 .n-button:not(.n-button--text-type):not(.n-button--disabled):not(.n-button--secondary):not(
     .wc-boton-herramienta
-  ) {
+  ):not(.wc-boton-neutro) {
   --n-border: 1px solid currentColor !important;
   --n-border-hover: 1px solid currentColor !important;
   --n-border-pressed: 1px solid currentColor !important;
@@ -927,6 +927,20 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   --n-border-hover: 1px solid var(--wc-texto-secundario) !important;
   --n-border-pressed: 1px solid var(--wc-texto-secundario) !important;
   --n-border-focus: 1px solid var(--wc-texto-secundario) !important;
+}
+
+/*
+ * Botones de texto sin `type` que NO son de salida (navegar, mostrar, desplegar: «Detalles», «Ver
+ * más», «Cargar más»…). Sin esta clase heredarían el rojo de salida del tema (`botonesNeutros`) y
+ * parecerían acciones peligrosas. Llevan el color de texto neutro del tema; quedan fuera del borde
+ * rojo (regla de arriba), así el `quaternary` sigue sin marco y el `ghost`/`dashed` toma el neutro.
+ * Regla del usuario: cada botón con el color de su finalidad (el rojo es solo de salida).
+ */
+.n-button.wc-boton-neutro:not(.n-button--disabled) {
+  --n-text-color: var(--wc-boton-icono) !important;
+  --n-text-color-hover: var(--wc-texto-principal) !important;
+  --n-text-color-pressed: var(--wc-texto-principal) !important;
+  --n-text-color-focus: var(--wc-texto-principal) !important;
 }
 
 /* Los accesos de la barra superior (memoria, disco, avisos y tema): mismo cuadro, borde y foco. */

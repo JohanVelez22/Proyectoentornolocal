@@ -424,7 +424,9 @@ function cerrar(): void {
         :placeholder="t.buscarPlaceholder"
         @keyup.enter="buscar(true)"
       />
-      <NButton ghost size="small" @click="buscar(false)">{{ t.anterior }}</NButton>
+      <NButton ghost class="wc-boton-neutro" size="small" @click="buscar(false)">{{
+        t.anterior
+      }}</NButton>
       <NButton type="primary" ghost size="small" @click="buscar(true)">{{ t.siguiente }}</NButton>
     </div>
 

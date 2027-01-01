@@ -150,6 +150,7 @@ function nuevoProyecto(): void {
           <NButton
             size="small"
             quaternary
+            class="wc-boton-neutro"
             icon-placement="right"
             @click="router.push({ name: 'servicios' })"
           >
@@ -183,6 +184,7 @@ function nuevoProyecto(): void {
           <NButton
             size="small"
             quaternary
+            class="wc-boton-neutro"
             icon-placement="right"
             @click="router.push({ name: 'proyectos' })"
           >

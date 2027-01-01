@@ -500,7 +500,13 @@ function alCambiarVisible(v: boolean): void {
             <div class="campo">
               <NDynamicTags v-model:value="datos.alias" :on-create="crearAlias" class="alias">
                 <template #trigger="{ activate, disabled }">
-                  <NButton size="small" dashed :disabled="disabled" @click="activate()">
+                  <NButton
+                    size="small"
+                    dashed
+                    class="wc-boton-neutro"
+                    :disabled="disabled"
+                    @click="activate()"
+                  >
                     {{ t.aliasAgregar }}
                   </NButton>
                 </template>

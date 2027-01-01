@@ -563,6 +563,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
         <NButton
           v-if="nombres.length > verNombres"
           quaternary
+          class="wc-boton-neutro"
           size="small"
           @click="verNombres += PASO_VISTA"
           >{{ t.mostrarMas(Math.min(PASO_VISTA, nombres.length - verNombres)) }}</NButton

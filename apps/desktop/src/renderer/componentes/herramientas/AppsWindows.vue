@@ -129,6 +129,7 @@ function abrirTienda(id: string): void {
           v-if="a.productId"
           size="tiny"
           quaternary
+          class="wc-boton-neutro"
           :title="t.reinstalar"
           :data-testid="`apps-tienda-${a.id}`"
           @click="abrirTienda(a.id)"

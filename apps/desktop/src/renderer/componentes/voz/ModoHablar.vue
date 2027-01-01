@@ -339,6 +339,7 @@ defineExpose({ empezar, parar, estado });
       v-if="!activo"
       :size="compacto ? 'medium' : 'small'"
       quaternary
+      class="wc-boton-neutro"
       :circle="compacto"
       :disabled="deshabilitado || preparando"
       :loading="preparando"

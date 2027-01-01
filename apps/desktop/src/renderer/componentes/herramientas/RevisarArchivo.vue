@@ -727,7 +727,14 @@ onBeforeUnmount(() => {
               ></template>
               {{ t.subir.boton }}
             </NButton>
-            <NButton v-else ghost size="small" data-testid="revisar-esperar" @click="pararEspera">
+            <NButton
+              v-else
+              ghost
+              class="wc-boton-neutro"
+              size="small"
+              data-testid="revisar-esperar"
+              @click="pararEspera"
+            >
               {{ t.subir.esperar }}
             </NButton>
             <NButton

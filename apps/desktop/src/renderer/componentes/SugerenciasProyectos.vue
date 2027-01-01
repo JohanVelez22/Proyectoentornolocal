@@ -33,7 +33,13 @@ const proyectos = useProyectos();
         >
           {{ t.montar }}
         </NButton>
-        <NButton size="tiny" ghost @click="proyectos.descartar(s.carpeta)">{{ t.ignorar }}</NButton>
+        <NButton
+          size="tiny"
+          ghost
+          class="wc-boton-neutro"
+          @click="proyectos.descartar(s.carpeta)"
+          >{{ t.ignorar }}</NButton
+        >
       </li>
     </ul>
   </section>

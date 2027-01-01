@@ -198,7 +198,9 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
             <NButton type="info" size="tiny" ghost @click="seleccion = idsImportables(filas)">{{
               t.sitios.todos
             }}</NButton>
-            <NButton size="tiny" ghost @click="seleccion = []">{{ t.sitios.ninguno }}</NButton>
+            <NButton size="tiny" ghost class="wc-boton-neutro" @click="seleccion = []">{{
+              t.sitios.ninguno
+            }}</NButton>
           </span>
         </div>
         <ul class="lista">

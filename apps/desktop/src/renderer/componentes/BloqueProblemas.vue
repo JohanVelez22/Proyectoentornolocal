@@ -95,7 +95,13 @@ function finalizar(a: AlertaPanel): void {
         <AvisoHosts v-if="p.clave === 'hosts'" fila />
         <span v-else class="problema-texto">{{ p.texto }}</span>
         <span v-if="p.clave !== 'hosts'" class="alerta-botones">
-          <NButton v-if="p.alerta" size="small" quaternary @click="verPuertos">
+          <NButton
+            v-if="p.alerta"
+            size="small"
+            quaternary
+            class="wc-boton-neutro"
+            @click="verPuertos"
+          >
             {{ t.alertas.verPuertos }}
           </NButton>
           <MenuDesplegable
