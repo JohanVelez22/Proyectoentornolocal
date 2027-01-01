@@ -4,6 +4,29 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [1.0.3] - 2027-01-01
+
+### Novedades
+
+- **Menú «⋯» en las versiones**: en la pestaña **Versiones**, la fila de una versión instalada separa sus acciones: en línea quedan el puerto, **Actualizar**, el interruptor de encender, la estrella de predeterminar y **Desinstalar**; y las que casi nunca hacen falta —resolver un bloqueo, **Usar esta versión** y confirmar el cambio de puerto— pasan a un menú **⋯**. El menú solo aparece cuando alguna de ellas tiene sentido, y cada opción dice su verbo.
+- **Abrir la carpeta de datos del servidor**: en **Bases de datos**, el menú de cada base añade **«Abrir carpeta de datos del servidor…»**. Son los archivos internos del motor (MySQL, PostgreSQL…); antes de abrirlos avisa de que no se editan ni se mueven, y la opción solo aparece si esa carpeta existe en el equipo. Nunca sale de una ruta que venga de la interfaz: el núcleo la resuelve por la instalación.
+- **Varias bases de un proyecto**: cuando un proyecto declara más de una base en su `.env` (por ejemplo, CodeIgniter 4 con varios grupos de conexión), el menú de base del proyecto lista **«Abrir «<base>» en Adminer»** por cada una y, si alguna es de PostgreSQL, **«Abrir en pgAdmin»**. Con una sola base, el menú es exactamente el de siempre. La base elegida solo cambia cuál se preselecciona en el gestor; las credenciales no cambian.
+- **F10 para el asistente Zen-Pas**: la tecla **F10** trae el asistente si estaba oculto o cerrado, y lo cierra si está abierto.
+
+### Correcciones
+
+- **Túnel «Rápido» recién encendido**: el túnel rápido (sin cuenta) ya no entrega su dirección `trycloudflare.com` hasta que cloudflared confirma la conexión con el borde. Así se evita que, al abrirlo recién creado, el navegador diera `DNS_PROBE_POSSIBLE` porque el subdominio aún no resolvía. Vale igual para **Compartir**, que usa el mismo proveedor.
+- **pgAdmin**: el botón para abrir pgAdmin avisa **«Abriendo pgAdmin…»** con su indicador mientras se prepara, en todos los idiomas.
+- **Pestaña Versiones**: un plan de parche de PHP vacío ya no rompe la pantalla.
+- **«Mostrar versiones antiguas»**: el interruptor refleja la preferencia guardada aunque llegue con retraso, sin recargar de más al abrir.
+- **Optimizar Windows**: la tarjeta vuelve a mostrar su icono.
+- **Correo (SMTP)**: el ejemplo de usuario se ajusta al proveedor elegido, el texto de ayuda respira mejor y **«Crear contraseña de aplicación»** de la guía de Gmail va en su propia línea.
+- **Dominios**: el acceso **«Dominios»** de Túneles ya trae su descripción como los demás, y una línea aclara que **«Configurar el túnel»** abre el proyecto en la pantalla de Proyectos.
+- **Inicio**: el mosaico **«hosts»** lleva al Doctor a revisar el archivo hosts.
+- **Telegram**: el marcador del argumento de cada orden se traduce.
+- **Diseño coherente**: los botones de navegar, mostrar o desplegar ya no salen en rojo; los desplegables usan el azul del tema al pasar el cursor y marcan más la selección; los colores de aviso y error salen de los tokens del tema; el foco del dominio usa el color de acento; y se ajustó el espaciado a los tokens de la rejilla, con limpieza de estilos muertos.
+- **Traducciones**: se completaron en los 16 idiomas las cadenas nuevas de esta versión.
+
 ## [1.0.2] - 2026-12-29
 
 ### Novedades

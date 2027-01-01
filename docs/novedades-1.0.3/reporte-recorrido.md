@@ -57,3 +57,16 @@ Barrido px→tokens (~240 usos), hex→variables (ámbar/estado), CSS muerto, hu
 | `packages/core/test/tuneles.test.ts`, `tuneles-puerto.test.ts` | Fixtures del banner con la línea de registro (log realista). |
 
 Verificado: **toda la suite de `@pel/core`** (10 856 pruebas, 0 fallos), typecheck, ESLint y Prettier en verde. **Sin commit todavía.**
+
+## 7. Ronda de mejoras de bases de datos y versiones (2027-01-01)
+
+Cuatro temas pedidos, con TDD y **un commit por tema** en `feat/etapa-c`. Cada uno verificado en verde (Prettier, ESLint, `vue-tsc` y `tsc` del núcleo a exit 0, y las pruebas afectadas) **antes** de commitear.
+
+| # | Tema | Commit | Qué cambió |
+|---|------|--------|------------|
+| 1 | **Abrir la carpeta de datos del servidor** desde el menú de cada base | `84ae19c3` | Núcleo: `rutaDatosInstancia` resuelve el datadir de la instancia (nunca una ruta que venga del renderer) y devuelve `null` si no existe en local. IPC `bd.carpetaDatos` validado por id de servicio/instancia → preload → la vista añade «Abrir carpeta de datos del servidor…» solo si hay datadir, con aviso antes de `shell.openPath`. |
+| 2 | **Multi-base en el menú del proyecto** | `f957641b` | El núcleo detecta todas las bases del `.env` (CodeIgniter 4 con varios grupos) y devuelve una lista; **con una sola base el menú es idéntico al de antes**. Con varias: «Abrir «<base>» en Adminer» por cada una y, si alguna es PostgreSQL, «Abrir en pgAdmin». `abrirBaseProyecto` acepta una base concreta **validada** contra las del proyecto y del mismo motor (solo cambia qué base preselecciona el gestor, nunca las credenciales). Fixtures de `.env`, nada real. |
+| 3 | **FilaVersion: menú «⋯»** para las acciones que casi nunca hacen falta | *(pendiente de commit en esta tanda)* | Resolver un bloqueo, «Usar esta versión» y confirmar el cambio de puerto pasan a un menú «⋯» (botón de icono **neutro**); cada opción dice su verbo, y el «⋯» solo aparece si hay alguna. En línea quedan: el campo de puerto, Actualizar, el interruptor, la estrella de predeterminar y Desinstalar. Sin cambios de comportamiento: los mismos eventos se emiten desde el menú. |
+| 4 | **`versiones.*` en los 12 idiomas no base** | *(ya estaba completo)* | Comprobado con un análisis hoja a hoja: los verbos (Instalar, Desinstalar, Encender, Apagar, Actualizar, «Usar esta versión», Predeterminada, Resolver…) ya están traducidos en los 12 (de: «Installieren/Deinstallieren/Starten…», zh: «安装/卸载/启动…», ru: «Установить/Удалить/Запустить…»). Las únicas coincidencias con el inglés son préstamos internacionales idénticos en esos idiomas (Version, Online, Port, Backup, Data). **No hacía falta tocar nada.** |
+
+**Punto 2 — matiz de credenciales (a tener en cuenta):** cuando un proyecto CodeIgniter 4 declara varios grupos con **usuarios distintos**, abrir una base secundaria desde el menú usa el usuario del grupo principal. El token de acceso lleva el `db=` elegido como preselección; si ese usuario no tiene acceso a esa base, Adminer muestra un error propio (no hay caída ni fuga). Para multi-grupo con credenciales por grupo habría que pasar también el usuario del grupo, que es mayor alcance.

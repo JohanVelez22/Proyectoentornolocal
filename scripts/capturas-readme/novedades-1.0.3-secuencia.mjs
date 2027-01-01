@@ -173,7 +173,126 @@ const abrirBotConF10 = async (pag) => {
   await pag.waitForTimeout(1200);
 };
 
+// ───────────────────── 7) Menú «⋯» de una versión (/servicios/versiones/php) ─────────────────────
+// Una versión instalada y bloqueada: en línea quedan Actualizar, el interruptor, la estrella y
+// Desinstalar, y el «⋯» abierto muestra «Resolver» (la acción que casi nunca hace falta).
+const TABLA_PHP_MENU = {
+  servicio: 'php',
+  origen: 'fija',
+  fecha: '2026-12-01',
+  interruptor: 'pool',
+  ramas: [
+    {
+      rama: '8.4',
+      soporte: 'actual',
+      finSoporte: '2028-12-31',
+      versiones: [fila('8.4.15', { instalada: true, encendida: true, predeterminada: true })],
+    },
+    {
+      rama: '8.3',
+      soporte: 'lts',
+      finSoporte: '2027-12-31',
+      versiones: [fila('8.3.28', { instalada: true, bloqueada: true })],
+    },
+  ],
+  instancias: [],
+};
+const datosMenuMas = (claro) => ({
+  ...prefs(claro),
+  'catalogo.versiones': TABLA_PHP_MENU,
+  'php.parchePlan': PLAN_PHP,
+});
+const abrirMenuMas = async (pag) => {
+  const b = pag.getByRole('button', { name: 'Más acciones' }).first();
+  if (await b.count()) {
+    await b.scrollIntoViewIfNeeded();
+    await pag.waitForTimeout(200);
+    await b.click();
+  }
+  await pag.waitForTimeout(600);
+};
+
+// ───────────────────── 8) Carpeta de datos del servidor (/bases-de-datos) ─────────────────────
+const datosCarpetaDatos = (claro) => ({
+  ...prefs(claro),
+  'bd.carpetaDatos': 'C:\\WolfCoreDev\\data\\mysql\\8.4',
+});
+const abrirMenuBase = async (pag) => {
+  await pag.waitForTimeout(500);
+  const b = pag.getByRole('button', { name: /Más acciones/ }).first();
+  if (await b.count()) {
+    await b.scrollIntoViewIfNeeded();
+    await pag.waitForTimeout(200);
+    await b.click();
+  }
+  await pag.waitForTimeout(600);
+};
+
+// ───────────────────── 9) Varias bases en el menú del proyecto (/proyectos) ─────────────────────
+// Un proyecto con dos bases (CI4 con varios grupos): el menú ofrece una entrada de Adminer por base
+// y, como una es de PostgreSQL, «Abrir en pgAdmin».
+const ADMINER_PROYECTO_MULTI = {
+  base: { motor: 'mysql', base: 'tienda_db', usuario: 'app' },
+  bases: [
+    { motor: 'mysql', base: 'tienda_db', usuario: 'app' },
+    { motor: 'postgresql', base: 'api_db', usuario: 'app' },
+  ],
+  url: null,
+};
+const datosMultibase = (claro) => ({
+  ...prefs(claro),
+  'adminer.proyecto': ADMINER_PROYECTO_MULTI,
+});
+const abrirMenuBaseProyecto = async (pag) => {
+  const b = pag.getByRole('button', { name: 'Elegir Adminer o phpMyAdmin' }).first();
+  if (await b.count()) {
+    await b.scrollIntoViewIfNeeded();
+    await pag.waitForTimeout(200);
+    await b.click();
+  }
+  await pag.waitForTimeout(800);
+};
+
 export const NOVEDADES = [
+  {
+    archivo: 'bd-carpeta-datos-oscuro',
+    ruta: '/bases-de-datos',
+    datos: datosCarpetaDatos(false),
+    antes: abrirMenuBase,
+  },
+  {
+    archivo: 'bd-carpeta-datos-claro',
+    ruta: '/bases-de-datos',
+    claro: true,
+    datos: datosCarpetaDatos(true),
+    antes: abrirMenuBase,
+  },
+  {
+    archivo: 'proyecto-multibase-oscuro',
+    ruta: '/proyectos',
+    datos: datosMultibase(false),
+    antes: abrirMenuBaseProyecto,
+  },
+  {
+    archivo: 'proyecto-multibase-claro',
+    ruta: '/proyectos',
+    claro: true,
+    datos: datosMultibase(true),
+    antes: abrirMenuBaseProyecto,
+  },
+  {
+    archivo: 'versiones-menu-mas-oscuro',
+    ruta: '/servicios/versiones/php',
+    datos: datosMenuMas(false),
+    antes: abrirMenuMas,
+  },
+  {
+    archivo: 'versiones-menu-mas-claro',
+    ruta: '/servicios/versiones/php',
+    claro: true,
+    datos: datosMenuMas(true),
+    antes: abrirMenuMas,
+  },
   {
     archivo: 'optimizar-windows-icono-oscuro',
     ruta: '/herramientas',
