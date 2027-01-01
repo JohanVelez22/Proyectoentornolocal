@@ -1667,7 +1667,14 @@ export const de: TextosParciales = {
       conexion: 'Verbindungsdaten',
       vector: 'Vector aktivieren',
       borrar: 'Löschen',
+      carpetaServidor: 'Datenordner des Servers öffnen…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Datenordner des Servers',
+      texto:
+        'Das sind die internen Dateien der Datenbank-Engine. Bearbeiten oder verschieben Sie sie nicht: Der Server könnte nicht mehr starten. Um eine Datenbank zu kopieren, verwenden Sie „Sichern“.',
+      boton: 'Ordner öffnen',
     },
     adminerNoDisponible: 'Installieren Sie Adminer und PHP unter Dienste, um es zu öffnen',
     vectorSinInstalar:

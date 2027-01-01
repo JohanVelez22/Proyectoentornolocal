@@ -1414,6 +1414,8 @@ export const itExtra: TextosParciales = {
       gradle: 'Gradle',
     },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Apri «${base}» in Adminer`,
+      opcionPgAdmin: 'Apri in pgAdmin',
       verEnBases: 'Mostra in Database',
       conectarRedis: 'Connetti a Redis',
       redisYaConectado: (url: string) => `Il .env usa già ${url}.`,

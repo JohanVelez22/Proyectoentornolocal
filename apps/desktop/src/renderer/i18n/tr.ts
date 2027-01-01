@@ -1574,7 +1574,14 @@ export const tr: TextosParciales = {
       conexion: 'Bağlantı bilgileri',
       vector: 'vector etkinleştir',
       borrar: 'Sil',
+      carpetaServidor: 'Sunucunun veri klasörünü aç…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Sunucunun veri klasörü',
+      texto:
+        'Bunlar veritabanı motorunun iç dosyalarıdır. Bunları düzenlemeyin veya taşımayın: sunucu başlamayabilir. Bir veritabanını kopyalamak için «Yedekle»yi kullanın.',
+      boton: 'Klasörü aç',
     },
     adminerNoDisponible: 'Açmak için Hizmetler bölümünden Adminer ve PHP yükleyin',
     vectorSinInstalar: 'Bir veritabanında etkinleştirmek için aşağıdan pgvector yükleyin',

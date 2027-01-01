@@ -1274,6 +1274,8 @@ export const hiExtra: TextosParciales = {
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Adminer में «${base}» खोलें`,
+      opcionPgAdmin: 'pgAdmin में खोलें',
       verEnBases: 'डेटाबेस में देखें',
       conectarRedis: 'Redis से जोड़ें',
       redisYaConectado: (url: string) => `.env पहले से ${url} का उपयोग करता है।`,

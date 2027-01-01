@@ -1596,7 +1596,14 @@ export const id: TextosParciales = {
       conexion: 'Detail koneksi',
       vector: 'Aktifkan vektor',
       borrar: 'Hapus',
+      carpetaServidor: 'Buka folder data server…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Folder data server',
+      texto:
+        'Ini adalah berkas internal mesin basis data. Jangan mengeditnya atau memindahkannya: server bisa gagal dijalankan. Untuk menyalin basis data, gunakan «Cadangkan».',
+      boton: 'Buka folder',
     },
     adminerNoDisponible: 'Pasang Adminer dan PHP di Layanan untuk membukanya',
     vectorSinInstalar: 'Pasang pgvector di bawah ini untuk mengaktifkannya pada basis data',

@@ -1599,7 +1599,14 @@ export const ru: TextosParciales = {
       conexion: 'Данные подключения',
       vector: 'Включить vector',
       borrar: 'Удалить',
+      carpetaServidor: 'Открыть папку данных сервера…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Папка данных сервера',
+      texto:
+        'Это внутренние файлы движка базы данных. Не изменяйте и не перемещайте их: сервер может перестать запускаться. Чтобы скопировать базу, используйте «Резервную копию».',
+      boton: 'Открыть папку',
     },
     adminerNoDisponible: 'Установите Adminer и PHP в разделе «Службы», чтобы открыть его',
     vectorSinInstalar: 'Установите pgvector ниже, чтобы включить его в базе',

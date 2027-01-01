@@ -1184,6 +1184,8 @@ export const zhExtra: TextosParciales = {
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `在 Adminer 中打开「${base}」`,
+      opcionPgAdmin: '在 pgAdmin 中打开',
       verEnBases: '在数据库中查看',
       conectarRedis: '连接 Redis',
       redisYaConectado: (url: string) => `.env 已在使用 ${url}。`,

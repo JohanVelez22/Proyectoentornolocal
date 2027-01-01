@@ -1466,6 +1466,8 @@ export const deExtra: TextosParciales = {
       gradle: 'Gradle',
     },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `„${base}“ in Adminer öffnen`,
+      opcionPgAdmin: 'In pgAdmin öffnen',
       verEnBases: 'In Datenbanken anzeigen',
       conectarRedis: 'Mit Redis verbinden',
       redisYaConectado: (url: string) => `Die .env verwendet bereits ${url}.`,

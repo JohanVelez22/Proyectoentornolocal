@@ -1581,7 +1581,14 @@ export const ko: TextosParciales = {
       conexion: '연결 정보',
       vector: '벡터 활성화',
       borrar: '삭제',
+      carpetaServidor: '서버 데이터 폴더 열기…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: '서버 데이터 폴더',
+      texto:
+        '데이터베이스 엔진의 내부 파일입니다. 편집하거나 옮기지 마세요. 서버가 시작되지 않을 수 있습니다. 데이터베이스를 복사하려면 «백업»을 사용하세요.',
+      boton: '폴더 열기',
     },
     adminerNoDisponible: '열려면 서비스에서 Adminer와 PHP를 설치하십시오',
     vectorSinInstalar: '데이터베이스에서 활성화하려면 아래에서 pgvector를 설치하십시오',

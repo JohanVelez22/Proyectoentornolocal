@@ -1398,6 +1398,8 @@ export const plExtra: TextosParciales = {
       gradle: 'Gradle',
     },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Otwórz „${base}” w Adminerze`,
+      opcionPgAdmin: 'Otwórz w pgAdmin',
       verEnBases: 'Pokaż w Bazach danych',
       conectarRedis: 'Połącz z Redis',
       redisYaConectado: (url: string) => `Plik .env już używa ${url}.`,

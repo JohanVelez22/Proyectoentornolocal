@@ -1643,7 +1643,14 @@ export const pl: TextosParciales = {
       conexion: 'Dane połączenia',
       vector: 'Włączyć vector',
       borrar: 'Usunąć',
+      carpetaServidor: 'Otwórz folder danych serwera…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Folder danych serwera',
+      texto:
+        'To wewnętrzne pliki silnika bazy danych. Nie edytuj ich ani nie przenoś: serwer może przestać się uruchamiać. Aby skopiować bazę, użyj „Kopii zapasowej”.',
+      boton: 'Otwórz folder',
     },
     adminerNoDisponible: 'Aby otworzyć, należy zainstalować Adminer i PHP w Usługach',
     vectorSinInstalar: 'Aby włączyć w bazie, należy najpierw zainstalować pgvector poniżej',

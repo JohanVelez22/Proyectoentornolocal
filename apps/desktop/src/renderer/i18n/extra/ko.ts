@@ -1332,6 +1332,8 @@ export const koExtra: TextosParciales = {
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Adminer에서 «${base}» 열기`,
+      opcionPgAdmin: 'pgAdmin에서 열기',
       verEnBases: '데이터베이스에서 보기',
       conectarRedis: 'Redis에 연결',
       redisYaConectado: (url: string) => `.env가 이미 ${url}을(를) 사용합니다.`,

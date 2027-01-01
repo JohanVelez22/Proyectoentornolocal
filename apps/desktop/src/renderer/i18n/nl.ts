@@ -1641,7 +1641,14 @@ export const nl: TextosParciales = {
       conexion: 'Verbindingsgegevens',
       vector: 'Vector inschakelen',
       borrar: 'Verwijderen',
+      carpetaServidor: 'Map met serverdata openen…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Map met serverdata',
+      texto:
+        'Dit zijn de interne bestanden van de database-engine. Bewerk of verplaats ze niet: de server kan mogelijk niet meer starten. Gebruik «Back-up» om een database te kopiëren.',
+      boton: 'Map openen',
     },
     adminerNoDisponible: 'Installeer Adminer en PHP in Diensten om dit te openen',
     vectorSinInstalar: 'Installeer pgvector hieronder om het in een database in te schakelen',

@@ -1377,6 +1377,8 @@ export const ruExtra: TextosParciales = {
       gradle: 'Gradle',
     },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Открыть «${base}» в Adminer`,
+      opcionPgAdmin: 'Открыть в pgAdmin',
       verEnBases: 'Показать в «Базах данных»',
       conectarRedis: 'Подключить Redis',
       redisYaConectado: (url: string) => `.env уже использует ${url}.`,

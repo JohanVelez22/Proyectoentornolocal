@@ -1429,6 +1429,8 @@ export const nlExtra: TextosParciales = {
       gradle: 'Gradle',
     },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `«${base}» openen in Adminer`,
+      opcionPgAdmin: 'Openen in pgAdmin',
       verEnBases: 'Bekijken in Databases',
       conectarRedis: 'Verbinden met Redis',
       redisYaConectado: (url: string) => `De .env gebruikt al ${url}.`,

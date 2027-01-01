@@ -1519,7 +1519,14 @@ export const hi: TextosParciales = {
       conexion: 'कनेक्शन विवरण',
       vector: 'वेक्टर सक्षम करें',
       borrar: 'हटाएँ',
+      carpetaServidor: 'सर्वर का डेटा फ़ोल्डर खोलें…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'सर्वर का डेटा फ़ोल्डर',
+      texto:
+        'ये डेटाबेस इंजन की आंतरिक फ़ाइलें हैं। इन्हें न बदलें और न हटाएँ: सर्वर चालू होना बंद हो सकता है। किसी डेटाबेस की प्रति बनाने के लिए «बैकअप» का उपयोग करें।',
+      boton: 'फ़ोल्डर खोलें',
     },
     adminerNoDisponible: 'इसे खोलने के लिए सेवाओं में Adminer और PHP इंस्टॉल करें',
     vectorSinInstalar: 'किसी डेटाबेस में सक्षम करने के लिए नीचे pgvector इंस्टॉल करें',

@@ -1390,6 +1390,8 @@ export const jaExtra: TextosParciales = {
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Adminer で「${base}」を開く`,
+      opcionPgAdmin: 'pgAdmin で開く',
       verEnBases: 'データベースで表示',
       conectarRedis: 'Redis に接続',
       redisYaConectado: (url: string) => `.env はすでに ${url} を使っています。`,

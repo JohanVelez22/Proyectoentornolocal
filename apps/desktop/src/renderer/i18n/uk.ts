@@ -1583,7 +1583,14 @@ export const uk: TextosParciales = {
       conexion: 'Дані підключення',
       vector: 'Увімкнути vector',
       borrar: 'Видалити',
+      carpetaServidor: 'Відкрити теку даних сервера…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Тека даних сервера',
+      texto:
+        'Це внутрішні файли рушія бази даних. Не редагуйте й не переміщуйте їх: сервер може перестати запускатися. Щоб скопіювати базу, скористайтеся «Резервною копією».',
+      boton: 'Відкрити теку',
     },
     adminerNoDisponible: 'Встановіть Adminer і PHP у розділі «Служби», щоб відкрити його',
     vectorSinInstalar: 'Встановіть pgvector нижче, щоб активувати його в базі даних',

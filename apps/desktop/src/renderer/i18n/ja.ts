@@ -1626,7 +1626,14 @@ export const ja: TextosParciales = {
       conexion: '接続情報',
       vector: 'vectorを有効化',
       borrar: '削除',
+      carpetaServidor: 'サーバーのデータフォルダーを開く…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'サーバーのデータフォルダー',
+      texto:
+        'これらはデータベースエンジンの内部ファイルです。編集したり移動したりしないでください。サーバーが起動しなくなる可能性があります。データベースをコピーするには「バックアップ」を使用してください。',
+      boton: 'フォルダーを開く',
     },
     adminerNoDisponible: '開くには「サービス」で Adminer と PHP をインストールしてください',
     vectorSinInstalar: 'データベースで有効化するには下で pgvector をインストールしてください',

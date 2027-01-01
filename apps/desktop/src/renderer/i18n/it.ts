@@ -1631,7 +1631,14 @@ export const it: TextosParciales = {
       conexion: 'Dati di connessione',
       vector: 'Attiva vector',
       borrar: 'Elimina',
+      carpetaServidor: 'Apri la cartella dati del server…',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Cartella dati del server',
+      texto:
+        'Sono i file interni del motore di database. Non modificarli né spostarli: il server potrebbe non avviarsi più. Per copiare un database, usa «Backup».',
+      boton: 'Apri la cartella',
     },
     adminerNoDisponible: 'Installi Adminer e PHP in Servizi per aprirlo',
     vectorSinInstalar: 'Installi pgvector più sotto per attivarlo in un database',

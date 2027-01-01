@@ -1391,7 +1391,14 @@ export const zh: TextosParciales = {
       conexion: '连接信息',
       vector: '启用向量',
       borrar: '删除',
+      carpetaServidor: '打开服务器数据文件夹…',
       de: (accion: string, base: string) => `${accion}：${base}`,
+    },
+    carpetaDatos: {
+      titulo: '服务器数据文件夹',
+      texto:
+        '这些是数据库引擎的内部文件。请勿编辑或移动它们：服务器可能无法启动。要复制数据库，请使用「备份」。',
+      boton: '打开文件夹',
     },
     adminerNoDisponible: '请在“服务”中安装 Adminer 和 PHP 后再打开',
     vectorSinInstalar: '请在下方安装 pgvector 后再在数据库中启用',

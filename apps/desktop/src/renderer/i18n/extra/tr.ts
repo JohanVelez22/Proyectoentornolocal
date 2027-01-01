@@ -1351,6 +1351,8 @@ export const trExtra: TextosParciales = {
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `«${base}» veritabanını Adminer'de aç`,
+      opcionPgAdmin: "pgAdmin'de aç",
       verEnBases: 'Veritabanlarında görüntüle',
       conectarRedis: 'Redis’e bağlan',
       redisYaConectado: (url: string) => `.env zaten ${url} kullanıyor.`,

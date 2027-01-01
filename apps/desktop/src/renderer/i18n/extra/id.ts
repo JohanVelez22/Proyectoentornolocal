@@ -1353,6 +1353,8 @@ export const idExtra: TextosParciales = {
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
     tarjeta: {
+      abrirBaseAdminer: (base: string) => `Buka «${base}» di Adminer`,
+      opcionPgAdmin: 'Buka di pgAdmin',
       verEnBases: 'Lihat di Basis data',
       conectarRedis: 'Hubungkan ke Redis',
       redisYaConectado: (url: string) => `.env sudah memakai ${url}.`,
