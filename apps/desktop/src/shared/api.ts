@@ -2711,7 +2711,9 @@ export interface ApiEntorno {
     /** URL sin clave; null si Adminer no soporta el motor. */
     url(motor: MotorBd, usuario: string): Promise<string | null>;
     /** Base del proyecto (según su .env) y su URL de Adminer, sin clave; url null si no hay. */
-    proyecto(sitioId: string): Promise<{ base: BaseProyecto | null; url: string | null }>;
+    proyecto(
+      sitioId: string,
+    ): Promise<{ base: BaseProyecto | null; bases: BaseProyecto[]; url: string | null }>;
     /**
      * Base de cada proyecto (de su .env o wp-config.php, sin la clave), el servidor que la sirve
      * y si existe: para «¿cuál es de cuál?» en Proyectos y Bases de datos.
@@ -2749,6 +2751,8 @@ export interface ApiEntorno {
     abrir(
       sitioId: string,
       herramienta: HerramientaBd,
+      /** Base concreta a abrir si el proyecto declara varias (su nombre, del menú). */
+      base?: string,
     ): Promise<{
       usuario: string;
       propio: boolean;

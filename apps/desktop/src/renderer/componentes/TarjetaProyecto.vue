@@ -42,6 +42,7 @@ import MenuDesplegable from './MenuDesplegable.vue';
 import { computed, h, onBeforeUnmount, onMounted, ref, type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import type {
+  BaseProyecto,
   EditorDisponible,
   HerramientaBd,
   IdEditor,
@@ -564,57 +565,95 @@ function elegirTerminal(k: string | number): void {
 /* ───── Base de datos del proyecto en Adminer o phpMyAdmin, ya autenticada ───── */
 const baseDetectada = ref<string | null>(null);
 const motorBase = ref<string | null>(null);
+/** Todas las bases que declara el .env (CI4 puede tener varias): el menú las lista si hay más de una. */
+const basesProyecto = ref<BaseProyecto[]>([]);
 const ayudaAbrir = computed(() => `${tp.tarjeta.abrirSitio}\n${url.value}`);
 const ayudaCarpeta = computed(() => `${t.abrirCarpeta}\n${props.sitio.carpeta}`);
 const ayudaBd = computed(
   () =>
     `${baseDetectada.value ? tp.tarjeta.baseDatosAyuda(baseDetectada.value) : tp.tarjeta.baseDatosSinDetectar}\n${tp.tarjeta.entradaAutomatica}`,
 );
-async function abrirBaseDatos(herramienta: HerramientaBd = 'adminer'): Promise<void> {
+async function abrirBaseDatos(
+  herramienta: HerramientaBd = 'adminer',
+  base?: string,
+): Promise<void> {
   if (ocupado('bd')) return;
   await ejecutar('bd', async () => {
-    const base = await abrirBd.abrir(props.sitio.id, herramienta);
-    baseDetectada.value = base?.base ?? null;
-    motorBase.value = base?.motor ?? null;
+    const b = await abrirBd.abrir(props.sitio.id, herramienta, base);
+    baseDetectada.value = b?.base ?? null;
+    motorBase.value = b?.motor ?? null;
   });
+}
+/** Abre pgAdmin (servidor PostgreSQL); la base se elige dentro de pgAdmin. */
+async function abrirPgAdmin(): Promise<void> {
+  if (ocupado('bd')) return;
+  await ejecutar('bd', () => api().bd.pgAdminAbrir('postgresql'));
 }
 
 /* Elegir la herramienta (el motor de la base se consulta al abrir el menú: PostgreSQL no va en phpMyAdmin). */
 const menuBd = ref(false);
-const opcionesBd = computed<DropdownOption[]>(() => [
-  { key: 'adminer', label: tp.tarjeta.opcionAdminer },
-  motorBase.value === 'postgresql'
-    ? { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdminSoloMysql, disabled: true }
-    : { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdmin },
-  // La base del proyecto en la pantalla Bases de datos (se resalta su fila).
-  ...(motorBase.value && baseDetectada.value
-    ? [{ key: 'verBases', label: tp.tarjeta.verEnBases }]
-    : []),
-  { type: 'divider', key: 'd-redis' },
+const opcionesBd = computed<DropdownOption[]>(() => {
+  const verBases: DropdownOption[] =
+    motorBase.value && baseDetectada.value
+      ? [{ key: 'verBases', label: tp.tarjeta.verEnBases }]
+      : [];
   // REDIS_URL del Redis de WolfCore Dev en el .env (vista previa y copia antes de escribir).
-  { key: 'conectarRedis', label: tp.tarjeta.conectarRedis },
-]);
+  const redis: DropdownOption[] = [
+    { type: 'divider', key: 'd-redis' },
+    { key: 'conectarRedis', label: tp.tarjeta.conectarRedis },
+  ];
+  // Varias bases (CI4 con varios grupos): una entrada de Adminer por base y, si alguna es Postgres,
+  // «Abrir en pgAdmin». Con una sola base, el menú es exactamente el de siempre.
+  if (basesProyecto.value.length > 1) {
+    const porBase: DropdownOption[] = basesProyecto.value.map((b) => ({
+      key: `adminer:${b.base}`,
+      label: tp.tarjeta.abrirBaseAdminer(b.base),
+    }));
+    const pg: DropdownOption[] = basesProyecto.value.some((b) => b.motor === 'postgresql')
+      ? [{ key: 'pgadmin', label: tp.tarjeta.opcionPgAdmin }]
+      : [];
+    return [...porBase, ...pg, ...verBases, ...redis];
+  }
+  return [
+    { key: 'adminer', label: tp.tarjeta.opcionAdminer },
+    motorBase.value === 'postgresql'
+      ? { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdminSoloMysql, disabled: true }
+      : { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdmin },
+    ...verBases,
+    ...redis,
+  ];
+});
 async function cambiarMenuBd(mostrar: boolean): Promise<void> {
   if (mostrar) {
     const r = await ejecutar('bdMenu', () => api().adminer.proyecto(props.sitio.id));
     motorBase.value = r?.base?.motor ?? null;
     baseDetectada.value = r?.base?.base ?? null;
+    basesProyecto.value = r?.bases ?? [];
   }
   menuBd.value = mostrar;
 }
 function elegirBd(k: string | number): void {
   menuBd.value = false;
-  if (k === 'conectarRedis') {
+  const clave = String(k);
+  if (clave === 'conectarRedis') {
     void conectarRedis();
     return;
   }
-  if (k === 'verBases') {
+  if (clave === 'verBases') {
     if (motorBase.value && baseDetectada.value) {
       void router.push(destinoBase(motorBase.value, baseDetectada.value));
     }
     return;
   }
-  void abrirBaseDatos(k as HerramientaBd);
+  if (clave === 'pgadmin') {
+    void abrirPgAdmin();
+    return;
+  }
+  if (clave.startsWith('adminer:')) {
+    void abrirBaseDatos('adminer', clave.slice('adminer:'.length));
+    return;
+  }
+  void abrirBaseDatos(clave as HerramientaBd);
 }
 /**
  * «Conectar a Redis»: el núcleo dice si el .env ya tiene la REDIS_URL del Redis de WolfCore Dev.

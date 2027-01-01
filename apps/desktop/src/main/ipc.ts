@@ -2750,8 +2750,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'phpmyadmin.instalar': (n) => n.instalarPhpMyAdmin(),
   'phpmyadmin.disponibilidad': (n) => n.disponibilidadPhpMyAdmin(),
   // El token de un solo uso va de aquí al navegador: la interfaz nunca ve la URL ni la clave.
-  'accesoBd.abrir': async (n, s, id, herramienta) => {
-    const r = await n.abrirBaseProyecto(idNoVacio(id), herramientaBd(herramienta));
+  'accesoBd.abrir': async (n, s, id, herramienta, base) => {
+    const r = await n.abrirBaseProyecto(
+      idNoVacio(id),
+      herramientaBd(herramienta),
+      typeof base === 'string' && base ? base : undefined,
+    );
     await s.abrirUrl(r.url);
     return { usuario: r.usuario, propio: r.propio, ...(r.motivo ? { motivo: r.motivo } : {}) };
   },

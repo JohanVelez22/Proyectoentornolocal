@@ -4884,6 +4884,8 @@ export const fr: Textos = {
       opcionAdminer: 'Adminer',
       opcionPhpMyAdmin: 'phpMyAdmin',
       opcionPhpMyAdminSoloMysql: 'phpMyAdmin (MySQL et MariaDB seulement)',
+      abrirBaseAdminer: (base: string) => `Ouvrir « ${base} » dans Adminer`,
+      opcionPgAdmin: 'Ouvrir dans pgAdmin',
       phpMyAdminNoListo: 'phpMyAdmin n’est pas prêt',
       entroComoAdmin: (usuario: string) =>
         `Connecté en tant que ${usuario}, l’administrateur du serveur, car ce projet n’utilise pas d’utilisateur propre. Dans le gestionnaire de .env, « Utiliser un utilisateur dédié » en crée un limité à sa base.`,

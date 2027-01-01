@@ -12,13 +12,21 @@ import { textoPma } from '../utilidades/phpmyadmin';
  * Devuelve la base detectada del proyecto (null si no hay) para que quien llama la muestre.
  */
 export function useAbrirBd(): {
-  abrir: (sitioId: string, herramienta: HerramientaBd) => Promise<BaseProyecto | null>;
+  abrir: (
+    sitioId: string,
+    herramienta: HerramientaBd,
+    base?: string,
+  ) => Promise<BaseProyecto | null>;
 } {
   const tp = textos.proyectos;
   const message = useMessage();
   const notification = useNotification();
 
-  async function abrir(sitioId: string, herramienta: HerramientaBd): Promise<BaseProyecto | null> {
+  async function abrir(
+    sitioId: string,
+    herramienta: HerramientaBd,
+    base?: string,
+  ): Promise<BaseProyecto | null> {
     const r = await api().adminer.proyecto(sitioId);
     if (!r.base) {
       message.warning(tp.tarjeta.sinBase);
@@ -41,7 +49,7 @@ export function useAbrirBd(): {
     }
     // El proceso principal abre el navegador con un token de un solo uso: la clave no pasa por la
     // URL, el historial ni esta ventana. Si entró como administrador (el proyecto usa root), se avisa.
-    const acceso = await api().accesoBd.abrir(sitioId, herramienta);
+    const acceso = await api().accesoBd.abrir(sitioId, herramienta, base);
     if (!acceso.propio) {
       const texto =
         acceso.motivo === 'sin_clave'

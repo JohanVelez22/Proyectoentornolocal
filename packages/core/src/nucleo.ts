@@ -251,6 +251,7 @@ import type {
 } from './plataforma/tipos';
 import {
   baseDelProyecto,
+  basesDelProyecto,
   archivoSqlite,
   leerBaseDelProyecto,
   leerEnvAcotado,
@@ -6596,6 +6597,12 @@ export class Nucleo {
   async abrirBaseProyecto(
     sitioId: string,
     herramienta: HerramientaBd,
+    /**
+     * Base concreta a abrir cuando el proyecto declara varias (su nombre, del menú): solo cambia
+     * qué base preselecciona el gestor; la autenticación sigue siendo la del proyecto. Debe ser una
+     * de las bases que declara el `.env` y del mismo motor; si no, se rechaza.
+     */
+    baseElegida?: string,
   ): Promise<{
     url: string;
     usuario: string;
@@ -6610,6 +6617,21 @@ export class Nucleo {
         'acceso_bd.sin_base',
         'El .env de este proyecto no apunta a una base de datos.',
       );
+    }
+    // La base a abrir: la del proyecto, o la elegida del menú si es una de las declaradas del mismo
+    // motor (nunca un nombre cualquiera del renderer). Solo afecta al `db=`, no a las credenciales.
+    let baseAbrir = b.base;
+    if (baseElegida && baseElegida !== b.base) {
+      const otra = (await basesDelProyecto(sitio.carpeta)).find(
+        (x) => x.base === baseElegida && x.motor === b.motor,
+      );
+      if (!otra) {
+        throw new ErrorWolf(
+          'acceso_bd.sin_base',
+          'Esa base no es una de las que declara el proyecto.',
+        );
+      }
+      baseAbrir = otra.base;
     }
     if (b.host && !/^(127\.0\.0\.1|localhost|\[?::1\]?)$/i.test(b.host)) {
       throw new ErrorWolf(
@@ -6649,7 +6671,7 @@ export class Nucleo {
       herramienta,
       sitioId,
       instancia: objetivo,
-      base: b.base,
+      base: baseAbrir,
       credenciales: {
         motor: b.motor,
         host: '127.0.0.1',
@@ -6677,10 +6699,13 @@ export class Nucleo {
    */
   async adminerProyecto(
     sitioId: string,
-  ): Promise<{ base: BaseProyecto | null; url: string | null }> {
+  ): Promise<{ base: BaseProyecto | null; bases: BaseProyecto[]; url: string | null }> {
     const sitio = await this.sitioPorId(sitioId);
     const base = await baseDelProyecto(sitio.carpeta);
-    return { base, url: base ? await this.adminer.urlProyecto(base) : null };
+    // Todas las bases que declara el .env (CodeIgniter 4 puede tener varios grupos): el menú del
+    // proyecto las lista cuando hay más de una. `base` (y `url`) siguen siendo la de siempre.
+    const bases = await basesDelProyecto(sitio.carpeta);
+    return { base, bases, url: base ? await this.adminer.urlProyecto(base) : null };
   }
 
   /**

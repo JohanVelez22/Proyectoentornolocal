@@ -486,7 +486,8 @@ const api: ApiEntorno = {
     abrir: () => invocar('dbeaver.abrir'),
   },
   accesoBd: {
-    abrir: (sitioId, herramienta) => invocar('accesoBd.abrir', sitioId, herramienta),
+    abrir: (sitioId, herramienta, base) =>
+      invocar('accesoBd.abrir', sitioId, herramienta, base ?? null),
   },
   ftp: {
     activar: (id) => invocar('ftp.activar', id),

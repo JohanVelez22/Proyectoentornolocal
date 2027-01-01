@@ -4716,6 +4716,8 @@ export const en: Textos = {
       opcionAdminer: 'Adminer',
       opcionPhpMyAdmin: 'phpMyAdmin',
       opcionPhpMyAdminSoloMysql: 'phpMyAdmin (MySQL and MariaDB only)',
+      abrirBaseAdminer: (base: string) => `Open “${base}” in Adminer`,
+      opcionPgAdmin: 'Open in pgAdmin',
       phpMyAdminNoListo: 'phpMyAdmin is not ready',
       entroComoAdmin: (usuario: string) =>
         `Signed in as ${usuario}, the server administrator, because this project does not use its own user. In the .env manager, “Use own user” creates one limited to its database.`,

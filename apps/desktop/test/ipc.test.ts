@@ -4135,9 +4135,15 @@ describe('IPC de la Etapa B', () => {
     sistema.abrirUrl.mockClear();
     const r = await llamar('accesoBd.abrir', 's1', 'phpmyadmin');
     expect(r).toEqual({ ok: true, valor: { usuario: 'wolf_u_tienda', propio: true } });
-    expect(f['abrirBaseProyecto']).toHaveBeenCalledWith('s1', 'phpmyadmin');
+    // Sin base elegida, el tercer argumento es undefined (abre la base del proyecto).
+    expect(f['abrirBaseProyecto']).toHaveBeenCalledWith('s1', 'phpmyadmin', undefined);
     expect(sistema.abrirUrl).toHaveBeenCalledWith(url);
     expect(JSON.stringify(r)).not.toContain('wolfcore_token');
+    // Con una base elegida (proyecto con varias), se reenvía al núcleo para abrir esa base.
+    f['abrirBaseProyecto']!.mockClear();
+    f['abrirBaseProyecto']!.mockResolvedValueOnce({ url, usuario: 'u', propio: true });
+    await llamar('accesoBd.abrir', 's1', 'adminer', 'ventas');
+    expect(f['abrirBaseProyecto']).toHaveBeenCalledWith('s1', 'adminer', 'ventas');
     // Una herramienta que no es Adminer ni phpMyAdmin no llega al núcleo.
     f['abrirBaseProyecto']!.mockClear();
     expect((await llamar('accesoBd.abrir', 's1', 'mysql-workbench')).ok).toBe(false);

@@ -4757,6 +4757,8 @@ export const pt: Textos = {
       opcionAdminer: 'Adminer',
       opcionPhpMyAdmin: 'phpMyAdmin',
       opcionPhpMyAdminSoloMysql: 'phpMyAdmin (só MySQL e MariaDB)',
+      abrirBaseAdminer: (base: string) => `Abrir «${base}» no Adminer`,
+      opcionPgAdmin: 'Abrir no pgAdmin',
       phpMyAdminNoListo: 'O phpMyAdmin não está pronto',
       entroComoAdmin: (usuario: string) =>
         `Entrou como ${usuario}, o administrador do servidor, porque este projeto não usa um usuário próprio. No gerenciador de .env, “Usar usuário próprio” cria um limitado ao seu banco.`,

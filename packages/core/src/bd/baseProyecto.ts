@@ -76,6 +76,42 @@ export function baseDeVariables(vars: Map<string, string>): BaseProyecto | null 
   return r && valido(r.base) && valido(r.usuario) ? r : null;
 }
 
+/**
+ * Todas las bases SQL que declara un `.env`: casi siempre una (la de `baseDeVariables`), pero
+ * CodeIgniter 4 puede definir varios grupos de conexión (`database.<grupo>.*`), cada uno con su
+ * base. Sin grupos extra, devuelve lo mismo que `baseDeVariables` en una lista (o vacío). Sin
+ * duplicados (mismo motor y nombre). La clave nunca se lee, igual que en `baseDeVariables`.
+ */
+export function basesDeVariables(vars: Map<string, string>): BaseProyecto[] {
+  const fuera: BaseProyecto[] = [];
+  const vistos = new Set<string>();
+  const agregar = (b: BaseProyecto | null): void => {
+    if (!b || !valido(b.base) || !valido(b.usuario)) return;
+    const clave = `${b.motor}\u0000${b.base}`;
+    if (vistos.has(clave)) return;
+    vistos.add(clave);
+    fuera.push(b);
+  };
+  // CodeIgniter 4: un grupo por cada `database.<grupo>.database`.
+  const grupos = new Set<string>();
+  for (const k of vars.keys()) {
+    const m = /^database\.([^.]+)\.database$/.exec(k);
+    if (m) grupos.add(m[1]!);
+  }
+  if (grupos.size) {
+    for (const g of grupos) {
+      const base = vars.get(`database.${g}.database`);
+      const motor = motorDe(vars.get(`database.${g}.DBDriver`) ?? 'mysqli');
+      const usuario = vars.get(`database.${g}.username`);
+      if (base && motor && usuario) agregar({ motor, base, usuario });
+    }
+    if (fuera.length) return fuera;
+  }
+  // Laravel/genérico/`DATABASE_URL`, o CI4 sin grupo SQL válido: la base única de siempre.
+  agregar(baseDeVariables(vars));
+  return fuera;
+}
+
 /** Máximo que se lee del `.env` de un proyecto para detectar sus variables. */
 export const LIMITE_ENV_BYTES = 256 * 1024;
 
@@ -98,6 +134,12 @@ export async function leerEnvAcotado(ruta: string): Promise<string | null> {
 export async function baseDelProyecto(carpeta: string): Promise<BaseProyecto | null> {
   const texto = await leerEnvAcotado(path.join(carpeta, '.env'));
   return texto === null ? null : baseDeVariables(leerVariablesEnv(texto));
+}
+
+/** Todas las bases SQL del `.env` de la carpeta (lista vacía si no existe o no declara ninguna). */
+export async function basesDelProyecto(carpeta: string): Promise<BaseProyecto[]> {
+  const texto = await leerEnvAcotado(path.join(carpeta, '.env'));
+  return texto === null ? [] : basesDeVariables(leerVariablesEnv(texto));
 }
 
 /** Archivo SQLite de un proyecto Laravel (null si no usa SQLite). */
