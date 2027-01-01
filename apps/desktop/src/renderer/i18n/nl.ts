@@ -90,6 +90,8 @@ export const nl: TextosParciales = {
     abrirAlIniciar: 'Openen bij starten',
     soloDominioPropio: 'Alleen voor tunnels met eigen domein (benoemde Cloudflare).',
     configurarTunel: 'Tunnel configureren',
+    configEnProyectos:
+      '“Tunnel configureren” opent dat project onder Projecten, waar je de tunnel en de provider instelt.',
     vacioTitulo: 'Nog geen domeinen',
     vacio: 'Maak een project met een domein om het hier te zien en via een tunnel te publiceren.',
     irAProyectos: 'Naar Projecten',

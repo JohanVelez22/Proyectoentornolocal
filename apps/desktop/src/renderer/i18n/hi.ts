@@ -89,6 +89,8 @@ export const hi: TextosParciales = {
     abrirAlIniciar: 'शुरू होने पर खोलें',
     soloDominioPropio: 'केवल अपने डोमेन की टनल (नाम वाली Cloudflare) के लिए।',
     configurarTunel: 'टनल कॉन्फ़िगर करें',
+    configEnProyectos:
+      '«टनल कॉन्फ़िगर करें» उस प्रोजेक्ट को प्रोजेक्ट में खोलता है, जहाँ टनल और उसका प्रदाता सेट किए जाते हैं।',
     vacioTitulo: 'अभी कोई डोमेन नहीं',
     vacio: 'डोमेन वाला प्रोजेक्ट बनाएँ ताकि वह यहाँ दिखे और टनल से प्रकाशित हो सके।',
     irAProyectos: 'प्रोजेक्ट पर जाएँ',

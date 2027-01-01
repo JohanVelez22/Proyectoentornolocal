@@ -89,6 +89,8 @@ export const ko: TextosParciales = {
     abrirAlIniciar: '시작할 때 열기',
     soloDominioPropio: '내 도메인 터널(이름 있는 Cloudflare)에만 해당합니다.',
     configurarTunel: '터널 설정',
+    configEnProyectos:
+      '«터널 설정»을 누르면 해당 프로젝트가 프로젝트에서 열리며, 거기서 터널과 공급자를 설정합니다.',
     vacioTitulo: '아직 도메인이 없습니다',
     vacio: '도메인이 있는 프로젝트를 만들면 여기에 표시되고 터널로 게시할 수 있습니다.',
     irAProyectos: '프로젝트로 이동',

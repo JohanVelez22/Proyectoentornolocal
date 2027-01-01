@@ -93,6 +93,8 @@ export const pl: TextosParciales = {
     abrirAlIniciar: 'Otwieraj przy starcie',
     soloDominioPropio: 'Tylko dla tuneli z własną domeną (nazwany Cloudflare).',
     configurarTunel: 'Skonfiguruj tunel',
+    configEnProyectos:
+      '„Skonfiguruj tunel” otwiera ten projekt w Projektach, gdzie ustawia się tunel i jego dostawcę.',
     vacioTitulo: 'Nie ma jeszcze domen',
     vacio: 'Utwórz projekt z domeną, aby zobaczyć go tutaj i opublikować przez tunel.',
     irAProyectos: 'Przejdź do Projektów',

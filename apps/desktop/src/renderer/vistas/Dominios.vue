@@ -266,6 +266,7 @@ const columnas = computed<DataTableColumns<Fila>>(() => [
 <template>
   <div class="dominios">
     <p class="wc-descripcion-vista">{{ t.descripcion }}</p>
+    <p class="config-aclaracion">{{ t.configEnProyectos }}</p>
 
     <p class="cuenta" data-testid="dominios-cuenta">
       <NIcon class="cuenta-icono"><Globe /></NIcon>
@@ -299,6 +300,11 @@ const columnas = computed<DataTableColumns<Fila>>(() => [
 </template>
 
 <style scoped>
+.config-aclaracion {
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
+}
 .cuenta {
   display: flex;
   flex-wrap: wrap;

@@ -89,6 +89,8 @@ export const es = {
     abrirAlIniciar: 'Abrir al iniciar',
     soloDominioPropio: 'Solo para túneles de dominio propio (Cloudflare con nombre).',
     configurarTunel: 'Configurar el túnel',
+    configEnProyectos:
+      '«Configurar el túnel» abre ese proyecto en Proyectos, donde se ajustan el túnel y su proveedor.',
     vacioTitulo: 'Aún no hay dominios',
     vacio: 'Cree un proyecto con un dominio para verlo aquí y poder publicarlo con un túnel.',
     irAProyectos: 'Ir a Proyectos',

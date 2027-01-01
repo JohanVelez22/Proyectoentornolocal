@@ -91,6 +91,8 @@ export const de: TextosParciales = {
     abrirAlIniciar: 'Beim Start öffnen',
     soloDominioPropio: 'Nur für Tunnel mit eigener Domain (benanntes Cloudflare).',
     configurarTunel: 'Tunnel konfigurieren',
+    configEnProyectos:
+      '„Tunnel konfigurieren“ öffnet dieses Projekt unter Projekte, wo Tunnel und Anbieter eingestellt werden.',
     vacioTitulo: 'Noch keine Domains',
     vacio:
       'Erstelle ein Projekt mit einer Domain, um es hier zu sehen und per Tunnel zu veröffentlichen.',

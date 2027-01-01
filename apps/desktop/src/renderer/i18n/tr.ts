@@ -90,6 +90,8 @@ export const tr: TextosParciales = {
     abrirAlIniciar: 'Başlangıçta aç',
     soloDominioPropio: 'Yalnızca kendi alan adı tünelleri için (adlı Cloudflare).',
     configurarTunel: 'Tüneli yapılandır',
+    configEnProyectos:
+      '«Tüneli yapılandır», o projeyi Projeler bölümünde açar; tünel ve sağlayıcısı orada ayarlanır.',
     vacioTitulo: 'Henüz alan adı yok',
     vacio: 'Burada görmek ve bir tünelle yayımlamak için alan adı olan bir proje oluştur.',
     irAProyectos: 'Projelere git',

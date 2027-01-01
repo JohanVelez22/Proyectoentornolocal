@@ -121,6 +121,8 @@ export const fr: Textos = {
     abrirAlIniciar: 'Ouvrir au démarrage',
     soloDominioPropio: 'Uniquement pour les tunnels de domaine propre (Cloudflare nommé).',
     configurarTunel: 'Configurer le tunnel',
+    configEnProyectos:
+      '« Configurer le tunnel » ouvre ce projet dans Projets, où se règlent le tunnel et son fournisseur.',
     vacioTitulo: 'Aucun domaine pour l’instant',
     vacio: 'Créez un projet avec un domaine pour le voir ici et le publier via un tunnel.',
     irAProyectos: 'Aller aux Projets',

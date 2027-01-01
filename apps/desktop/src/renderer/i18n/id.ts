@@ -89,6 +89,8 @@ export const id: TextosParciales = {
     abrirAlIniciar: 'Buka saat mulai',
     soloDominioPropio: 'Hanya untuk terowongan domain sendiri (Cloudflare bernama).',
     configurarTunel: 'Konfigurasikan terowongan',
+    configEnProyectos:
+      '«Konfigurasikan terowongan» membuka proyek itu di Proyek, tempat terowongan dan penyedianya diatur.',
     vacioTitulo: 'Belum ada domain',
     vacio:
       'Buat proyek dengan domain agar muncul di sini dan bisa dipublikasikan lewat terowongan.',

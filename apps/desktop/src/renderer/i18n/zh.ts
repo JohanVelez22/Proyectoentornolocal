@@ -87,6 +87,7 @@ export const zh: TextosParciales = {
     abrirAlIniciar: '启动时开启',
     soloDominioPropio: '仅用于自有域名隧道（命名的 Cloudflare）。',
     configurarTunel: '配置隧道',
+    configEnProyectos: '「配置隧道」会在“项目”中打开该项目，在那里设置隧道及其提供商。',
     vacioTitulo: '还没有域名',
     vacio: '创建一个带域名的项目，即可在此查看并通过隧道发布。',
     irAProyectos: '前往项目',

@@ -89,6 +89,8 @@ export const ja: TextosParciales = {
     abrirAlIniciar: '起動時に開く',
     soloDominioPropio: '自分のドメインのトンネル（名前付き Cloudflare）のみ。',
     configurarTunel: 'トンネルを設定',
+    configEnProyectos:
+      '「トンネルを設定」を押すと、その項目がプロジェクトで開き、そこでトンネルとプロバイダーを設定できます。',
     vacioTitulo: 'まだドメインがありません',
     vacio: 'ドメイン付きのプロジェクトを作成すると、ここに表示されトンネルで公開できます。',
     irAProyectos: 'プロジェクトへ',
