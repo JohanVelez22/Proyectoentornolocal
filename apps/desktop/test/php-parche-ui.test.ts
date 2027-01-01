@@ -96,6 +96,11 @@ describe('DialogoActualizarPhp (estructura)', () => {
     expect(v).toContain('abrirVolverPhp');
     expect(v).toContain('t.parchePhp.volver');
   });
+
+  it('phpConAnterior descarta con seguridad un plan ausente (guarda p?.)', () => {
+    const v = fuente('componentes', 'VersionesServicio.vue');
+    expect(v).toContain('p?.anteriorGuardado != null');
+  });
 });
 
 describe('textos del diálogo de PHP', () => {
@@ -252,5 +257,19 @@ describe('store de versiones: PHP no reemplaza en el sitio', () => {
     expect(parchePlan).toHaveBeenCalledTimes(2);
     v.abrirVolverPhp('8.3');
     expect(v.dialogo).toEqual({ tipo: 'parchePhp', servicio: 'php', rama: '8.3' });
+  });
+
+  it('cargarPlanesPhp descarta un plan vacío (null) del IPC y no lo guarda', async () => {
+    const parchePlan = vi.fn(async (rama: string) =>
+      rama === '8.3' ? plan({ anteriorGuardado: '8.3.14' }) : (null as unknown as PlanParchePhp),
+    );
+    (globalThis as unknown as { window: unknown }).window = { entorno: { php: { parchePlan } } };
+    const v = useVersiones();
+    v.elegirServicio('php');
+    v.tabla = tablaPhp();
+    await v.cargarPlanesPhp();
+    // El plan null de 8.4 no entra; solo queda el válido de 8.3, así la vista no revienta.
+    expect(Object.keys(v.planesPhp)).toEqual(['8.3']);
+    expect(v.planesPhp['8.3']?.anteriorGuardado).toBe('8.3.14');
   });
 });

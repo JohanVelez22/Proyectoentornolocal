@@ -206,7 +206,7 @@ const dlgDesbloquear = computed(() => (dlg.value?.tipo === 'desbloquear' ? dlg.v
 // ---- PHP: versiones con una anterior guardada a la que se puede volver ----
 const phpConAnterior = computed(() =>
   Object.entries(v.planesPhp)
-    .filter(([, p]) => p.anteriorGuardado !== null)
+    .filter(([, p]) => p?.anteriorGuardado != null)
     .map(([rama, p]) => ({ rama, actual: p.actual, anterior: p.anteriorGuardado! }))
     .sort((a, b) => a.rama.localeCompare(b.rama, undefined, { numeric: true })),
 );

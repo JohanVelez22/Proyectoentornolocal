@@ -441,7 +441,10 @@ export const useVersiones = defineStore('versiones', () => {
     const planes: Record<string, PlanParchePhp> = {};
     for (const r of ramas) {
       try {
-        planes[r] = await api().php.parchePlan(r);
+        // Defensa: si el IPC devolviera un plan vacío (null/undefined) no lo guardamos; la
+        // vista da por hecho que cada plan es válido y un null reventaba la captura de versiones.
+        const p = await api().php.parchePlan(r);
+        if (p) planes[r] = p;
       } catch {
         // sin novedades o sin catálogo: esa versión no ofrece nada
       }
