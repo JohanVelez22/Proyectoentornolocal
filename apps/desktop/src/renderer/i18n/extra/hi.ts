@@ -931,6 +931,7 @@ export const hiExtra: TextosParciales = {
     },
     manuales: 'मैन्युअल टनल: फ़ोल्डर और FTP…',
     manualesAyuda: 'cloudflared और ngrok के साथ चरण-दर-चरण गाइड, FTP और TCP की चेतावनियों समेत।',
+    dominiosAyuda: 'आपकी सभी परियोजनाओं के डोमेन और सबडोमेन का अवलोकन।',
     irAProyectos: 'प्रोजेक्ट्स पर जाएँ',
     compartir: {
       enlace: 'फ़ोल्डर या फ़ाइल साझा करें…',

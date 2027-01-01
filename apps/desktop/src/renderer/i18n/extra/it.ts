@@ -1041,6 +1041,7 @@ export const itExtra: TextosParciales = {
     },
     manuales: 'Tunnel manuali: cartella e FTP…',
     manualesAyuda: 'Guida passo passo con cloudflared e ngrok, con gli avvisi su FTP e TCP.',
+    dominiosAyuda: 'Panoramica dei domini e sottodomini di tutti i suoi progetti.',
     irAProyectos: 'Vai a Progetti',
     compartir: {
       enlace: 'Condividi cartella o file…',

@@ -1030,6 +1030,7 @@ export const jaExtra: TextosParciales = {
     },
     manuales: '手動トンネル：フォルダーと FTP…',
     manualesAyuda: 'cloudflared と ngrok の手順ガイド（FTP と TCP の注意付き）。',
+    dominiosAyuda: 'すべてのプロジェクトのドメインとサブドメインの一覧。',
     irAProyectos: 'プロジェクトへ移動',
     compartir: {
       enlace: 'フォルダーまたはファイルを共有…',

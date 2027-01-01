@@ -1052,6 +1052,7 @@ export const nlExtra: TextosParciales = {
     manuales: 'Handmatige tunnels: map en FTP…',
     manualesAyuda:
       'Stapsgewijze gids met cloudflared en ngrok, met de waarschuwingen over FTP en TCP.',
+    dominiosAyuda: 'Overzicht van de domeinen en subdomeinen van al uw projecten.',
     irAProyectos: 'Naar Projecten',
     compartir: {
       enlace: 'Map of bestand delen…',

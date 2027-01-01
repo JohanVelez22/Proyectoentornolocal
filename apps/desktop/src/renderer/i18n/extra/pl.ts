@@ -1027,6 +1027,7 @@ export const plExtra: TextosParciales = {
     },
     manuales: 'Tunele ręczne: folder i FTP…',
     manualesAyuda: 'Przewodnik krok po kroku z cloudflared i ngrok, z ostrzeżeniami o FTP i TCP.',
+    dominiosAyuda: 'Przegląd domen i subdomen wszystkich Twoich projektów.',
     irAProyectos: 'Przejdź do Projektów',
     compartir: {
       enlace: 'Udostępnij folder lub plik…',

@@ -2999,6 +2999,7 @@ export const en: Textos = {
     },
     manuales: 'Manual tunnels: folder and FTP…',
     manualesAyuda: 'Step-by-step guide with cloudflared and ngrok, with the FTP and TCP warnings.',
+    dominiosAyuda: 'An overview of the domains and subdomains across all your projects.',
     titulo: 'Tunnels',
     descripcion: 'Temporary public Cloudflare links to show a site outside your network.',
     explicacion:

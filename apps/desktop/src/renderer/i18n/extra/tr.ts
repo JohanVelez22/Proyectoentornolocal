@@ -988,6 +988,7 @@ export const trExtra: TextosParciales = {
     },
     manuales: 'Elle tüneller: klasör ve FTP…',
     manualesAyuda: 'cloudflared ve ngrok ile adım adım kılavuz; FTP ve TCP uyarılarıyla.',
+    dominiosAyuda: 'Tüm projelerinizin alan adları ve alt alan adlarına genel bakış.',
     irAProyectos: 'Projelere git',
     compartir: {
       enlace: 'Klasör veya dosya paylaş…',

@@ -1000,6 +1000,7 @@ export const idExtra: TextosParciales = {
     manuales: 'Terowongan manual: folder dan FTP…',
     manualesAyuda:
       'Panduan langkah demi langkah dengan cloudflared dan ngrok, beserta peringatan FTP dan TCP.',
+    dominiosAyuda: 'Ikhtisar domain dan subdomain dari semua proyek Anda.',
     irAProyectos: 'Buka Proyek',
     compartir: {
       enlace: 'Bagikan folder atau berkas…',

@@ -1004,6 +1004,7 @@ export const ukExtra: TextosParciales = {
     },
     manuales: 'Ручні тунелі: тека й FTP…',
     manualesAyuda: 'Покроковий посібник із cloudflared і ngrok із попередженнями щодо FTP і TCP.',
+    dominiosAyuda: 'Огляд доменів і субдоменів усіх ваших проєктів.',
     irAProyectos: 'Перейти до проєктів',
     compartir: {
       enlace: 'Поділитися папкою або файлом…',

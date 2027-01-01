@@ -1012,6 +1012,7 @@ export const ruExtra: TextosParciales = {
     },
     manuales: 'Ручные туннели: папка и FTP…',
     manualesAyuda: 'Пошаговое руководство по cloudflared и ngrok с предупреждениями о FTP и TCP.',
+    dominiosAyuda: 'Обзор доменов и поддоменов всех ваших проектов.',
     irAProyectos: 'Перейти к проектам',
     compartir: {
       enlace: 'Поделиться папкой или файлом…',

@@ -339,6 +339,7 @@ const columnas: DataTableColumns<Fila> = [
         ></template>
         {{ textos.nav.dominios }}
       </NButton>
+      <span class="compartir-ayuda">{{ t.dominiosAyuda }}</span>
     </p>
 
     <!-- Carpeta o archivo que se comparte ahora: también es un túnel (G2g). -->

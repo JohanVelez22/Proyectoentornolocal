@@ -1085,6 +1085,7 @@ export const deExtra: TextosParciales = {
     manuales: 'Manuelle Tunnel: Ordner und FTP …',
     manualesAyuda:
       'Schritt-für-Schritt-Anleitung mit cloudflared und ngrok, mit den Hinweisen zu FTP und TCP.',
+    dominiosAyuda: 'Überblick über die Domains und Subdomains all Ihrer Projekte.',
     irAProyectos: 'Zu den Projekten',
     compartir: {
       enlace: 'Ordner oder Datei freigeben…',

@@ -2999,6 +2999,7 @@ export const es = {
     },
     manuales: 'Túneles manuales: carpeta y FTP…',
     manualesAyuda: 'Guía paso a paso con cloudflared y ngrok, con las advertencias de FTP y TCP.',
+    dominiosAyuda: 'Vista general de los dominios y subdominios de todos sus proyectos.',
     titulo: 'Túneles',
     descripcion: 'Enlaces públicos temporales de Cloudflare para mostrar un sitio fuera de su red.',
     explicacion:

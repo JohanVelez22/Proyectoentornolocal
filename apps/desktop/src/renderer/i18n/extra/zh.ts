@@ -855,6 +855,7 @@ export const zhExtra: TextosParciales = {
     },
     manuales: '手动隧道：文件夹和 FTP…',
     manualesAyuda: '使用 cloudflared 和 ngrok 的分步指南，附 FTP 和 TCP 的注意事项。',
+    dominiosAyuda: '您所有项目的域名和子域名总览。',
     irAProyectos: '前往项目',
     compartir: {
       enlace: '共享文件夹或文件…',

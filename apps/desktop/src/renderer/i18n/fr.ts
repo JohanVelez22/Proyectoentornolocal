@@ -3132,6 +3132,7 @@ export const fr: Textos = {
     manuales: 'Tunnels manuels : dossier et FTP…',
     manualesAyuda:
       'Guide pas à pas avec cloudflared et ngrok, avec les avertissements sur FTP et TCP.',
+    dominiosAyuda: 'Vue d’ensemble des domaines et sous-domaines de tous vos projets.',
     titulo: 'Tunnels',
     descripcion:
       'Liens publics temporaires de Cloudflare pour montrer un site hors de votre réseau.',

@@ -987,6 +987,7 @@ export const koExtra: TextosParciales = {
     },
     manuales: '수동 터널: 폴더와 FTP…',
     manualesAyuda: 'cloudflared와 ngrok 단계별 안내(FTP·TCP 주의사항 포함).',
+    dominiosAyuda: '모든 프로젝트의 도메인과 서브도메인 개요.',
     irAProyectos: '프로젝트로 이동',
     compartir: {
       enlace: '폴더 또는 파일 공유…',

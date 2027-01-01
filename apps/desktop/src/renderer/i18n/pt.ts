@@ -3027,6 +3027,7 @@ export const pt: Textos = {
     },
     manuales: 'Túneis manuais: pasta e FTP…',
     manualesAyuda: 'Guia passo a passo com cloudflared e ngrok, com os avisos sobre FTP e TCP.',
+    dominiosAyuda: 'Visão geral dos domínios e subdomínios de todos os seus projetos.',
     titulo: 'Túneis',
     descripcion: 'Links públicos temporários da Cloudflare para mostrar um site fora da sua rede.',
     explicacion:
