@@ -72,9 +72,12 @@ export function popupDe(r: TemaResuelto, cristal: boolean): TokensPopup {
     }
     return f;
   };
-  const hover = tintar(r.texto, r.oscuro ? 0.1 : 0.07);
-  const seleccion = tintar(r.primario, r.oscuro ? 0.22 : 0.14);
-  const seleccionHover = tintar(r.primario, r.oscuro ? 0.3 : 0.2);
+  // El hover lleva un toque del acento del tema (antes era un gris del texto), para que los menús se
+  // sientan parte de la app; la opción elegida va más marcada, y su hover aún más. El texto sigue en
+  // 4,5:1 sobre cada uno (lo garantiza `tintar`/`asegurar` y lo comprueba popups-contraste).
+  const hover = tintar(r.primario, r.oscuro ? 0.12 : 0.08);
+  const seleccion = tintar(r.primario, r.oscuro ? 0.26 : 0.18);
+  const seleccionHover = tintar(r.primario, r.oscuro ? 0.34 : 0.24);
   const peores = fondosPopup({ fondo, base, cristal: conCristal }, r);
   const textoSeleccion = asegurar(
     r.primario,
