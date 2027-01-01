@@ -98,6 +98,7 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
       'Er waren 5 onjuiste pincodes. Acties vanuit de chat zijn geblokkeerd tot {hora}. Telegram is ook gewaarschuwd.',
   },
   comandos: {
+    marcadores: { servicio: 'service', id: 'id', proyecto: 'project' },
     titulo: 'Opdrachten en rechten',
     ayuda:
       'De bot accepteert alleen deze vaste lijst met opdrachten. Hij voert nooit vrije opdrachten uit: vrije tekst wordt beantwoord door Zen-Pas, die niets kan wijzigen.',

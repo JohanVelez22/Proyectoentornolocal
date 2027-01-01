@@ -89,6 +89,7 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
       '5 बार गलत PIN डाला गया। चैट से कार्रवाइयाँ {hora} तक लॉक हैं। Telegram में भी सूचना दी गई।',
   },
   comandos: {
+    marcadores: { servicio: 'सेवा', id: 'id', proyecto: 'परियोजना' },
     titulo: 'कमांड और अनुमतियाँ',
     ayuda:
       'बॉट केवल कमांड की यही बंद सूची मानता है। वह कभी कोई मनमानी कमांड नहीं चलाता: खुले टेक्स्ट का जवाब Zen-Pas देता है, जो कुछ भी नहीं बदल सकता।',

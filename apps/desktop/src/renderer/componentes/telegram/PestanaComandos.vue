@@ -17,6 +17,9 @@ import TituloSeccion from '../TituloSeccion.vue';
  * una pide el PIN en el chat. Sin PIN no se puede activar ninguna (el núcleo también lo exige).
  */
 const t = textos.telegramPantalla.comandos;
+// Los nombres de orden (/encender…) son iguales en todos los idiomas; solo el marcador del
+// argumento (<servicio>, <id>, <proyecto>) se traduce, porque es una palabra de ayuda.
+const m = t.marcadores;
 const router = useRouter();
 const notification = useNotification();
 const dialog = useDialog();
@@ -42,13 +45,13 @@ const CONSULTAS = [
   { clave: 'cancelar_espera', orden: '/cancelar_espera' },
 ] as const;
 const ACCIONES: { clave: AccionRemota; orden: string }[] = [
-  { clave: 'encender', orden: '/encender <servicio>' },
-  { clave: 'apagar', orden: '/apagar <servicio>' },
-  { clave: 'reiniciar', orden: '/reiniciar <servicio>' },
-  { clave: 'detener_proceso', orden: '/detener_proceso <id>' },
-  { clave: 'git', orden: '/git <proyecto>' },
+  { clave: 'encender', orden: `/encender <${m.servicio}>` },
+  { clave: 'apagar', orden: `/apagar <${m.servicio}>` },
+  { clave: 'reiniciar', orden: `/reiniciar <${m.servicio}>` },
+  { clave: 'detener_proceso', orden: `/detener_proceso <${m.id}>` },
+  { clave: 'git', orden: `/git <${m.proyecto}>` },
   { clave: 'captura', orden: '/captura' },
-  { clave: 'tunel', orden: '/tunel <proyecto> · /cerrar_tunel <proyecto>' },
+  { clave: 'tunel', orden: `/tunel <${m.proyecto}> · /cerrar_tunel <${m.proyecto}>` },
   // P4b: crear, cambiar y borrar recordatorios, notas y alarmas (un solo interruptor).
   {
     clave: 'agenda',

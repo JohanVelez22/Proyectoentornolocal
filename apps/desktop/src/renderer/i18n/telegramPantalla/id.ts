@@ -97,6 +97,7 @@ export const telegramPantallaId: TextosTelegramPantalla = {
       'Ada 5 PIN salah. Tindakan dari chat dikunci sampai {hora}. Telegram juga diberi tahu.',
   },
   comandos: {
+    marcadores: { servicio: 'layanan', id: 'id', proyecto: 'proyek' },
     titulo: 'Perintah dan izin',
     ayuda:
       'Bot hanya menerima daftar perintah tertutup ini. Bot tidak pernah menjalankan perintah bebas: teks bebas dijawab oleh Zen-Pas, yang tidak bisa mengubah apa pun.',

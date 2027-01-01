@@ -97,6 +97,7 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
       'Podano 5 błędnych PIN-ów. Akcje z czatu są zablokowane do {hora}. Telegram też został powiadomiony.',
   },
   comandos: {
+    marcadores: { servicio: 'usługa', id: 'id', proyecto: 'projekt' },
     titulo: 'Polecenia i uprawnienia',
     ayuda:
       'Bot przyjmuje tylko tę zamkniętą listę poleceń. Nigdy nie wykonuje dowolnych poleceń: na wolny tekst odpowiada Zen-Pas, który nie może niczego zmienić.',

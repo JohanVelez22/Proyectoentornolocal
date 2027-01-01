@@ -96,6 +96,7 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
       '5 kez yanlış PIN girildi. Sohbetten işlemler {hora} saatine kadar kilitli. Telegram’a da bildirildi.',
   },
   comandos: {
+    marcadores: { servicio: 'servis', id: 'id', proyecto: 'proje' },
     titulo: 'Komutlar ve izinler',
     ayuda:
       'Bot yalnızca bu kapalı komut listesini kabul eder. Asla serbest komut çalıştırmaz: serbest metni hiçbir şeyi değiştiremeyen Zen-Pas yanıtlar.',

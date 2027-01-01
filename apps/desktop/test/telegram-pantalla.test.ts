@@ -204,7 +204,7 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
   const base = hojas(diccionarios['es'].telegramPantalla as unknown as Hoja);
 
   it('todos tienen las mismas claves y marcadores que el español, sin vacíos', () => {
-    expect(Object.keys(base).length).toBe(184);
+    expect(Object.keys(base).length).toBe(187);
     for (const id of IDIOMAS) {
       const t = hojas(
         (diccionarios as unknown as Record<string, { telegramPantalla: Hoja }>)[id]!

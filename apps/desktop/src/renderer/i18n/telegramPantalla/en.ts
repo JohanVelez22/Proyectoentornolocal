@@ -97,6 +97,7 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
       'There were 5 wrong PINs. Actions from the chat are locked until {hora}. Telegram was notified too.',
   },
   comandos: {
+    marcadores: { servicio: 'service', id: 'id', proyecto: 'project' },
     titulo: 'Commands and permissions',
     ayuda:
       'The bot only accepts this closed list of commands. It never runs free commands: free text is answered by Zen-Pas, who cannot change anything.',

@@ -97,6 +97,7 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
       'PIN の誤りが 5 回ありました。チャットからの操作は {hora} までロックされます。Telegram にも通知しました。',
   },
   comandos: {
+    marcadores: { servicio: 'サービス', id: 'id', proyecto: 'プロジェクト' },
     titulo: 'コマンドと権限',
     ayuda:
       'ボットはこの決まったコマンド一覧だけを受け付けます。任意のコマンドは実行しません。自由なテキストには Zen-Pas が答えますが、何も変更できません。',

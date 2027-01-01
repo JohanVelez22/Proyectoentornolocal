@@ -85,6 +85,7 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     notificacion: 'PIN 已连续错误 5 次。来自聊天的操作锁定至 {hora}。Telegram 中也已提醒。',
   },
   comandos: {
+    marcadores: { servicio: '服务', id: 'id', proyecto: '项目' },
     titulo: '命令和权限',
     ayuda:
       '机器人只接受这份封闭的命令列表，从不执行任意命令：自由文本由 Zen-Pas 回答，它无法更改任何内容。',

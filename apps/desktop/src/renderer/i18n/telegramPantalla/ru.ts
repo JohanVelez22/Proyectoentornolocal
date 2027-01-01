@@ -96,6 +96,7 @@ export const telegramPantallaRu: TextosTelegramPantalla = {
       'Было 5 неверных PIN. Действия из чата заблокированы до {hora}. Telegram тоже уведомлён.',
   },
   comandos: {
+    marcadores: { servicio: 'сервис', id: 'id', proyecto: 'проект' },
     titulo: 'Команды и разрешения',
     ayuda:
       'Бот принимает только этот закрытый список команд. Он никогда не выполняет произвольные команды: на свободный текст отвечает Zen-Pas, который ничего не может изменить.',

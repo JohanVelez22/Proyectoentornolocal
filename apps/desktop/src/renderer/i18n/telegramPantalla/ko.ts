@@ -88,6 +88,7 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
       'PIN이 5번 틀렸습니다. 채팅에서의 작업이 {hora}까지 잠깁니다. Telegram에도 알렸습니다.',
   },
   comandos: {
+    marcadores: { servicio: '서비스', id: 'id', proyecto: '프로젝트' },
     titulo: '명령 및 권한',
     ayuda:
       '봇은 이 닫힌 명령 목록만 받습니다. 자유 명령은 절대 실행하지 않습니다. 자유 텍스트에는 Zen-Pas가 답하며, Zen-Pas는 아무것도 바꿀 수 없습니다.',

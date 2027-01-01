@@ -98,6 +98,7 @@ export const telegramPantallaFr: TextosTelegramPantalla = {
       'Il y a eu 5 PIN incorrects. Les actions depuis le chat sont bloquées jusqu’à {hora}. Telegram a aussi été averti.',
   },
   comandos: {
+    marcadores: { servicio: 'service', id: 'id', proyecto: 'projet' },
     titulo: 'Commandes et autorisations',
     ayuda:
       'Le bot n’accepte que cette liste fermée de commandes. Il n’exécute jamais de commandes libres : le texte libre reçoit la réponse de Zen-Pas, qui ne peut rien modifier.',

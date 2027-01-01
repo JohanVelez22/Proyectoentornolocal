@@ -100,6 +100,7 @@ export const telegramPantallaEs = {
       'Hubo 5 PIN incorrectos. Las acciones desde el chat quedan bloqueadas hasta las {hora}. Se avisó también en Telegram.',
   },
   comandos: {
+    marcadores: { servicio: 'servicio', id: 'id', proyecto: 'proyecto' },
     titulo: 'Comandos y permisos',
     ayuda:
       'El bot solo acepta esta lista cerrada de órdenes. Nunca ejecuta comandos libres: el texto libre lo responde Zen-Pas, que no puede cambiar nada.',
