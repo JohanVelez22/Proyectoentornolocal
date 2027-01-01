@@ -85,7 +85,7 @@ const idCuerpo = `aviso-plegable-${useId()}`;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   width: 100%;
   min-height: 28px;
   padding: 0;

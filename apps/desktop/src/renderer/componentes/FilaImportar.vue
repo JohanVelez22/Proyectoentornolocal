@@ -78,7 +78,7 @@ const avisos = computed(() =>
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 10px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   list-style: none;
@@ -90,13 +90,13 @@ const avisos = computed(() =>
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   flex: 1;
 }
 .linea {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .carpeta {

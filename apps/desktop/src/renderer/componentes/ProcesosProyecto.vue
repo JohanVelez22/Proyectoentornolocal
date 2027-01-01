@@ -523,7 +523,7 @@ function quitar(p: ProcesoProyectoPublico): void {
 .procesos {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .cabecera {
   display: flex;
@@ -549,7 +549,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .proceso {
   list-style: none;
@@ -557,7 +557,7 @@ function quitar(p: ProcesoProyectoPublico): void {
 .fila {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 12.5px;
   min-width: 0;
 }
@@ -617,7 +617,7 @@ function quitar(p: ProcesoProyectoPublico): void {
 .avisos li {
   list-style: none;
   display: flex;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   align-items: flex-start;
 }
 .avisos .n-icon {
@@ -636,11 +636,11 @@ function quitar(p: ProcesoProyectoPublico): void {
   color: var(--wc-texto-secundario);
 }
 .log {
-  margin: 6px 0 4px 44px;
+  margin: 6px 0 var(--wc-esp-1) 44px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .log > :first-child {
   align-self: stretch;
@@ -653,7 +653,7 @@ function quitar(p: ProcesoProyectoPublico): void {
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
 }
 .campo > span {
@@ -675,6 +675,6 @@ function quitar(p: ProcesoProyectoPublico): void {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

@@ -140,7 +140,7 @@ const tarde = computed(() => partes.value.h >= 12);
 .numero {
   box-sizing: border-box;
   width: 2.4em;
-  padding: 4px 2px;
+  padding: var(--wc-esp-1) 2px;
   border: 0;
   border-radius: var(--wc-radio-sm);
   background: transparent;

@@ -133,7 +133,7 @@ async function guardar(): Promise<void> {
 .vec {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .vista {
   max-width: 320px;

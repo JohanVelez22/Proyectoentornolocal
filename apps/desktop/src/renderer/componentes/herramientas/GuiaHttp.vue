@@ -211,13 +211,13 @@ const total = computed(() =>
 .item {
   border: 1px solid var(--wc-borde-suave);
   border-radius: var(--wc-radio-md);
-  padding: 0 12px;
+  padding: 0 var(--wc-esp-3);
 }
 .item summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   padding: 10px 0;
   cursor: pointer;
 }
@@ -238,11 +238,11 @@ const total = computed(() =>
   color: var(--wc-texto-secundario);
 }
 .cuerpo {
-  padding-bottom: 12px;
+  padding-bottom: var(--wc-esp-3);
   word-break: break-word;
 }
 .cuerpo ul {
-  margin: 4px 0 10px;
+  margin: var(--wc-esp-1) 0 10px;
   padding-left: 20px;
 }
 .bloque {
@@ -251,7 +251,7 @@ const total = computed(() =>
 }
 .bloque pre {
   margin: 0;
-  padding: 10px 44px 10px 12px;
+  padding: 10px 44px 10px var(--wc-esp-3);
   overflow: auto;
   border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
@@ -261,7 +261,7 @@ const total = computed(() =>
   line-height: 1.55;
 }
 .probar {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .copiar {
   position: absolute;

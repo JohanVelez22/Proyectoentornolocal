@@ -137,7 +137,7 @@ async function resolver(): Promise<void> {
 .rutas {
   margin-top: 10px;
   display: grid;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 13px;
 }
 .rutas code {
@@ -148,7 +148,7 @@ async function resolver(): Promise<void> {
   margin-right: 6px;
 }
 .opciones {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .texto {
   margin: 10px 0;
@@ -162,6 +162,6 @@ async function resolver(): Promise<void> {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

@@ -230,15 +230,15 @@ async function guardar(): Promise<void> {
 
 <style scoped>
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 12.5px;
   opacity: 0.8;
 }
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
+  gap: var(--wc-esp-1);
+  margin-bottom: var(--wc-esp-3);
   font-size: 12px;
 }
 .campo > span {
@@ -270,6 +270,6 @@ code {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

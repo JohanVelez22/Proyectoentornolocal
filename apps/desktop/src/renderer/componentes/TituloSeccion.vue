@@ -20,7 +20,7 @@ defineProps<{ icono: Component; texto: string }>();
 .titulo-seccion {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   line-height: 1.4;
 }
 .icono {

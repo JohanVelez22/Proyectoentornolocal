@@ -73,7 +73,7 @@ async function abrir(): Promise<void> {
   padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 13px;
 }
 </style>

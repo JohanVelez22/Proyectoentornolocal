@@ -408,12 +408,12 @@ function alCambiarVisible(v: boolean): void {
   opacity: 1;
 }
 .lista {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
 }
 .campo > span {
@@ -423,7 +423,7 @@ function alCambiarVisible(v: boolean): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   padding: 18px 0 14px;
   text-align: center;
 }
@@ -436,15 +436,15 @@ function alCambiarVisible(v: boolean): void {
   opacity: 0.72;
 }
 .vigilada {
-  padding-top: 12px;
+  padding-top: var(--wc-esp-3);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
 }
 .vigilada-fila {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
   font-size: 12.5px;
 }
 .vigilada-fila .mono {
@@ -456,15 +456,15 @@ function alCambiarVisible(v: boolean): void {
 .destino {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-top: 14px;
-  padding-top: 12px;
+  padding-top: var(--wc-esp-3);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
 }
 .rejilla {
   display: grid;
   grid-template-columns: minmax(140px, 1fr) 2fr;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .destino-fila {
   display: flex;
@@ -479,7 +479,7 @@ function alCambiarVisible(v: boolean): void {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: 6px;
   background: rgba(var(--wc-tinte-rgb), 0.08);
 }
@@ -491,7 +491,7 @@ function alCambiarVisible(v: boolean): void {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .sin-git {
   margin: 0 0 var(--wc-esp-2);

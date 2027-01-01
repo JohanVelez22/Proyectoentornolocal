@@ -487,7 +487,7 @@ function copiarPhpStorm(): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   min-width: 0;
   flex: 1;
 }
@@ -508,8 +508,8 @@ function copiarPhpStorm(): void {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: 8px 0 4px;
-  padding: 12px 14px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   background: rgba(var(--wc-tinte-rgb), 0.06);
 }
@@ -519,7 +519,7 @@ function copiarPhpStorm(): void {
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .bloque h4 {
   margin: 0;
@@ -529,7 +529,7 @@ function copiarPhpStorm(): void {
 .titulo-xdebug {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .fila-ajuste {
   display: grid;
@@ -544,7 +544,7 @@ function copiarPhpStorm(): void {
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .campo-etiqueta {
   font-size: var(--wc-texto-xs);
@@ -553,7 +553,7 @@ function copiarPhpStorm(): void {
 .modos {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: var(--wc-esp-1) 14px;
 }
 .puerto {
   width: 140px;
@@ -562,7 +562,7 @@ function copiarPhpStorm(): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
 }
 .phpstorm summary {
   cursor: pointer;
@@ -574,14 +574,14 @@ function copiarPhpStorm(): void {
   font-size: 12px;
   white-space: pre-wrap;
   margin: 6px 0 0;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.08);
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .modal-launch {
   width: min(760px, 92vw);

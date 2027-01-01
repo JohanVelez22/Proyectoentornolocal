@@ -275,18 +275,18 @@ onBeforeUnmount(pararReloj);
 
 <style scoped>
 .texto {
-  margin: 0 0 16px;
+  margin: 0 0 var(--wc-esp-4);
   font-size: 13px;
   line-height: 1.5;
 }
 .progreso {
-  margin-bottom: 16px;
+  margin-bottom: var(--wc-esp-4);
 }
 .campo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
 }
 .etq {
   min-width: 90px;
@@ -296,7 +296,7 @@ onBeforeUnmount(pararReloj);
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-4);
 }
 </style>

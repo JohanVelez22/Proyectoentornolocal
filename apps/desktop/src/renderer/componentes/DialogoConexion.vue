@@ -268,8 +268,8 @@ function copiarEnv(): void {
 .datos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 16px;
-  margin: 0 0 16px;
+  gap: 10px var(--wc-esp-4);
+  margin: 0 0 var(--wc-esp-4);
 }
 .dato dt {
   font-size: var(--wc-texto-xs);
@@ -288,7 +288,7 @@ function copiarEnv(): void {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-right: 4px;
+  margin-right: var(--wc-esp-1);
 }
 .tipo {
   margin-bottom: 14px;
@@ -304,7 +304,7 @@ function copiarEnv(): void {
 .bloque {
   margin: 0 0 6px;
   min-height: 48px;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);

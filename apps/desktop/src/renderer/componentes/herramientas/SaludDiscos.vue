@@ -374,24 +374,24 @@ onMounted(() => void cargar());
 
 <style scoped>
 .titulo {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 14px;
   font-weight: 600;
 }
 .intro {
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .acciones {
   margin-bottom: 6px;
 }
 .eventos-bajo {
-  margin: 12px 0;
-  padding-top: 12px;
+  margin: var(--wc-esp-3) 0;
+  padding-top: var(--wc-esp-3);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
 }
 .lista {
   list-style: none;
-  margin: 12px 0;
+  margin: var(--wc-esp-3) 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -401,7 +401,7 @@ onMounted(() => void cargar());
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-left-width: 4px;
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -419,7 +419,7 @@ onMounted(() => void cargar());
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .nombre {
@@ -463,35 +463,35 @@ onMounted(() => void cargar());
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 13px;
 }
 .aviso-admin-texto p {
   margin: 0;
 }
 .criterios {
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .ficha {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .barras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .barra-cab {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
   font-size: 13px;
 }
 .barra {
   height: 10px;
-  margin: 4px 0;
+  margin: var(--wc-esp-1) 0;
   border-radius: 6px;
   background: rgba(var(--wc-tinte-rgb), 0.22);
   overflow: hidden;
@@ -533,7 +533,7 @@ onMounted(() => void cargar());
 .datos-ficha {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 8px 16px;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
   margin: 0;
 }
 .dato dt {
@@ -561,7 +561,7 @@ onMounted(() => void cargar());
 }
 .atributos th,
 .atributos td {
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   text-align: start;
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }

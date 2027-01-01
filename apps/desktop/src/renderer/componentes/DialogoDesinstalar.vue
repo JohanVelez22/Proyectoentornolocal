@@ -128,20 +128,20 @@ async function desinstalar(): Promise<void> {
   line-height: 1.5;
 }
 .casilla {
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .alerta {
   margin-top: 10px;
 }
 .confirmacion {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .avance {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

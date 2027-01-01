@@ -205,7 +205,7 @@ async function guardar(): Promise<void> {
 
 <style scoped>
 .aviso {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 .grupo {
   margin-bottom: 10px;
@@ -217,7 +217,7 @@ async function guardar(): Promise<void> {
 .opciones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -227,7 +227,7 @@ async function guardar(): Promise<void> {
 }
 .vacio,
 .ayuda {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   font-size: 12.5px;
   opacity: 0.76;
 }
@@ -238,7 +238,7 @@ async function guardar(): Promise<void> {
 .botones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-top: 14px;
 }
 </style>

@@ -93,7 +93,7 @@ const lineas = computed(() =>
 .lista {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 4px 14px;
+  gap: var(--wc-esp-1) 14px;
   margin: 10px 0 14px;
   font-size: 13px;
 }
@@ -119,7 +119,7 @@ code {
 .valor {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .valor code {

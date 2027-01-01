@@ -1417,12 +1417,12 @@ const textoSinMotor = computed(() =>
 
 <style scoped>
 .vacio {
-  padding: 40px 0 32px;
+  padding: 40px 0 var(--wc-esp-8);
   border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
 }
 .esqueleto {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
   border-radius: 12px;
 }
 .cabeza {
@@ -1430,8 +1430,8 @@ const textoSinMotor = computed(() =>
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-4);
 }
 .pestanas {
   width: auto;
@@ -1441,20 +1441,20 @@ const textoSinMotor = computed(() =>
 .pestana {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   /* Aire a los lados: el logo de una pestaña no se pega al punto de estado de la anterior. */
   padding: 0 var(--wc-esp-2);
 }
 .principales {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .operacion {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-4);
   padding: 14px;
   border-radius: 12px;
   border: 1px solid rgba(var(--acento-rgb), 0.3);
@@ -1472,7 +1472,7 @@ const textoSinMotor = computed(() =>
 .corriendo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   font-weight: 600;
 }
@@ -1519,10 +1519,10 @@ const textoSinMotor = computed(() =>
 }
 /* Las instantáneas huérfanas van tras la tabla de bases o el aviso de motor apagado: nunca pegadas. */
 .bloque-datos {
-  margin-top: 24px;
+  margin-top: var(--wc-esp-6);
 }
 .intro-datos {
-  margin: 4px 0 12px;
+  margin: var(--wc-esp-1) 0 var(--wc-esp-3);
   font-size: 13px;
   color: var(--wc-texto-secundario);
 }
@@ -1570,7 +1570,7 @@ const textoSinMotor = computed(() =>
   font-size: 13.5px;
 }
 .tabla th {
-  padding: 8px 6px;
+  padding: var(--wc-esp-2) 6px;
   text-align: left;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
@@ -1629,7 +1629,7 @@ th.num {
   clip: rect(0 0 0 0);
 }
 .sin-bases {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   font-size: 13px;
   opacity: 0.75;
 }
@@ -1650,7 +1650,7 @@ th.num {
 }
 .advertencia {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0 0 14px;
   font-size: 13px;
 }
@@ -1664,6 +1664,6 @@ th.num {
 .acciones-dialogo {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

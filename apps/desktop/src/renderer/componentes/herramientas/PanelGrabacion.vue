@@ -723,7 +723,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .tarjeta p {
   margin: 0;
@@ -732,19 +732,19 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .fuentes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 12px;
-  margin-top: 4px;
+  gap: var(--wc-esp-3);
+  margin-top: var(--wc-esp-1);
 }
 .fuente {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.28);
   border-radius: 10px;
   background: transparent;
@@ -786,7 +786,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   min-height: 32px;
 }
 .opcion.sub {
@@ -808,7 +808,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 .con-etiqueta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .estimacion {
   margin: 0;
@@ -820,10 +820,10 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 .atajo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 kbd {
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: 6px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   background: rgba(var(--wc-tinte-rgb), 0.12);
@@ -832,7 +832,7 @@ kbd {
 .fila-estado {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .punto {
   width: 10px;
@@ -857,8 +857,8 @@ kbd {
 .resumen {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 4px 16px;
-  margin: 8px 0;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
+  margin: var(--wc-esp-2) 0;
 }
 .resumen dt {
   opacity: 0.7;
@@ -870,7 +870,7 @@ kbd {
 .pie-modal {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-3);
 }
 </style>

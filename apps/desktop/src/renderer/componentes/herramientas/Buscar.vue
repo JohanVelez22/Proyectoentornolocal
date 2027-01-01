@@ -673,7 +673,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
   outline-offset: -1px;
 }
 .grupo-titulo {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 13.5px;
   font-weight: 700;
 }
@@ -690,13 +690,13 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
   font-size: 12.5px;
   font-weight: 600;
   word-break: break-all;
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .fila {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   padding: 3px 6px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -708,7 +708,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
 }
 .nombre-res {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: baseline;
   min-width: 0;
   font-family: var(--fuente-mono);
@@ -728,7 +728,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
   opacity: 0.8;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: 4px;
-  padding: 0 4px;
+  padding: 0 var(--wc-esp-1);
 }
 .vista {
   flex: 1;
@@ -736,7 +736,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
 }
 .linea {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: baseline;
 }
 .pos {

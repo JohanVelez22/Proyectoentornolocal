@@ -40,7 +40,7 @@ onMounted(() => void bd.cargarCarpetaRespaldos());
 
 <style scoped>
 .reemplazo {
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   border: 1px solid rgba(220, 38, 38, 0.45);
   background: rgba(220, 38, 38, 0.08);
@@ -49,14 +49,14 @@ onMounted(() => void bd.cargarCarpetaRespaldos());
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   color: var(--texto-error);
 }
 .cabeza strong {
   font-size: 14px;
 }
 .reemplazo p {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   line-height: 1.5;
 }
 .donde code {

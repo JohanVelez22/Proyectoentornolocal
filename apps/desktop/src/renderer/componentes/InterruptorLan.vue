@@ -291,7 +291,7 @@ async function alternarFirewall(): Promise<void> {
 .interruptor {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 .etiqueta {
@@ -301,7 +301,7 @@ async function alternarFirewall(): Promise<void> {
 .detalle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-width: 0;
   flex: 1;
 }
@@ -333,7 +333,7 @@ async function alternarFirewall(): Promise<void> {
 .firewall {
   border-radius: 8px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
 }
 .firewall p {
   margin: 0 0 6px;
@@ -342,7 +342,7 @@ async function alternarFirewall(): Promise<void> {
 .comando {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .comando code {
   font-family: var(--fuente-mono);
@@ -353,7 +353,7 @@ async function alternarFirewall(): Promise<void> {
 .confirmar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .confirmar p {
   margin: 0;
@@ -361,11 +361,11 @@ async function alternarFirewall(): Promise<void> {
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

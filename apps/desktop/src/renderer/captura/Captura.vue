@@ -1183,12 +1183,12 @@ body,
   position: fixed;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   align-items: flex-end;
 }
 .medida-sel {
   margin: 0;
-  padding: 2px 8px;
+  padding: 2px var(--wc-esp-2);
   border-radius: 6px;
   background: rgba(24, 24, 27, 0.9);
   font-size: var(--wc-texto-xs);
@@ -1231,7 +1231,7 @@ body,
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 8px 16px;
+  padding: var(--wc-esp-2) var(--wc-esp-4);
   border-radius: 999px;
   background: rgba(24, 24, 27, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1241,10 +1241,10 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: var(--wc-esp-4);
   width: 100%;
   height: 100%;
-  padding: 24px;
+  padding: var(--wc-esp-6);
   box-sizing: border-box;
   overflow: auto;
 }

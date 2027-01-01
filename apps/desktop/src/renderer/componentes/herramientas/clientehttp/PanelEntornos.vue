@@ -182,12 +182,12 @@ async function usar(): Promise<void> {
 .entornos {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .variable {
   display: grid;

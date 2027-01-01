@@ -1948,7 +1948,7 @@ watch(host, (h) => {
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .recientes {
   width: 150px;
@@ -2080,7 +2080,7 @@ watch(host, (h) => {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   max-width: 220px;
   height: 34px;
   padding: 0 var(--wc-esp-1) 0 var(--wc-esp-3);
@@ -2166,7 +2166,7 @@ watch(host, (h) => {
 .migas ol {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -2176,7 +2176,7 @@ watch(host, (h) => {
 .migas li {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   min-width: 0;
 }
 .migas li[aria-current='page'] {

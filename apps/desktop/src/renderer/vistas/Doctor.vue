@@ -340,8 +340,8 @@ h3 {
 .lista-exacta {
   max-height: 220px;
   overflow: auto;
-  margin: 0 0 8px;
-  padding: 8px 10px;
+  margin: 0 0 var(--wc-esp-2);
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.14);
   color: inherit;
@@ -351,7 +351,7 @@ h3 {
   overflow-wrap: anywhere;
 }
 .lista-exacta li {
-  padding: 4px 0;
+  padding: var(--wc-esp-1) 0;
 }
 .lista-exacta code {
   white-space: pre-wrap;

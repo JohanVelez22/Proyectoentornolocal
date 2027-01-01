@@ -459,7 +459,7 @@ onMounted(() => {
 .acciones {
   display: inline-flex;
   flex: none;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .sin-carpeta {
   display: flex;
@@ -482,7 +482,7 @@ onMounted(() => {
 .fila {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   height: 24px;
   padding-right: var(--wc-esp-2);
   padding-left: calc(4px + var(--nivel) * 12px);

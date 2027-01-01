@@ -290,7 +290,7 @@ const HERRAMIENTAS: {
   align-items: center;
   gap: 6px 10px;
   max-width: calc(100vw - 16px);
-  padding: 6px 8px;
+  padding: 6px var(--wc-esp-2);
   border-radius: 10px;
   background: rgba(24, 24, 27, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -301,7 +301,7 @@ const HERRAMIENTAS: {
 .grupo {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .grupo + .grupo {
   padding-left: 10px;

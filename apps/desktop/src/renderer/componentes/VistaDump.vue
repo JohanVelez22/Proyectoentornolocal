@@ -56,13 +56,13 @@ const t = textos.depuracion;
 .vista-dump {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-width: 0;
   min-height: 0;
 }
 header {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -74,7 +74,7 @@ header {
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 8px;
+  gap: 2px var(--wc-esp-2);
   margin: 0;
   font-size: 12px;
 }

@@ -217,7 +217,7 @@ onMounted(() => {
 }
 .fila:first-child {
   border-top: 0;
-  padding-top: 4px;
+  padding-top: var(--wc-esp-1);
 }
 .info {
   display: flex;
@@ -263,7 +263,7 @@ onMounted(() => {
 .acciones {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .selector {
   width: 240px;

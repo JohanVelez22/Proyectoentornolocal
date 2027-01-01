@@ -67,7 +67,7 @@ function quitar(): void {
 .secreto {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   min-width: 0;
 }
 .secreto :deep(.n-input) {
@@ -76,7 +76,7 @@ function quitar(): void {
 }
 .revelado {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
   font-family: var(--fuente-mono);
   font-size: 12px;
   word-break: break-all;

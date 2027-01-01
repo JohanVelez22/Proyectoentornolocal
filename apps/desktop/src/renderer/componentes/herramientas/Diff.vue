@@ -149,7 +149,7 @@ function comparar(): void {
 }
 .cabeza {
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
 }
 .archivo {
   font-size: 12px;

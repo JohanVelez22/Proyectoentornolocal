@@ -137,19 +137,19 @@ function tamano(n: number): string {
 .respuesta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .centro {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 24px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-6) 0;
   justify-content: center;
 }
 .resumen {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--wc-esp-4);
   align-items: center;
 }
 .dato {
@@ -160,7 +160,7 @@ function tamano(n: number): string {
 }
 .cuerpo {
   max-height: 380px;
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .tabla {
   width: 100%;
@@ -172,7 +172,7 @@ function tamano(n: number): string {
 .tabla td {
   text-align: left;
   vertical-align: top;
-  padding: 3px 8px 3px 0;
+  padding: 3px var(--wc-esp-2) 3px 0;
   word-break: break-all;
 }
 .tabla th {
@@ -185,7 +185,7 @@ function tamano(n: number): string {
   padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 12.5px;
 }
 </style>

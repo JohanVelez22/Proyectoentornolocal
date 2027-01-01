@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
 .contenido {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .contenido p {
   margin: 0;
@@ -183,7 +183,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   text-align: center;
 }
 .qr {
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
   opacity: 0.76;
 }
 .pasos {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding-left: 20px;
   font-size: 13px;
   display: flex;
@@ -211,7 +211,7 @@ onBeforeUnmount(() => {
 .huellas {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
 }
 .huellas code {
@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
 .comando {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .comando code {
   font-family: var(--fuente-mono);

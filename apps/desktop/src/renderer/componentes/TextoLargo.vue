@@ -155,7 +155,7 @@ async function copiar(): Promise<void> {
   flex: 1;
 }
 .por-inicio {
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .por-inicio .cuerpo {
   flex: 1;

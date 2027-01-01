@@ -55,7 +55,7 @@ function elegir(id: IdInstancia | null): void {
 .selector {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
 }
 .etiqueta {

@@ -185,20 +185,20 @@ async function crear(): Promise<void> {
   font-family: var(--fuente-mono);
 }
 .codificacion {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 12.5px;
 }
 .codificacion span {
   opacity: 0.72;
 }
 .tenue {
-  margin: 4px 0 10px;
+  margin: var(--wc-esp-1) 0 10px;
   font-size: 12px;
   opacity: 0.72;
 }
 .fila {
   display: flex;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .crece {
   flex: 1;
@@ -207,6 +207,6 @@ async function crear(): Promise<void> {
 .acciones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

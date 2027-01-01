@@ -264,7 +264,7 @@ function cerrar(): void {
 
 <style scoped>
 .cargando {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   opacity: 0.76;
 }
 .previa {
@@ -276,7 +276,7 @@ function cerrar(): void {
 .previa th,
 .previa td {
   text-align: left;
-  padding: 5px 8px;
+  padding: 5px var(--wc-esp-2);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .previa thead th {
@@ -301,8 +301,8 @@ function cerrar(): void {
 .advertencia {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin: 0 0 12px;
+  gap: var(--wc-esp-2);
+  margin: 0 0 var(--wc-esp-3);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -312,34 +312,34 @@ function cerrar(): void {
   color: var(--n-warning, var(--texto-aviso));
 }
 .nota-vacia {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 13px;
   opacity: 0.8;
 }
 .sin-guardar {
-  margin: 0 0 12px;
-  padding: 10px 12px;
+  margin: 0 0 var(--wc-esp-3);
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: color-mix(in srgb, var(--texto-error) 10%, transparent);
   font-size: 13px;
 }
 .sin-guardar p {
-  margin: 4px 0 8px;
+  margin: var(--wc-esp-1) 0 var(--wc-esp-2);
   line-height: 1.45;
 }
 .trabajando {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 12px 0 0;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-3) 0 0;
   font-weight: 600;
 }
 .exito {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-weight: 600;
 }
 .avisos {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   padding-left: 18px;
   font-size: 12.5px;
   max-height: 140px;
@@ -348,6 +348,6 @@ function cerrar(): void {
 .acciones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

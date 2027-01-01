@@ -234,7 +234,7 @@ const estiloTarjeta = computed(() => {
 .tarjeta {
   position: absolute;
   box-sizing: border-box;
-  padding: 16px 18px 12px;
+  padding: var(--wc-esp-4) 18px var(--wc-esp-3);
   border-radius: 14px;
   background: var(--rec-fondo);
   color: var(--rec-texto);
@@ -276,7 +276,7 @@ const estiloTarjeta = computed(() => {
   outline-offset: -1px;
 }
 h2 {
-  margin: 4px 0 6px;
+  margin: var(--wc-esp-1) 0 6px;
   font-size: 17px;
   font-weight: 650;
 }
@@ -309,7 +309,7 @@ h2 {
   align-items: center;
   /* Siempre en una sola fila: «Saltar» a la izquierda y el resto agrupado a la derecha. */
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .botones :deep(.n-button) {
   flex-shrink: 0;

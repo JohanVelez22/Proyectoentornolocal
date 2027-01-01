@@ -133,7 +133,8 @@ describe('el color de salida solo lo llevan los botones de salida', () => {
       const s = readFileSync(path.join(RAIZ, f), 'utf8');
       for (const m of s.matchAll(/<NButton\b((?:[^>"]|"[^"]*")*)>([\s\S]*?)<\/NButton\s*>/g)) {
         const [, a = '', dentro = ''] = m;
-        if (!/\bghost\b/.test(a) || /wc-boton-herramienta|quaternary/.test(a)) continue;
+        if (!/\bghost\b/.test(a) || /wc-boton-herramienta|wc-boton-neutro|quaternary/.test(a))
+          continue;
         const apagable = /\? ('primary' : 'default'|'default' : 'primary')/.test(a);
         if (
           !apagable &&

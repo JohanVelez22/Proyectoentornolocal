@@ -576,7 +576,7 @@ async function guardar(): Promise<void> {
   opacity: 0.75;
 }
 .estado {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   font-size: 13px;
 }
 .mascara {
@@ -585,8 +585,8 @@ async function guardar(): Promise<void> {
 }
 .fila {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
 }
 .aviso {
   margin-top: 14px;
@@ -595,7 +595,7 @@ async function guardar(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .motivo {
   margin-right: auto;

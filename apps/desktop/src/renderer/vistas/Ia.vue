@@ -1007,13 +1007,13 @@ const filasConexion = computed(() => [
 
 <style scoped>
 .descripcion {
-  margin: 0 0 16px;
+  margin: 0 0 var(--wc-esp-4);
   opacity: 0.75;
 }
 .nube {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   margin-bottom: 28px;
 }
 .empuja {
@@ -1097,13 +1097,13 @@ const filasConexion = computed(() => [
   padding: 48px 0 40px;
   border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
-  margin-bottom: 16px;
+  margin-bottom: var(--wc-esp-4);
 }
 .vacio-titulo {
   display: block;
   font-size: 15px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
   text-align: center;
 }
 .vacio-texto {
@@ -1120,7 +1120,7 @@ const filasConexion = computed(() => [
   padding: 20px;
   border-radius: 12px;
   border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
-  margin-bottom: 16px;
+  margin-bottom: var(--wc-esp-4);
 }
 .aviso-externo,
 .aviso-compat {
@@ -1171,7 +1171,7 @@ const filasConexion = computed(() => [
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   min-height: 28px;
 }
 .cabeza h2 {
@@ -1193,7 +1193,7 @@ const filasConexion = computed(() => [
   font-family: var(--fuente-mono);
 }
 .sin-modelos {
-  margin: 4px 0;
+  margin: var(--wc-esp-1) 0;
   opacity: 0.75;
 }
 /* La lista no es la rejilla: lo es cada fila. Columnas de ancho fijo para que nombre, veredicto,
@@ -1207,7 +1207,7 @@ const filasConexion = computed(() => [
   display: grid;
   grid-template-columns: minmax(0, 1fr) 140px 84px 104px 56px;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   padding: 10px 0;
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
 }
@@ -1250,7 +1250,7 @@ const filasConexion = computed(() => [
 }
 .marca {
   display: inline-block;
-  padding: 0 8px;
+  padding: 0 var(--wc-esp-2);
   border: 1px solid currentColor;
   border-radius: 10px;
   font-size: var(--wc-texto-xs);
@@ -1275,7 +1275,7 @@ const filasConexion = computed(() => [
 .sugeridos-lista {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
@@ -1304,7 +1304,7 @@ const filasConexion = computed(() => [
 .probar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .probar-modelo {
   width: 220px;
@@ -1325,7 +1325,7 @@ const filasConexion = computed(() => [
   margin: 0;
   max-height: 320px;
   overflow: auto;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.08);
   font-family: inherit;
@@ -1338,7 +1338,7 @@ const filasConexion = computed(() => [
 .datos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 16px;
+  gap: 10px var(--wc-esp-4);
   margin: 0;
 }
 .dato dt {
@@ -1358,7 +1358,7 @@ const filasConexion = computed(() => [
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-right: 4px;
+  margin-right: var(--wc-esp-1);
 }
 .env-cabeza {
   display: flex;
@@ -1369,7 +1369,7 @@ const filasConexion = computed(() => [
 }
 .bloque {
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);

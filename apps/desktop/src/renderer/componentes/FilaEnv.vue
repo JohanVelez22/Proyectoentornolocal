@@ -159,8 +159,8 @@ function empezarCambio(): void {
   display: grid;
   grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.6fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-1) 0;
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
 }
 .clave {

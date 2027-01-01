@@ -265,10 +265,10 @@ function cerrar(): void {
 <style scoped>
 .confianza {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: flex-start;
-  margin-bottom: 16px;
-  padding: 10px 12px;
+  margin-bottom: var(--wc-esp-4);
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   border: 1px solid rgba(217, 119, 6, 0.35);
   background: rgba(217, 119, 6, 0.09);
@@ -285,7 +285,7 @@ function cerrar(): void {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   border: 1px dashed rgba(var(--wc-tinte-rgb), 0.35);
 }
@@ -310,8 +310,8 @@ function cerrar(): void {
 .formato {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 10px 0 4px;
+  gap: var(--wc-esp-2);
+  margin: 10px 0 var(--wc-esp-1);
   font-size: 12.5px;
 }
 .formato-etiqueta {
@@ -329,7 +329,7 @@ function cerrar(): void {
   margin-top: 1px;
 }
 .destino {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .mono :deep(input) {
   font-family: var(--fuente-mono);
@@ -342,7 +342,7 @@ function cerrar(): void {
 .corriendo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   font-weight: 600;
 }
@@ -354,6 +354,6 @@ function cerrar(): void {
 .acciones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

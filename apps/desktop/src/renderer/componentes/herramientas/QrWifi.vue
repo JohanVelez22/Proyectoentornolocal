@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .qr img {
   border-radius: 8px;

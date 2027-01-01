@@ -274,7 +274,7 @@ function cambiarNiveles(v: (string | number)[]): void {
 .registros {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .barra {
   display: flex;
@@ -313,7 +313,7 @@ function cambiarNiveles(v: (string | number)[]): void {
   height: calc(100vh - 290px);
   min-height: 260px;
   overflow: auto;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   background: rgba(var(--wc-tinte-rgb), 0.06);

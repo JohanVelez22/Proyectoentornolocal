@@ -80,7 +80,7 @@ const motivos = textos.perfiles.motivos as Record<string, string>;
 
 <style scoped>
 .titulo {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 14px;
 }
 .texto {
@@ -94,7 +94,7 @@ const motivos = textos.perfiles.motivos as Record<string, string>;
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -104,8 +104,8 @@ const motivos = textos.perfiles.motivos as Record<string, string>;
 .fila {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
+  gap: var(--wc-esp-1);
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   border: 1px solid var(--borde, rgba(var(--wc-tinte-rgb), 0.25));
 }

@@ -919,14 +919,14 @@ const perfilTexto = (p: string | null): string =>
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: 8px;
 }
 .cabecera {
   display: flex;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -945,7 +945,7 @@ const perfilTexto = (p: string | null): string =>
 .tabla th,
 .tabla td {
   text-align: left;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
   vertical-align: middle;
 }
@@ -982,7 +982,7 @@ const perfilTexto = (p: string | null): string =>
 .etiquetas {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .ping-texto {
   display: block;
@@ -998,7 +998,7 @@ const perfilTexto = (p: string | null): string =>
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.1);
 }
@@ -1008,11 +1008,11 @@ const perfilTexto = (p: string | null): string =>
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .lista-recursos li {
   display: flex;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   align-items: center;
 }
 .lista-recursos li .dato:first-child {
@@ -1024,7 +1024,7 @@ const perfilTexto = (p: string | null): string =>
 }
 .medidas {
   display: flex;
-  gap: 24px;
+  gap: var(--wc-esp-6);
   flex-wrap: wrap;
 }
 .medida {
@@ -1041,13 +1041,13 @@ const perfilTexto = (p: string | null): string =>
   opacity: 0.75;
 }
 .pregunta {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-weight: 600;
 }
 .ruta-exacta {
   display: block;
-  margin-bottom: 8px;
-  padding: 8px 10px;
+  margin-bottom: var(--wc-esp-2);
+  padding: var(--wc-esp-2) 10px;
   border-radius: 6px;
   background: rgba(var(--wc-tinte-rgb), 0.14);
   word-break: break-all;
@@ -1055,29 +1055,29 @@ const perfilTexto = (p: string | null): string =>
   font-size: 13px;
 }
 .aviso {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
 }
 .botones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .alias-ayuda {
   margin: 0 0 var(--wc-esp-3) 0;
 }
 .guia-bloqueo {
-  margin: 12px 0;
-  padding-left: 24px;
+  margin: var(--wc-esp-3) 0;
+  padding-left: var(--wc-esp-6);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .guia-bloqueo li {
   line-height: 1.5;
 }
 .mac-bloqueo {
-  margin: 0 0 4px;
-  padding: 8px 12px;
+  margin: 0 0 var(--wc-esp-1);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: 10px;
   background: color-mix(in srgb, var(--acento) 8%, var(--wc-superficie-hundida));
   width: fit-content;

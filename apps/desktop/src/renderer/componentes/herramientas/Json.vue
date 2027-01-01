@@ -83,6 +83,6 @@ const arbol = computed<TreeOption[]>(() =>
   margin: 0;
 }
 .acciones {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 </style>

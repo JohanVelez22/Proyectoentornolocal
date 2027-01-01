@@ -291,7 +291,7 @@ async function volverAlCaptador(): Promise<void> {
   display: block;
   font-size: 12.5px;
   font-weight: 500;
-  margin: 12px 0 6px;
+  margin: var(--wc-esp-3) 0 6px;
 }
 .aviso {
   margin-top: 10px;
@@ -305,11 +305,11 @@ async function volverAlCaptador(): Promise<void> {
 .tenue {
   font-size: 12.5px;
   opacity: 0.76;
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

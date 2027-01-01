@@ -264,7 +264,7 @@ function abrir(): void {
 }
 .archivo {
   display: block;
-  margin: 4px 0 8px;
+  margin: var(--wc-esp-1) 0 var(--wc-esp-2);
   padding: 6px 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.1);

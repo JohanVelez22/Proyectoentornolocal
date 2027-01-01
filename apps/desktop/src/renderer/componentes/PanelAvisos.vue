@@ -266,8 +266,8 @@ function ver(a: Aviso): void {
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-3);
 }
 .filtro {
   flex: 1 1 170px;
@@ -280,8 +280,8 @@ function ver(a: Aviso): void {
   font-size: var(--wc-texto-sm);
 }
 .problemas {
-  margin-bottom: 12px;
-  padding: 8px 12px;
+  margin-bottom: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid var(--wc-borde-suave);
   border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-tarjeta);
@@ -296,7 +296,7 @@ function ver(a: Aviso): void {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 13px;
   font-weight: 600;
 }
@@ -309,8 +309,8 @@ function ver(a: Aviso): void {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-block: 4px;
+  gap: var(--wc-esp-2);
+  padding-block: var(--wc-esp-1);
 }
 .problema-texto {
   min-width: 0;
@@ -321,15 +321,15 @@ function ver(a: Aviso): void {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .aviso {
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.25));
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .aviso[data-nivel='error'] {
   --tono-nivel: var(--texto-error);

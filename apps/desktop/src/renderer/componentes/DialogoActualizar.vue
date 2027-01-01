@@ -300,7 +300,7 @@ async function confirmar(): Promise<void> {
   font-weight: 600;
 }
 .texto {
-  margin: 12px 0 0;
+  margin: var(--wc-esp-3) 0 0;
   line-height: 1.5;
 }
 .nota {
@@ -308,14 +308,14 @@ async function confirmar(): Promise<void> {
   font-size: 13px;
 }
 .pasos {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding-left: 20px;
   line-height: 1.6;
 }
 .plan {
   margin-top: 10px;
   display: grid;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 13px;
 }
 .plan code {
@@ -430,6 +430,6 @@ async function confirmar(): Promise<void> {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

@@ -385,7 +385,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   min-width: 0;
   flex: 1;
 }
@@ -406,15 +406,15 @@ function confirmarRestaurar(v: VersionVhost): void {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  margin: 8px 0 4px;
-  padding: 12px 14px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   background: rgba(var(--wc-tinte-rgb), 0.06);
 }
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .bloque h4 {
   margin: 0;
@@ -425,7 +425,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .mono :deep(textarea) {
   font-family: var(--fuente-mono);
@@ -435,7 +435,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
 }
 .generado summary {
   cursor: pointer;
@@ -448,7 +448,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   white-space: pre-wrap;
   word-break: break-word;
   margin: 6px 0 0;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.08);
   max-height: 360px;
@@ -456,7 +456,7 @@ function confirmarRestaurar(v: VersionVhost): void {
 }
 .versiones {
   list-style: none;
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -466,7 +466,7 @@ function confirmarRestaurar(v: VersionVhost): void {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 @media (prefers-reduced-motion: reduce) {
   .chevron {

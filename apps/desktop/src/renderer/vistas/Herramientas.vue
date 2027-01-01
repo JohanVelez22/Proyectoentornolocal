@@ -676,7 +676,7 @@ onBeforeUnmount(() => {
   color: var(--wc-etiqueta-seccion);
 }
 .pestanas {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 .barra-volver {
   display: flex;
@@ -769,23 +769,23 @@ onBeforeUnmount(() => {
 .herr {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .herr-fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .herr-columnas {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .herr-etiqueta {
   font-size: 12px;
   opacity: 0.75;
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
 }
 .herr-mono,
 .herr-mono textarea,
@@ -795,7 +795,7 @@ onBeforeUnmount(() => {
 }
 .herr-salida {
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   background: rgba(var(--wc-tinte-rgb), 0.06);
@@ -814,7 +814,7 @@ onBeforeUnmount(() => {
 /* Lista de errores por campo (un nombre por línea): sin viñetas y pegada al campo. */
 .herr-errores {
   list-style: none;
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;

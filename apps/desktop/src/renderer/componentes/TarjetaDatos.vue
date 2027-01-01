@@ -87,8 +87,8 @@ const ICONO = {
 .tarjeta {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3);
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-elevada);
@@ -110,7 +110,7 @@ const ICONO = {
   color: var(--wc-texto-principal);
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .version {
   font-size: 12px;
@@ -118,12 +118,12 @@ const ICONO = {
   color: var(--wc-texto-secundario);
 }
 .desc {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   font-size: 13px;
   color: var(--wc-texto-secundario);
 }
 .motores {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   font-size: 12px;
   color: var(--wc-texto-secundario);
 }
@@ -132,7 +132,7 @@ const ICONO = {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .progreso {
   width: 180px;

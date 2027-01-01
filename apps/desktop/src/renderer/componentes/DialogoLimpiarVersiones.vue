@@ -303,7 +303,7 @@ const saltadas = computed(() =>
 
 <style scoped>
 .texto {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   line-height: 1.5;
 }
 .nota {
@@ -313,7 +313,7 @@ const saltadas = computed(() =>
 .cargando {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .filas {
   list-style: none;
@@ -327,9 +327,9 @@ const saltadas = computed(() =>
 .fila {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
+  column-gap: var(--wc-esp-3);
   align-items: center;
-  padding: 4px 6px;
+  padding: var(--wc-esp-1) 6px;
   border-radius: 6px;
 }
 .fila.bloqueada {
@@ -347,7 +347,7 @@ const saltadas = computed(() =>
   grid-column: 1 / -1;
   font-size: 12px;
   opacity: 0.8;
-  padding-left: 24px;
+  padding-left: var(--wc-esp-6);
 }
 .aviso-fila {
   color: var(--texto-aviso);
@@ -367,17 +367,17 @@ const saltadas = computed(() =>
   margin-top: 10px;
 }
 .casilla {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .resultado {
-  margin-bottom: 12px;
-  padding: 8px 10px;
+  margin-bottom: var(--wc-esp-3);
+  padding: var(--wc-esp-2) 10px;
   border-radius: 6px;
   background: color-mix(in srgb, currentColor 6%, transparent);
   font-size: 13px;
 }
 .resultado ul {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   padding-left: 18px;
 }
 .saltada {
@@ -387,7 +387,7 @@ const saltadas = computed(() =>
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .resumen {
   margin-right: auto;

@@ -91,8 +91,8 @@ function abrirCarpeta(ruta: string): void {
 .resultado {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   border: 1px solid rgba(22, 163, 74, 0.4);
   background: rgba(22, 163, 74, 0.07);
@@ -108,7 +108,7 @@ function abrirCarpeta(ruta: string): void {
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   color: var(--texto-ok);
 }
 .error .cabeza {
@@ -135,7 +135,7 @@ function abrirCarpeta(ruta: string): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 6px var(--wc-esp-2);
 }
 .etiqueta {
   font-size: 12px;
@@ -156,7 +156,7 @@ function abrirCarpeta(ruta: string): void {
   color: var(--texto-aviso);
 }
 .advertencias ul {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding-left: 18px;
   max-height: 180px;
   overflow: auto;
@@ -164,6 +164,6 @@ function abrirCarpeta(ruta: string): void {
   font-size: 12px;
 }
 .advertencias li + li {
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 </style>

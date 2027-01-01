@@ -118,38 +118,38 @@ const ocupadoDescarga = computed(
 
 <style scoped>
 .versiones {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
 }
 .notas {
   max-height: 160px;
   overflow: auto;
-  margin: 0 0 12px;
-  padding: 8px 12px;
+  margin: 0 0 var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: 6px;
   background: var(--n-color-embedded, rgba(var(--wc-tinte-rgb), 0.1));
 }
 .notas-texto {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .aviso {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
 }
 .nota {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   opacity: 0.85;
 }
 .progreso {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 12px;
+  gap: var(--wc-esp-1);
+  margin-bottom: var(--wc-esp-3);
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 </style>

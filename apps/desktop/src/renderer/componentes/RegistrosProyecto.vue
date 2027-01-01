@@ -119,7 +119,7 @@ onBeforeUnmount(() => document.removeEventListener('selectionchange', alSeleccio
 
 <style scoped>
 .vacio {
-  padding: 24px 0;
+  padding: var(--wc-esp-6) 0;
 }
 .visor {
   display: flex;
@@ -129,7 +129,7 @@ onBeforeUnmount(() => document.removeEventListener('selectionchange', alSeleccio
 .barra {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .selector {
   flex: 1;

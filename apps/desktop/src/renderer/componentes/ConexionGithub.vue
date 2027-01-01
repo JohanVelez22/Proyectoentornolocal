@@ -351,7 +351,7 @@ async function quitarToken(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
   border: 1px solid var(--wc-borde);
@@ -431,7 +431,7 @@ async function quitarToken(): Promise<void> {
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
 }
 .campo > span {

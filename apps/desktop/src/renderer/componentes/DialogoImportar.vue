@@ -313,10 +313,10 @@ function cerrar(): void {
 <style scoped>
 .solo-lectura {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: flex-start;
   margin-bottom: 14px;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   border: 1px solid rgba(var(--acento-rgb), 0.3);
   background: rgba(var(--acento-rgb), 0.08);
@@ -338,7 +338,7 @@ function cerrar(): void {
 }
 .grupo {
   margin: 0 0 6px;
-  padding: 8px 12px 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3) 0;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   border-radius: 10px;
 }
@@ -350,7 +350,7 @@ function cerrar(): void {
 }
 .fila {
   display: flex;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .crece {
   flex: 1;
@@ -371,7 +371,7 @@ function cerrar(): void {
 .corriendo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   font-weight: 600;
 }
@@ -383,6 +383,6 @@ function cerrar(): void {
 .acciones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

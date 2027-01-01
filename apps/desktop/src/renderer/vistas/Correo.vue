@@ -188,13 +188,13 @@ function copiar(texto: string): void {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
   font-size: 13px;
   font-weight: 600;
 }
 .bloque {
   margin: 0 0 6px;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.1);
   font-family: var(--fuente-mono);

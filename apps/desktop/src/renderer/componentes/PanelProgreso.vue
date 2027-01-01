@@ -57,7 +57,7 @@ watch(
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .zona {
   position: relative;
@@ -65,7 +65,7 @@ watch(
 .registro {
   min-height: 72px;
   overflow: auto;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(15, 18, 30, 0.88);
   color: #d7dbe6;

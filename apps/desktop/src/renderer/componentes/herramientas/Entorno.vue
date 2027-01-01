@@ -204,7 +204,7 @@ onMounted(async () => {
 }
 .filtro {
   max-width: 280px;
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .variables {
   max-height: 420px;
@@ -227,6 +227,6 @@ onMounted(async () => {
 .oculto {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 </style>

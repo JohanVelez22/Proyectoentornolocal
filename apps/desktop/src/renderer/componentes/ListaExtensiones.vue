@@ -125,13 +125,13 @@ function instalar(e: ExtensionPhp): void {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .fila {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.08);
 }

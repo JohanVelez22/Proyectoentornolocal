@@ -178,7 +178,7 @@ const ICONO_TIPO: Record<string, Component> = {
   max-height: 420px;
   min-height: 160px;
   overflow: auto;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   font-family: var(--fuente-mono);
@@ -186,7 +186,7 @@ const ICONO_TIPO: Record<string, Component> = {
 }
 .linea {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   padding: 1px 0;
 }
 .hora {

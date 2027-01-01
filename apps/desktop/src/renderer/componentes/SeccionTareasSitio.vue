@@ -561,20 +561,20 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
   transform: rotate(180deg);
 }
 .panel {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .aviso {
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .lista {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .tarea {
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 10px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
@@ -616,16 +616,16 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
   margin-top: 6px;
 }
 .nueva {
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .vacio {
-  margin: 4px 0 8px;
+  margin: var(--wc-esp-1) 0 var(--wc-esp-2);
 }
 .propuestas {
   margin-top: 14px;
 }
 .subtitulo {
-  margin: 8px 0 4px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
   font-size: 13px;
 }
 .error {
@@ -633,26 +633,26 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
   opacity: 1;
 }
 .historial {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   padding: 0;
   list-style: none;
   max-height: 180px;
   overflow: auto;
   display: grid;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12.5px;
 }
 .historial li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .salida {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   max-height: 260px;
   overflow: auto;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.12);
   font-size: 12px;

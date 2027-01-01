@@ -87,7 +87,7 @@ async function instalar(version: string, sinHuella: boolean): Promise<void> {
 
 <style scoped>
 .texto {
-  margin: 12px 0 0;
+  margin: var(--wc-esp-3) 0 0;
   line-height: 1.5;
 }
 .casilla {
@@ -97,6 +97,6 @@ async function instalar(version: string, sinHuella: boolean): Promise<void> {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

@@ -92,7 +92,7 @@ const fecha = (iso: string): string => iso.slice(0, 10);
 }
 .ayuda,
 .vacia {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-size: 12px;
   opacity: 0.76;
 }
@@ -101,8 +101,8 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 16px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-4);
   border: 1px dashed rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: 10px;
   background: rgba(var(--wc-tinte-rgb), 0.03);
@@ -115,9 +115,9 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-height: 56px;
-  padding: 12px;
+  padding: var(--wc-esp-3);
   font: inherit;
   font-size: 13px;
   color: var(--texto-ok, #16a34a);
@@ -153,8 +153,8 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
+  gap: var(--wc-esp-1);
+  padding: 10px var(--wc-esp-3);
   text-align: left;
   font: inherit;
   color: inherit;

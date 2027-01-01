@@ -445,7 +445,7 @@ const filas = computed(() => {
 .interruptor {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 .etiqueta {
@@ -456,7 +456,7 @@ const filas = computed(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   min-width: 0;
   flex: 1;
 }
@@ -487,8 +487,8 @@ const filas = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 8px 0 4px;
-  padding: 12px 14px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   background: rgba(var(--wc-tinte-rgb), 0.06);
 }
@@ -496,7 +496,7 @@ const filas = computed(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .aviso-icono {
   opacity: 0.76;
@@ -510,7 +510,7 @@ const filas = computed(() => {
 .datos {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px 16px;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
   margin: 0;
 }
 .dato dt {
@@ -530,17 +530,17 @@ const filas = computed(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-right: 4px;
+  margin-right: var(--wc-esp-1);
 }
 .url-fila {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: var(--wc-esp-1) 6px;
 }
 .url-etiqueta {
   font-size: var(--wc-texto-xs);
-  margin-right: 4px;
+  margin-right: var(--wc-esp-1);
   color: var(--wc-etiqueta-seccion);
 }
 .url {
@@ -563,7 +563,7 @@ const filas = computed(() => {
 .solo-lectura {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .solo-lectura span {
   display: flex;

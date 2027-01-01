@@ -292,14 +292,14 @@ onBeforeUnmount(() => senal?.abort());
 .redim {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .sufijo {
   max-width: 220px;
 }
 .lista {
   margin: 0;
-  padding-left: 16px;
+  padding-left: var(--wc-esp-4);
   overflow-wrap: anywhere;
 }
 </style>

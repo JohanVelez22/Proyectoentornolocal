@@ -138,13 +138,13 @@ const temas = computed(() =>
 .item {
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 10px;
-  padding: 0 12px;
+  padding: 0 var(--wc-esp-3);
 }
 .item summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   padding: 10px 0;
   cursor: pointer;
 }
@@ -165,11 +165,11 @@ const temas = computed(() =>
   color: var(--wc-texto-secundario);
 }
 .cuerpo {
-  padding-bottom: 12px;
+  padding-bottom: var(--wc-esp-3);
   word-break: break-word;
 }
 .cuerpo ul {
-  margin: 4px 0 10px;
+  margin: var(--wc-esp-1) 0 10px;
   padding-left: 20px;
 }
 .bloque {
@@ -178,7 +178,7 @@ const temas = computed(() =>
 }
 .bloque pre {
   margin: 0;
-  padding: 10px 44px 10px 12px;
+  padding: 10px 44px 10px var(--wc-esp-3);
   overflow: auto;
   border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);

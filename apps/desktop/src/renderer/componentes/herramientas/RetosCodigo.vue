@@ -259,7 +259,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
 .dato {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: var(--wc-radio-md);
@@ -312,7 +312,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
 }
 .tabla-reto th,
 .tabla-reto td {
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   text-align: left;
 }

@@ -53,7 +53,7 @@ const nombreArchivo = (a: string | null): string => (a ? nombreDeRuta(a) || a : 
   overflow-y: auto;
 }
 li {
-  padding: 8px;
+  padding: var(--wc-esp-2);
   border-bottom: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.2));
   cursor: pointer;
 }
@@ -71,7 +71,7 @@ li.elegido {
 .fila {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
   align-items: center;
   font-size: 12px;
   min-width: 0;
@@ -96,7 +96,7 @@ li.elegido {
 }
 .vista {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;

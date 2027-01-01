@@ -212,7 +212,7 @@ p {
 .dato {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   min-width: 0;
 }
 .casos {
@@ -235,7 +235,7 @@ p {
   font-size: var(--wc-texto-sm);
 }
 .tecla kbd {
-  padding: 0 4px;
+  padding: 0 var(--wc-esp-1);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.45);
   border-bottom-width: 2px;
   border-radius: var(--wc-radio-sm);

@@ -125,7 +125,7 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
 .repos {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .alerta {
   margin: 0;
@@ -138,7 +138,7 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .repo {
   list-style: none;
@@ -183,6 +183,6 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
   white-space: nowrap;
 }
 .vacio {
-  padding: 16px 0;
+  padding: var(--wc-esp-4) 0;
 }
 </style>

@@ -437,20 +437,20 @@ const motivos = computed(() =>
 }
 .lista {
   list-style: none;
-  margin: 12px 0;
+  margin: var(--wc-esp-3) 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .categoria,
 .fila {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .categoria {
   flex-direction: column;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.25));
   border-radius: 8px;
 }
@@ -482,14 +482,14 @@ const motivos = computed(() =>
 }
 .nota,
 .resumen {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
 }
 .resumen {
   font-size: 13px;
 }
 .acciones {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .resultado .acciones,
@@ -497,22 +497,22 @@ const motivos = computed(() =>
   margin-top: var(--wc-esp-3);
 }
 .confirmar {
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border: 1px solid var(--n-border-color, rgba(var(--wc-tinte-rgb), 0.35));
   border-radius: 8px;
 }
 .confirmar p {
-  margin: 4px 0 10px;
+  margin: var(--wc-esp-1) 0 10px;
   font-size: 13px;
 }
 .protegidas {
-  margin-top: 16px;
+  margin-top: var(--wc-esp-4);
   font-size: 12px;
 }
 .registro {
   overflow-wrap: anywhere;
 }
 .vacio {
-  margin-top: 24px;
+  margin-top: var(--wc-esp-6);
 }
 </style>

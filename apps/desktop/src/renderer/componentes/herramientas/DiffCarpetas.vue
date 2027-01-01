@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
 .cuerpo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   max-height: 34vh;
   overflow: auto;
   border-radius: 8px;
@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
   outline-offset: -1px;
 }
 .grupo-titulo {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 13.5px;
   font-weight: 700;
 }
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
 .fila {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   padding: 3px 6px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -449,7 +449,7 @@ onBeforeUnmount(() => {
 .detalle {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   padding-top: 10px;
 }
@@ -470,7 +470,7 @@ table {
   font-size: 12.5px;
 }
 td {
-  padding: 0 8px;
+  padding: 0 var(--wc-esp-2);
   vertical-align: top;
 }
 .num {

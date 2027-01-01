@@ -10,7 +10,7 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
   it('Agentes: rutas recortadas por el principio, paquete en una línea y aviso plegable', () => {
     const texto = fuente('componentes', 'TextoLargo.vue');
     expect(texto).toContain('direction: rtl');
-    expect(texto).toMatch(/\.por-inicio\s*\{\s*gap: 8px/);
+    expect(texto).toMatch(/\.por-inicio\s*\{\s*gap: var\(--wc-esp-2\)/);
     const agente = fuente('componentes', 'TarjetaAgente.vue');
     expect(agente).toMatch(
       /\.titulo \.tenue\s*\{[^}]*white-space: nowrap[^}]*text-overflow: ellipsis/s,

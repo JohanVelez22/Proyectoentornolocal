@@ -151,7 +151,7 @@ async function responder(aprobado: boolean): Promise<void> {
 
 <style scoped>
 .resumen {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -159,7 +159,7 @@ async function responder(aprobado: boolean): Promise<void> {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 6px 14px;
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 13px;
 }
 .datos dt {
@@ -180,7 +180,7 @@ async function responder(aprobado: boolean): Promise<void> {
 }
 .pasos {
   margin: 0;
-  padding: 8px 12px 8px 34px;
+  padding: var(--wc-esp-2) var(--wc-esp-3) var(--wc-esp-2) 34px;
   max-height: 240px;
   overflow: auto;
   border-radius: 8px;
@@ -198,6 +198,6 @@ async function responder(aprobado: boolean): Promise<void> {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

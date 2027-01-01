@@ -84,11 +84,11 @@ function alPulsar(e: MouseEvent): void {
 }
 .bloque {
   position: relative;
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
 }
 .bloque pre {
   margin: 0;
-  padding: 10px 44px 10px 12px;
+  padding: 10px 44px 10px var(--wc-esp-3);
   overflow: auto;
   border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);

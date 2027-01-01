@@ -114,7 +114,7 @@ watch(
 <style scoped>
 .paso {
   list-style: none;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
   background: rgba(var(--wc-tinte-rgb), 0.035);
@@ -151,7 +151,7 @@ watch(
   min-width: 0;
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .titulo {
@@ -178,6 +178,6 @@ watch(
   word-break: break-word;
 }
 .registro {
-  margin: 8px 0 0 28px;
+  margin: var(--wc-esp-2) 0 0 28px;
 }
 </style>

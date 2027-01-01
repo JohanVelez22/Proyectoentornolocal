@@ -556,7 +556,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
 
 <style scoped>
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 12.5px;
   opacity: 0.8;
 }
@@ -566,7 +566,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
 .tabla {
   max-height: 38vh;
   overflow: auto;
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 .bloque {
   margin-bottom: 14px;
@@ -578,20 +578,20 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
 .agregar {
   display: grid;
   grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.6fr) auto;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: center;
 }
 .lista {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-1);
   font-size: 12.5px;
 }
 .botones {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .nota {
@@ -603,14 +603,14 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
   font-size: 12.5px;
 }
 .pie {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .pie .nota {
   margin: 0 auto 0 0;

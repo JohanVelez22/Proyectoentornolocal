@@ -210,7 +210,7 @@ function argumentos(f: Fila) {
 .rama {
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
 }
 .rama {
   min-width: 0;
@@ -219,7 +219,7 @@ function argumentos(f: Fila) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-bottom: 6px;
 }
 .nota-rama {
@@ -247,11 +247,11 @@ function argumentos(f: Fila) {
 .cuadricula {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: stretch;
 }
 .anteriores {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .anteriores > summary {
   width: fit-content;
@@ -269,6 +269,6 @@ function argumentos(f: Fila) {
   outline-offset: 2px;
 }
 .anteriores[open] > summary {
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 </style>

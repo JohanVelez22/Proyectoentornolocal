@@ -900,7 +900,7 @@ function alCambiarVisible(v: boolean): void {
 
 <style scoped>
 .carpeta {
-  margin: -6px 0 12px;
+  margin: -6px 0 var(--wc-esp-3);
   font-size: 12px;
   opacity: 0.72;
   overflow: hidden;
@@ -914,20 +914,20 @@ function alCambiarVisible(v: boolean): void {
   font-family: var(--fuente-mono);
 }
 .alerta {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 .cargando {
   display: flex;
   justify-content: center;
-  padding: 32px 0;
+  padding: var(--wc-esp-8) 0;
 }
 .config {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--wc-esp-4);
   max-height: calc(100vh - 260px);
   overflow: auto;
-  padding-right: 4px;
+  padding-right: var(--wc-esp-1);
 }
 .origen {
   display: flex;
@@ -942,7 +942,7 @@ function alCambiarVisible(v: boolean): void {
   font-size: 13.5px;
 }
 .ayuda {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-size: 12px;
   opacity: 0.72;
 }
@@ -961,7 +961,7 @@ function alCambiarVisible(v: boolean): void {
   border-radius: 50%;
 }
 .aviso {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   font-size: 12px;
   color: var(--texto-aviso);
 }
@@ -969,12 +969,12 @@ function alCambiarVisible(v: boolean): void {
   display: grid;
   /* 190 px: «Whichever is detected» y «Java 21.0.13.1» no se recortan en la ventana de 760 px. */
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px 12px;
+  gap: 10px var(--wc-esp-3);
 }
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
 }
 .campo > span {
@@ -992,7 +992,7 @@ function alCambiarVisible(v: boolean): void {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .paso-config {
   list-style: none;
@@ -1029,7 +1029,7 @@ function alCambiarVisible(v: boolean): void {
   margin: 0;
 }
 .confianza {
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   border: 1px solid rgba(217, 119, 6, 0.45);
   background: rgba(217, 119, 6, 0.07);
@@ -1044,8 +1044,8 @@ function alCambiarVisible(v: boolean): void {
 .cabecera-ejecucion {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-3);
 }
 .barra {
   flex: 1;
@@ -1060,7 +1060,7 @@ function alCambiarVisible(v: boolean): void {
   overflow: auto;
 }
 .final {
-  margin: 12px 0 0;
+  margin: var(--wc-esp-3) 0 0;
   font-size: 13px;
 }
 .final.ok {
@@ -1072,6 +1072,6 @@ function alCambiarVisible(v: boolean): void {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

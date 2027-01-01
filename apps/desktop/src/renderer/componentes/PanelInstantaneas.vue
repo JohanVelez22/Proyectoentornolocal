@@ -234,7 +234,7 @@ async function recuperar(id: string): Promise<void> {
 
 <style scoped>
 .ayuda {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 12.5px;
   line-height: 1.45;
   opacity: 0.75;
@@ -244,16 +244,16 @@ async function recuperar(id: string): Promise<void> {
 }
 .etiqueta {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
   font-size: 12px;
   opacity: 0.75;
 }
 .fila-tomar {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .vacio {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   opacity: 0.76;
 }
 .lista {
@@ -267,8 +267,8 @@ async function recuperar(id: string): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 4px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-1);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .datos {
@@ -280,7 +280,7 @@ async function recuperar(id: string): Promise<void> {
 .linea {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .nota {
   font-size: 13px;
@@ -302,11 +302,11 @@ async function recuperar(id: string): Promise<void> {
   margin-top: 14px;
 }
 .papelera h3 {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 13px;
 }
 .pie {
-  margin: 12px 0 0;
+  margin: var(--wc-esp-3) 0 0;
   font-size: 12px;
   line-height: 1.45;
   opacity: 0.75;

@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
 .seccion {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .etiqueta {
   font-size: 13px;

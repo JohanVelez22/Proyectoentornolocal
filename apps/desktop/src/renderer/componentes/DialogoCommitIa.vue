@@ -244,7 +244,7 @@ async function hacerCommit(): Promise<void> {
 <style scoped>
 .fila {
   display: flex;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   flex-wrap: wrap;
 }
 .campo {
@@ -256,7 +256,7 @@ async function hacerCommit(): Promise<void> {
   opacity: 0.76;
 }
 .mensaje {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .mono :deep(textarea) {
   font-family: var(--fuente-mono);
@@ -265,7 +265,7 @@ async function hacerCommit(): Promise<void> {
 .pie {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   justify-content: flex-end;
 }
 .pie .tenue {

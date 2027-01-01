@@ -367,7 +367,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px 18px;
+  padding: var(--wc-esp-4) 18px;
   border-radius: 12px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
 }
@@ -375,7 +375,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .titulo {
   margin: 0;
@@ -387,7 +387,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .tarjeta-cabeza {
   display: flex;
@@ -416,7 +416,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .datos {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 2px 12px;
+  gap: 2px var(--wc-esp-3);
   margin: 0;
   font-size: 12.5px;
 }
@@ -433,7 +433,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 }
 .prueba {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .resultado {
   margin: 0;

@@ -108,19 +108,19 @@ onMounted(() => void cargar());
 
 <style scoped>
 .titulo {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 14px;
   font-weight: 600;
 }
 .intro {
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .acciones {
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .lista {
   list-style: none;
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -130,7 +130,7 @@ onMounted(() => void cargar());
 }
 .evento {
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
-  padding: 4px 0 6px;
+  padding: var(--wc-esp-1) 0 6px;
 }
 .cabecera {
   display: flex;

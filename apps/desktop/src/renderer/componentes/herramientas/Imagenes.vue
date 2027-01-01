@@ -372,11 +372,11 @@ onBeforeUnmount(() => {
 .acciones {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .origen {
   display: flex;
-  gap: 16px;
+  gap: var(--wc-esp-4);
   align-items: flex-start;
   flex-wrap: wrap;
 }

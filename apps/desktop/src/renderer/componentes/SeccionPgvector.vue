@@ -324,9 +324,9 @@ function instalar(): void {
 .pgvector {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   margin-top: 18px;
-  padding: 16px;
+  padding: var(--wc-esp-4);
   border-radius: 12px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   background: rgba(var(--wc-tinte-rgb), 0.045);
@@ -334,7 +334,7 @@ function instalar(): void {
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .icono {
   display: grid;
@@ -366,12 +366,12 @@ function instalar(): void {
   color: var(--wc-etiqueta-seccion);
 }
 .datos dd {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
 }
 .botones {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .tenue {
   margin: 0;
@@ -382,7 +382,7 @@ function instalar(): void {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 12px;
+  padding-top: var(--wc-esp-3);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
 .ayuda-vector {
@@ -393,7 +393,7 @@ function instalar(): void {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .plantilla small {
   font-size: 12px;
@@ -411,7 +411,7 @@ function instalar(): void {
 .corriendo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   font-size: 13px;
 }

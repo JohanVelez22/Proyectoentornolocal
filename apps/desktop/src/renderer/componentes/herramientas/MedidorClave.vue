@@ -88,7 +88,7 @@ const tiempo = computed(() => {
 .barra {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .tramo {
   height: 6px;

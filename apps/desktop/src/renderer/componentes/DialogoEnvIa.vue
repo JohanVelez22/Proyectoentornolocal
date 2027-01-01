@@ -351,7 +351,7 @@ async function escribir(): Promise<void> {
 .campos {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 12px;
+  gap: 0 var(--wc-esp-3);
 }
 .etiqueta {
   display: block;
@@ -360,8 +360,8 @@ async function escribir(): Promise<void> {
   margin-bottom: 6px;
 }
 .bloque {
-  margin: 0 0 12px;
-  padding: 10px 12px;
+  margin: 0 0 var(--wc-esp-3);
+  padding: 10px var(--wc-esp-3);
   min-height: 60px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.1);
@@ -380,8 +380,8 @@ async function escribir(): Promise<void> {
 .comando {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
 }
 .comando pre {
   flex: 1;
@@ -401,7 +401,7 @@ async function escribir(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  gap: var(--wc-esp-1) 14px;
   margin-bottom: 10px;
 }
 .tenue {
@@ -415,7 +415,7 @@ async function escribir(): Promise<void> {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 @media (max-width: 640px) {
   .campos {

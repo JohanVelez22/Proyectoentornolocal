@@ -459,9 +459,9 @@ async function descartar(): Promise<void> {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   height: 100%;
-  padding: 16px;
+  padding: var(--wc-esp-4);
   color: var(--texto);
   background: var(--fondo);
   font-size: 13px;
@@ -484,7 +484,7 @@ h1 {
   font-weight: 600;
 }
 .nota {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   color: var(--tenue);
 }
 .reproductor {
@@ -508,13 +508,13 @@ video {
 }
 .datos {
   display: flex;
-  gap: 24px;
+  gap: var(--wc-esp-6);
   margin: 0;
 }
 .datos div {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .datos dt {
   color: var(--tenue);
@@ -545,8 +545,8 @@ video {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 1px solid var(--peligro);
   border-radius: 10px;
   background: var(--superficie);
@@ -555,7 +555,7 @@ video {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .espacio {
   flex: 1;
@@ -568,7 +568,7 @@ video {
   height: 32px;
 }
 .boton {
-  padding: 0 12px;
+  padding: 0 var(--wc-esp-3);
   border: 1px solid var(--borde);
   border-radius: 6px;
   background: var(--superficie);
@@ -600,8 +600,8 @@ video {
 .edicion {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
   border: 1px solid var(--borde);
   border-radius: 10px;
   background: var(--superficie);
@@ -618,16 +618,16 @@ video {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .fila label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .fila input,
 .fila select {
-  padding: 0 8px;
+  padding: 0 var(--wc-esp-2);
   border: 1px solid var(--borde);
   border-radius: 6px;
   background: var(--fondo);

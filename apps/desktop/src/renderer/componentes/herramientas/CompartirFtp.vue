@@ -612,7 +612,7 @@ async function abrirRecibidos(): Promise<void> {
 }
 .cuerpo {
   display: flex;
-  gap: 16px;
+  gap: var(--wc-esp-4);
   align-items: flex-start;
   flex-wrap: wrap;
 }
@@ -632,7 +632,7 @@ async function abrirRecibidos(): Promise<void> {
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
   gap: 4px var(--wc-esp-3);
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
 }
 .credenciales dt {
   font-size: var(--wc-texto-sm);
@@ -659,7 +659,7 @@ async function abrirRecibidos(): Promise<void> {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   max-width: 180px;
   text-align: center;
 }
@@ -679,7 +679,7 @@ async function abrirRecibidos(): Promise<void> {
   margin-left: var(--wc-esp-2);
 }
 .pregunta {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-weight: 600;
 }
 .ruta-exacta {
@@ -692,12 +692,12 @@ async function abrirRecibidos(): Promise<void> {
   font-size: 13px;
 }
 .aviso {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .botones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .registro {
   width: 100%;
@@ -707,7 +707,7 @@ async function abrirRecibidos(): Promise<void> {
 .registro th,
 .registro td {
   text-align: left;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.15);
 }
 .registro .num {

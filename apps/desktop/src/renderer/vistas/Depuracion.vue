@@ -416,7 +416,7 @@ function limpiar(): void {
 .depuracion {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   height: 100%;
   min-height: 0;
 }
@@ -431,18 +431,18 @@ function limpiar(): void {
 .pestanas :deep(.pestana) {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .receptor {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   flex-wrap: wrap;
 }
 .interruptor {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .total {
   opacity: 0.76;
@@ -463,7 +463,7 @@ function limpiar(): void {
 .sitios li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .nota {
   font-size: 12px;
@@ -471,7 +471,7 @@ function limpiar(): void {
 }
 .filtros {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
   align-items: center;
 }
@@ -485,7 +485,7 @@ function limpiar(): void {
 .panel {
   display: grid;
   grid-template-columns: minmax(240px, 2fr) 3fr;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   flex: 1;
   min-height: 320px;
 }
@@ -497,7 +497,7 @@ function limpiar(): void {
   min-width: 0;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   border-radius: 8px;
-  padding: 8px;
+  padding: var(--wc-esp-2);
 }
 .vacio {
   margin: auto;

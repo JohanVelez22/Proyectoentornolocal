@@ -652,7 +652,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
   display: inline-flex;
   align-self: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   margin-top: -2px;
 }
 .hora {

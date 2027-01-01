@@ -563,16 +563,16 @@ watch(mostrar, (v) => {
 
 <style scoped>
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 13px;
   opacity: 0.85;
 }
 .error {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   font-size: 13px;
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   color: var(--texto-error);
 }
 .icono-error {
@@ -582,13 +582,13 @@ watch(mostrar, (v) => {
 .visor {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--wc-esp-4);
   min-height: 380px;
 }
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 .lista ul {
@@ -605,7 +605,7 @@ watch(mostrar, (v) => {
 }
 .fila-tabla {
   width: 100%;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border: 0;
   border-radius: var(--wc-radio-md, 6px);
   background: transparent;
@@ -633,7 +633,7 @@ watch(mostrar, (v) => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .elegir {
   margin: 0;
@@ -642,11 +642,11 @@ watch(mostrar, (v) => {
 }
 .pestanas {
   display: flex;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
 }
 .pestana {
-  padding: 8px 12px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -666,22 +666,22 @@ watch(mostrar, (v) => {
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .filtros {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .filtro {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 .filtros-acciones {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: center;
 }
 .caja {
@@ -698,7 +698,7 @@ watch(mostrar, (v) => {
 .tabla th {
   position: sticky;
   top: 0;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   text-align: left;
   font-size: var(--wc-texto-xs);
   background: var(--wc-superficie-elevada);
@@ -707,7 +707,7 @@ watch(mostrar, (v) => {
   white-space: nowrap;
 }
 .tabla td {
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
   vertical-align: top;
   max-width: 320px;
@@ -725,25 +725,25 @@ watch(mostrar, (v) => {
 .pie {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .tenue {
   opacity: 0.85;
   font-size: 12px;
 }
 .vacio {
-  padding: 16px 0;
+  padding: var(--wc-esp-4) 0;
 }
 .sql-cabecera {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .modo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 13px;
 }
 .aviso-escritura {
@@ -762,7 +762,7 @@ watch(mostrar, (v) => {
 .resumen {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .copiar {
   margin-left: auto;

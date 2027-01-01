@@ -958,7 +958,7 @@ const cursor = computed(() => {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  padding: 4px;
+  padding: var(--wc-esp-1);
   border: 0.75px solid #8c731a;
   color: #33260a;
   font:
@@ -975,7 +975,7 @@ const cursor = computed(() => {
     9px/1.25 Helvetica,
     Arial,
     sans-serif;
-  padding: 4px;
+  padding: var(--wc-esp-1);
 }
 .sello {
   display: flex;

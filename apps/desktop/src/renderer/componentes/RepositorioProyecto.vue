@@ -977,8 +977,8 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-radius: var(--wc-radio-sm, 6px);
   cursor: pointer;
   font-size: var(--wc-texto-sm);

@@ -117,17 +117,17 @@ function copiar(): void {
   margin: 0 0 10px;
 }
 .dominios {
-  margin: 8px 0 12px;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-3);
 }
 .fallo {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 .permiso-unico {
   margin-top: var(--wc-esp-3);
 }
 .comando {
   margin: 0;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   max-height: 220px;
   overflow: auto;
   border-radius: 8px;

@@ -47,7 +47,7 @@ function titulo(s: SnippetNginx): string {
 }
 .titulo {
   font-size: var(--wc-texto-xs);
-  margin-right: 4px;
+  margin-right: var(--wc-esp-1);
   color: var(--wc-etiqueta-seccion);
 }
 </style>

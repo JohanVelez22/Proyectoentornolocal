@@ -388,7 +388,7 @@ async function aceptar(): Promise<void> {
 .horario {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   width: 100%;
 }
 .preset {
@@ -422,7 +422,7 @@ async function aceptar(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  gap: var(--wc-esp-1) 6px;
   margin: 0 0 10px;
   font-size: 12.5px;
 }
@@ -435,7 +435,7 @@ async function aceptar(): Promise<void> {
   background: rgba(var(--wc-tinte-rgb), 0.16);
 }
 .tiempo :deep(.n-form-item-blank) {
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .numero {
   width: 110px;
@@ -446,19 +446,19 @@ async function aceptar(): Promise<void> {
 .activa {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 6px 0 12px;
+  gap: var(--wc-esp-2);
+  margin: 6px 0 var(--wc-esp-3);
 }
 .advertencia {
-  margin: 4px 0 10px;
+  margin: var(--wc-esp-1) 0 10px;
 }
 .revisado {
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
 }
 .botones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-top: 14px;
 }
 </style>

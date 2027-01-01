@@ -374,34 +374,34 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
 
 <style scoped>
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 12.5px;
   opacity: 0.8;
 }
 .estado {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-4) 0;
 }
 .nada {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   opacity: 0.76;
 }
 .titulo-lista {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .acciones {
   display: flex;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   padding: 0;
   max-height: 340px;
@@ -420,10 +420,10 @@ code {
   font-family: var(--fuente-mono);
 }
 .bases {
-  margin-top: 16px;
+  margin-top: var(--wc-esp-4);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .ayuda,
 .nota {
@@ -434,12 +434,12 @@ code {
 .campos {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
   min-width: 130px;
   flex: 1;
@@ -451,7 +451,7 @@ code {
   opacity: 0.76;
 }
 .subtitulo {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-size: 15px;
 }
 .resumen {
@@ -459,7 +459,7 @@ code {
   padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -472,7 +472,7 @@ code {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   max-height: 320px;
   overflow: auto;
 }
@@ -480,7 +480,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   font-size: 13px;
@@ -495,7 +495,7 @@ code {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .motivo {
   margin: 0 auto 0 0;

@@ -192,7 +192,7 @@ function cerrar(): void {
 .destino {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .etiqueta {
   font-size: 12px;
@@ -201,8 +201,8 @@ function cerrar(): void {
 .ruta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.08);
 }
@@ -217,7 +217,7 @@ function cerrar(): void {
 }
 .botones {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .operacion {
   display: flex;
@@ -227,13 +227,13 @@ function cerrar(): void {
 .corriendo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   font-weight: 600;
 }
 .acciones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

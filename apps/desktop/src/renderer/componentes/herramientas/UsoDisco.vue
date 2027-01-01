@@ -625,25 +625,25 @@ function irAVersiones(): void {
 }
 .unidad {
   height: 40px;
-  padding: 0 16px;
+  padding: 0 var(--wc-esp-4);
 }
 .unidad-texto {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   line-height: 1.2;
 }
 .unidad-letra {
   font-weight: 600;
 }
 .unidad-espacio {
-  padding-left: 12px;
+  padding-left: var(--wc-esp-3);
   border-left: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   font-size: 13px;
   opacity: 0.85;
 }
 .progreso {
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .leyendo {
   display: flex;
@@ -687,7 +687,7 @@ function irAVersiones(): void {
   grid-template-columns: minmax(0, 1fr) 110px 56px 76px 60px;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   font-size: 12.5px;
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.12);
 }
@@ -713,7 +713,7 @@ function irAVersiones(): void {
 .nombre {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   min-width: 0;
 }
 .sin-flecha {

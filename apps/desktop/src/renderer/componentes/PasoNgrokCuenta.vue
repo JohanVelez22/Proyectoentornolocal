@@ -147,25 +147,25 @@ onMounted(() => void leer());
 <style scoped>
 .paso {
   grid-column: 1 / -1;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.22);
   border-radius: 8px;
 }
 h4 {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 14px;
 }
 .intro,
 .estado,
 .nota {
-  margin: 4px 0;
+  margin: var(--wc-esp-1) 0;
   font-size: 12px;
 }
 .nota {
   opacity: 0.72;
 }
 .pasos {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
@@ -173,18 +173,18 @@ h4 {
   font-size: 13px;
 }
 .pasos li {
-  padding-left: 4px;
+  padding-left: var(--wc-esp-1);
 }
 .pasos li > span {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
 }
 .campo {
   max-width: 420px;
 }
 .botones {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
 </style>

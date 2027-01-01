@@ -214,7 +214,7 @@ function copiar(texto: string): void {
 }
 .chmod-tabla th,
 .chmod-tabla td {
-  padding: 4px 18px 4px 0;
+  padding: var(--wc-esp-1) 18px var(--wc-esp-1) 0;
   text-align: left;
   font-weight: normal;
 }

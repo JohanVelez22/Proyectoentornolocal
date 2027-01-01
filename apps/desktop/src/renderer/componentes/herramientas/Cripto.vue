@@ -339,7 +339,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
 }
 .aviso {
   margin: 0;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   font-size: 12.5px;
   color: var(--texto-aviso);

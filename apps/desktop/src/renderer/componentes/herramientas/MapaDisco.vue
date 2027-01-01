@@ -354,13 +354,13 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 .mapa-disco {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .migas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 13px;
 }
 .miga {
@@ -369,7 +369,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0 4px;
+  padding: 0 var(--wc-esp-1);
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -435,7 +435,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   display: flex;
   flex-direction: column;
   max-width: 100%;
-  padding: 4px;
+  padding: var(--wc-esp-1);
   line-height: 1.25;
   font-size: 12px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
@@ -506,9 +506,9 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   display: grid;
   grid-template-columns: 10px minmax(0, 1.2fr) minmax(60px, 1fr) 56px 76px 16px;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   min-height: 34px;
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border: 0;
   background: transparent;
   color: inherit;
@@ -556,7 +556,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   justify-self: center;
 }
 .barra-resto {
-  padding: 8px 12px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   font-size: 12px;
 }
 /* Sin nada señalado no ocupa alto (antes dejaba un hueco entre las barras y lo de abajo). */
@@ -567,7 +567,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-height: 24px;
   margin: 0;
   font-size: 13px;
@@ -575,13 +575,13 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 .leyenda {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
   font-size: 12px;
 }
 .leyenda-item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .punto {
   display: inline-block;

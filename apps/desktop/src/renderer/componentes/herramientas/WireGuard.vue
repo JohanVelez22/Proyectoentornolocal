@@ -655,7 +655,7 @@ h4 {
 .form label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .form label span {
   font-weight: 600;

@@ -192,7 +192,7 @@ const segmentos = computed(() =>
 }
 .grupos {
   margin: 2px 0 6px;
-  padding-left: 16px;
+  padding-left: var(--wc-esp-4);
   font-size: 12.5px;
   opacity: 0.85;
 }
@@ -201,7 +201,7 @@ const segmentos = computed(() =>
   font-size: 12.5px;
 }
 .referencia td {
-  padding: 3px 12px 3px 0;
+  padding: 3px var(--wc-esp-3) 3px 0;
   vertical-align: top;
 }
 </style>

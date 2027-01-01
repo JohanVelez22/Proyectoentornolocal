@@ -36,7 +36,7 @@ function abrir(): void {
 
 <style scoped>
 .abrir-carpeta {
-  margin-left: 8px;
+  margin-left: var(--wc-esp-2);
   vertical-align: baseline;
 }
 </style>

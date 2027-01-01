@@ -378,7 +378,7 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 .zona {
-  margin: 12px 0;
+  margin: var(--wc-esp-3) 0;
   padding: 18px 14px;
   text-align: center;
   border: 2px dashed rgba(var(--acento-rgb), 0.45);
@@ -389,8 +389,8 @@ onBeforeUnmount(() => {
 .zona.con-archivo {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3);
   text-align: start;
   border-style: solid;
 }

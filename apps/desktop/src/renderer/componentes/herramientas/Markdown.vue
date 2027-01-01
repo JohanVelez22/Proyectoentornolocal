@@ -85,7 +85,7 @@ function alPulsar(e: MouseEvent): void {
 .vista {
   flex: 1 1 auto;
   box-sizing: border-box;
-  padding: 4px 14px;
+  padding: var(--wc-esp-1) 14px;
   border-radius: 8px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
   min-height: 300px;
@@ -112,18 +112,18 @@ function alPulsar(e: MouseEvent): void {
   border-radius: 4px;
 }
 .vista :deep(pre) {
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   overflow: auto;
 }
 .vista :deep(pre code) {
   background: none;
 }
 .vista :deep(code) {
-  padding: 1px 4px;
+  padding: 1px var(--wc-esp-1);
 }
 .vista :deep(blockquote) {
   margin: 0;
-  padding-left: 12px;
+  padding-left: var(--wc-esp-3);
   border-left: 3px solid rgba(var(--wc-tinte-rgb), 0.35);
   opacity: 0.85;
 }
@@ -136,7 +136,7 @@ function alPulsar(e: MouseEvent): void {
 .vista :deep(th),
 .vista :deep(td) {
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
-  padding: 4px 8px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
 }
 .vista :deep(img) {
   max-width: 100%;

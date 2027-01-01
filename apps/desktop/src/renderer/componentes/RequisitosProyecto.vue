@@ -162,7 +162,7 @@ function detalle(f: FilaRequisito): string {
   display: grid;
   grid-template-columns: 18px 88px 1fr auto;
   align-items: center;
-  gap: 4px 8px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
   font-size: var(--wc-texto-sm);
 }
 .icono {
@@ -196,7 +196,7 @@ function detalle(f: FilaRequisito): string {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   margin-top: var(--wc-ritmo-grupo);
 }
 .nota {

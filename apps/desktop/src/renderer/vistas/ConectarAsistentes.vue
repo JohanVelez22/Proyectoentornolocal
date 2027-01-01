@@ -346,7 +346,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--wc-esp-4);
 }
 .explicacion p {
   margin: 0 0 6px;
@@ -370,9 +370,9 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   grid-template-areas:
     'nombre estado'
     'acciones acciones';
-  gap: 8px 16px;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
   align-items: center;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.28);
   border-radius: 12px;
 }
@@ -399,7 +399,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   word-break: break-all;
 }
 .etiqueta {
-  margin: 10px 0 4px;
+  margin: 10px 0 var(--wc-esp-1);
   font-weight: 600;
 }
 .archivo {
@@ -415,7 +415,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   margin-top: var(--wc-esp-3);
 }
 .diff {
-  padding: 8px 0;
+  padding: var(--wc-esp-2) 0;
   max-height: 280px;
   overflow: auto;
   border-radius: 8px;
@@ -452,6 +452,6 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
 .preparando {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

@@ -67,8 +67,8 @@ const grupos = CATEGORIAS.map((c) => ({
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-3) 14px;
   text-align: left;
   font: inherit;
   color: inherit;

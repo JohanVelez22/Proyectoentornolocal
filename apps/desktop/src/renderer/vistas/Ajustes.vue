@@ -1146,6 +1146,6 @@ async function aplicarPath(activar: boolean): Promise<void> {
   gap: var(--wc-esp-2);
 }
 .sufijo-nuevos {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 </style>

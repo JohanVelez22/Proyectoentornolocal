@@ -305,17 +305,17 @@ onBeforeUnmount(() => {
 .mej {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .instalar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: flex-start;
 }
 .comparar {
   display: flex;
-  gap: 16px;
+  gap: var(--wc-esp-4);
   flex-wrap: wrap;
 }
 .comparar figure {

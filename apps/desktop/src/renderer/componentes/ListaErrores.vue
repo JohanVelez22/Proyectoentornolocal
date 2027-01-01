@@ -56,15 +56,15 @@ const nombreArchivo = (a: string): string => nombreDeRuta(a) || a;
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 li {
-  padding: 8px;
+  padding: var(--wc-esp-2);
   border-radius: 6px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 li:hover,
 li:focus-visible {
@@ -77,7 +77,7 @@ li.elegido {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
 }
 /* El tipo puede ser muy largo (una clase con su espacio de nombres): se recorta él, no la fila. */
 .fila :deep(.n-tag) {
@@ -109,7 +109,7 @@ li.elegido {
 }
 .lugar {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 12px;
   opacity: 0.75;
   min-width: 0;

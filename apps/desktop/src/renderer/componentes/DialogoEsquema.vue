@@ -269,7 +269,7 @@ const lista = (c: string[]): string => c.join(', ');
   margin-bottom: var(--wc-esp-3);
 }
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 13px;
   opacity: 0.85;
 }
@@ -286,7 +286,7 @@ const lista = (c: string[]): string => c.join(', ');
 .visor {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--wc-esp-4);
   min-height: 360px;
 }
 .lista {
@@ -315,7 +315,7 @@ const lista = (c: string[]): string => c.join(', ');
   justify-content: space-between;
   gap: 6px;
   width: 100%;
-  padding: 5px 8px;
+  padding: 5px var(--wc-esp-2);
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -349,7 +349,7 @@ const lista = (c: string[]): string => c.join(', ');
   overflow: auto;
 }
 .detalle h3 {
-  margin: 0 0 4px;
+  margin: 0 0 var(--wc-esp-1);
   font-size: 15px;
   font-family: var(--fuente-mono);
 }
@@ -378,14 +378,14 @@ const lista = (c: string[]): string => c.join(', ');
   font-size: 12.5px;
 }
 .tabla th {
-  padding: 5px 8px;
+  padding: 5px var(--wc-esp-2);
   text-align: left;
   font-size: var(--wc-texto-xs);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.3);
   color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
-  padding: 5px 8px;
+  padding: 5px var(--wc-esp-2);
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.16);
   vertical-align: top;
 }
@@ -400,7 +400,7 @@ const lista = (c: string[]): string => c.join(', ');
 .chip {
   display: inline-block;
   padding: 0 6px;
-  margin: 0 4px;
+  margin: 0 var(--wc-esp-1);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.5);
   border-radius: 999px;
   font-size: var(--wc-texto-xs);
@@ -412,7 +412,7 @@ const lista = (c: string[]): string => c.join(', ');
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 13px;
 }
 .simple li {

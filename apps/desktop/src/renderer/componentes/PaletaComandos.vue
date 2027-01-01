@@ -543,7 +543,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 }
 .lista {
   list-style: none;
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding: 0;
   max-height: min(400px, 52vh);
   overflow-y: auto;
@@ -594,12 +594,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
   opacity: 0.8;
 }
 .vacio {
-  margin: 18px 0 12px;
+  margin: 18px 0 var(--wc-esp-3);
   text-align: center;
   opacity: 0.72;
 }
 .ayuda {
-  margin: 8px 4px 0;
+  margin: var(--wc-esp-2) var(--wc-esp-1) 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }

@@ -294,7 +294,7 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
 }
 .seg.diamond {
   border-radius: 999px;
-  margin-right: 4px;
+  margin-right: var(--wc-esp-1);
 }
 .ejemplo {
   justify-content: flex-start;

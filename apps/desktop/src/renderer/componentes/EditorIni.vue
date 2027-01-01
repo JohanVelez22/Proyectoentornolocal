@@ -219,15 +219,15 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 .editor-ini {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .rapidos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 10px 16px;
+  gap: 10px var(--wc-esp-4);
 }
 .aplicar {
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
 .mono :deep(input),
 .mono :deep(textarea),
@@ -241,7 +241,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 .acciones {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin-top: 10px;
 }
 .respaldos {
@@ -255,7 +255,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 .respaldos li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .respaldos li .mono {
   flex: 1;
@@ -265,7 +265,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
 .tenue {
   font-size: 12.5px;
   opacity: 0.76;
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
 }
 :global(.modal-diff) {
   width: min(960px, 92vw);

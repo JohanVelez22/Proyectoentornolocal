@@ -364,7 +364,7 @@ function borrarClave(): void {
   font-family: var(--fuente-mono);
 }
 .doc {
-  margin-left: 12px;
+  margin-left: var(--wc-esp-3);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -376,7 +376,7 @@ function borrarClave(): void {
 .pie {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .separador {
   flex: 1;

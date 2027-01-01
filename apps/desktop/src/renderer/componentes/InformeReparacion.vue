@@ -53,7 +53,7 @@ const t = textos.r19.abre.informe;
 .informe {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .intro {
   margin: 0;
@@ -66,17 +66,17 @@ const t = textos.r19.abre.informe;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .lineas li {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: flex-start;
   line-height: 1.45;
 }
 .icono {
   flex: none;
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
 }
 .ok .icono,
 .resultado.ok {
@@ -92,11 +92,11 @@ const t = textos.r19.abre.informe;
   opacity: 0.8;
 }
 .resultado {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   font-weight: 600;
 }
 .pendientes {
-  padding-left: 16px;
+  padding-left: var(--wc-esp-4);
   list-style: disc;
 }
 </style>

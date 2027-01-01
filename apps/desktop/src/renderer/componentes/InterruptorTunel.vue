@@ -242,12 +242,12 @@ function cambiar(valor: boolean): void {
 .cabeza-tunel {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .interruptor {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 .etiqueta {
@@ -257,7 +257,7 @@ function cambiar(valor: boolean): void {
 .detalle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-width: 0;
   flex: 1;
 }

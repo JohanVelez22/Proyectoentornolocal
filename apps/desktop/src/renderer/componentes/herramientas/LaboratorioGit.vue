@@ -651,17 +651,17 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .lab {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .centro {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .cuadricula {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--wc-esp-4);
   align-items: start;
 }
 @media (max-width: 900px) {
@@ -672,14 +672,14 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .columna {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   min-width: 0;
 }
 .campos {
   display: grid;
   /* Sin recortar el mensaje del commit en una ventana estrecha: pasa a dos filas. */
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .campos label {
   display: flex;
@@ -709,7 +709,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .area {
   width: 100%;
   box-sizing: border-box;
-  padding: 8px;
+  padding: var(--wc-esp-2);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.35);
   border-radius: 8px;
   background: transparent;
@@ -720,7 +720,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 }
 .bloque pre {
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   min-height: 60px;
   max-height: 260px;
   overflow: auto;
@@ -746,16 +746,16 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .conflicto {
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.25);
   border-radius: 10px;
-  padding: 12px 16px;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .guia-cab {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .guia-cab h4,
 .guia-cab p {
@@ -765,11 +765,11 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   display: grid;
   grid-template-columns: auto minmax(120px, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .puntos {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -801,8 +801,8 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .paso {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.06);
 }
@@ -813,10 +813,10 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .explica {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .explica p {
-  margin: 4px 0 0;
+  margin: var(--wc-esp-1) 0 0;
   font-size: 13px;
 }
 .ordenes-paso {
@@ -825,7 +825,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .ordenes-paso code {
   font-family: var(--fuente-mono);
@@ -834,7 +834,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .resultado-paso {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 @media (max-width: 900px) {
   .explica,
@@ -849,11 +849,11 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .navegacion {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .paso-cab {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: center;
 }
 .ok {
@@ -862,7 +862,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 }
 .marcas {
   margin: 0 0 6px;
-  padding: 8px 10px;
+  padding: var(--wc-esp-2) 10px;
   border-radius: 8px;
   background: rgba(var(--wc-tinte-rgb), 0.12);
   font-family: var(--fuente-mono);

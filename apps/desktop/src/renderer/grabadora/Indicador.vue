@@ -156,10 +156,10 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
   height: 100%;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   color: #f4f4f5;
   background: rgba(24, 24, 27, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -203,12 +203,12 @@ onBeforeUnmount(() => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .linea {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .etiqueta {
   font-size: 12px;
@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
 .detalle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   min-width: 0;
   font-size: 12px;
   opacity: 0.85;
@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
 }
 .chip {
   flex: none;
-  padding: 0 8px;
+  padding: 0 var(--wc-esp-2);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.14);
   font-size: 12px;
@@ -262,12 +262,12 @@ onBeforeUnmount(() => {
 .botones {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   -webkit-app-region: no-drag;
 }
 .boton {
   min-width: 84px;
-  padding: 4px 12px;
+  padding: var(--wc-esp-1) var(--wc-esp-3);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.08);

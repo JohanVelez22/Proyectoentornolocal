@@ -56,7 +56,7 @@ const proyectos = useProyectos();
 .titulo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 13px;
   color: var(--texto-enlace);
 }
@@ -64,17 +64,17 @@ const proyectos = useProyectos();
   color: inherit;
 }
 .lista {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .item {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-size: 12.5px;
   min-width: 0;
 }

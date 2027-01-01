@@ -192,11 +192,11 @@ th {
   font-weight: 500;
   font-size: 12px;
   opacity: 0.72;
-  padding: 6px 8px;
+  padding: 6px var(--wc-esp-2);
   white-space: nowrap;
 }
 td {
-  padding: 7px 8px;
+  padding: 7px var(--wc-esp-2);
   border-top: 1px solid rgba(var(--wc-tinte-rgb), 0.14);
   white-space: nowrap;
 }
@@ -207,7 +207,7 @@ td {
 .nombre {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   font-weight: 500;
   white-space: normal;
 }

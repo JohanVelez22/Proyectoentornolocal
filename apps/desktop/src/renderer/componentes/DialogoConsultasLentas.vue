@@ -337,7 +337,7 @@ const MAX = 500;
 
 <style scoped>
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 13px;
   line-height: 1.5;
   opacity: 0.85;
@@ -346,7 +346,7 @@ const MAX = 500;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border-radius: 10px;
   background: rgba(var(--wc-tinte-rgb), 0.1);
 }
@@ -356,7 +356,7 @@ const MAX = 500;
 }
 .aviso {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: flex-start;
   margin: 0;
   font-size: 13px;
@@ -371,11 +371,11 @@ const MAX = 500;
 .umbral {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: 12px;
 }
 .confirmar {
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.4);
   border-radius: 8px;
   font-size: 13px;
@@ -386,11 +386,11 @@ const MAX = 500;
 }
 .confirmar-botones {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .privacidad,
 .nota {
-  margin: 12px 0 8px;
+  margin: var(--wc-esp-3) 0 var(--wc-esp-2);
   font-size: 12.5px;
   line-height: 1.5;
   opacity: 0.85;
@@ -408,7 +408,7 @@ const MAX = 500;
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 6px 8px;
+  padding: 6px var(--wc-esp-2);
   text-align: left;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
@@ -417,7 +417,7 @@ const MAX = 500;
   color: var(--wc-etiqueta-seccion);
 }
 .tabla td {
-  padding: 8px;
+  padding: var(--wc-esp-2);
   vertical-align: top;
   border-bottom: 1px solid rgba(var(--wc-tinte-rgb), 0.18);
 }
@@ -451,7 +451,7 @@ const MAX = 500;
 }
 .etiqueta-literal {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--wc-esp-1);
   font-size: var(--wc-texto-xs);
   font-weight: 600;
 }

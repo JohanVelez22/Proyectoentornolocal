@@ -397,7 +397,7 @@ function abrirDocumentacion(): void {
 .par {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 110px;
-  gap: 0 12px;
+  gap: 0 var(--wc-esp-3);
 }
 /* Aire bajo el texto de ayuda (feedback) de cada campo, para que no quede pegado a la etiqueta del
    campo siguiente (16.2). */
@@ -405,7 +405,7 @@ function abrirDocumentacion(): void {
   margin-bottom: var(--wc-esp-2);
 }
 .doc {
-  margin-left: 12px;
+  margin-left: var(--wc-esp-3);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -437,7 +437,7 @@ function abrirDocumentacion(): void {
 .pie {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .separador {
   flex: 1;

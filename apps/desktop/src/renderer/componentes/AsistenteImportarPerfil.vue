@@ -759,7 +759,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   margin-bottom: 14px;
 }
 .intro {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   font-size: 12.5px;
   opacity: 0.85;
 }
@@ -771,7 +771,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   font-size: 14px;
 }
 .ayuda {
-  margin: 4px 0;
+  margin: var(--wc-esp-1) 0;
   font-size: 12px;
   opacity: 0.76;
 }
@@ -781,7 +781,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   font-size: 13px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .items.resultado {
   list-style: none;
@@ -791,7 +791,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .items small {
   opacity: 0.75;
@@ -800,12 +800,12 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .archivo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .nombre {
   font-family: var(--fuente-mono);
@@ -818,17 +818,17 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
 .estado {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) 0;
 }
 .etiqueta-huella {
-  margin: 8px 0 2px;
+  margin: var(--wc-esp-2) 0 2px;
   font-size: 12px;
   opacity: 0.76;
 }
 .huella {
   margin: 0 0 6px;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   border-radius: 8px;
   border: 2px solid var(--texto-error, #d03050);
   font-family: var(--fuente-mono);
@@ -839,7 +839,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   word-break: break-word;
 }
 .fuerte {
-  margin: 8px 0;
+  margin: var(--wc-esp-2) 0;
 }
 .casillas {
   display: flex;
@@ -855,11 +855,11 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
   color: var(--texto-error);
 }
 .acciones-aviso {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

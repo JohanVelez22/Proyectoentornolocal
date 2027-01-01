@@ -113,6 +113,6 @@ const descargar = (): Promise<unknown> => guardarQr(imagen.value, 'qr.png');
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

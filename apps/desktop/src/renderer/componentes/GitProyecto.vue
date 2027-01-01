@@ -628,7 +628,7 @@ function abrirRemoto(): void {
   flex: 1;
 }
 .nota {
-  margin: 4px 0 8px;
+  margin: var(--wc-esp-1) 0 var(--wc-esp-2);
   font-size: 12.5px;
   opacity: 0.8;
 }
@@ -645,13 +645,13 @@ function abrirRemoto(): void {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .cargando {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 0;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) 0;
 }
 .entrantes {
   margin: var(--wc-esp-2) 0;
@@ -661,12 +661,12 @@ function abrirRemoto(): void {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: var(--wc-texto-xs);
 }
 .entrantes li {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   align-items: baseline;
 }
 .entrantes .asunto {

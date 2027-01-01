@@ -721,14 +721,14 @@ function alCambiarVisible(v: boolean): void {
 
 <style scoped>
 .alerta {
-  margin-bottom: 16px;
+  margin-bottom: var(--wc-esp-4);
 }
 .ayuda-alerta {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
 }
 .salida {
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px var(--wc-esp-3);
   max-height: 220px;
   overflow: auto;
   border-radius: 6px;
@@ -743,8 +743,8 @@ function alCambiarVisible(v: boolean): void {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
-  padding: 48px 24px;
+  gap: var(--wc-esp-2);
+  padding: 48px var(--wc-esp-6);
   border: 1px dashed rgba(var(--wc-tinte-rgb), 0.35);
   border-radius: 12px;
 }
@@ -764,7 +764,7 @@ function alCambiarVisible(v: boolean): void {
   font-weight: 600;
 }
 .paso p {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   max-width: 340px;
   font-size: 13px;
   opacity: 0.76;
@@ -783,7 +783,7 @@ function alCambiarVisible(v: boolean): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .dos {
   display: grid;
@@ -830,8 +830,8 @@ function alCambiarVisible(v: boolean): void {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 14px;
+  gap: var(--wc-esp-4);
+  padding: var(--wc-esp-3) 14px;
   margin-bottom: 18px;
   border-radius: 10px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
@@ -856,7 +856,7 @@ function alCambiarVisible(v: boolean): void {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
+  padding: var(--wc-esp-3) 14px;
   margin-bottom: 18px;
   border-radius: 10px;
   border: 1px solid rgba(var(--wc-tinte-rgb), 0.2);
@@ -871,7 +871,7 @@ function alCambiarVisible(v: boolean): void {
 .https-fila {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .https-fila.deshabilitada .https-texto {
   opacity: 0.72;
@@ -904,7 +904,7 @@ function alCambiarVisible(v: boolean): void {
   font-weight: 600;
 }
 .https-alerta-texto {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-esp-2);
   font-size: 12.5px;
 }
 .avanzado-titulo {
@@ -915,6 +915,6 @@ function alCambiarVisible(v: boolean): void {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

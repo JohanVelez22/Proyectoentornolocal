@@ -255,7 +255,7 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
   font-size: 13px;
 }
 .bloque {
-  margin-bottom: 12px;
+  margin-bottom: var(--wc-esp-3);
 }
 .lista {
   margin: 0 0 10px;

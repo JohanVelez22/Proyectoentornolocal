@@ -228,7 +228,7 @@ const todasMarcadas = computed(
 
 <style scoped>
 .texto {
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -239,14 +239,14 @@ const todasMarcadas = computed(
 .barra {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 4px;
+  margin-bottom: var(--wc-esp-1);
 }
 .bases {
   display: flex;
   flex-direction: column;
   gap: 2px;
   max-height: 260px;
-  margin: 0 0 12px;
+  margin: 0 0 var(--wc-esp-3);
   padding: 0;
   overflow-y: auto;
   list-style: none;
@@ -256,9 +256,9 @@ const todasMarcadas = computed(
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   min-height: 32px;
-  padding: 2px 8px;
+  padding: 2px var(--wc-esp-2);
   border-radius: 6px;
 }
 .base:hover {
@@ -280,17 +280,17 @@ const todasMarcadas = computed(
   opacity: 0.76;
 }
 .informe h4 {
-  margin: 4px 0 6px;
+  margin: var(--wc-esp-1) 0 6px;
   font-size: 13px;
   font-weight: 600;
 }
 .aviso-accion {
-  margin-top: 8px;
+  margin-top: var(--wc-esp-2);
 }
 .acciones {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

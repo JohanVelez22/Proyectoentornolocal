@@ -507,7 +507,7 @@ p {
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   font-size: var(--wc-texto-sm);
 }
 .opciones {
@@ -531,7 +531,7 @@ p {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   max-height: 180px;
   overflow: auto;
 }
@@ -591,6 +591,6 @@ p {
 .pie {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 </style>

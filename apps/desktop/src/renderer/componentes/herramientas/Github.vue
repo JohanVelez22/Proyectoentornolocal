@@ -786,7 +786,7 @@ onMounted(() => {
 .sug-estrellas {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
 }
 .github {
   display: flex;
@@ -934,7 +934,7 @@ onMounted(() => {
 .cifra .nota {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-xs);
 }

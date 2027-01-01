@@ -148,7 +148,7 @@ async function proponer(): Promise<void> {
 .interruptor {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
   flex: none;
 }
 .etiqueta {
