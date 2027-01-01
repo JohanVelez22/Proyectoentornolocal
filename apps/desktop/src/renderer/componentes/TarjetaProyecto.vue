@@ -1180,7 +1180,7 @@ function abrirCarpeta(): void {
 }
 .dominio:focus-visible,
 .alias:focus-visible {
-  outline: 2px solid #6470e0;
+  outline: 2px solid var(--acento);
   outline-offset: -1px;
   border-radius: 4px;
 }
