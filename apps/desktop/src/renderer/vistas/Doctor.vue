@@ -313,15 +313,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.descripcion {
-  margin: 0 0 16px;
-  opacity: 0.75;
-}
-.vacio {
-  padding: 32px 0;
-  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
-  border-radius: 12px;
-}
 .grupo {
   display: flex;
   flex-direction: column;

@@ -309,7 +309,7 @@ function cerrar(): void {
 .advertencia .n-icon {
   flex: none;
   margin-top: 1px;
-  color: var(--n-warning, #f0a020);
+  color: var(--n-warning, var(--texto-aviso));
 }
 .nota-vacia {
   margin: 0 0 12px;
@@ -320,7 +320,7 @@ function cerrar(): void {
   margin: 0 0 12px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(208, 48, 80, 0.1);
+  background: color-mix(in srgb, var(--texto-error) 10%, transparent);
   font-size: 13px;
 }
 .sin-guardar p {

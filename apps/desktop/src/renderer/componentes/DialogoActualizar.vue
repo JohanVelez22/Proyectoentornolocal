@@ -330,7 +330,7 @@ async function confirmar(): Promise<void> {
   opacity: 0.75;
 }
 .falta {
-  color: #e5484d;
+  color: var(--texto-error);
   font-weight: 600;
 }
 .origen {

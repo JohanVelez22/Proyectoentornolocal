@@ -350,7 +350,7 @@ const saltadas = computed(() =>
   padding-left: 24px;
 }
 .aviso-fila {
-  color: #b45309;
+  color: var(--texto-aviso);
 }
 .papelera {
   margin-top: 6px;
@@ -381,7 +381,7 @@ const saltadas = computed(() =>
   padding-left: 18px;
 }
 .saltada {
-  color: #b45309;
+  color: var(--texto-aviso);
 }
 .pie {
   display: flex;

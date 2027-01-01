@@ -362,9 +362,6 @@ watch(pestana, (p) => {
   align-items: flex-end;
   gap: var(--wc-esp-2);
 }
-.envoltura-motivo {
-  display: inline-flex;
-}
 .aviso-nada {
   display: inline-flex;
   align-items: center;

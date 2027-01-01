@@ -530,10 +530,10 @@ function abrir(url: string): void {
 }
 .tono-aviso .tile-icono {
   color: var(--texto-aviso);
-  background: rgba(217, 119, 6, 0.14);
+  background: color-mix(in srgb, var(--texto-aviso) 14%, transparent);
 }
 .tono-aviso {
-  border-color: rgba(217, 119, 6, 0.45);
+  border-color: color-mix(in srgb, var(--texto-aviso) 45%, transparent);
 }
 .tile-valor {
   display: flex;
@@ -613,11 +613,6 @@ function abrir(url: string): void {
 .enlace:hover,
 .enlace:focus-visible {
   text-decoration: underline;
-}
-.meta {
-  font-family: var(--fuente-mono);
-  font-size: var(--wc-texto-xs);
-  opacity: 0.72;
 }
 .url {
   font-size: var(--wc-texto-xs);

@@ -1229,10 +1229,6 @@ function abrirCarpeta(): void {
   outline: 2px solid rgba(var(--acento-rgb), 0.6);
   outline-offset: -1px;
 }
-.ruta {
-  font-family: var(--fuente-mono);
-  font-size: var(--wc-texto-xs);
-}
 .avisos {
   margin: 2px 0 0;
   padding: 0;
