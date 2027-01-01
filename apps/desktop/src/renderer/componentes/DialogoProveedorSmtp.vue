@@ -273,18 +273,20 @@ function abrirDocumentacion(): void {
           <li>{{ tg.paso1 }}</li>
           <li>
             {{ tg.paso2 }}
-            <NButton
-              size="tiny"
-              type="primary"
-              ghost
-              data-clave-app-google
-              @click="abrirClaveAppGoogle"
-            >
-              <template #icon
-                ><NIcon><OpenOutline /></NIcon
-              ></template>
-              {{ tg.boton }}
-            </NButton>
+            <div class="paso-accion">
+              <NButton
+                size="tiny"
+                type="primary"
+                ghost
+                data-clave-app-google
+                @click="abrirClaveAppGoogle"
+              >
+                <template #icon
+                  ><NIcon><OpenOutline /></NIcon
+                ></template>
+                {{ tg.boton }}
+              </NButton>
+            </div>
           </li>
           <li>{{ tg.paso3 }}</li>
         </ol>
@@ -419,8 +421,8 @@ function abrirDocumentacion(): void {
   margin: 0;
   padding-inline-start: 1.2em;
 }
-.guia li :deep(.n-button) {
-  margin-inline-start: var(--wc-esp-2);
+.paso-accion {
+  margin-top: var(--wc-esp-2);
 }
 .ayuda {
   margin: -6px 0 0;
