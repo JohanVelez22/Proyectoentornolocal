@@ -6,6 +6,7 @@ import {
   CloudDownload,
   EllipsisHorizontal,
   Enter,
+  FolderOpenOutline,
   GitNetworkOutline,
   GridOutline,
   KeyOutline,
@@ -167,6 +168,19 @@ const encendido = computed(() =>
     ? instanciaActiva.value.estado === 'encendido'
     : servicio.value?.estado === 'encendido',
 );
+/** Datadir local del servidor activo para «Abrir carpeta de datos…»; null si no hay (no se ofrece). */
+const carpetaDatosRuta = ref<string | null>(null);
+async function cargarCarpetaDatos(): Promise<void> {
+  const m = activo.value;
+  carpetaDatosRuta.value = m
+    ? await api()
+        .bd.carpetaDatos(bd.objetivo(m))
+        .catch(() => null)
+    : null;
+}
+watch([activo, () => instanciaActiva.value?.id, encendido], () => void cargarCarpetaDatos(), {
+  immediate: true,
+});
 const motorSql = computed<MotorSql | null>(() =>
   activo.value && esMotorSql(activo.value) ? activo.value : null,
 );
@@ -677,6 +691,10 @@ function opcionesFila(): Record<string, unknown>[] {
           },
         ]
       : []),
+    // La carpeta de datos del servidor (datadir): solo si hay una carpeta local conocida.
+    ...(carpetaDatosRuta.value
+      ? [{ key: 'carpetaDatos', label: t.acciones.carpetaServidor, icon: icono(FolderOpenOutline) }]
+      : []),
     { key: 'separador', type: 'divider' },
     { key: 'borrar', label: t.acciones.borrar, icon: icono(TrashOutline), disabled: ocupada },
   ];
@@ -690,7 +708,23 @@ function accionFila(clave: string, base: string): void {
   else if (clave === 'diagrama') abrirDiagrama(base);
   else if (clave === 'conexion') abrirConexion(base);
   else if (clave === 'vector') void activarVector(base);
+  else if (clave === 'carpetaDatos') abrirCarpetaDatos();
   else if (clave === 'borrar') pedirBorrar(base);
+}
+
+/** Abre el datadir del servidor en el explorador, con un aviso corto antes (son archivos internos). */
+function abrirCarpetaDatos(): void {
+  const ruta = carpetaDatosRuta.value;
+  if (!ruta) return;
+  dialog.warning({
+    title: t.carpetaDatos.titulo,
+    content: t.carpetaDatos.texto,
+    positiveText: t.carpetaDatos.boton,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => {
+      void api().sistema.abrirCarpeta(ruta);
+    },
+  });
 }
 
 /** La operación se ve en su diálogo; si se cerró o se cambió de pantalla, aquí. */

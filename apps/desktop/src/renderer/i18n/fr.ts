@@ -2501,8 +2501,15 @@ export const fr: Textos = {
       adminer: 'Ouvrir dans Adminer',
       conexion: 'Données de connexion',
       vector: 'Activer vector',
+      carpetaServidor: 'Ouvrir le dossier de données du serveur…',
       borrar: 'Supprimer',
       de: (accion: string, base: string) => `${accion} : ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Dossier de données du serveur',
+      texto:
+        'Ce sont les fichiers internes du moteur de base de données. Ne les modifiez pas et ne les déplacez pas : le serveur pourrait ne plus démarrer. Pour copier une base, utilisez « Sauvegarder ».',
+      boton: 'Ouvrir le dossier',
     },
     adminerNoDisponible: 'Installez Adminer et PHP dans Services pour l’ouvrir',
     vectorSinInstalar: 'Installez pgvector plus bas pour l’activer sur une base',

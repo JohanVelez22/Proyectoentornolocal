@@ -355,3 +355,25 @@ describe('BasesDeDatos por instancia', () => {
     expect((await bd.conexion('mysql@8.4')).clave).toBe('clave-falsa-de-siempre');
   });
 });
+
+describe('rutaDatosInstancia (datadir para abrir en el explorador)', () => {
+  it('devuelve la carpeta de datos de una instancia iniciada, y null si aún no está en disco', async () => {
+    const s = crear();
+    // Antes de iniciar, la carpeta de la implícita no está en disco: la opción no se ofrece.
+    expect(await s.datos.rutaDatosInstancia('mysql')).toBeNull();
+    await s.iniciar('mysql');
+    const datadir = path.join(base, 'data', 'mysql', '8.4');
+    expect(existsSync(datadir)).toBe(true);
+    expect(await s.datos.rutaDatosInstancia('mysql')).toBe(datadir);
+    expect(await s.datos.rutaDatosInstancia('mysql@8.4')).toBe(datadir);
+  });
+
+  it('null para una instancia inexistente o un servicio no instalado', async () => {
+    const s = crear();
+    await s.iniciar('mysql');
+    // Id con forma válida pero sin esa rama.
+    expect(await s.datos.rutaDatosInstancia('mysql@7.0')).toBeNull();
+    // MariaDB no está instalada (instalados.mariadb = []).
+    expect(await s.datos.rutaDatosInstancia('mariadb')).toBeNull();
+  });
+});

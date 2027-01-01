@@ -2406,8 +2406,15 @@ export const pt: Textos = {
       adminer: 'Abrir no Adminer',
       conexion: 'Dados de conexão',
       vector: 'Ativar vector',
+      carpetaServidor: 'Abrir a pasta de dados do servidor…',
       borrar: 'Apagar',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Pasta de dados do servidor',
+      texto:
+        'São os arquivos internos do motor de banco de dados. Não os edite nem os mova: o servidor pode deixar de iniciar. Para copiar um banco, use «Fazer backup».',
+      boton: 'Abrir a pasta',
     },
     adminerNoDisponible: 'Instale o Adminer e o PHP em Serviços para abri-lo',
     vectorSinInstalar: 'Instale o pgvector mais abaixo para ativá-lo em um banco',

@@ -1089,6 +1089,7 @@ describe('registrarIpc', () => {
         'servicios.comprobarPuertoWeb',
         'servicios.cambiarPuertosWeb',
         'bd.listar',
+        'bd.carpetaDatos',
         'bd.crear',
         'bd.borrar',
         'bd.conexion',

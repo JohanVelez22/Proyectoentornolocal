@@ -2391,6 +2391,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   // Las rutas bd.* aceptan el motor (su instancia predeterminada) o una instancia (`mysql@8.0`).
   'bd.listar': (n, _s, motor) => n.listarBases(objetivoBd(motor).objetivo),
+  // Abrir la carpeta de datos del servidor: el motor/instancia se valida aquí; nunca una ruta suya.
+  'bd.carpetaDatos': (n, _s, motor) => n.carpetaDatosBd(objetivoBd(motor).objetivo),
   'bd.crear': (n, _s, motor, nombre, opciones) => {
     const { objetivo, motor: m } = objetivoBd(motor);
     const o = opcionesCrear(m, opciones);

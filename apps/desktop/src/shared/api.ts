@@ -2410,6 +2410,8 @@ export interface ApiEntorno {
   };
   bd: {
     listar(motor: ObjetivoBdIpc): Promise<BaseListada[]>;
+    /** Carpeta de datos (datadir) del servidor, para abrirla en el explorador; null si no hay. */
+    carpetaDatos(motor: ObjetivoBdIpc): Promise<string | null>;
     crear(
       motor: ObjetivoBdIpc,
       nombre: string,
@@ -5780,6 +5782,7 @@ export const RUTAS_IPC = [
   'servicios.borrarDatos',
   'servicios.autoIniciar',
   'bd.listar',
+  'bd.carpetaDatos',
   'bd.crear',
   'bd.borrar',
   'bd.conexion',

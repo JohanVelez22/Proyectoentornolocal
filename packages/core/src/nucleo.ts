@@ -3625,6 +3625,14 @@ export class Nucleo {
     return this.bd.listar(motor);
   }
 
+  /**
+   * Carpeta de datos (datadir) de la instancia del motor, para abrirla en el explorador. `null` si
+   * no hay datadir local (no se ofrece). La interfaz solo envía el motor/instancia, nunca una ruta.
+   */
+  carpetaDatosBd(motor: ObjetivoBd): Promise<string | null> {
+    return this.servicios.datos.rutaDatosInstancia(motor);
+  }
+
   crearBase(motor: ObjetivoBd, nombre: string, opts?: OpcionesCrearBase): Promise<ResultadoCrear> {
     return this.bd.crear(motor, nombre, opts);
   }

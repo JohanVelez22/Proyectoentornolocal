@@ -2376,8 +2376,15 @@ export const es = {
       adminer: 'Abrir en Adminer',
       conexion: 'Datos de conexión',
       vector: 'Activar vector',
+      carpetaServidor: 'Abrir carpeta de datos del servidor…',
       borrar: 'Borrar',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Carpeta de datos del servidor',
+      texto:
+        'Son los archivos internos del motor de base de datos. No los edite ni los mueva: el servidor podría dejar de arrancar. Para copiar una base, use «Respaldar».',
+      boton: 'Abrir la carpeta',
     },
     adminerNoDisponible: 'Instale Adminer y PHP en Servicios para abrirlo',
     vectorSinInstalar: 'Instale pgvector más abajo para activarlo en una base',

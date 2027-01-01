@@ -610,6 +610,22 @@ export class ServiciosDatos {
     return this.d.rutas.datos(servicio, clave, () => clave);
   }
 
+  /**
+   * Carpeta de datos (datadir) local de una instancia, para abrirla en el explorador del sistema.
+   * `null` si la instancia no existe o su carpeta aún no está en disco (entonces no se ofrece). Solo
+   * lectura: la interfaz solo envía el id de la instancia (o el servicio), nunca una ruta suya.
+   */
+  async rutaDatosInstancia(ref: IdServicioDatos | IdInstancia): Promise<string | null> {
+    let resuelto: { def: DefServicio; inst: InstanciaResuelta };
+    try {
+      resuelto = await this.objetivo(ref, await this.d.leerConfig());
+    } catch {
+      return null;
+    }
+    const ruta = this.carpetaInstancia(resuelto.def.id, resuelto.inst.clave);
+    return existsSync(ruta) ? ruta : null;
+  }
+
   /** Marca de instancia bloqueada: data/<servicio>/<clave>.bloqueada (fuera de la carpeta). */
   private rutaBloqueo(servicio: IdServicioDatos, clave: string): string {
     return `${this.carpetaInstancia(servicio, clave)}${SUFIJO_BLOQUEO}`;

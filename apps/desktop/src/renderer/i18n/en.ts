@@ -2383,8 +2383,15 @@ export const en: Textos = {
       adminer: 'Open in Adminer',
       conexion: 'Connection details',
       vector: 'Enable vector',
+      carpetaServidor: 'Open the server data folder…',
       borrar: 'Delete',
       de: (accion: string, base: string) => `${accion}: ${base}`,
+    },
+    carpetaDatos: {
+      titulo: 'Server data folder',
+      texto:
+        'These are the database engine’s internal files. Do not edit or move them: the server could fail to start. To copy a database, use “Back up”.',
+      boton: 'Open the folder',
     },
     adminerNoDisponible: 'Install Adminer and PHP in Services to open it',
     vectorSinInstalar: 'Install pgvector below to enable it on a database',
