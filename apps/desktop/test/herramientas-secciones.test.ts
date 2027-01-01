@@ -105,6 +105,16 @@ describe('Herramientas por secciones (D38a)', () => {
     }
   });
 
+  it('toda tarjeta tiene icono en el mapa de Herramientas.vue', () => {
+    const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
+    const bloque = vista.match(/const iconos:[^{]*\{([\s\S]*?)\n\};/);
+    expect(bloque, 'no se encontró el mapa de iconos').not.toBeNull();
+    const mapa = bloque![1];
+    for (const c of TARJETAS) {
+      expect(mapa, c).toMatch(new RegExp(`\\b${c}:`));
+    }
+  });
+
   it('toda herramienta de la lista vive en una tarjeta o en una pestaña (nada se quitó)', () => {
     for (const id of IDS_HERRAMIENTA) {
       const d = resolverHerramienta(id);
