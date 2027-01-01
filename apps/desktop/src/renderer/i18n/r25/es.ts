@@ -1,6 +1,7 @@
 /* Textos del bloque «Herramientas para ver sus datos» (R25). Generado; editar con cuidado. */
 export const r25Es = {
   datos: {
+    abriendoPgadmin: 'Abriendo pgAdmin…',
     bloqueTitulo: 'Herramientas para ver sus datos',
     bloqueIntro: 'Vea y consulte sus bases con la herramienta que prefiera.',
     explorador: 'Explorador de datos',

@@ -331,6 +331,7 @@ interface TarjetaDatosModelo {
   motores: string;
   accionTipo: 'abrir' | 'instalar' | 'reparar' | 'bloqueado' | 'sitio' | 'ninguna';
   accionEtiqueta: string;
+  accionOcupadoEtiqueta?: string;
   aviso: string | null;
   servicio?: string;
   ocupado: boolean;
@@ -439,6 +440,7 @@ const tarjetasDatos = computed<TarjetaDatosModelo[]>(() => {
               ? textos.r24.pgadmin.contAbrir
               : textos.r24.pgadmin.irSitio
             : t25.abrir,
+      accionOcupadoEtiqueta: t25.abriendoPgadmin,
       aviso:
         e?.estado === 'no_disponible'
           ? pgAdminPorContenedor()
@@ -1253,6 +1255,7 @@ const textoSinMotor = computed(() =>
             :motores="c.motores"
             :accion-tipo="c.accionTipo"
             :accion-etiqueta="c.accionEtiqueta"
+            :accion-ocupado-etiqueta="c.accionOcupadoEtiqueta"
             :aviso="c.aviso"
             :ocupado="c.ocupado"
             :servicio="c.servicio"

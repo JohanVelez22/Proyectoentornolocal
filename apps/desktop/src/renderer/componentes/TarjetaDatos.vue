@@ -22,6 +22,8 @@ defineProps<{
   motores: string;
   accionTipo: AccionTipo;
   accionEtiqueta: string;
+  /** Etiqueta mientras `ocupado` (p. ej. «Abriendo pgAdmin…»); si falta, se mantiene la normal. */
+  accionOcupadoEtiqueta?: string | null;
   /** Mostrado bajo la acción cuando algo falta (phpMyAdmin/Adminer sin PHP, aviso de Linux/Mac). */
   aviso?: string | null;
   /** Mientras instala o repara: barra de progreso del catálogo filtrada por `servicio`. */
@@ -69,13 +71,16 @@ const ICONO = {
         size="small"
         ghost
         :type="TIPO_BOTON[accionTipo]"
-        :loading="ocupado && (accionTipo === 'instalar' || accionTipo === 'reparar')"
+        :loading="
+          ocupado &&
+          (accionTipo === 'abrir' || accionTipo === 'instalar' || accionTipo === 'reparar')
+        "
         @click="emit('accion')"
       >
         <template #icon
           ><NIcon><component :is="ICONO[accionTipo]" /></NIcon
         ></template>
-        {{ accionEtiqueta }}
+        {{ ocupado && accionOcupadoEtiqueta ? accionOcupadoEtiqueta : accionEtiqueta }}
       </NButton>
       <ProgresoInstalacion v-if="ocupado && servicio" :servicio="servicio" class="progreso" />
       <p v-if="aviso && !ocupado" class="aviso">{{ aviso }}</p>
