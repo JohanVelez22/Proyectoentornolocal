@@ -47,8 +47,18 @@ const emit = defineEmits<{ elegir: [servicio: ServicioVersiones] }>();
 const t = textos.versiones;
 const v = useVersiones();
 const preferencias = usePreferencias();
-// La preferencia «Mostrar versiones antiguas» se recuerda entre sesiones (G5a).
-v.todas = preferencias.versionesAntiguas;
+// La preferencia «Mostrar versiones antiguas» se recuerda entre sesiones (G5a). Se sincroniza de
+// forma reactiva porque las preferencias se cargan de disco en diferido: si llegan después de
+// montar, el valor por defecto se corrige (y se recarga la lista solo en ese cambio tardío, no en
+// el inicial, que la carga de montaje ya cubre).
+watch(
+  () => preferencias.versionesAntiguas,
+  (valor, previo) => {
+    v.todas = valor;
+    if (previo !== undefined) cargar();
+  },
+  { immediate: true },
+);
 const dialog = useDialog();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
