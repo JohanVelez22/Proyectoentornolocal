@@ -60,7 +60,10 @@ describe('Correo › Gmail paso a paso (para el código del PIN)', () => {
     // El host ya viene de la plantilla y el remitente sigue al usuario.
     const entradas = [...document.querySelectorAll<HTMLInputElement>('input')];
     expect(entradas.some((i) => i.value === 'smtp.gmail.com')).toBe(true);
-    const usuario = entradas.find((i) => i.placeholder.includes('apikey'))!;
+    // Con Gmail, el ejemplo del usuario sugiere una dirección de Gmail, no una API key (16.2): se
+    // localiza justo por ese placeholder (el remitente usa otro dominio y es input[type=email]).
+    const usuario = entradas.find((i) => i.placeholder.includes('gmail.com'))!;
+    expect(usuario.placeholder).toContain('gmail.com');
     usuario.value = 'yo@gmail.com';
     usuario.dispatchEvent(new Event('input'));
     await esperar();

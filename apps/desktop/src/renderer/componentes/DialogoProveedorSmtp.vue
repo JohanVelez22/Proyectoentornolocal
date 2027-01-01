@@ -331,7 +331,7 @@ function abrirDocumentacion(): void {
         <NInput
           v-model:value="usuario"
           :maxlength="256"
-          :placeholder="conEj('apikey-123')"
+          :placeholder="conEj(esGmail ? 'tucorreo@gmail.com' : 'apikey-123')"
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="mono"
         />
@@ -398,6 +398,11 @@ function abrirDocumentacion(): void {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 110px;
   gap: 0 12px;
+}
+/* Aire bajo el texto de ayuda (feedback) de cada campo, para que no quede pegado a la etiqueta del
+   campo siguiente (16.2). */
+:deep(.n-form-item) {
+  margin-bottom: var(--wc-esp-2);
 }
 .doc {
   margin-left: 12px;
