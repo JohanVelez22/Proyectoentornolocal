@@ -3,6 +3,7 @@ import type { TextosR25 } from './es';
 
 export const r25Zh: TextosR25 = {
   datos: {
+    abriendoPgadmin: '正在打开 pgAdmin…',
     bloqueTitulo: '查看数据的工具',
     bloqueIntro: '用您喜欢的工具查看和查询数据库。',
     explorador: '数据浏览器',

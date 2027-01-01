@@ -3,6 +3,7 @@ import type { TextosR25 } from './es';
 
 export const r25Tr: TextosR25 = {
   datos: {
+    abriendoPgadmin: 'pgAdmin açılıyor…',
     bloqueTitulo: 'Verilerinizi görüntüleme araçları',
     bloqueIntro: 'Veritabanlarınızı tercih ettiğiniz araçla görüntüleyin ve sorgulayın.',
     explorador: 'Veri Gezgini',

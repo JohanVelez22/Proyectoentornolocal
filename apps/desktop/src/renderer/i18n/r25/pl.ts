@@ -3,6 +3,7 @@ import type { TextosR25 } from './es';
 
 export const r25Pl: TextosR25 = {
   datos: {
+    abriendoPgadmin: 'Otwieranie pgAdmin…',
     bloqueTitulo: 'Narzędzia do przeglądania danych',
     bloqueIntro: 'Przeglądaj i odpytuj swoje bazy wybranym narzędziem.',
     explorador: 'Eksplorator danych',
