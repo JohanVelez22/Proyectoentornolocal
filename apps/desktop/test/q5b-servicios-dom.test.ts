@@ -130,7 +130,8 @@ describe('Servicios › tarjeta de phpMyAdmin', () => {
     expect(opciones).toEqual(['tienda · tienda_db', 'blog · blog_db']);
     // Elegir un proyecto abre phpMyAdmin con la misma entrada ya autenticada de su tarjeta.
     (document.body.querySelectorAll('.n-dropdown-option-body')[1] as HTMLElement).click();
-    await vi.waitFor(() => expect(abrir).toHaveBeenCalledWith('blog', 'phpmyadmin'));
+    // El tercer argumento (base concreta) va indefinido: la tarjeta de servicio abre por sitio.
+    await vi.waitFor(() => expect(abrir).toHaveBeenCalledWith('blog', 'phpmyadmin', undefined));
   });
 
   it('sin proyectos con MySQL/MariaDB queda apagado y lo explica', async () => {
