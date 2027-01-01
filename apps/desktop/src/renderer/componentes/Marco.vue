@@ -82,6 +82,7 @@ import { idioma, textos } from '../i18n';
 import { gruposVisibles } from '../navegacion';
 import { usePreferencias } from '../stores/preferencias';
 import { useSitios } from '../stores/sitios';
+import { useLobo } from '../stores/lobo';
 import type { SeccionNav } from '../router';
 import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
@@ -109,6 +110,7 @@ const route = useRoute();
 const router = useRouter();
 const versiones = useVersiones();
 const servicios = useServicios();
+const lobo = useLobo();
 const tuneles = useTuneles();
 const { ejecutar } = useAccion();
 const notification = useNotification();
@@ -297,6 +299,12 @@ function alTeclaHistorial(e: KeyboardEvent): void {
   if (e.key === 'F1' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
     e.preventDefault();
     abrirAyuda();
+  }
+  // F10: asistente Zen-Pas. Lo trae de vuelta si estaba oculto o cerrado; si está abierto, lo cierra.
+  if (e.key === 'F10' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault();
+    if (lobo.oculto || !lobo.abierto) lobo.mostrar();
+    else lobo.abierto = false;
   }
 }
 function alBotonRaton(e: MouseEvent): void {
