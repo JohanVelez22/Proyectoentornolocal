@@ -163,7 +163,7 @@ interface Tile {
   detalle: string;
   icono: Component;
   tono: 'neutro' | 'ok' | 'aviso';
-  destino?: string | ReturnType<typeof destinoIa>;
+  destino?: string | RouteLocationRaw;
 }
 
 /** Abre el asistente en Proyectos. */
@@ -219,6 +219,7 @@ const tiles = computed<Tile[]>(() => [
       : t.tiles.hostsOk,
     icono: hosts.pendientes.length ? Warning : ShieldCheckmark,
     tono: hosts.pendientes.length ? 'aviso' : 'ok',
+    destino: { name: 'doctor', query: { revisar: 'hosts' } },
   },
   {
     clave: 'correo',
@@ -252,7 +253,7 @@ const listaTuneles = computed(() =>
   }),
 );
 
-function rutaDeTile(destino: string | ReturnType<typeof destinoIa>): RouteLocationRaw {
+function rutaDeTile(destino: string | RouteLocationRaw): RouteLocationRaw {
   return typeof destino === 'string' ? { name: destino } : destino;
 }
 
