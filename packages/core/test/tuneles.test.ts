@@ -17,6 +17,9 @@ import { Tuneles } from '../src/tuneles/tuneles';
 const BANNER = [
   '2026-11-17T10:00:01Z INF POST https://api.trycloudflare.com/tunnel',
   '2026-11-17T10:00:02Z INF |  https://lucky-words-here.trycloudflare.com  |',
+  // La URL no se da por buena hasta que cloudflared registra la conexión con el borde (si no, el
+  // subdominio aún no resuelve y abrirlo falla con DNS_PROBE_POSSIBLE).
+  '2026-11-17T10:00:03Z INF Registered tunnel connection connIndex=0 location=mad01',
 ].join('\n');
 
 /** Toda apertura exige la confirmación del usuario. */

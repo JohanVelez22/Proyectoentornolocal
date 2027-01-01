@@ -9,7 +9,12 @@ import { Tuneles } from '../src/tuneles/tuneles';
 
 /** Túnel hacia un puerto cualquiera (Compartir, D52), con un supervisor simulado: no abre nada real. */
 
-const BANNER = '2026-11-17T10:00:02Z INF |  https://lucky-words-here.trycloudflare.com  |';
+// Incluye el registro de la conexión: la URL solo vale cuando cloudflared ya enruta por el borde
+// (si no, el subdominio de trycloudflare.com aún no resuelve y abrirlo falla con DNS_PROBE_POSSIBLE).
+const BANNER = [
+  '2026-11-17T10:00:02Z INF |  https://lucky-words-here.trycloudflare.com  |',
+  '2026-11-17T10:00:03Z INF Registered tunnel connection connIndex=0 location=mad01',
+].join('\n');
 
 let base: string;
 let rutas: Rutas;

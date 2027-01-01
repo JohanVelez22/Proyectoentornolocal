@@ -7,3 +7,13 @@ export function extraerUrlTunel(texto: string): string | null {
   }
   return null;
 }
+
+/**
+ * cloudflared registró al menos una conexión con el borde: a partir de aquí el túnel ya enruta y el
+ * DNS del subdominio resuelve. Hasta entonces, abrir la URL recién creada falla con
+ * DNS_PROBE_POSSIBLE, así que no se debe entregar. (El túnel con nombre espera este mismo marcador.)
+ */
+const REGISTRADO = /Registered tunnel connection/i;
+export function tunelRegistrado(texto: string): boolean {
+  return REGISTRADO.test(texto);
+}
