@@ -51,7 +51,7 @@ export const BASE_SIN_MOTIVO: Record<string, number> = {
   'componentes/EditorIni.vue': 2,
   'componentes/EditorVhost.vue': 2,
   'componentes/FilaContenedor.vue': 2,
-  'componentes/FilaVersion.vue': 6,
+  'componentes/FilaVersion.vue': 3,
   'componentes/FormSitio.vue': 2,
   'componentes/GaleriaTemas.vue': 1,
   'componentes/herramientas/AnalizadorUrl.vue': 1,

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
+import MenuDesplegable from './MenuDesplegable.vue';
 import {
   CloudDownloadOutline,
+  EllipsisHorizontal,
   LockClosed,
   ShieldCheckmark,
   Star,
@@ -9,7 +11,15 @@ import {
   Warning,
   TrashOutline,
 } from '@vicons/ionicons5';
-import { NButton, NIcon, NInputNumber, NProgress, NSwitch, NTooltip } from 'naive-ui';
+import {
+  NButton,
+  NIcon,
+  NInputNumber,
+  NProgress,
+  NSwitch,
+  NTooltip,
+  type DropdownOption,
+} from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
 import { textos } from '../i18n';
@@ -83,6 +93,24 @@ const huellaTexto = computed(() =>
       ? t.marcas.huellaDebil
       : null,
 );
+
+/**
+ * Acciones secundarias de la fila, en el menú «⋯» (un botón de icono neutro): resolver un bloqueo,
+ * usar esta versión para la instancia de su serie y confirmar el cambio de puerto. Solo aparecen
+ * las que tienen sentido ahora; si ninguna, no se muestra el «⋯». Cada opción dice su verbo.
+ */
+const opcionesMas = computed<DropdownOption[]>(() => {
+  const o: DropdownOption[] = [];
+  if (f.value.bloqueada) o.push({ key: 'resolver', label: t.resolver });
+  if (!f.value.instancia && props.instanciaDeRama) o.push({ key: 'usar', label: t.usarEsta });
+  if (puertoCambiado.value) o.push({ key: 'puerto', label: t.cambiarPuerto });
+  return o;
+});
+function onMas(k: string | number): void {
+  if (k === 'resolver') emit('resolver');
+  else if (k === 'usar') emit('usar');
+  else if (k === 'puerto' && puerto.value !== null) emit('puerto', puerto.value);
+}
 </script>
 
 <template>
@@ -149,28 +177,31 @@ const huellaTexto = computed(() =>
             :disabled="ocupada"
             :aria-label="t.puertoDe(f.instancia)"
           />
-          <NButton
-            v-if="puertoCambiado"
-            size="small"
-            type="warning"
-            ghost
-            :disabled="ocupada"
-            @click="emit('puerto', puerto!)"
-          >
-            {{ t.cambiarPuerto }}
-          </NButton>
         </template>
 
-        <NButton
-          v-if="f.bloqueada"
-          size="small"
-          ghost
-          type="warning"
-          :disabled="ocupada"
-          @click="emit('resolver')"
+        <!-- Lo que casi nunca hace falta (resolver, usar esta versión, cambiar el puerto) va en «⋯». -->
+        <MenuDesplegable
+          v-if="opcionesMas.length"
+          alinear-fin
+          trigger="click"
+          :options="opcionesMas"
+          @select="onMas"
         >
-          {{ t.resolver }}
-        </NButton>
+          <NButton
+            class="wc-boton-herramienta"
+            size="small"
+            quaternary
+            circle
+            :disabled="ocupada"
+            :aria-label="textos.acciones.masAcciones"
+            :title="textos.acciones.masAcciones"
+          >
+            <template #icon
+              ><NIcon><EllipsisHorizontal /></NIcon
+            ></template>
+          </NButton>
+        </MenuDesplegable>
+
         <NButton
           v-if="f.actualizacion"
           size="small"
@@ -181,14 +212,6 @@ const huellaTexto = computed(() =>
         >
           {{ t.actualizar }}
         </NButton>
-        <NTooltip v-if="!f.instancia && instanciaDeRama">
-          <template #trigger>
-            <NButton type="info" size="small" ghost :disabled="ocupada" @click="emit('usar')">{{
-              t.usarEsta
-            }}</NButton>
-          </template>
-          {{ t.usarEstaAyuda(instanciaDeRama) }}
-        </NTooltip>
 
         <NSwitch
           v-if="conInterruptor"
