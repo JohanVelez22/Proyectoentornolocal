@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest';
  * El número es cuántas veces debe aparecer `wc-boton-neutro` en cada archivo (uno por botón neutro).
  */
 const ESPERADOS: Record<string, number> = {
+  'src/renderer/vistas/Proyectos.vue': 1,
+  'src/renderer/componentes/telegram/PestanaConexion.vue': 2,
   'src/renderer/componentes/TarjetaProyecto.vue': 1,
   'src/renderer/componentes/AsistenteImportar.vue': 1,
   'src/renderer/componentes/FormSitio.vue': 1,

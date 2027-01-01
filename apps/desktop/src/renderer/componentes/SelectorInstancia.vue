@@ -64,7 +64,8 @@ function elegir(id: IdInstancia | null): void {
   white-space: nowrap;
 }
 .lista {
-  width: 280px;
-  max-width: 100%;
+  flex: 1 1 auto;
+  min-width: 240px;
+  max-width: 420px;
 }
 </style>

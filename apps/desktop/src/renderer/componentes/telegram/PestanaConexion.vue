@@ -550,10 +550,10 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           textos.telegramPantalla.comandos.sinPin
         }}</small>
         <div class="acciones">
-          <NButton size="small" type="primary" ghost @click="irA('comandos')">{{
+          <NButton size="small" ghost class="wc-boton-neutro" @click="irA('comandos')">{{
             tc.comandos
           }}</NButton>
-          <NButton type="warning" size="small" ghost @click="irA('seguridad')">{{
+          <NButton size="small" ghost class="wc-boton-neutro" @click="irA('seguridad')">{{
             tc.seguridad
           }}</NButton>
         </div>

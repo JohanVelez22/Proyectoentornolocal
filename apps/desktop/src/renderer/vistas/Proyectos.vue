@@ -311,7 +311,13 @@ onMounted(() => {
           ></template>
           {{ tw.boton }}
         </NButton>
-        <NButton v-if="sitios.lista.length" size="small" type="primary" ghost @click="nuevo">
+        <NButton
+          v-if="sitios.lista.length"
+          size="small"
+          ghost
+          class="wc-boton-neutro"
+          @click="nuevo"
+        >
           <template #icon
             ><NIcon><FolderOpen /></NIcon
           ></template>

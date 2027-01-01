@@ -180,13 +180,13 @@ const duracion = (ms: number | null): string =>
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">{{ t.columnas.hora }}</th>
-            <th scope="col">{{ t.columnas.tipo }}</th>
-            <th scope="col">{{ t.columnas.chat }}</th>
-            <th class="larga" scope="col">{{ t.columnas.resumen }}</th>
-            <th scope="col">{{ t.columnas.resultado }}</th>
-            <th scope="col">{{ t.columnas.duracion }}</th>
-            <th scope="col">{{ t.columnas.id }}</th>
+            <th scope="col" :title="t.columnas.hora">{{ t.columnas.hora }}</th>
+            <th scope="col" :title="t.columnas.tipo">{{ t.columnas.tipo }}</th>
+            <th scope="col" :title="t.columnas.chat">{{ t.columnas.chat }}</th>
+            <th class="larga" scope="col" :title="t.columnas.resumen">{{ t.columnas.resumen }}</th>
+            <th scope="col" :title="t.columnas.resultado">{{ t.columnas.resultado }}</th>
+            <th scope="col" :title="t.columnas.duracion">{{ t.columnas.duracion }}</th>
+            <th scope="col" :title="t.columnas.id">{{ t.columnas.id }}</th>
           </tr>
         </thead>
         <tbody>
