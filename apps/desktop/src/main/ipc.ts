@@ -3793,8 +3793,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     s.instalaciones.set(clave, ctl);
     try {
       return await (confirmar === true
-        ? n.instalador.instalar(v, { confirmarSinHuella: true, senal: ctl.signal })
-        : n.instalador.instalar(v, { senal: ctl.signal }));
+        ? n.instalarConReintento(v, { confirmarSinHuella: true, senal: ctl.signal })
+        : n.instalarConReintento(v, { senal: ctl.signal }));
     } finally {
       if (s.instalaciones.get(clave) === ctl) s.instalaciones.delete(clave);
     }

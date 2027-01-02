@@ -109,7 +109,9 @@ describe.skipIf(esWindows)('Catálogo en Linux y macOS', () => {
       const v = (await n.listarVersiones(s))[0];
       if (!v) throw new Error(`${s}: la fuente externa no devolvió versiones`);
       const t = Date.now();
-      await n.instalador.instalar(v);
+      // Mismo camino que la interfaz: si el repodata de conda-forge va con retraso y aún no tiene la
+      // versión más nueva, se cae a la anterior en vez de fallar. No se fija ninguna versión aquí.
+      await n.instalarConReintento(v);
       const rama = (await n.instalador.instalados(s))[0]!;
       const o = ORDEN[s]!;
       const exe = path.join(n.rutas.bin(s, rama), o.exe);

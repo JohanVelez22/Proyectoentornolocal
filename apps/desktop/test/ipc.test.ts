@@ -409,6 +409,9 @@ function nucleoFalso() {
     buscarVersion: vi.fn(async (servicio: string, version: string) =>
       version === '1.28.0' ? versionFalsa(servicio) : null,
     ),
+    // El reintento de conda (respaldo a la versión anterior) envuelve al instalador; en el mock
+    // delega en él para que las pruebas del handler sigan observando `instalador.instalar`.
+    instalarConReintento: vi.fn((v: unknown, o?: unknown) => crudo.instalador.instalar(v, o)),
   };
   return { nucleo: crudo as unknown as NucleoIpc, crudo, oyentes };
 }

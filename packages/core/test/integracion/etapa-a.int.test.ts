@@ -430,7 +430,9 @@ describe('Etapa A: integración real en el sistema del equipo', () => {
       for (const s of servicios) versiones.push((await x.listarVersiones(s))[0]!);
       for (const v of versiones) {
         const t = Date.now();
-        await x.instalador.instalar(v);
+        // Mismo camino que la interfaz: si el repodata de conda-forge va con retraso, se cae a la
+        // versión anterior en vez de fallar. No se fija ninguna versión aquí.
+        await x.instalarConReintento(v);
         log(`instalado ${v.servicio} ${v.version} en ${Date.now() - t} ms`);
       }
       versionPg = (await x.instalador.instalados('postgresql'))[0]!;

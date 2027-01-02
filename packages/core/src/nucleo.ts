@@ -154,7 +154,7 @@ import {
   type OrigenImportar,
   type ResultadoRestaurar,
 } from './bd/respaldos';
-import { Instalador } from './catalogo/instalador';
+import { Instalador, type OpcionesInstalar } from './catalogo/instalador';
 import { instalarCondaConReintento } from './catalogo/conda';
 import { ejecutableDe, type ServicioInstalable, type VersionDisponible } from './catalogo/catalogo';
 import { Novedades, SERVICIOS_NOVEDADES } from './catalogo/novedades';
@@ -3982,6 +3982,24 @@ export class Nucleo {
   /** La versión a instalar, resuelta en el catálogo (nunca con datos del renderer). */
   buscarVersion(servicio: ServicioInstalable, version: string): Promise<VersionDisponible | null> {
     return this.catalogoVivo.buscar(servicio, version);
+  }
+
+  /**
+   * Instala una versión del catálogo ya resuelta. Único camino de instalación (interfaz, arranque
+   * bajo demanda y pruebas de integración): si conda-forge aún no puede resolver una versión recién
+   * publicada (su repodata va con horas de retraso), reintenta una vez con la anterior que exista
+   * para la plataforma —con su misma verificación de firma y SHA-256— y avisa, por los eventos de
+   * instalación, de cuál quedó. Cualquier otro fallo se propaga igual que hoy.
+   */
+  async instalarConReintento(v: VersionDisponible, opciones: OpcionesInstalar = {}): Promise<void> {
+    await instalarCondaConReintento(
+      {
+        buscar: (s, ver) => this.catalogoVivo.buscar(s, ver),
+        listar: async (s) => (await this.catalogoVivo.listar(s, { todas: true })).versiones,
+        instalar: (vv) => this.instalador.instalar(vv, opciones),
+      },
+      v,
+    );
   }
 
   // ---- versiones e instancias (pestaña Versiones) ----
