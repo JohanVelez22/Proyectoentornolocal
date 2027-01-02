@@ -5,6 +5,7 @@ import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import type { IdCatalogo } from '../plataforma/tipos';
 import type { ServicioInstalable, VersionDisponible } from './catalogo';
+import { compararVersionesDesc } from './comun';
 
 /**
  * Programas de Linux y macOS que salen de conda-forge: sus servidores se compilan para los dos
@@ -191,6 +192,72 @@ const falloConda = (v: VersionDisponible, r: Resultado): ErrorWolf =>
     'catalogo.extraccion_fallo',
     `No se pudo instalar ${v.servicio} ${v.version} desde conda-forge: ${(r.stderr || r.stdout).trim().slice(-400)}`,
   );
+
+/**
+ * micromamba no encontró la versión pedida en el índice. Pasa sobre todo cuando una versión se
+ * acaba de publicar: su paquete ya está en conda-forge pero el repodata que usa el solucionador aún
+ * no la lista, así que da «Could not solve for environment specs», «unsupported request» o que el
+ * paquete no está disponible. Es un fallo del índice, no de la descarga ni de la suma: las frases de
+ * abajo son todas del solucionador y nunca las de una suma o firma que no cuadra (esas llegan con
+ * otro código y no deben disparar el respaldo). Conviene reintentar con la versión anterior.
+ */
+const RE_CONDA_SIN_RESOLVER =
+  /could not solve|unsupported request|nothing provides|could not be found|no candidates/i;
+
+/**
+ * Distingue ese fallo del índice de cualquier otro error de extracción (disco lleno, red, una suma
+ * o firma que no coincide…): solo él vale para bajar a la versión anterior.
+ */
+export function esFalloCondaSinResolver(e: unknown): boolean {
+  return (
+    e instanceof ErrorWolf &&
+    e.codigo === 'catalogo.extraccion_fallo' &&
+    RE_CONDA_SIN_RESOLVER.test(e.message)
+  );
+}
+
+/**
+ * Dada la lista de versiones del catálogo (ya ordenada de mayor a menor y filtrada para esta
+ * plataforma), la versión inmediatamente anterior a `version`: la mayor que sea estrictamente
+ * menor. `null` si no hay ninguna por debajo.
+ */
+export function versionAnteriorConda(
+  versiones: readonly { version: string }[],
+  version: string,
+): string | null {
+  return versiones.find((x) => compararVersionesDesc(version, x.version) < 0)?.version ?? null;
+}
+
+/** Lo que la instalación con reintento necesita del catálogo y del instalador. */
+export interface CatalogoParaReintento {
+  buscar(servicio: ServicioInstalable, version: string): Promise<VersionDisponible | null>;
+  listar(servicio: ServicioInstalable): Promise<readonly VersionDisponible[]>;
+  instalar(v: VersionDisponible): Promise<void>;
+}
+
+/**
+ * Instala `v`. Si conda-forge todavía no puede resolver esa versión (repodata con retraso tras una
+ * publicación reciente), reintenta UNA sola vez con la versión anterior que exista para esta
+ * plataforma —con su propia huella y toda la verificación— y devuelve la que realmente quedó
+ * instalada, para que la interfaz no muestre una versión que no es. Cualquier otro fallo, y el caso
+ * de que no haya versión anterior, se propagan igual que hoy.
+ */
+export async function instalarCondaConReintento(
+  cat: CatalogoParaReintento,
+  v: VersionDisponible,
+): Promise<VersionDisponible> {
+  try {
+    await cat.instalar(v);
+    return v;
+  } catch (e) {
+    if (!esFalloCondaSinResolver(e)) throw e;
+    const anterior = versionAnteriorConda(await cat.listar(v.servicio), v.version);
+    const previa = anterior ? await cat.buscar(v.servicio, anterior) : null;
+    if (!previa) throw e;
+    await cat.instalar(previa);
+    return previa;
+  }
+}
 
 /** Bytes que se van a bajar según la prueba en seco (`--dry-run --json`). */
 export function bytesPorBajar(json: string): number {

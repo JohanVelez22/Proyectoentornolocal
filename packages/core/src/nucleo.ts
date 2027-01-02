@@ -155,6 +155,7 @@ import {
   type ResultadoRestaurar,
 } from './bd/respaldos';
 import { Instalador } from './catalogo/instalador';
+import { instalarCondaConReintento } from './catalogo/conda';
 import { ejecutableDe, type ServicioInstalable, type VersionDisponible } from './catalogo/catalogo';
 import { Novedades, SERVICIOS_NOVEDADES } from './catalogo/novedades';
 import {
@@ -2123,7 +2124,16 @@ export class Nucleo {
             { servicio, version },
           );
         }
-        await instalador.instalar(v, opciones);
+        // Si conda-forge aún no puede resolver una versión recién publicada (repodata con retraso),
+        // se reintenta una vez con la anterior; lo demás se instala y falla igual que siempre.
+        await instalarCondaConReintento(
+          {
+            buscar: (s, ver) => catalogoRef.buscar(s, ver),
+            listar: async (s) => (await catalogoRef.listar(s, { todas: true })).versiones,
+            instalar: (vv) => instalador.instalar(vv, opciones),
+          },
+          v,
+        );
       },
       respaldo: {
         listarBases: async (id): Promise<string[]> =>
