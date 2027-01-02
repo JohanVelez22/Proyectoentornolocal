@@ -8,7 +8,8 @@ import { textos } from '../i18n';
  * avisar). `nombre` es el nombre visible del servicio (p. ej. «Mailpit»).
  */
 export function avisoRespaldoVersion(nombre: string, r: ResultadoInstalacion): string | null {
-  return r.version === r.pedida
+  // Sin versión instalada (p. ej. un doble de prueba que no la trae) no se inventa un aviso.
+  return !r.version || r.version === r.pedida
     ? null
     : textos.instalar.respaldoVersion(nombre, r.version, r.pedida);
 }

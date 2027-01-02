@@ -414,6 +414,7 @@ describe('rama nueva o instalación en un servicio con instancia implícita', ()
       instalarVersion: async (srv, v) => {
         await s.datos.prepararInstalacion(srv);
         instalados[srv] = [...(instalados[srv] ?? []), v];
+        return v;
       },
     });
     return s;

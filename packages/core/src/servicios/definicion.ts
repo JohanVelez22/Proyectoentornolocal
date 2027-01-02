@@ -272,6 +272,8 @@ export interface ProyectoEnOrigen {
 /** Resultado de `nuevaRama`: qué bases se copiaron y cuáles no. */
 export interface ResultadoNuevaRama {
   id: IdInstancia;
+  /** La versión que quedó instalada: puede no ser la pedida si conda-forge cayó a la anterior. */
+  instalada: string;
   restauradas: string[];
   fallidas: { base: string; motivo: string }[];
   /** Los avisos en español, uno por línea (registro, CLI). Lo mismo que `avisos[].texto`. */
@@ -337,12 +339,15 @@ export interface DepsServiciosDatos {
   borrar?: (ruta: string, opciones: typeof OPCIONES_BORRADO) => Promise<void>;
   /** ¿Sigue vivo el PID? (por defecto `pidExiste`, sin lanzar procesos). */
   existePid?: (pid: number) => boolean;
-  /** Instala una versión del catálogo junto a las otras (actualizar y rama nueva). */
+  /**
+   * Instala una versión del catálogo junto a las otras (actualizar y rama nueva) y devuelve la que
+   * quedó instalada: puede no ser la pedida si conda-forge aún no la tenía y se cayó a la anterior.
+   */
   instalarVersion?: (
     servicio: IdServicioDatos,
     version: string,
     o: { confirmarSinHuella?: true },
-  ) => Promise<void>;
+  ) => Promise<string>;
   /** Volcados lógicos para actualizar y para copiar a una rama nueva. */
   respaldo?: OperacionesRespaldo;
   /** Proyectos (para decir cuáles siguen conectados a la instancia de origen tras un traslado). */
@@ -1949,12 +1954,13 @@ export class ServiciosDatos {
     def: DefServicio,
     version: string,
     o: { confirmarSinHuella?: true },
-  ): Promise<void> {
-    if ((await this.d.instalador.instalados(def.id)).includes(version)) return;
+  ): Promise<string> {
+    if ((await this.d.instalador.instalados(def.id)).includes(version)) return version;
     if (!this.d.instalarVersion) throw this.noInstalado(def);
     // La implícita queda fija antes de que la versión nueva cambie cuál es la activa.
     await this.materializar(def, await this.d.leerConfig());
-    await this.d.instalarVersion(def.id, version, o);
+    // Devuelve la que quedó: si conda-forge aún no tenía la pedida, será la anterior (respaldo).
+    return this.d.instalarVersion(def.id, version, o);
   }
 
   /**
@@ -1973,7 +1979,11 @@ export class ServiciosDatos {
     id: IdInstancia,
     version: string,
     o: { confirmarSinHuella?: true } = {},
-  ): Promise<{ anterior: string; respaldo: { carpeta: string; volcados: string[] } }> {
+  ): Promise<{
+    anterior: string;
+    instalada: string;
+    respaldo: { carpeta: string; volcados: string[] };
+  }> {
     const { servicio } = parsearInstancia(id);
     return this.enCola(servicio, async () => {
       const def = this.requerir(servicio);
@@ -1996,7 +2006,17 @@ export class ServiciosDatos {
           version,
         });
       }
-      await this.instalarVersion(def, version, o);
+      // La que quedó: si conda-forge aún no tenía la pedida, el reintento instaló la anterior. En una
+      // actualización (un parche de la misma serie) el respaldo solo vale si sigue en la serie de la
+      // instancia; si lo disponible es de otra serie, no se cambia de serie por un parche.
+      const instalada = await this.instalarVersion(def, version, o);
+      if (instalada !== version && claveDe(def, instalada) !== inst.clave) {
+        throw new ErrorWolf(
+          'servicios.otra_rama',
+          `conda-forge todavía no tiene ${def.nombre} ${version} y la disponible (${instalada}) es de otra serie: no se actualizó ${id}. Inténtelo más tarde.`,
+          { nombre: def.nombre, version },
+        );
+      }
 
       const carpeta = this.carpetaInstancia(servicio, inst.clave);
       const sello = selloFecha(this.ahora);
@@ -2039,16 +2059,16 @@ export class ServiciosDatos {
         volcados: volcados.map((v) => v.archivo),
       };
 
-      // 4. Versión nueva.
+      // 4. Versión nueva (la que quedó instalada; normalmente la pedida).
       const fijar = (v: string): Promise<void> =>
         this.d.modificarConfig((c) => {
           const i = c.servicios.datos[servicio].instancias?.[inst.clave];
           if (i) i.version = v;
           reflejarPredeterminada(c, servicio);
         });
-      await fijar(version);
+      await fijar(instalada);
       cfg = await this.d.leerConfig();
-      const nueva = { ...inst, version };
+      const nueva = { ...inst, version: instalada };
       try {
         await this.arrancarYEsperar(def, nueva, true);
       } catch (e) {
@@ -2069,7 +2089,7 @@ export class ServiciosDatos {
             const fallida = x instanceof ErrorDevolucion ? x.fallida : carpeta;
             throw await this.falloDevolucion(
               inst,
-              `${def.nombre} ${version} no arrancó y no se pudieron devolver los datos de ${id} (${mensajeDe(x).slice(0, 200)}). No se encendió nada: los datos que tocó la versión nueva están en ${fallida} y el respaldo en ${copia}.`,
+              `${def.nombre} ${instalada} no arrancó y no se pudieron devolver los datos de ${id} (${mensajeDe(x).slice(0, 200)}). No se encendió nada: los datos que tocó la versión nueva están en ${fallida} y el respaldo en ${copia}.`,
               fallida,
               copia,
             );
@@ -2080,7 +2100,7 @@ export class ServiciosDatos {
           // resuelva; al resolver se vuelve a `anterior`. Los datos ya están devueltos.
           throw await this.falloDevolucion(
             inst,
-            `${def.nombre} ${version} no arrancó y no se pudo volver a ${anterior} en la configuración (${mensajeDe(sinConfig).slice(0, 200)}). Los datos se devolvieron; no se encendió nada.`,
+            `${def.nombre} ${instalada} no arrancó y no se pudo volver a ${anterior} en la configuración (${mensajeDe(sinConfig).slice(0, 200)}). Los datos se devolvieron; no se encendió nada.`,
             apartada ?? carpeta,
             copia,
             anterior,
@@ -2090,20 +2110,20 @@ export class ServiciosDatos {
           // Sin datos que proteger no se bloquea: solo se informa.
           throw new ErrorWolf(
             'servicios.config_no_revertida',
-            `${def.nombre} ${version} no arrancó y no se pudo volver a ${anterior} en la configuración (${mensajeDe(sinConfig).slice(0, 200)}). Vuelva a elegir ${anterior} en Servicios → Versiones.`,
-            { nombre: id, version, anterior },
+            `${def.nombre} ${instalada} no arrancó y no se pudo volver a ${anterior} en la configuración (${mensajeDe(sinConfig).slice(0, 200)}). Vuelva a elegir ${anterior} en Servicios → Versiones.`,
+            { nombre: id, version: instalada, anterior },
           );
         }
         const vieja = { ...inst, version: anterior };
         if (estaba) await this.arrancarYEsperar(def, vieja).catch(() => undefined);
         throw new ErrorWolf(
           'servicios.actualizacion_revertida',
-          `${def.nombre} ${version} no arrancó (${motivo}); ${id} volvió a ${anterior}. El respaldo quedó en ${respaldo.carpeta || 'los volcados'}.`,
-          { nombre: id, version, anterior },
+          `${def.nombre} ${instalada} no arrancó (${motivo}); ${id} volvió a ${anterior}. El respaldo quedó en ${respaldo.carpeta || 'los volcados'}.`,
+          { nombre: id, version: instalada, anterior },
         );
       }
       if (!estaba) await this.detenerSinCola(def, nueva);
-      return { anterior, respaldo };
+      return { anterior, respaldo, instalada };
     });
   }
 
@@ -2128,14 +2148,17 @@ export class ServiciosDatos {
           id: o.copiarDesde,
         });
       }
-      await this.instalarVersion(
+      // La que quedó: si conda-forge aún no tenía la pedida, el reintento instaló la anterior. Una
+      // rama nueva es una instancia aparte, así que se crea sobre la versión realmente instalada.
+      const instalada = await this.instalarVersion(
         def,
         version,
         o.confirmarSinHuella ? { confirmarSinHuella: true } : {},
       );
-      const id = await this.crearSinCola(servicio, version);
+      const id = await this.crearSinCola(servicio, instalada);
       const res: ResultadoNuevaRama = {
         id,
+        instalada,
         restauradas: [],
         fallidas: [],
         advertencias: [],

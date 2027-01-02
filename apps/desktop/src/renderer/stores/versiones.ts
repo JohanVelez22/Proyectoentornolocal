@@ -492,8 +492,10 @@ export const useVersiones = defineStore('versiones', () => {
     if (d.sinHuella && !confirmarSinHuella)
       throw new Error(textos.versiones.dialogoSinHuella.casilla);
     const o = confirmarSinHuella ? { confirmarSinHuella: true as const } : {};
-    if (d.instancia) await api().servicios.actualizar(d.instancia, d.nueva, o);
-    else {
+    if (d.instancia) {
+      const r = await api().servicios.actualizar(d.instancia, d.nueva, o);
+      avisarRespaldoInstalacion(d.servicio, { version: r.instalada, pedida: d.nueva });
+    } else {
       const r = await api().instalador.instalar({ servicio: d.servicio, version: d.nueva, ...o });
       avisarRespaldoInstalacion(d.servicio, r);
     }
@@ -513,6 +515,7 @@ export const useVersiones = defineStore('versiones', () => {
       ...(copiarDesde ? { copiarDesde } : {}),
       ...(confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
     });
+    avisarRespaldoInstalacion(d.servicio, { version: r.instalada, pedida: d.nueva });
     // El diálogo NO se cierra aquí: se queda abierto para mostrar qué bases se copiaron, cuáles no
     // y los avisos (al cerrarlo aquí se desmontaba antes de pintarlos y nunca se veían). Lo cierra
     // la persona con «Cerrar».

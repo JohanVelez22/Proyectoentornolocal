@@ -2125,8 +2125,9 @@ export class Nucleo {
           );
         }
         // Si conda-forge aún no puede resolver una versión recién publicada (repodata con retraso),
-        // se reintenta una vez con la anterior; lo demás se instala y falla igual que siempre.
-        await instalarCondaConReintento(
+        // se reintenta una vez con la anterior; lo demás se instala y falla igual que siempre. Se
+        // devuelve la que quedó para que actualizar/nuevaRama avisen si no es la pedida.
+        const instalada = await instalarCondaConReintento(
           {
             buscar: (s, ver) => catalogoRef.buscar(s, ver),
             listar: async (s) => (await catalogoRef.listar(s, { todas: true })).versiones,
@@ -2135,6 +2136,7 @@ export class Nucleo {
           },
           v,
         );
+        return instalada.version;
       },
       respaldo: {
         listarBases: async (id): Promise<string[]> =>

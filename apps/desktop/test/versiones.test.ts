@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TablaVersiones } from '../src/shared/api';
+import { registrarMensajeInstalacion } from '../src/renderer/utilidades/avisoInstalacion';
 import {
   alternativaVerificada,
   argsDeAviso,
@@ -121,9 +122,14 @@ function apiFalsa(tabla: () => TablaVersiones) {
       iniciar: vi.fn(async () => undefined),
       detener: vi.fn(async () => undefined),
       predeterminada: vi.fn(async () => undefined),
-      actualizar: vi.fn(async () => ({ anterior: '', respaldo: { carpeta: '', volcados: [] } })),
+      actualizar: vi.fn(async () => ({
+        anterior: '',
+        instalada: '8.4.15',
+        respaldo: { carpeta: '', volcados: [] },
+      })),
       nuevaRama: vi.fn(async () => ({
         id: 'mysql@9.1',
+        instalada: '9.1.0',
         restauradas: [],
         fallidas: [],
         advertencias: [],
@@ -245,6 +251,53 @@ describe('store de versiones', () => {
     expect(api.servicios.actualizar).toHaveBeenCalledWith('mysql@8.4', '8.4.15', {
       confirmarSinHuella: true,
     });
+  });
+
+  it('actualizar con respaldo (quedó una anterior): avisa con la versión real', async () => {
+    const api = apiFalsa(tablaMysql);
+    (api.servicios.actualizar as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      anterior: '8.4.13',
+      instalada: '8.4.14', // conda-forge aún no tenía la 8.4.15
+      respaldo: { carpeta: '', volcados: [] },
+    });
+    const warning = vi.fn();
+    registrarMensajeInstalacion({ warning } as never);
+    const v = useVersiones();
+    await v.abrirDesdeAviso({
+      servicio: 'mysql',
+      version: '8.4.15',
+      instancia: 'mysql@8.4',
+      actualizar: true,
+    });
+    await v.confirmarActualizar(true);
+    expect(warning).toHaveBeenCalledTimes(1);
+    expect(warning.mock.calls[0]?.[0]).toContain('8.4.14');
+    expect(warning.mock.calls[0]?.[0]).toContain('8.4.15');
+    registrarMensajeInstalacion(null);
+  });
+
+  it('nueva rama con respaldo (quedó una anterior): avisa con la versión real', async () => {
+    const api = apiFalsa(tablaMysql);
+    (api.servicios.nuevaRama as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      id: 'mysql@8.4',
+      instalada: '8.4.13', // conda-forge aún no tenía la 8.4.14
+      restauradas: [],
+      fallidas: [],
+      advertencias: [],
+      avisos: [],
+      proyectos: [],
+    });
+    const warning = vi.fn();
+    registrarMensajeInstalacion({ warning } as never);
+    const v = useVersiones();
+    v.elegirServicio('mysql');
+    await v.cargar();
+    v.abrirNuevaRama('8.4.14');
+    await v.confirmarNuevaRama(null, false);
+    expect(warning).toHaveBeenCalledTimes(1);
+    expect(warning.mock.calls[0]?.[0]).toContain('8.4.13');
+    expect(warning.mock.calls[0]?.[0]).toContain('8.4.14');
+    registrarMensajeInstalacion(null);
   });
 
   it('un aviso sin atajo (sin huella fuerte) solo abre la pestaña', async () => {

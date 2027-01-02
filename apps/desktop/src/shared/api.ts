@@ -2357,7 +2357,11 @@ export interface ApiEntorno {
       id: IdInstancia,
       version: string,
       opciones?: { confirmarSinHuella?: true },
-    ): Promise<{ anterior: string; respaldo: { carpeta: string; volcados: string[] } }>;
+    ): Promise<{
+      anterior: string;
+      instalada: string;
+      respaldo: { carpeta: string; volcados: string[] };
+    }>;
     /** Rama nueva = instancia nueva (con copia opcional de las bases de otra). */
     nuevaRama(
       servicio: IdServicioDatos,

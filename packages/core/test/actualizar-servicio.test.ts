@@ -33,6 +33,8 @@ let reloj: Date;
 let falloConfigCon: string | null;
 let reservadosTcp: { desde: number; hasta: number }[];
 let fallaIniciarEnPuerto: Set<number>;
+/** Respaldo simulado de conda-forge: «pedida → la que de verdad queda instalada». */
+let instalaComo: Record<string, string>;
 
 const SELLO = '20261123-100000';
 const datosDe = (clave: string): string => path.join(base, 'data', 'mysql', clave);
@@ -162,8 +164,12 @@ function crear(): Servicios {
     definiciones: [mysql],
     existePid: () => false,
     instalarVersion: async (s, v) => {
-      eventos.push(`instalar:${s}:${v}`);
-      instalados[s] = [...(instalados[s] ?? []), v];
+      // `instalaComo` simula el respaldo de conda-forge: si la pedida aún no está en el índice,
+      // queda instalada otra (la anterior). Por defecto queda la pedida.
+      const queda = instalaComo[v] ?? v;
+      eventos.push(`instalar:${s}:${queda}`);
+      instalados[s] = [...(instalados[s] ?? []), queda];
+      return queda;
     },
     respaldo: { ...respaldo(), ...extraRespaldo },
     leerSitios: async () => sitiosDePrueba as never,
@@ -202,6 +208,7 @@ beforeEach(async () => {
   falloConfigCon = null;
   reservadosTcp = [];
   fallaIniciarEnPuerto = new Set();
+  instalaComo = {};
 });
 
 /** Instancia mysql@8.4 encendida con datos de un cliente. */
@@ -310,6 +317,34 @@ describe('actualizar (parche dentro de la rama)', () => {
     expect(eventos).toContain('volcado:mysql@8.4:tienda:8.4.13');
     expect(estados.get('mysql@8.4')).toBeUndefined();
   });
+
+  it('respaldo de conda: queda la anterior de la misma serie y `instalada` lo refleja', async () => {
+    const s = crear();
+    await preparar(s);
+    // conda-forge aún no tiene 8.4.15; el reintento deja 8.4.14 (misma serie 8.4).
+    instalaComo['8.4.15'] = '8.4.14';
+    const r = await s.datos.actualizar('mysql@8.4', '8.4.15');
+    expect(r.instalada).toBe('8.4.14');
+    expect(r.anterior).toBe('8.4.13');
+    // La instancia queda en la que de verdad se instaló, no en la pedida.
+    expect(cfg.servicios.datos.mysql.instancias?.['8.4']?.version).toBe('8.4.14');
+    expect(cfg.servicios.datos.mysql.version).toBe('8.4.14');
+    expect(instalados['mysql']).toEqual(['8.4.13', '8.4.14']);
+    expect(estados.get('mysql@8.4')).toBe('encendido');
+  });
+
+  it('respaldo de conda a otra serie: no cambia de serie por un parche y no toca la instancia', async () => {
+    const s = crear();
+    await preparar(s);
+    // La única disponible es de otra serie (8.0): no es una actualización válida.
+    instalaComo['8.4.15'] = '8.0.40';
+    await expect(s.datos.actualizar('mysql@8.4', '8.4.15')).rejects.toMatchObject({
+      codigo: 'servicios.otra_rama',
+    });
+    // La instancia se queda como estaba; no se hizo el cambio de versión.
+    expect(cfg.servicios.datos.mysql.instancias?.['8.4']?.version).toBe('8.4.13');
+    expect(cfg.servicios.datos.mysql.version).toBe('8.4.13');
+  });
 });
 
 describe('actualizar: vuelta atrás segura y salud', () => {
@@ -417,6 +452,7 @@ describe('rama nueva', () => {
     const r = await s.datos.nuevaRama('mysql', '8.0.44', { copiarDesde: 'mysql@8.4' });
     expect(r).toEqual({
       id: 'mysql@8.0',
+      instalada: '8.0.44',
       restauradas: ['tienda', 'blog'],
       fallidas: [],
       advertencias: [],
@@ -440,6 +476,18 @@ describe('rama nueva', () => {
       'datos del cliente',
     );
     expect(existsSync(path.join(datosDe('8.0'), 'ibdata1'))).toBe(true);
+  });
+
+  it('respaldo de conda: la rama nueva se crea sobre la versión que de verdad quedó', async () => {
+    const s = crear();
+    await preparar(s);
+    // conda-forge aún no tiene 9.1.0; queda 9.0.5: la rama nueva es la de esa versión.
+    instalaComo['9.1.0'] = '9.0.5';
+    const r = await s.datos.nuevaRama('mysql', '9.1.0');
+    expect(r.instalada).toBe('9.0.5');
+    expect(r.id).toBe('mysql@9.0');
+    expect(cfg.servicios.datos.mysql.instancias?.['9.0']).toMatchObject({ version: '9.0.5' });
+    expect(instalados['mysql']).toContain('9.0.5');
   });
 
   it('informa qué bases se restauraron y cuáles no (sin cortar) y avisa de DEFINER en MySQL', async () => {
