@@ -103,6 +103,7 @@ import SeccionAisladoSitio from './SeccionAisladoSitio.vue';
 import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
 import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
 import SeccionBaseProyecto from './SeccionBaseProyecto.vue';
+import { basesAdminerProyecto } from '../util/menuBaseProyecto';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta, marcarUsada } from '../utilidades/proyectosPlegado';
 
@@ -606,7 +607,12 @@ const opcionesBd = computed<DropdownOption[]>(() => {
   // Varias bases (CI4 con varios grupos): una entrada de Adminer por base y, si alguna es Postgres,
   // «Abrir en pgAdmin». Con una sola base, el menú es exactamente el de siempre.
   if (basesProyecto.value.length > 1) {
-    const porBase: DropdownOption[] = basesProyecto.value.map((b) => ({
+    // Solo las del motor de la conexión principal: Adminer abre con sus credenciales y el núcleo
+    // rechaza las de otro motor. Las PostgreSQL de un proyecto MySQL van por «Abrir en pgAdmin».
+    const porBase: DropdownOption[] = basesAdminerProyecto(
+      basesProyecto.value,
+      motorBase.value,
+    ).map((b) => ({
       key: `adminer:${b.base}`,
       label: tp.tarjeta.abrirBaseAdminer(b.base),
       icon: icono(Open),
