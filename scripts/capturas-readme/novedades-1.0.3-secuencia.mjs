@@ -233,8 +233,11 @@ const abrirMenuBase = async (pag) => {
 // y, como una es de PostgreSQL, «Abrir en pgAdmin».
 const ADMINER_PROYECTO_MULTI = {
   base: { motor: 'mysql', base: 'tienda_db', usuario: 'app' },
+  // Proyecto CI4 con varios grupos: dos bases MySQL (el motor principal) y una PostgreSQL.
+  // En Adminer se ofrecen solo las MySQL; la PostgreSQL queda cubierta por «Abrir en pgAdmin».
   bases: [
     { motor: 'mysql', base: 'tienda_db', usuario: 'app' },
+    { motor: 'mysql', base: 'panel_db', usuario: 'app' },
     { motor: 'postgresql', base: 'api_db', usuario: 'app' },
   ],
   url: null,

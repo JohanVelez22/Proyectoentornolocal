@@ -10,7 +10,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 - **Menú «⋯» en las versiones**: en la pestaña **Versiones**, la fila de una versión instalada separa sus acciones: en línea quedan el puerto, **Actualizar**, el interruptor de encender, la estrella de predeterminar y **Desinstalar**; y las que casi nunca hacen falta —resolver un bloqueo, **Usar esta versión** y confirmar el cambio de puerto— pasan a un menú **⋯**. El menú solo aparece cuando alguna de ellas tiene sentido, y cada opción dice su verbo.
 - **Abrir la carpeta de datos del servidor**: en **Bases de datos**, el menú de cada base añade **«Abrir carpeta de datos del servidor…»**. Son los archivos internos del motor (MySQL, PostgreSQL…); antes de abrirlos avisa de que no se editan ni se mueven, y la opción solo aparece si esa carpeta existe en el equipo. Nunca sale de una ruta que venga de la interfaz: el núcleo la resuelve por la instalación.
-- **Varias bases de un proyecto**: cuando un proyecto declara más de una base en su `.env` (por ejemplo, CodeIgniter 4 con varios grupos de conexión), el menú de base del proyecto lista **«Abrir «<base>» en Adminer»** por cada una y, si alguna es de PostgreSQL, **«Abrir en pgAdmin»**. Con una sola base, el menú es exactamente el de siempre. La base elegida solo cambia cuál se preselecciona en el gestor; las credenciales no cambian.
+- **Varias bases de un proyecto**: cuando un proyecto declara más de una base en su `.env` (por ejemplo, CodeIgniter 4 con varios grupos de conexión), el menú de base del proyecto lista **«Abrir «<base>» en Adminer»** por cada base del mismo motor que la conexión principal y, si alguna es de PostgreSQL, **«Abrir en pgAdmin»**. Con una sola base, el menú es exactamente el de siempre. El menú ahora lleva iconos, como el de Bases de datos. La base elegida solo cambia cuál se preselecciona en el gestor; las credenciales no cambian.
 - **F10 para el asistente Zen-Pas**: la tecla **F10** trae el asistente si estaba oculto o cerrado, y lo cierra si está abierto.
 
 ### Correcciones
@@ -24,6 +24,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - **Dominios**: el acceso **«Dominios»** de Túneles ya trae su descripción como los demás, y una línea aclara que **«Configurar el túnel»** abre el proyecto en la pantalla de Proyectos.
 - **Inicio**: el mosaico **«hosts»** lleva al Doctor a revisar el archivo hosts.
 - **Telegram**: el marcador del argumento de cada orden se traduce.
+- **Menús**: la opción **«Borrar»** de los menús de una base y de un proyecto va en rojo, con el color del tema, como corresponde a una acción destructiva.
 - **Diseño coherente**: los botones de navegar, mostrar o desplegar ya no salen en rojo; los desplegables usan el azul del tema al pasar el cursor y marcan más la selección; los colores de aviso y error salen de los tokens del tema; el foco del dominio usa el color de acento; y se ajustó el espaciado a los tokens de la rejilla, con limpieza de estilos muertos.
 - **Traducciones**: se completaron en los 16 idiomas las cadenas nuevas de esta versión.
 

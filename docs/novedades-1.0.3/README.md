@@ -44,10 +44,10 @@ En **Bases de datos**, el menú **…** de cada base añade **«Abrir carpeta de
 
 Cuando un proyecto declara **más de una base** en su `.env` —por ejemplo, **CodeIgniter 4** con varios grupos de conexión—, el menú de base de su tarjeta lo refleja:
 
-- Una entrada **«Abrir «<base>» en Adminer»** por cada base.
-- Si alguna es de **PostgreSQL**, **«Abrir en pgAdmin»**.
+- Una entrada **«Abrir «<base>» en Adminer»** por cada base **del mismo motor que la conexión principal**. Adminer abre con las credenciales de ese proyecto, así que una base de otro motor no se ofrece ahí (daría un error engañoso).
+- Si alguna base es de **PostgreSQL**, **«Abrir en pgAdmin»**, que la cubre.
 
-Con una sola base, el menú es **exactamente el de siempre** (Adminer o phpMyAdmin, «Ver en Bases de datos» y Redis). Elegir una base solo cambia **cuál se preselecciona** en el gestor; las credenciales del proyecto no cambian.
+El menú ahora lleva **iconos**, como el de Bases de datos. Con una sola base, el menú es **exactamente el de siempre** (Adminer o phpMyAdmin, «Ver en Bases de datos» y Redis). Elegir una base solo cambia **cuál se preselecciona** en el gestor; las credenciales del proyecto no cambian.
 
 | Tema oscuro | Tema claro |
 | --- | --- |
