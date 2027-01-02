@@ -227,7 +227,7 @@ const opciones: DropdownOption[] = [
     key: 'borrar',
     label: textos.acciones.borrar,
     icon: icono(TrashOutline),
-    props: { style: { color: '#dc2626' } },
+    props: { style: 'color: var(--texto-error)' },
   },
 ];
 

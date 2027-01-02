@@ -696,7 +696,13 @@ function opcionesFila(): Record<string, unknown>[] {
       ? [{ key: 'carpetaDatos', label: t.acciones.carpetaServidor, icon: icono(FolderOpenOutline) }]
       : []),
     { key: 'separador', type: 'divider' },
-    { key: 'borrar', label: t.acciones.borrar, icon: icono(TrashOutline), disabled: ocupada },
+    {
+      key: 'borrar',
+      label: t.acciones.borrar,
+      icon: icono(TrashOutline),
+      disabled: ocupada,
+      props: { style: 'color: var(--texto-error)' },
+    },
   ];
 }
 
