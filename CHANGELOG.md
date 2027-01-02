@@ -26,6 +26,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - **Telegram**: el marcador del argumento de cada orden se traduce.
 - **Menús**: la opción **«Borrar»** de los menús de una base y de un proyecto va en rojo, con el color del tema, como corresponde a una acción destructiva.
 - **Diseño coherente**: los botones de navegar, mostrar o desplegar ya no salen en rojo; los desplegables usan el azul del tema al pasar el cursor y marcan más la selección; los colores de aviso y error salen de los tokens del tema; el foco del dominio usa el color de acento; y se ajustó el espaciado a los tokens de la rejilla, con limpieza de estilos muertos.
+- **Instalar en Linux y macOS**: si conda-forge acaba de publicar una versión y su índice aún no la ofrece, se instala la anterior verificada y se avisa cuál quedó. Al actualizar un servidor, si no hay nada nuevo disponible, no se detiene ni se toca, y se avisa.
 - **Traducciones**: se completaron en los 16 idiomas las cadenas nuevas de esta versión.
 
 ## [1.0.2] - 2026-12-29

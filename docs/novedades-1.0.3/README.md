@@ -109,4 +109,5 @@ El túnel **«Rápido»** (sin cuenta) ya no entrega su dirección `trycloudflar
 - **Inicio:** el mosaico **«hosts»** lleva al Doctor a revisar el archivo hosts.
 - **Telegram:** el marcador del argumento de cada orden se traduce.
 - **Diseño coherente:** los botones de navegar, mostrar o desplegar ya no salen en rojo; los desplegables usan el azul del tema al pasar el cursor y marcan más la selección; los colores de aviso y error salen de los tokens del tema; y se ajustó el espaciado a los tokens de la rejilla, con limpieza de estilos muertos.
+- **Instalar en Linux y macOS:** si conda-forge acaba de publicar una versión y su índice aún no la ofrece, se instala la anterior verificada y se avisa cuál quedó. Al actualizar un servidor, si no hay nada nuevo disponible, no se detiene ni se toca, y se avisa.
 - **Traducciones:** se completaron en los 16 idiomas las cadenas nuevas de esta versión.
