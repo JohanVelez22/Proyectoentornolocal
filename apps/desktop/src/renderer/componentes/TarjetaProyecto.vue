@@ -7,6 +7,7 @@ import {
   CreateOutline,
   DocumentText,
   EllipsisHorizontal,
+  FlashOutline,
   KeyOutline,
   FolderOpen,
   LockClosed,
@@ -595,12 +596,12 @@ const menuBd = ref(false);
 const opcionesBd = computed<DropdownOption[]>(() => {
   const verBases: DropdownOption[] =
     motorBase.value && baseDetectada.value
-      ? [{ key: 'verBases', label: tp.tarjeta.verEnBases }]
+      ? [{ key: 'verBases', label: tp.tarjeta.verEnBases, icon: icono(Server) }]
       : [];
   // REDIS_URL del Redis de WolfCore Dev en el .env (vista previa y copia antes de escribir).
   const redis: DropdownOption[] = [
     { type: 'divider', key: 'd-redis' },
-    { key: 'conectarRedis', label: tp.tarjeta.conectarRedis },
+    { key: 'conectarRedis', label: tp.tarjeta.conectarRedis, icon: icono(FlashOutline) },
   ];
   // Varias bases (CI4 con varios grupos): una entrada de Adminer por base y, si alguna es Postgres,
   // «Abrir en pgAdmin». Con una sola base, el menú es exactamente el de siempre.
@@ -608,17 +609,23 @@ const opcionesBd = computed<DropdownOption[]>(() => {
     const porBase: DropdownOption[] = basesProyecto.value.map((b) => ({
       key: `adminer:${b.base}`,
       label: tp.tarjeta.abrirBaseAdminer(b.base),
+      icon: icono(Open),
     }));
     const pg: DropdownOption[] = basesProyecto.value.some((b) => b.motor === 'postgresql')
-      ? [{ key: 'pgadmin', label: tp.tarjeta.opcionPgAdmin }]
+      ? [{ key: 'pgadmin', label: tp.tarjeta.opcionPgAdmin, icon: icono(Open) }]
       : [];
     return [...porBase, ...pg, ...verBases, ...redis];
   }
   return [
-    { key: 'adminer', label: tp.tarjeta.opcionAdminer },
+    { key: 'adminer', label: tp.tarjeta.opcionAdminer, icon: icono(Open) },
     motorBase.value === 'postgresql'
-      ? { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdminSoloMysql, disabled: true }
-      : { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdmin },
+      ? {
+          key: 'phpmyadmin',
+          label: tp.tarjeta.opcionPhpMyAdminSoloMysql,
+          disabled: true,
+          icon: icono(Open),
+        }
+      : { key: 'phpmyadmin', label: tp.tarjeta.opcionPhpMyAdmin, icon: icono(Open) },
     ...verBases,
     ...redis,
   ];
