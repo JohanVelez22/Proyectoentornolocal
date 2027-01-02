@@ -2729,6 +2729,8 @@ export const en: Textos = {
       error: 'Installation failed',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} installed`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `Installed ${nombre} ${instalada}: ${pedida} isn't available to download yet`,
   },
   sitios: {
     titulo: 'Sites',

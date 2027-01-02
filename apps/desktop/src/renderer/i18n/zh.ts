@@ -1642,6 +1642,8 @@ export const zh: TextosParciales = {
       error: '安装失败',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} 已安装`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `已安装 ${nombre} ${instalada}：${pedida} 尚不可下载`,
   },
   sitios: {
     titulo: '站点',

@@ -2730,6 +2730,8 @@ export const es = {
       error: 'Falló la instalación',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} instalado`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `Se instaló ${nombre} ${instalada}: la ${pedida} todavía no está disponible para descargar`,
   },
   sitios: {
     titulo: 'Sitios',

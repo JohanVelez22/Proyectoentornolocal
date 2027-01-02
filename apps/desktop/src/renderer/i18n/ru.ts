@@ -1863,6 +1863,8 @@ export const ru: TextosParciales = {
       error: 'Ошибка установки',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} установлен`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `Установлен ${nombre} ${instalada}: ${pedida} ещё недоступна для загрузки`,
   },
   sitios: {
     titulo: 'Сайты',

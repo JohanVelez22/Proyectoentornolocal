@@ -1935,6 +1935,8 @@ export const de: TextosParciales = {
       error: 'Installation fehlgeschlagen',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} installiert`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} installiert: ${pedida} ist noch nicht zum Download verfügbar`,
   },
   sitios: {
     titulo: 'Websites',

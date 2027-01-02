@@ -1842,6 +1842,8 @@ export const ko: TextosParciales = {
       error: '설치 실패',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version}이(가) 설치되었습니다`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} 설치됨: ${pedida}은(는) 아직 다운로드할 수 없습니다`,
   },
   sitios: {
     titulo: '사이트',

@@ -2758,6 +2758,8 @@ export const pt: Textos = {
       error: 'A instalação falhou',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} instalado`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} instalado: a ${pedida} ainda não está disponível para baixar`,
   },
   sitios: {
     titulo: 'Sites',

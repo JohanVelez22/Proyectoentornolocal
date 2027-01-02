@@ -155,7 +155,7 @@ import {
   type ResultadoRestaurar,
 } from './bd/respaldos';
 import { Instalador, type OpcionesInstalar } from './catalogo/instalador';
-import { instalarCondaConReintento } from './catalogo/conda';
+import { instalarCondaConReintento, opcionesSinConfirmacion } from './catalogo/conda';
 import { ejecutableDe, type ServicioInstalable, type VersionDisponible } from './catalogo/catalogo';
 import { Novedades, SERVICIOS_NOVEDADES } from './catalogo/novedades';
 import {
@@ -2130,7 +2130,8 @@ export class Nucleo {
           {
             buscar: (s, ver) => catalogoRef.buscar(s, ver),
             listar: async (s) => (await catalogoRef.listar(s, { todas: true })).versiones,
-            instalar: (vv) => instalador.instalar(vv, opciones),
+            instalar: (vv, reintento) =>
+              instalador.instalar(vv, reintento ? opcionesSinConfirmacion(opciones) : opciones),
           },
           v,
         );
@@ -3991,12 +3992,17 @@ export class Nucleo {
    * para la plataforma —con su misma verificación de firma y SHA-256— y avisa, por los eventos de
    * instalación, de cuál quedó. Cualquier otro fallo se propaga igual que hoy.
    */
-  async instalarConReintento(v: VersionDisponible, opciones: OpcionesInstalar = {}): Promise<void> {
-    await instalarCondaConReintento(
+  async instalarConReintento(
+    v: VersionDisponible,
+    opciones: OpcionesInstalar = {},
+  ): Promise<VersionDisponible> {
+    return instalarCondaConReintento(
       {
         buscar: (s, ver) => this.catalogoVivo.buscar(s, ver),
         listar: async (s) => (await this.catalogoVivo.listar(s, { todas: true })).versiones,
-        instalar: (vv) => this.instalador.instalar(vv, opciones),
+        // En el reintento (versión anterior) no se arrastra la confirmación «sin huella» de la pedida.
+        instalar: (vv, reintento) =>
+          this.instalador.instalar(vv, reintento ? opcionesSinConfirmacion(opciones) : opciones),
       },
       v,
     );

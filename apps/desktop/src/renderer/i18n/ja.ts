@@ -1889,6 +1889,8 @@ export const ja: TextosParciales = {
       error: 'インストールに失敗しました',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} をインストールしました`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} をインストールしました：${pedida} はまだダウンロードできません`,
   },
   sitios: {
     titulo: 'サイト',

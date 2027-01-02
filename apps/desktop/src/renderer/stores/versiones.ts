@@ -8,6 +8,7 @@ import type {
   PlanParchePhp,
   RefRespaldoDatos,
   RespaldoDatos,
+  ResultadoInstalacion,
   ServicioVersiones,
   TablaVersiones,
 } from '../../shared/api';
@@ -69,6 +70,17 @@ const CON_INSTANCIAS = new Set<string>([
 
 export function esServicioConVersiones(s: unknown): s is ServicioVersiones {
   return typeof s === 'string' && (SERVICIOS_CON_VERSIONES as readonly string[]).includes(s);
+}
+
+/**
+ * Aviso cuando la versión que quedó instalada no es la pedida: conda-forge aún no tenía la nueva en
+ * su índice y se cayó a la anterior. `null` cuando se instaló justo la pedida (no hay nada que
+ * avisar). `nombre` es el nombre visible del servicio (p. ej. «Mailpit»).
+ */
+export function avisoRespaldoVersion(nombre: string, r: ResultadoInstalacion): string | null {
+  return r.version === r.pedida
+    ? null
+    : textos.instalar.respaldoVersion(nombre, r.version, r.pedida);
 }
 
 /** Todas las filas de la tabla (en orden: ramas de la más nueva a la más vieja). */

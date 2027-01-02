@@ -1911,6 +1911,8 @@ export const pl: TextosParciales = {
       error: 'Instalacja nie powiodła się',
     },
     exito: (nombre: string, version: string) => `Zainstalowano ${nombre} ${version}`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `Zainstalowano ${nombre} ${instalada}: ${pedida} nie jest jeszcze dostępna do pobrania`,
   },
   sitios: {
     titulo: 'Strony',

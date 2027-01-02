@@ -1835,6 +1835,8 @@ export const tr: TextosParciales = {
       error: 'Yükleme başarısız',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} yüklendi`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} yüklendi: ${pedida} henüz indirilemiyor`,
   },
   sitios: {
     titulo: 'Siteler',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import BotonPedirAyuda from './comun/BotonPedirAyuda.vue';
 import { CloudDownloadOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NProgress, NTag, type SelectOption } from 'naive-ui';
+import { NButton, NIcon, NProgress, NTag, useMessage, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import PasoNgrokCuenta from './PasoNgrokCuenta.vue';
@@ -13,7 +13,12 @@ import { textos as tx } from '../i18n';
 import { conHuella } from '../stores/instalarUltima';
 import { useServicios, type InstalableCatalogo } from '../stores/servicios';
 import { useRouter } from 'vue-router';
-import { esServicioConVersiones, origenCatalogo, useVersiones } from '../stores/versiones';
+import {
+  avisoRespaldoVersion,
+  esServicioConVersiones,
+  origenCatalogo,
+  useVersiones,
+} from '../stores/versiones';
 import { destinoVersion, focoInstalar } from '../utilidades/foco';
 
 const props = defineProps<{
@@ -26,6 +31,7 @@ const t = tx.instalar;
 const textos = computed(() => t.servicios[props.servicio]);
 const servicios = useServicios();
 const { ejecutar, ocupado } = useAccion();
+const mensaje = useMessage();
 
 const router = useRouter();
 const pestanaVersiones = useVersiones();
@@ -99,15 +105,15 @@ async function instalar(): Promise<void> {
     return;
   }
   for (const p of servicios.progresoDe(props.servicio)) servicios.olvidarProgreso(p);
-  const ok = await ejecutar(
-    `instalar-${props.servicio}`,
-    async () => {
-      await api().instalador.instalar({ servicio: v.servicio, version: v.version });
-      return true;
-    },
-    { exito: t.exito(textos.value.nombre, v.version) },
+  const r = await ejecutar(`instalar-${props.servicio}`, () =>
+    api().instalador.instalar({ servicio: v.servicio, version: v.version }),
   );
-  if (ok) {
+  if (r) {
+    // Si conda-forge aún no tenía la versión pedida, quedó la anterior: se avisa con la versión real
+    // (no la pedida). Si no, el mensaje de éxito normal también usa la versión que quedó.
+    const respaldo = avisoRespaldoVersion(textos.value.nombre, r);
+    if (respaldo) mensaje.warning(respaldo);
+    else mensaje.success(t.exito(textos.value.nombre, r.version));
     servicios.olvidarProgreso(v);
     elegida.value = null;
     await ejecutar('instalados', () => servicios.cargarInstalados(props.servicio));

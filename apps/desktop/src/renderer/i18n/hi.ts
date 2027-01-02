@@ -1778,6 +1778,8 @@ export const hi: TextosParciales = {
       error: 'इंस्टॉलेशन विफल रहा',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} इंस्टॉल हो गया`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} इंस्टॉल हुआ: ${pedida} अभी डाउनलोड के लिए उपलब्ध नहीं है`,
   },
   sitios: {
     titulo: 'साइटें',

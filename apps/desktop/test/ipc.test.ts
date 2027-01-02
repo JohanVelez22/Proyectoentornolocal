@@ -410,8 +410,12 @@ function nucleoFalso() {
       version === '1.28.0' ? versionFalsa(servicio) : null,
     ),
     // El reintento de conda (respaldo a la versión anterior) envuelve al instalador; en el mock
-    // delega en él para que las pruebas del handler sigan observando `instalador.instalar`.
-    instalarConReintento: vi.fn((v: unknown, o?: unknown) => crudo.instalador.instalar(v, o)),
+    // delega en él (para que las pruebas del handler sigan observando `instalador.instalar`) y
+    // devuelve la versión instalada, como hace el núcleo real.
+    instalarConReintento: vi.fn(async (v: { version?: string }, o?: unknown) => {
+      await crudo.instalador.instalar(v, o);
+      return v;
+    }),
   };
   return { nucleo: crudo as unknown as NucleoIpc, crudo, oyentes };
 }
@@ -797,6 +801,24 @@ describe('registrarIpc', () => {
       expect.objectContaining({ version: '1.28.0' }),
       { confirmarSinHuella: true, senal: expect.any(AbortSignal) },
     );
+  });
+
+  it('instalador.instalar devuelve la versión que quedó y la pedida (para avisar del respaldo)', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (sel: unknown) =>
+      canales.get('entorno:instalador.instalar')!({}, sel) as Promise<{
+        ok: boolean;
+        valor?: { version: string; pedida: string };
+      }>;
+    // Sin respaldo: la versión instalada coincide con la pedida.
+    const igual = await llamar({ servicio: 'mailpit', version: '1.28.0' });
+    expect(igual).toMatchObject({ ok: true, valor: { version: '1.28.0', pedida: '1.28.0' } });
+    // Con respaldo: el núcleo devolvió una versión distinta de la pedida; el IPC la propaga tal cual.
+    crudo.instalarConReintento.mockResolvedValueOnce({ version: '1.27.0' });
+    const respaldo = await llamar({ servicio: 'mailpit', version: '1.28.0' });
+    expect(respaldo).toMatchObject({ ok: true, valor: { version: '1.27.0', pedida: '1.28.0' } });
   });
 
   it('instalador.listarVersiones valida servicio y filtro y devuelve el origen', async () => {

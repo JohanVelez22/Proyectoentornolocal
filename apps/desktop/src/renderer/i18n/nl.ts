@@ -1905,6 +1905,8 @@ export const nl: TextosParciales = {
       error: 'Installatie mislukt',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} geïnstalleerd`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} geïnstalleerd: ${pedida} is nog niet beschikbaar om te downloaden`,
   },
   sitios: {
     titulo: 'Sites',

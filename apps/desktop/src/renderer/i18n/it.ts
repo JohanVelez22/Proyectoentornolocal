@@ -1893,6 +1893,8 @@ export const it: TextosParciales = {
       error: 'Installazione non riuscita',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} installato`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} installato: la ${pedida} non è ancora disponibile per il download`,
   },
   sitios: {
     titulo: 'Siti',

@@ -1498,6 +1498,16 @@ export type SeleccionVersion = Pick<VersionDisponible, 'servicio' | 'version'> &
   confirmarSinHuella?: true;
 };
 
+/**
+ * Resultado de instalar una versión del catálogo. `version` es la que quedó instalada; si difiere
+ * de `pedida`, conda-forge aún no tenía la nueva en su índice y se instaló la anterior (la interfaz
+ * lo avisa y muestra la versión real, no la pedida).
+ */
+export interface ResultadoInstalacion {
+  version: string;
+  pedida: string;
+}
+
 export type {
   FiltroVersiones,
   Huella,
@@ -3280,7 +3290,7 @@ export interface ApiEntorno {
       servicio: VersionDisponible['servicio'],
       filtro?: FiltroVersiones,
     ): Promise<ListadoVersiones>;
-    instalar(seleccion: SeleccionVersion): Promise<void>;
+    instalar(seleccion: SeleccionVersion): Promise<ResultadoInstalacion>;
     instalados(servicio: string): Promise<string[]>;
     /** Solo los binarios (en servicios de datos, los datos quedan). */
     desinstalar(servicio: ServicioVersiones, version: string): Promise<void>;

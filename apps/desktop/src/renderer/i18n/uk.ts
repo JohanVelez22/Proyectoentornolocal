@@ -1849,6 +1849,8 @@ export const uk: TextosParciales = {
       error: 'Помилка встановлення',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} встановлено`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} встановлено: ${pedida} ще недоступна для завантаження`,
   },
   sitios: {
     titulo: 'Сайти',

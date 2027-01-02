@@ -2857,6 +2857,8 @@ export const fr: Textos = {
       error: 'L’installation a échoué',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} installé`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} installé : la ${pedida} n'est pas encore disponible au téléchargement`,
   },
   sitios: {
     titulo: 'Sites',

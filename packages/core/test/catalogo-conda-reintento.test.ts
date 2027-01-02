@@ -8,6 +8,7 @@ import {
   esFalloCondaSinResolver,
   instalarCondaConReintento,
   instalarConda,
+  opcionesSinConfirmacion,
   versionAnteriorConda,
   type EjecutarMicromamba,
 } from '../src/catalogo/conda';
@@ -121,23 +122,54 @@ describe('reintento de conda cuando el repodata va con retraso', () => {
 
   describe('instalarCondaConReintento', () => {
     it('reintenta con la anterior y devuelve la que quedó instalada', async () => {
-      const instalados: string[] = [];
+      const instalados: [string, boolean][] = [];
       const cat = {
         buscar: vi.fn(async (_s: string, version: string) => v(version)),
         listar: vi.fn(async () => [v('1.35.2'), v('1.35.1'), v('1.34.0')] as const),
-        instalar: vi.fn(async (x: VersionDisponible) => {
+        instalar: vi.fn(async (x: VersionDisponible, reintento: boolean) => {
           if (x.version === '1.35.2') {
             throw new ErrorWolf('catalogo.extraccion_fallo', 'Could not solve for environment');
           }
-          instalados.push(x.version);
+          instalados.push([x.version, reintento]);
         }),
       };
       const quedo = await instalarCondaConReintento(cat, v('1.35.2'));
       expect(quedo.version).toBe('1.35.1');
-      expect(instalados).toEqual(['1.35.1']);
+      // La anterior se instala marcada como reintento (para no arrastrar confirmaciones).
+      expect(instalados).toEqual([['1.35.1', true]]);
       expect(cat.buscar).toHaveBeenCalledWith('mailpit', '1.35.1');
+      // La nueva se intentó sin marca de reintento.
+      expect(cat.instalar).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ version: '1.35.2' }),
+        false,
+      );
       // Un solo reintento: instalar se llamó dos veces (la nueva y la anterior).
       expect(cat.instalar).toHaveBeenCalledTimes(2);
+    });
+
+    it('no baja de versión si la entrada no es de conda-forge, aunque el error lo parezca', async () => {
+      // Una descarga de GitHub (no conda) que falla con un mensaje parecido no debe disparar el
+      // respaldo: el respaldo es solo para paquetes de conda-forge.
+      const noConda = {
+        servicio: 'ngrok',
+        version: '1.28.0',
+        url: 'https://github.com/ngrok/ngrok/releases/download/v1.28.0/ngrok-linux.zip',
+        sha256: 'a'.repeat(64),
+        formato: 'zip',
+      } as VersionDisponible;
+      const cat = {
+        buscar: vi.fn(),
+        listar: vi.fn(),
+        instalar: vi.fn(async () => {
+          throw new ErrorWolf('catalogo.extraccion_fallo', 'nothing provides requested ngrok');
+        }),
+      };
+      await expect(instalarCondaConReintento(cat, noConda)).rejects.toMatchObject({
+        codigo: 'catalogo.extraccion_fallo',
+      });
+      expect(cat.listar).not.toHaveBeenCalled();
+      expect(cat.buscar).not.toHaveBeenCalled();
     });
 
     it('si instala bien a la primera, no lista ni reintenta', async () => {
@@ -213,6 +245,19 @@ describe('reintento de conda cuando el repodata va con retraso', () => {
         codigo: 'catalogo.extraccion_fallo',
       });
       expect(cat.buscar).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('opcionesSinConfirmacion', () => {
+    it('quita confirmarSinHuella y conserva el resto', () => {
+      const senal = new AbortController().signal;
+      expect(opcionesSinConfirmacion({ confirmarSinHuella: true, senal })).toEqual({ senal });
+    });
+
+    it('no cambia nada si no había confirmación', () => {
+      const o = { reinstalar: true };
+      expect(opcionesSinConfirmacion(o)).toEqual({ reinstalar: true });
+      expect(opcionesSinConfirmacion({})).toEqual({});
     });
   });
 });

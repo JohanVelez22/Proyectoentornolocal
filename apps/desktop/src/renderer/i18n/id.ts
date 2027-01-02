@@ -1859,6 +1859,8 @@ export const id: TextosParciales = {
       error: 'Pemasangan gagal',
     },
     exito: (nombre: string, version: string) => `${nombre} ${version} terpasang`,
+    respaldoVersion: (nombre: string, instalada: string, pedida: string) =>
+      `${nombre} ${instalada} terpasang: ${pedida} belum tersedia untuk diunduh`,
   },
   sitios: {
     titulo: 'Situs',

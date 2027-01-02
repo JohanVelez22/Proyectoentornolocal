@@ -3792,9 +3792,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
     s.instalaciones.get(clave)?.abort();
     s.instalaciones.set(clave, ctl);
     try {
-      return await (confirmar === true
+      const instalada = await (confirmar === true
         ? n.instalarConReintento(v, { confirmarSinHuella: true, senal: ctl.signal })
         : n.instalarConReintento(v, { senal: ctl.signal }));
+      // `version` es la que de verdad quedó; si difiere de `pedida`, conda-forge aún no tenía la
+      // nueva y se cayó a la anterior. La interfaz lo usa para mostrar la versión correcta y avisar.
+      return { version: instalada.version, pedida: v.version };
     } finally {
       if (s.instalaciones.get(clave) === ctl) s.instalaciones.delete(clave);
     }

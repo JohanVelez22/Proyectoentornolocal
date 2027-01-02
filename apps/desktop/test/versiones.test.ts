@@ -4,6 +4,7 @@ import type { TablaVersiones } from '../src/shared/api';
 import {
   alternativaVerificada,
   argsDeAviso,
+  avisoRespaldoVersion,
   conInterruptor,
   esServicioConVersiones,
   filasDe,
@@ -405,5 +406,17 @@ describe('D5: pestañas de Java, .NET, Go y Rust', () => {
       expect(esServicioConVersiones(s)).toBe(true);
     }
     expect(SERVICIOS_CON_VERSIONES).toHaveLength(30);
+  });
+});
+
+describe('avisoRespaldoVersion', () => {
+  it('avisa con la versión real cuando difiere de la pedida', () => {
+    expect(avisoRespaldoVersion('Mailpit', { version: '1.35.1', pedida: '1.35.2' })).toBe(
+      'Se instaló Mailpit 1.35.1: la 1.35.2 todavía no está disponible para descargar',
+    );
+  });
+
+  it('no avisa cuando se instaló justo la pedida', () => {
+    expect(avisoRespaldoVersion('Mailpit', { version: '1.35.2', pedida: '1.35.2' })).toBeNull();
   });
 });

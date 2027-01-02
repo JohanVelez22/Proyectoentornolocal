@@ -202,7 +202,7 @@ const falloConda = (v: VersionDisponible, r: Resultado): ErrorWolf =>
  * otro código y no deben disparar el respaldo). Conviene reintentar con la versión anterior.
  */
 const RE_CONDA_SIN_RESOLVER =
-  /could not solve|unsupported request|nothing provides|could not be found|no candidates/i;
+  /could not solve|unsupported request|nothing provides|packagesnotfounderror|no candidates|could not be found/i;
 
 /**
  * Distingue ese fallo del índice de cualquier otro error de extracción (disco lleno, red, una suma
@@ -228,33 +228,47 @@ export function versionAnteriorConda(
   return versiones.find((x) => compararVersionesDesc(version, x.version) < 0)?.version ?? null;
 }
 
+/**
+ * Quita `confirmarSinHuella` de unas opciones de instalación: una confirmación «sin huella» que la
+ * persona dio para una versión nunca vale para otra (la anterior del respaldo), que tiene su propia
+ * huella y debe verificarse por su cuenta.
+ */
+export function opcionesSinConfirmacion<T extends object>(o: T): Omit<T, 'confirmarSinHuella'> {
+  const resto = { ...o } as Record<string, unknown>;
+  delete resto['confirmarSinHuella'];
+  return resto as Omit<T, 'confirmarSinHuella'>;
+}
+
 /** Lo que la instalación con reintento necesita del catálogo y del instalador. */
 export interface CatalogoParaReintento {
   buscar(servicio: ServicioInstalable, version: string): Promise<VersionDisponible | null>;
   listar(servicio: ServicioInstalable): Promise<readonly VersionDisponible[]>;
-  instalar(v: VersionDisponible): Promise<void>;
+  /** `reintento` es true al instalar la versión anterior del respaldo (sin confirmaciones heredadas). */
+  instalar(v: VersionDisponible, reintento: boolean): Promise<void>;
 }
 
 /**
  * Instala `v`. Si conda-forge todavía no puede resolver esa versión (repodata con retraso tras una
  * publicación reciente), reintenta UNA sola vez con la versión anterior que exista para esta
  * plataforma —con su propia huella y toda la verificación— y devuelve la que realmente quedó
- * instalada, para que la interfaz no muestre una versión que no es. Cualquier otro fallo, y el caso
- * de que no haya versión anterior, se propagan igual que hoy.
+ * instalada, para que la interfaz no muestre una versión que no es. El respaldo solo se activa para
+ * paquetes de conda-forge (`interpretarUrlConda`): un fallo de otra fuente, o la suma o la firma de
+ * la nueva que no cuadran (llegan con otro código), nunca bajan de versión. Cualquier otro fallo, y
+ * el caso de que no haya versión anterior, se propagan igual que hoy.
  */
 export async function instalarCondaConReintento(
   cat: CatalogoParaReintento,
   v: VersionDisponible,
 ): Promise<VersionDisponible> {
   try {
-    await cat.instalar(v);
+    await cat.instalar(v, false);
     return v;
   } catch (e) {
-    if (!esFalloCondaSinResolver(e)) throw e;
+    if (!esFalloCondaSinResolver(e) || interpretarUrlConda(v.url) === null) throw e;
     const anterior = versionAnteriorConda(await cat.listar(v.servicio), v.version);
     const previa = anterior ? await cat.buscar(v.servicio, anterior) : null;
     if (!previa) throw e;
-    await cat.instalar(previa);
+    await cat.instalar(previa, true);
     return previa;
   }
 }
