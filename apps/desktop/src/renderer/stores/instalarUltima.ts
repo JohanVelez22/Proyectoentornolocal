@@ -4,6 +4,7 @@ import { reactive, ref } from 'vue';
 import type { VersionDisponible } from '../../shared/api';
 import { api } from '../api';
 import { useServicios } from './servicios';
+import { avisarRespaldoInstalacion } from '../utilidades/avisoInstalacion';
 
 /** Huella fuerte (SHA-256/512, o se pide a la fuente al instalar) o firma PGP de la fuente. */
 export const conHuella = (v: VersionDisponible): boolean =>
@@ -60,6 +61,8 @@ export const useInstalarUltima = defineStore('instalarUltima', () => {
     try {
       for (const p of servicios.progresoDe(servicio)) servicios.olvidarProgreso(p);
       let version: string;
+      // La que realmente quedó: si conda-forge aún no tenía la última, el núcleo cae a la anterior.
+      let instalada: string | undefined;
       if (servicio === 'composer') {
         // Composer lleva su propia instalación: siempre la última, con su huella oficial.
         await api().composer.instalar();
@@ -70,7 +73,9 @@ export const useInstalarUltima = defineStore('instalarUltima', () => {
         if (!v) return null;
         version = v.version;
         try {
-          await api().instalador.instalar({ servicio: v.servicio, version });
+          const res = await api().instalador.instalar({ servicio: v.servicio, version });
+          avisarRespaldoInstalacion(v.servicio, res);
+          instalada = res?.version;
         } catch (e) {
           // Sin evento de error (o cancelada) no se deja una barra a medias.
           if (servicios.progreso[`${servicio}@${version}`]?.fase !== 'error' || esCancelacion(e)) {
@@ -80,8 +85,9 @@ export const useInstalarUltima = defineStore('instalarUltima', () => {
         }
         servicios.olvidarProgreso({ servicio: v.servicio, version });
       }
-      hechas.value = { ...hechas.value, [servicio]: version };
-      return version;
+      const quedo = instalada ?? version;
+      hechas.value = { ...hechas.value, [servicio]: quedo };
+      return quedo;
     } finally {
       enMarcha.delete(servicio);
     }

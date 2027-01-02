@@ -105,6 +105,7 @@ import { useProblemas } from '../stores/problemas';
 import { useServicios } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { sinAvisosRepetidos } from '../utilidades/notificacionesUnicas';
+import { registrarMensajeInstalacion } from '../utilidades/avisoInstalacion';
 
 const route = useRoute();
 const router = useRouter();
@@ -114,9 +115,12 @@ const lobo = useLobo();
 const tuneles = useTuneles();
 const { ejecutar } = useAccion();
 const notification = useNotification();
+const mensaje = useMessage();
 // El mismo error que llega por dos caminos casi a la vez se muestra una sola vez.
 sinAvisosRepetidos(notification);
-sinAvisosRepetidos(useMessage());
+sinAvisosRepetidos(mensaje);
+// Los stores y composables que instalan desde el catálogo avisan por este mensaje (singleton).
+registrarMensajeInstalacion(mensaje);
 const dialog = useDialog();
 
 const avisos = useAvisos();

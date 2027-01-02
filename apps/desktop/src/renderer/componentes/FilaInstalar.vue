@@ -13,12 +13,8 @@ import { textos as tx } from '../i18n';
 import { conHuella } from '../stores/instalarUltima';
 import { useServicios, type InstalableCatalogo } from '../stores/servicios';
 import { useRouter } from 'vue-router';
-import {
-  avisoRespaldoVersion,
-  esServicioConVersiones,
-  origenCatalogo,
-  useVersiones,
-} from '../stores/versiones';
+import { esServicioConVersiones, origenCatalogo, useVersiones } from '../stores/versiones';
+import { avisarRespaldoInstalacion } from '../utilidades/avisoInstalacion';
 import { destinoVersion, focoInstalar } from '../utilidades/foco';
 
 const props = defineProps<{
@@ -109,11 +105,10 @@ async function instalar(): Promise<void> {
     api().instalador.instalar({ servicio: v.servicio, version: v.version }),
   );
   if (r) {
-    // Si conda-forge aún no tenía la versión pedida, quedó la anterior: se avisa con la versión real
-    // (no la pedida). Si no, el mensaje de éxito normal también usa la versión que quedó.
-    const respaldo = avisoRespaldoVersion(textos.value.nombre, r);
-    if (respaldo) mensaje.warning(respaldo);
-    else mensaje.success(t.exito(textos.value.nombre, r.version));
+    // Si conda-forge aún no tenía la versión pedida, quedó la anterior: `avisarRespaldoInstalacion`
+    // lo avisa con la versión real. Si no hubo respaldo, el mensaje de éxito usa la versión que quedó.
+    const respaldo = avisarRespaldoInstalacion(v.servicio, r);
+    if (!respaldo) mensaje.success(t.exito(textos.value.nombre, r.version));
     servicios.olvidarProgreso(v);
     elegida.value = null;
     await ejecutar('instalados', () => servicios.cargarInstalados(props.servicio));

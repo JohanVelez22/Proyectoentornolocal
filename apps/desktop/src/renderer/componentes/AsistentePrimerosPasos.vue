@@ -44,6 +44,7 @@ import { textos } from '../i18n';
 import { useIaAuto } from '../stores/iaAuto';
 import { usePreferencias } from '../stores/preferencias';
 import { useSitios } from '../stores/sitios';
+import { avisarRespaldoInstalacion } from '../utilidades/avisoInstalacion';
 import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
 import type { PlanIaAuto } from '../utilidades/primerArranqueIa';
@@ -253,7 +254,10 @@ async function instalarFila(f: FilaInstalacion): Promise<void> {
   f.mensaje = null;
   anuncio.value = t.progreso.anuncio(nombreDe(f.servicio), t.progreso.fases.descargando);
   try {
-    await api().instalador.instalar({ servicio: f.servicio, version: f.version });
+    const r = await api().instalador.instalar({ servicio: f.servicio, version: f.version });
+    // Si quedó una versión anterior (conda-forge sin la pedida), la fila y el resumen la reflejan.
+    if (r && r.version !== r.pedida) f.version = r.version;
+    avisarRespaldoInstalacion(f.servicio, r);
     f.fase = 'listo';
     f.porcentaje = 100;
     anotar(t.final.cambio.instalado(nombreDe(f.servicio), f.version));

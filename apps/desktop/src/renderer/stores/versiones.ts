@@ -8,12 +8,12 @@ import type {
   PlanParchePhp,
   RefRespaldoDatos,
   RespaldoDatos,
-  ResultadoInstalacion,
   ServicioVersiones,
   TablaVersiones,
 } from '../../shared/api';
 import { api } from '../api';
 import { useServicios } from './servicios';
+import { avisarRespaldoInstalacion } from '../utilidades/avisoInstalacion';
 import { mensajeDeError } from '../utilidades/errores';
 import { textos } from '../i18n';
 import { hayParaEsteSistema } from '../utilidades/programasSistema';
@@ -70,17 +70,6 @@ const CON_INSTANCIAS = new Set<string>([
 
 export function esServicioConVersiones(s: unknown): s is ServicioVersiones {
   return typeof s === 'string' && (SERVICIOS_CON_VERSIONES as readonly string[]).includes(s);
-}
-
-/**
- * Aviso cuando la versión que quedó instalada no es la pedida: conda-forge aún no tenía la nueva en
- * su índice y se cayó a la anterior. `null` cuando se instaló justo la pedida (no hay nada que
- * avisar). `nombre` es el nombre visible del servicio (p. ej. «Mailpit»).
- */
-export function avisoRespaldoVersion(nombre: string, r: ResultadoInstalacion): string | null {
-  return r.version === r.pedida
-    ? null
-    : textos.instalar.respaldoVersion(nombre, r.version, r.pedida);
 }
 
 /** Todas las filas de la tabla (en orden: ramas de la más nueva a la más vieja). */
@@ -323,11 +312,12 @@ export const useVersiones = defineStore('versiones', () => {
     }
     // Un error de un intento anterior no se queda en la barra: el nuevo empieza de cero.
     useServicios().olvidarProgreso({ servicio: servicio.value, version });
-    await api().instalador.instalar({
+    const r = await api().instalador.instalar({
       servicio: servicio.value,
       version,
       ...(confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
     });
+    avisarRespaldoInstalacion(servicio.value, r);
     await cargar();
   }
 
@@ -504,7 +494,8 @@ export const useVersiones = defineStore('versiones', () => {
     const o = confirmarSinHuella ? { confirmarSinHuella: true as const } : {};
     if (d.instancia) await api().servicios.actualizar(d.instancia, d.nueva, o);
     else {
-      await api().instalador.instalar({ servicio: d.servicio, version: d.nueva, ...o });
+      const r = await api().instalador.instalar({ servicio: d.servicio, version: d.nueva, ...o });
+      avisarRespaldoInstalacion(d.servicio, r);
     }
     dialogo.value = null;
     await cargar();

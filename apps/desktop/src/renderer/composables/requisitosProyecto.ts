@@ -8,6 +8,7 @@ import { onBeforeUnmount, ref, watch } from 'vue';
 import type { ProgresoInstalacion, RequisitoProyecto, TipoGenerador } from '../../shared/api';
 import { api, plano } from '../api';
 import { useServicios } from '../stores/servicios';
+import { avisarRespaldoInstalacion } from '../utilidades/avisoInstalacion';
 import { mensajeDeError } from '../utilidades/errores';
 import {
   aFila,
@@ -100,7 +101,12 @@ export function useRequisitosProyecto<Q = ConsultaRequisitos>(
     try {
       // Composer por su propia acción: además deja `composer` en la terminal (shims) con el PHP.
       if (f.servicio === 'composer') await api().composer.instalar();
-      else await api().instalador.instalar({ servicio: f.servicio, version: f.version! });
+      else {
+        const r = await api().instalador.instalar({ servicio: f.servicio, version: f.version! });
+        // Si quedó una versión anterior (conda-forge sin la pedida), la fila la refleja y se avisa.
+        if (r && r.version !== r.pedida) f.version = r.version;
+        avisarRespaldoInstalacion(f.servicio, r);
+      }
       f.fase = 'listo';
       f.porcentaje = 100;
       await servicios.cargarInstalados(f.servicio).catch(() => undefined);
