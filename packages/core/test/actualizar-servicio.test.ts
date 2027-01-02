@@ -333,7 +333,18 @@ describe('actualizar (parche dentro de la rama)', () => {
     expect(estados.get('mysql@8.4')).toBe('encendido');
   });
 
-  it('respaldo de conda a otra serie: no cambia de serie por un parche y no toca la instancia', async () => {
+  it('respaldo de conda a la misma versión (conda aún sin la pedida): avisa y no toca nada', async () => {
+    const s = crear();
+    await preparar(s);
+    // Se pide 8.4.14, conda-forge aún no la tiene y el reintento deja la que ya usa (8.4.13).
+    instalaComo['8.4.14'] = '8.4.13';
+    await expect(s.datos.actualizar('mysql@8.4', '8.4.14')).rejects.toMatchObject({
+      codigo: 'servicios.respaldo_sin_cambio',
+    });
+    await esperarSinTocarNada();
+  });
+
+  it('respaldo de conda a otra serie: no cambia de serie por un parche y no toca nada', async () => {
     const s = crear();
     await preparar(s);
     // La única disponible es de otra serie (8.0): no es una actualización válida.
@@ -341,11 +352,24 @@ describe('actualizar (parche dentro de la rama)', () => {
     await expect(s.datos.actualizar('mysql@8.4', '8.4.15')).rejects.toMatchObject({
       codigo: 'servicios.otra_rama',
     });
-    // La instancia se queda como estaba; no se hizo el cambio de versión.
-    expect(cfg.servicios.datos.mysql.instancias?.['8.4']?.version).toBe('8.4.13');
-    expect(cfg.servicios.datos.mysql.version).toBe('8.4.13');
+    await esperarSinTocarNada();
   });
 });
+
+/** Tras un respaldo que no actualiza: nada de volcados, parada, arranque, copia ni cambio de config. */
+async function esperarSinTocarNada(): Promise<void> {
+  expect(eventos.some((x) => x.startsWith('detener:'))).toBe(false);
+  expect(eventos.some((x) => x.startsWith('iniciar:'))).toBe(false);
+  expect(eventos.some((x) => x.startsWith('volcado:'))).toBe(false);
+  // El servidor sigue encendido como estaba (no se detuvo ni se rearrancó).
+  expect(estados.get('mysql@8.4')).toBe('encendido');
+  // No quedó ninguna carpeta de copia en frío.
+  const entradas = await readdir(path.join(base, 'data', 'mysql'));
+  expect(entradas.some((e) => e.includes('.respaldo-'))).toBe(false);
+  // La configuración sigue igual (la instancia en su versión de siempre).
+  expect(cfg.servicios.datos.mysql.instancias?.['8.4']?.version).toBe('8.4.13');
+  expect(cfg.servicios.datos.mysql.version).toBe('8.4.13');
+}
 
 describe('actualizar: vuelta atrás segura y salud', () => {
   it('la versión nueva responde al puerto pero no a una consulta: se revierte', async () => {

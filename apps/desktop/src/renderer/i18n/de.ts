@@ -254,6 +254,8 @@ export const de: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} gehört zu einer anderen Hauptversion: Erstellen Sie sie als neue Instanz.',
       'servicios.misma_version': '{id} verwendet bereits Version {version}.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge hat {nombre} {version} noch nicht; {id} bleibt bei {anterior}. Versuchen Sie es später erneut.',
       'servicios.instancia_bloqueada':
         '{nombre} ist gesperrt: Bei einer Aktualisierung konnten die Daten nicht wiederhergestellt werden. Die geänderten Daten liegen in {fallida} und die Sicherung in {respaldo}. Beheben Sie dies unter Dienste → Versionen, bevor Sie die Instanz starten.',
       'servicios.datos_apartados':

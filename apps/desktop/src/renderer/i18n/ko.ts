@@ -243,6 +243,8 @@ export const ko: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version}은(는) 다른 주 버전입니다. 새 인스턴스로 생성하십시오.',
       'servicios.misma_version': '{id}은(는) 이미 {version} 버전을 사용 중입니다.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge에 아직 {nombre} {version}이(가) 없습니다. {id}은(는) {anterior}에 그대로 있습니다. 나중에 다시 시도하세요.',
       'servicios.instancia_bloqueada':
         '{nombre}이(가) 잠겨 있습니다. 업데이트 중 데이터를 복원하지 못했습니다. 변경된 데이터는 {fallida}에, 백업은 {respaldo}에 있습니다. 시작하기 전에 서비스 → 버전에서 문제를 해결하십시오.',
       'servicios.datos_apartados':

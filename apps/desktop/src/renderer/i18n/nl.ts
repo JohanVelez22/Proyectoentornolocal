@@ -247,6 +247,8 @@ export const nl: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} behoort tot een andere hoofdversie: maak deze aan als een nieuwe instantie.',
       'servicios.misma_version': '{id} gebruikt versie {version} al.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge heeft {nombre} {version} nog niet; {id} blijft op {anterior}. Probeer het later opnieuw.',
       'servicios.instancia_bloqueada':
         '{nombre} is geblokkeerd: een update kon de gegevens niet herstellen. De gewijzigde gegevens staan in {fallida} en de back-up in {respaldo}. Los dit op in Diensten → Versies voordat u deze inschakelt.',
       'servicios.datos_apartados':

@@ -616,6 +616,8 @@ export const es = {
       'servicios.otra_rama':
         '{nombre} {version} es de una versión principal distinta: créela como instancia nueva.',
       'servicios.misma_version': '{id} ya usa la versión {version}.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge todavía no tiene {nombre} {version}; {id} sigue en {anterior}. Inténtelo más tarde.',
       'servicios.instancia_bloqueada':
         '{nombre} está bloqueada: una actualización no pudo devolver sus datos. Los datos tocados están en {fallida} y el respaldo en {respaldo}. Resuélvalo en Servicios → Versiones antes de encenderla.',
       'servicios.datos_apartados':

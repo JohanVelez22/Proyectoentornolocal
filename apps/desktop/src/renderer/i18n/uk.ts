@@ -246,6 +246,8 @@ export const uk: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} належить до іншої основної версії: створіть її як новий екземпляр.',
       'servicios.misma_version': '{id} уже використовує версію {version}.',
+      'servicios.respaldo_sin_cambio':
+        'У conda-forge ще немає {nombre} {version}; {id} залишається на {anterior}. Спробуйте пізніше.',
       'servicios.instancia_bloqueada':
         '{nombre} заблоковано: під час оновлення не вдалося повернути її дані. Змінені дані містяться в {fallida}, а резервна копія — у {respaldo}. Вирішіть це в «Служби → Версії», перш ніж увімкнути її.',
       'servicios.datos_apartados':

@@ -17,6 +17,13 @@ const CANCELADOS = new Set([
   'diff.cancelado',
 ]);
 
+/**
+ * Códigos que son un aviso, no un fallo: nada salió mal, solo que no se pudo hacer ahora (p. ej.
+ * conda-forge aún no tiene la versión pedida). Se muestran en una línea de advertencia, sin la
+ * notificación grave con «Pedir ayuda».
+ */
+const AVISOS_LEVES = new Set(['servicios.respaldo_sin_cambio']);
+
 interface OpcionesAccion {
   /** Mensaje breve si sale bien. */
   exito?: string;
@@ -68,6 +75,12 @@ export function useAccion() {
       // una línea, no como un error con «Pedir ayuda».
       if (CANCELADOS.has(String((e as { codigo?: unknown } | null)?.codigo))) {
         message.info(mensajeDeError(e));
+        return undefined;
+      }
+      // Aviso, no fallo: no se pudo hacer ahora (conda-forge sin la versión aún). Línea de
+      // advertencia, sin la notificación grave.
+      if (AVISOS_LEVES.has(String((e as { codigo?: unknown } | null)?.codigo))) {
+        message.warning(mensajeDeError(e));
         return undefined;
       }
       if (opciones.soloAbierta && !abierta) return undefined;

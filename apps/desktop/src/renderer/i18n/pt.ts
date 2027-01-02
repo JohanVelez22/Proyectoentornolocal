@@ -642,6 +642,8 @@ export const pt: Textos = {
       'servicios.otra_rama':
         '{nombre} {version} é de uma versão principal diferente: crie-a como uma nova instância.',
       'servicios.misma_version': '{id} já usa a versão {version}.',
+      'servicios.respaldo_sin_cambio':
+        'O conda-forge ainda não tem {nombre} {version}; {id} continua em {anterior}. Tente mais tarde.',
       'servicios.instancia_bloqueada':
         '{nombre} está bloqueada: uma atualização não conseguiu devolver os dados dela. Os dados afetados estão em {fallida} e o backup em {respaldo}. Resolva em Serviços → Versões antes de ligá-la.',
       'servicios.datos_apartados':

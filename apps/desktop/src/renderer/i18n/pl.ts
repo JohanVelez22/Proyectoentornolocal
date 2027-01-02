@@ -253,6 +253,8 @@ export const pl: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} należy do innej wersji głównej: należy utworzyć ją jako nową instancję.',
       'servicios.misma_version': 'Instancja {id} korzysta już z wersji {version}.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge nie ma jeszcze {nombre} {version}; {id} pozostaje na {anterior}. Spróbuj ponownie później.',
       'servicios.instancia_bloqueada':
         'Instancja {nombre} jest zablokowana: podczas aktualizacji nie udało się przywrócić jej danych. Zmodyfikowane dane znajdują się w {fallida}, a kopia zapasowa w {respaldo}. Przed uruchomieniem należy rozwiązać ten problem w sekcji Usługi → Wersje.',
       'servicios.datos_apartados':

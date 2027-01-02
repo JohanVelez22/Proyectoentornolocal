@@ -94,6 +94,7 @@ export const PARAMETROS_ERROR = {
   'servicios.restauracion_fallo': ['nombre', 'fallida', 'respaldo'],
   'servicios.otra_rama': ['nombre', 'version'],
   'servicios.misma_version': ['id', 'version'],
+  'servicios.respaldo_sin_cambio': ['nombre', 'version', 'id', 'anterior'],
   'servicios.instancia_bloqueada': ['nombre', 'fallida', 'respaldo'],
   'servicios.datos_apartados': ['nombre'],
   'servicios.puerto_reservado': ['puerto', 'desde', 'hasta'],

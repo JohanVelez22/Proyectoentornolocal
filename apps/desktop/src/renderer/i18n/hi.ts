@@ -240,6 +240,8 @@ export const hi: TextosParciales = {
         'नया संस्करण शुरू नहीं हुआ और {nombre} का डेटा वापस नहीं लाया जा सका। कुछ भी चालू नहीं किया गया: प्रभावित डेटा {fallida} में और बैकअप {respaldo} में है।',
       'servicios.otra_rama': '{nombre} {version} एक अलग मुख्य संस्करण है: इसे एक नए इंस्टेंस के रूप में बनाएँ।',
       'servicios.misma_version': '{id} पहले से संस्करण {version} का उपयोग कर रहा है।',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge में अभी {nombre} {version} नहीं है; {id} {anterior} पर ही है। बाद में फिर से प्रयास करें।',
       'servicios.instancia_bloqueada':
         '{nombre} अवरुद्ध है: एक अपडेट इसका डेटा वापस नहीं कर सका। प्रभावित डेटा {fallida} में और बैकअप {respaldo} में है। इसे चालू करने से पहले सेवाएँ → संस्करण में हल करें।',
       'servicios.datos_apartados':

@@ -248,6 +248,8 @@ export const ja: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} は異なるメジャーバージョンです。新しいインスタンスとして作成してください。',
       'servicios.misma_version': '{id} はすでにバージョン {version} を使用しています。',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge にはまだ {nombre} {version} がありません。{id} は {anterior} のままです。あとでもう一度お試しください。',
       'servicios.instancia_bloqueada':
         '{nombre} はロックされています。アップデート時にデータを復元できませんでした。変更されたデータは {fallida} に、バックアップは {respaldo} にあります。起動する前に「サービス」→「バージョン」で解決してください。',
       'servicios.datos_apartados':

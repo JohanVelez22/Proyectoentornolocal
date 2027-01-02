@@ -248,6 +248,8 @@ export const it: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} appartiene a una versione principale diversa: la crei come nuova istanza.',
       'servicios.misma_version': '{id} utilizza già la versione {version}.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge non ha ancora {nombre} {version}; {id} resta alla {anterior}. Riprova più tardi.',
       'servicios.instancia_bloqueada':
         '{nombre} è bloccata: un aggiornamento non è riuscito a ripristinare i dati. I dati modificati si trovano in {fallida} e il backup in {respaldo}. Risolva il problema in Servizi → Versioni prima di avviarla.',
       'servicios.datos_apartados':

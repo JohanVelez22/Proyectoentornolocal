@@ -2006,16 +2006,26 @@ export class ServiciosDatos {
           version,
         });
       }
-      // La que quedó: si conda-forge aún no tenía la pedida, el reintento instaló la anterior. En una
-      // actualización (un parche de la misma serie) el respaldo solo vale si sigue en la serie de la
-      // instancia; si lo disponible es de otra serie, no se cambia de serie por un parche.
+      // La que quedó: si conda-forge aún no tenía la pedida, el reintento instaló la anterior. Antes
+      // de tocar nada (volcados, parada, copia en frío) se descartan dos respaldos que no actualizan:
       const instalada = await this.instalarVersion(def, version, o);
-      if (instalada !== version && claveDe(def, instalada) !== inst.clave) {
-        throw new ErrorWolf(
-          'servicios.otra_rama',
-          `conda-forge todavía no tiene ${def.nombre} ${version} y la disponible (${instalada}) es de otra serie: no se actualizó ${id}. Inténtelo más tarde.`,
-          { nombre: def.nombre, version },
-        );
+      if (instalada !== version) {
+        // (1) quedó la que la instancia ya usa: no hay nada que actualizar, no se toca el servidor.
+        if (instalada === anterior) {
+          throw new ErrorWolf(
+            'servicios.respaldo_sin_cambio',
+            `conda-forge todavía no tiene ${def.nombre} ${version}; ${id} sigue en ${anterior}. Inténtelo más tarde.`,
+            { nombre: def.nombre, version, id, anterior },
+          );
+        }
+        // (2) lo disponible es de otra serie: un parche no cambia de serie la instancia.
+        if (claveDe(def, instalada) !== inst.clave) {
+          throw new ErrorWolf(
+            'servicios.otra_rama',
+            `conda-forge todavía no tiene ${def.nombre} ${version} y la disponible (${instalada}) es de otra serie: no se actualizó ${id}. Inténtelo más tarde.`,
+            { nombre: def.nombre, version },
+          );
+        }
       }
 
       const carpeta = this.carpetaInstancia(servicio, inst.clave);

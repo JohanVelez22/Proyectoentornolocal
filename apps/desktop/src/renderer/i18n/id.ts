@@ -243,6 +243,8 @@ export const id: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} berasal dari versi utama yang berbeda: buat sebagai instans baru.',
       'servicios.misma_version': '{id} sudah menggunakan versi {version}.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge belum punya {nombre} {version}; {id} tetap di {anterior}. Coba lagi nanti.',
       'servicios.instancia_bloqueada':
         '{nombre} diblokir: pembaruan gagal mengembalikan datanya. Data yang tersentuh ada di {fallida} dan cadangan di {respaldo}. Selesaikan di Layanan → Versi sebelum menyalakannya.',
       'servicios.datos_apartados':

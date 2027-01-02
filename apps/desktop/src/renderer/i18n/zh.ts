@@ -230,6 +230,8 @@ export const zh: TextosParciales = {
         '新版本未能启动且无法恢复 {nombre} 的数据。未启动任何服务：已修改的数据位于 {fallida}，备份位于 {respaldo}。',
       'servicios.otra_rama': '{nombre} {version} 属于不同的主版本：请将其创建为新实例。',
       'servicios.misma_version': '{id} 已在使用版本 {version}。',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge 还没有 {nombre} {version}；{id} 仍为 {anterior}。请稍后再试。',
       'servicios.instancia_bloqueada':
         '{nombre} 已锁定：一次更新未能恢复其数据。已修改的数据位于 {fallida}，备份位于 {respaldo}。启动前请在“服务 → 版本”中解决。',
       'servicios.datos_apartados':

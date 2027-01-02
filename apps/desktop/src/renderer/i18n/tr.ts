@@ -246,6 +246,8 @@ export const tr: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} farklı bir ana sürüme ait: bunu yeni bir örnek olarak oluşturun.',
       'servicios.misma_version': '{id} zaten {version} sürümünü kullanıyor.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge’da {nombre} {version} henüz yok; {id} {anterior} sürümünde kalıyor. Daha sonra tekrar deneyin.',
       'servicios.instancia_bloqueada':
         '{nombre} kilitli: bir güncelleme verileri geri yükleyemedi. Etkilenen veriler {fallida}, yedek {respaldo} konumunda. Başlatmadan önce Hizmetler → Sürümler bölümünde çözün.',
       'servicios.datos_apartados':

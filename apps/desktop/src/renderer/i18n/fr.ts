@@ -673,6 +673,8 @@ export const fr: Textos = {
       'servicios.otra_rama':
         '{nombre} {version} appartient à une version majeure différente : créez-la comme une nouvelle instance.',
       'servicios.misma_version': '{id} utilise déjà la version {version}.',
+      'servicios.respaldo_sin_cambio':
+        'conda-forge n’a pas encore {nombre} {version} ; {id} reste en {anterior}. Réessayez plus tard.',
       'servicios.instancia_bloqueada':
         '{nombre} est bloquée : une mise à jour n’a pas pu restituer ses données. Les données touchées sont dans {fallida} et la sauvegarde dans {respaldo}. Réglez-le dans Services → Versions avant de l’allumer.',
       'servicios.datos_apartados':

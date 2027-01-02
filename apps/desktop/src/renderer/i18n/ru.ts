@@ -248,6 +248,8 @@ export const ru: TextosParciales = {
       'servicios.otra_rama':
         '{nombre} {version} относится к другой основной версии: создайте её как новый экземпляр.',
       'servicios.misma_version': '{id} уже использует версию {version}.',
+      'servicios.respaldo_sin_cambio':
+        'В conda-forge пока нет {nombre} {version}; {id} остаётся на {anterior}. Повторите попытку позже.',
       'servicios.instancia_bloqueada':
         '{nombre} заблокирован: обновление не смогло восстановить данные. Затронутые данные в {fallida}, резервная копия в {respaldo}. Решите это в Службы → Версии перед запуском.',
       'servicios.datos_apartados':
