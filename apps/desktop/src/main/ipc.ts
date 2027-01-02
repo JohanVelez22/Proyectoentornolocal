@@ -2391,8 +2391,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   // Las rutas bd.* aceptan el motor (su instancia predeterminada) o una instancia (`mysql@8.0`).
   'bd.listar': (n, _s, motor) => n.listarBases(objetivoBd(motor).objetivo),
-  // Abrir la carpeta de datos del servidor: el motor/instancia se valida aquí; nunca una ruta suya.
+  // Carpeta de datos del servidor: el motor/instancia se valida aquí; nunca una ruta suya.
   'bd.carpetaDatos': (n, _s, motor) => n.carpetaDatosBd(objetivoBd(motor).objetivo),
+  // Abre el datadir: el proceso principal lo resuelve desde el motor y lo abre; la interfaz no
+  // envía ninguna ruta (promesa «nunca una ruta del renderer»).
+  'bd.abrirCarpetaDatos': async (n, s, motor) => {
+    const ruta = await n.carpetaDatosBd(objetivoBd(motor).objetivo);
+    if (ruta) await s.abrirCarpeta(await carpetaExistente(ruta));
+  },
   'bd.crear': (n, _s, motor, nombre, opciones) => {
     const { objetivo, motor: m } = objetivoBd(motor);
     const o = opcionesCrear(m, opciones);

@@ -348,6 +348,7 @@ const api: ApiEntorno = {
   bd: {
     listar: (motor) => invocar('bd.listar', motor),
     carpetaDatos: (motor) => invocar('bd.carpetaDatos', motor),
+    abrirCarpetaDatos: (motor) => invocar('bd.abrirCarpetaDatos', motor),
     crear: (motor, nombre, opciones) => invocar('bd.crear', motor, nombre, opciones),
     borrar: (motor, nombre, confirmacion) => invocar('bd.borrar', motor, nombre, confirmacion),
     conexion: (motor) => invocar('bd.conexion', motor),

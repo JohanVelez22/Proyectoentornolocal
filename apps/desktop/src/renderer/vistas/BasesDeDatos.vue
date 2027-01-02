@@ -718,17 +718,20 @@ function accionFila(clave: string, base: string): void {
   else if (clave === 'borrar') pedirBorrar(base);
 }
 
-/** Abre el datadir del servidor en el explorador, con un aviso corto antes (son archivos internos). */
+/**
+ * Abre el datadir del servidor en el explorador, con un aviso corto antes (son archivos internos).
+ * El proceso principal resuelve la ruta a partir del motor y la abre; aquí no se envía ninguna ruta.
+ */
 function abrirCarpetaDatos(): void {
-  const ruta = carpetaDatosRuta.value;
-  if (!ruta) return;
+  const m = activo.value;
+  if (!m || !carpetaDatosRuta.value) return;
   dialog.warning({
     title: t.carpetaDatos.titulo,
     content: t.carpetaDatos.texto,
     positiveText: t.carpetaDatos.boton,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => {
-      void api().sistema.abrirCarpeta(ruta);
+      void api().bd.abrirCarpetaDatos(bd.objetivo(m));
     },
   });
 }

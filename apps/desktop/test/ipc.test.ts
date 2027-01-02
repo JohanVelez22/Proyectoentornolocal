@@ -185,6 +185,7 @@ function nucleoFalso() {
         'borrarDatosServicio',
         'autoIniciarServicio',
         'listarBases',
+        'carpetaDatosBd',
         'crearBase',
         'borrarBase',
         'conexionBd',
@@ -449,6 +450,33 @@ describe('registrarIpc', () => {
     registrarIpc(nucleoFalso().nucleo, ipcMain, ventanaFalsa().ventana, sistema);
     const r = await canales.get('entorno:sitios.listar')!({});
     expect(r).toEqual({ ok: true, valor: [{ id: 's1' }] });
+  });
+
+  it('bd.abrirCarpetaDatos: el núcleo resuelve la ruta y el sistema la abre (la interfaz solo manda el motor)', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const carpetaDatosBd = (crudo as unknown as Record<string, ReturnType<typeof vi.fn>>)
+      .carpetaDatosBd!;
+    carpetaDatosBd.mockResolvedValueOnce(process.cwd());
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    sistema.abrirCarpeta.mockClear();
+    const r = await canales.get('entorno:bd.abrirCarpetaDatos')!({}, 'mysql@8.4');
+    expect(r).toMatchObject({ ok: true });
+    expect(carpetaDatosBd).toHaveBeenCalled();
+    expect(sistema.abrirCarpeta).toHaveBeenCalledWith(expect.any(String));
+  });
+
+  it('bd.abrirCarpetaDatos no abre nada si no hay datadir local', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    (
+      crudo as unknown as Record<string, ReturnType<typeof vi.fn>>
+    ).carpetaDatosBd!.mockResolvedValueOnce(null);
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    sistema.abrirCarpeta.mockClear();
+    const r = await canales.get('entorno:bd.abrirCarpetaDatos')!({}, 'mysql@8.4');
+    expect(r).toMatchObject({ ok: true });
+    expect(sistema.abrirCarpeta).not.toHaveBeenCalled();
   });
 
   it('un error del núcleo llega como {ok:false, error:{mensaje}} sin traza', async () => {
@@ -1090,6 +1118,7 @@ describe('registrarIpc', () => {
         'servicios.cambiarPuertosWeb',
         'bd.listar',
         'bd.carpetaDatos',
+        'bd.abrirCarpetaDatos',
         'bd.crear',
         'bd.borrar',
         'bd.conexion',
